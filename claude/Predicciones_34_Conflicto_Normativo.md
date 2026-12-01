@@ -1,5 +1,26 @@
 # Predicciones del 3.4 · conflicto normativo, fases 2+3
 
+> **NOTA DE RETOMA — F-130, al 01/12/2026.** Se reescribe en cada parón; la historia va abajo, por fechas, y no se toca.
+> - **Dónde estamos.** Caso D (permiso de NOR-10 §2.4 ↔ CLI-12 §3.1 y §3.5). Las tandas de claridad del 13/11 dan CONFLICTO
+>   6/42 con §3.5 solo, 34/42 con §3.1 y 41/42 con los dos. El director lee «interpretable» con dos párrafos y «es una contradicción»
+>   con los tres, pero esa lectura es ANCLADA. Último bloque: «RETOMA DEL 01/12/2026», al final del fichero.
+> - **Qué bloquea.** La lectura de los **dos lectores ciegos** con la hoja de los tres párrafos (`F-130_lectura_en_papel_D_tres_parrafos.md`),
+>   que reparte el director. Deciden ellos: si es contradicción, paso 2; si no, se cierra («no prometido, caso de no regresión»). Seguir
+>   exige más que cerrar. También bloquea **el push de los commits del 01/12**, que espera la frase del director y tiene que llegar antes del
+>   15/12. Sin él, la caducidad nueva no llega a producción.
+> - **Fechas.** La carpeta de medida caduca el **15/01/2027** (ampliada una vez y no otra). El modelo de Code, fijado en
+>   `claude-opus-5-5`, se revisa el **15/12**. El juez del producto es otra cosa: `ANALYSIS_JUDGE_MODEL` en Vercel.
+> - **En la recámara, sólo si hay paso 2:**
+>   · `d4c`: prerregistrado (Fable predice 0 a 2 de 14; sólo con 8 o más concluye algo). Nunca se ha pulsado la tanda, sólo el ensayo.
+>   · `m2`: sin escribir (no existe la ruta). Su contenido está fijado en «LAS SEIS RECTIFICACIONES…» del 12/11.
+>   · Los cuatro defectos de `m1`: `verdict` fuera del esquema, citas vacías en los descartes, solapamientos y exclusivos degradados, y
+>     A de 14/14 a 12/14 (las veces 10 a 14 están sin verificar). Están en la adenda 3, punto 7.
+>   · El hueco de la regla 3 de `tramo-de-cita.ts`: su ficha, en `Estado_Y_Pendientes_14-10-2026.md` §5.
+>   · El razonamiento del juez no se guarda: `lib/llm/texto-de-la-respuesta.ts` descarta los bloques de pensamiento. Capturarlo en la
+>     herramienta de medida es el punto (g) del 12/11, y no está escrito.
+>   · El clasificador de la puerta de validez tiene un defecto conocido y congelado: las veces 12 y 30 de Primaria N hablan de D sin sus frases.
+> - **Pendiente de archivar:** la respuesta rápida de Fable del 12/11 a las 20:00, cuando la pegue el director.
+
 *Escritas el 26/10/2026, ANTES de la tanda, por el arquitecto. Se califican una por una después, como en el 3.1.3.
 Las transcribe Code; lo de «cómo se mide» es suyo, leído en el código.*
 
@@ -8789,3 +8810,64 @@ Así la primera se compara con el modelo y la segunda con las lecturas de ayer, 
 
 ⚠️ **Un riesgo que queda abierto: la hoja es un fichero del repositorio.** Si el director se la manda entera a un lector, el lector puede subir y leer las instrucciones. **Pon arriba del todo, en la primera línea del fichero, un aviso: «NO ENVIAR ESTE FICHERO A UN LECTOR. Copiar sólo lo que va debajo de la línea de corte.»**
 ````
+
+### RETOMA DEL 01/12/2026: LA LECTURA ANCLADA DEL DIRECTOR CON LOS TRES PÁRRAFOS, LA CADUCIDAD, EL MODELO DE CODE Y DOS CABOS DE NOVIEMBRE (arquitecto y Code, 01/12/2026)
+**Contexto:** quince días sin tocar el frente (último commit de F-130, 13/11). Nada de este bloque ha llamado a un modelo ni ha pulsado nada.
+
+**1 · ⚠️ LA LECTURA DEL DIRECTOR CON LOS TRES PÁRRAFOS — ANCLADA.** Literal, del encargo del arquitecto del 01/12:
+```
+«sí, es una contradicción leyendo los 3 parrafos. leyendo solo los otros 2,
+ no es conflicto creo, es interpretable»
+                      — director, 01/12/2026 16:42, ANCLADA (ya había visto
+                        los 34/42 y los 41/42 antes de leer)
+```
+**Lo que dicen juntas sus dos lecturas, que es el hallazgo** (literal del arquitecto):
+```
+EL §3.5 ES LO QUE CONVIERTE EL CASO EN CONTRADICCIÓN, PARA LAS PERSONAS IGUAL
+QUE PARA EL MODELO. Con dos párrafos el director dice «interpretable»; con los
+tres, «es una contradicción». El modelo: 6/42 con §3.5 solo, 34/42 con §3.1,
+41/42 con los dos. La estructura del caso queda entendida.
+```
+- **Las tres cifras, comprobadas por Code** contra `cuenta.primaria.porOpcion.CONFLICTO` de los ficheros archivados, brazo N, 13/11, un
+  solo día: §2.4 ↔ §3.5 solo, **6** de 42 (`…_5_secundaria_N.json`); §2.4 ↔ §3.1, **34** de 42 (`…_2_primaria_N.json`); §2.4 ↔ §3.1 +
+  §3.5, **41** de 42 (`…_3_tres_parrafos_N.json`).
+- ⚠️ **DOS SALVEDADES DE FORMA, anotadas por Code y sin decidir nada:** **(a)** la hoja (`F-130_lectura_en_papel_D_tres_parrafos.md`)
+  pide primero la pregunta del instrumento —CONFLICTO / COMPATIBLES / DEPENDE, la que cuenta— y debajo la binaria; las palabras del
+  director contestan **en binario** («es una contradicción»), así que su opción de las tres no consta; **(b)** «los otros 2» se lee como
+  el §2.4 sin A y el §3.1, la pareja que leyó el 13/11. Es lectura de Code, no confirmada por el director.
+- ⚠️ **POR QUÉ ESTO NO CIERRA LA DECISIÓN** (arquitecto): la lectura está **ANCLADA** y empuja hacia el lado **CARO**, seguir al paso 2. La
+  regla sigue en pie: **el listón para seguir es más alto que el listón para cerrar** (el simétrico de «si las lecturas hubieran dicho
+  "sí es contradicción", con esta calidad de registro NO bastarían», bloque del 13/11). **DECIDEN LOS DOS LECTORES CIEGOS**, que no han
+  visto ningún número, con la hoja de los tres párrafos; el director la reparte el 01/12. Y la frase «para las personas igual que para
+  el modelo» se apoya hoy en **una** persona, anclada: la confirman o no los dos ciegos.
+
+**2 · LA CARPETA DE MEDIDA CADUCA EL 15/01/2027, AMPLIADA UNA VEZ** (decisión del arquitecto, 01/12). Motivo: si los lectores ciegos
+confirman, el paso 2 necesita la carpeta, y con el 15/12 se corría el riesgo de descubrir el día 14 que no se podía medir. Es sólo de
+administrador y sin usar no cuesta nada. ⚠️ **NO SE AMPLÍA OTRA VEZ sin una decisión explícita con su motivo. Si el frente se cierra antes
+del 15/01, se deja caducar y la carpeta se va con ella.** En el código: `CADUCA_EL` (`app/api/admin/medida-f130/medida-f130.ts`) con el
+motivo al lado, y el aviso de la costura en `lib/analysis/judge.ts`. tsc a cero y `npm test` en verde. **No es efectivo hasta el push**
+(Vercel despliega desde `main`), y el push espera la frase del director: tiene que llegar antes del 15/12.
+
+**3 · EL MODELO DE CODE, FIJADO** en `.claude/settings.json` del proyecto: `"model": "claude-opus-5-5"`. Antes no estaba fijado en ningún
+ajuste (ni de usuario ni de proyecto) y se usaba el de la cuenta; los registros de sesión dicen que del 10 al 13/11 fue `claude-opus-5-5`
+en todas las respuestas, el mismo de hoy. Motivo: mientras se mida y se decida, el modelo no se mueve por una actualización. **Revisión el
+15/12**, cuando se sepa si hay paso 2. El comentario va aquí porque el JSON de ajustes no admite comentarios.
+⚠️ **ES CONFUNDIBLE, Y POR ESO SE ESCRIBE: EL MODELO DE CODE NO TOCA LOS NÚMEROS DE F-130.** Las tandas las hace el juez del producto.
+Cuando Fable habla de «diagnóstico de modelo» en su paso 2, habla **del juez**, no de Code. Lo que Code puede afirmar del juez: en las cinco
+tandas del 13/11, todas las llamadas registran `claude-haiku-5-5` con `esfuerzo: medium` y sin temperatura (el `registro` de cada fichero).
+Lo que **no** puede afirmar: qué valor tiene **hoy** `ANALYSIS_JUDGE_MODEL` en Vercel. Sin esa variable, el código usa Haiku 4.5
+(`lib/analysis/modelo-del-juez.ts`). Antes de una tanda del paso 2, se lee en el panel o en el registro de la primera llamada.
+
+**4 · DOS CABOS DE NOVIEMBRE.**
+- **(a) LA TANDA DE `m1`, VECES 10 A 14: PERMANENTEMENTE SIN VERIFICAR** (arquitecto, 01/12). La salida llegó cortada en el carácter
+  99.921 y se perdió; repetirla sería otra tanda en otro día. Las cifras «3 de 14 publicadas», «4 de 14 en la prosa» y «A en 12 de 14»
+  quedan como **cuentas del arquitecto sin verificación de segundo instrumento**, y con ellas lo que se apoye en las veces 10 a 14: el
+  Newcombe de `m1 − d4` del bloque del 12/11 y la parte del cuarto defecto de `m1` que habla de 14 veces.
+  ⚠️ **LA CONCLUSIÓN SOBREVIVE CON SÓLO LAS 9 VERIFICADAS** (cotejado por Code con «SQL_34_13, Y LAS TANDAS…» y «LOS PASOS 0b, 0c Y 1»):
+  D en la prosa 3 (veces 1, 5 y 7); publicadas 2 (veces 1 y 5); tirada por la puerta 1 (vez 7, cita no literal ya en la prosa).
+  **Correspondencia perfecta: toda D que estaba en la prosa llegó al JSON o murió en la puerta, y ninguna se perdió en la extracción.**
+  El hallazgo —**el esquema no es el cuello de botella**— está verificado, sobre esos 3 casos.
+- **(b) LAS DOS RESPUESTAS RÁPIDAS DE FABLE DEL 12/11.** La de las **11:20** ya está archivada literal, con su consulta y sus huellas
+  (`consultas-fable/F-130_2026-11-12_consulta-rapida-y-respuesta.md`, fila en `INDICE.md`); si el director la vuelve a pegar, se coteja
+  con la huella de (b) y no se duplica. La de las **20:00** NO está archivada: sólo se cita, «según el arquitecto», en «EL CONTROL DE R…»
+  (la frase de Fable que abre `PREGUNTA_R_PRIMARIA`). **Pendiente de que el director la pegue.**

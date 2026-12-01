@@ -844,7 +844,7 @@ a ojo. El procedimiento, el coste y la consulta se plantean ANTES de pedírselo 
      - un botón en `page.tsx`;
      - el prompt y el criterio, sin tocar: el quinto es de dato, y la pregunta 1 del prompt («¿Dicen los dos textos
        cosas DISTINTAS sobre el MISMO dato?») es la suya;
-     - ~~la herramienta caduca el 15/11~~ ✅ **ampliada al 15/12/2026 (arquitecto, 02/11)**, con el motivo escrito al lado
+     - ~~la herramienta caduca el 15/11~~ ✅ **ampliada al 15/12/2026 (arquitecto, 02/11)** y **otra vez, la última, al 15/01/2027 (arquitecto, 01/12)**, con el motivo escrito al lado
        de `CADUCA_EL`: la usan los pasos 3 y 5, y el 15/11 llegaba antes que el final del plan.
      **Lo que cuesta: 0 créditos**, porque la ruta no cobra (`pregunta/route.ts`, cabecera). En dinero de API, unos
      **0,04 $ por tanda de 20**: la tanda de D del 30/10 gastó 82.520 tokens de entrada y 63.491 de salida con Haiku 5.5
@@ -1182,7 +1182,7 @@ el 2 de 7 de D deja de ser comparable, y E1 y E5 medirían otro sistema.
     **Los tres textos que pidió Fable** (los prompts del juez y del verificador, y la pregunta de E3), capturados del código
     y no copiados a mano: `claude/consultas-fable/F-130_anexo_textos_para_fable_2026-10-29.md`.
   · Herramienta: `app/api/admin/medida-f130/` (`8c9576dd`), temporal, que caduca el 15/11/2026 (ampliada al 15/12/2026 el
-    02/11: la usan los pasos 3 y 5 del plan de F-130).
+    02/11: la usan los pasos 3 y 5 del plan de F-130; y al 15/01/2027 el 01/12, una sola vez, por si hay paso 2).
 - **E1**, cobertura por A, y **E5**, curva de acumulación (P-F130-1 y P-F130-5).
 - **P-F130-9, informativa y no decisiva**: el enumerador tiene DOS vías, vecinos vectoriales y solapamiento de términos.
   · **Las figuras: SE CUMPLE en los tres trozos** (Code, 28/10, troceado de hoy sobre `corpus-pruebas/`): NOR-10·4,
