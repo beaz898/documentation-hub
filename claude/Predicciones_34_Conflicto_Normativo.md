@@ -8932,3 +8932,5 @@ están las dos filas).
 
 **LO SIGUIENTE DEL PROYECTO: F-119, fase 2**, congelada desde octubre. Lo que hace falta para retomarla, en la respuesta de Code al
 arquitecto del 01/12. **El push sigue esperando la frase del director. Nada se pulsa.**
+
+**RETIRADA DEL HOOK DEL PUSH (arquitecto, 01/12/2026, el mismo día que lo pidió):** `push-con-confirmacion.mjs` y la regla `ask` de `git push` se quitan porque la fricción costaba más que el riesgo. No había habido nunca un push sin la frase del director; la ventana salía cuando él ya lo había pedido; daba falsos positivos (un `git commit` con «git push» en el mensaje); y `Bash(node *)` lo dejaba incompleto. La barrera vuelve a ser disciplina de Code. Se queda el estrechamiento local de los permisos de `git`.
