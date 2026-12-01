@@ -1,25 +1,25 @@
 # Predicciones del 3.4 · conflicto normativo, fases 2+3
 
 > **NOTA DE RETOMA — F-130, al 01/12/2026.** Se reescribe en cada parón; la historia va abajo, por fechas, y no se toca.
-> - **Dónde estamos.** Caso D (permiso de NOR-10 §2.4 ↔ CLI-12 §3.1 y §3.5). Las tandas de claridad del 13/11 dan CONFLICTO
->   6/42 con §3.5 solo, 34/42 con §3.1 y 41/42 con los dos. El director lee «interpretable» con dos párrafos y «es una contradicción»
->   con los tres, pero esa lectura es ANCLADA. Último bloque: «RETOMA DEL 01/12/2026», al final del fichero.
-> - **Qué bloquea.** La lectura de los **dos lectores ciegos** con la hoja de los tres párrafos (`F-130_lectura_en_papel_D_tres_parrafos.md`),
->   que reparte el director. Deciden ellos: si es contradicción, paso 2; si no, se cierra («no prometido, caso de no regresión»). Seguir
->   exige más que cerrar. También bloquea **el push de los commits del 01/12**, que espera la frase del director y tiene que llegar antes del
->   15/12. Sin él, la caducidad nueva no llega a producción.
-> - **Fechas.** La carpeta de medida caduca el **15/01/2027** (ampliada una vez y no otra). El modelo de Code, fijado en
->   `claude-opus-5-5`, se revisa el **15/12**. El juez del producto es otra cosa: `ANALYSIS_JUDGE_MODEL` en Vercel.
-> - **En la recámara, sólo si hay paso 2:**
->   · `d4c`: prerregistrado (Fable predice 0 a 2 de 14; sólo con 8 o más concluye algo). Nunca se ha pulsado la tanda, sólo el ensayo.
->   · `m2`: sin escribir (no existe la ruta). Su contenido está fijado en «LAS SEIS RECTIFICACIONES…» del 12/11.
->   · Los cuatro defectos de `m1`: `verdict` fuera del esquema, citas vacías en los descartes, solapamientos y exclusivos degradados, y
->     A de 14/14 a 12/14 (las veces 10 a 14 están sin verificar). Están en la adenda 3, punto 7.
->   · El hueco de la regla 3 de `tramo-de-cita.ts`: su ficha, en `Estado_Y_Pendientes_14-10-2026.md` §5.
->   · El razonamiento del juez no se guarda: `lib/llm/texto-de-la-respuesta.ts` descarta los bloques de pensamiento. Capturarlo en la
->     herramienta de medida es el punto (g) del 12/11, y no está escrito.
->   · El clasificador de la puerta de validez tiene un defecto conocido y congelado: las veces 12 y 30 de Primaria N hablan de D sin sus frases.
-> - **Pendiente de archivar:** la respuesta rápida de Fable del 12/11 a las 20:00, cuando la pegue el director.
+> - **Dónde estamos. ⚠️ EL CASO D ESTÁ CERRADO** (decisión del director, 01/12/2026): la pareja en disputa es §2.4 ↔ §3.1, el veredicto es
+>   «interpretable» y, por la regla del 01/11, no se marca. «Cerrado» quiere decir no prometido, guardado como caso de no regresión, y se
+>   reabre si un segundo corpus trae otro miembro de la clase. Último bloque: «EL CASO D SE CIERRA», al final del fichero.
+> - **Lo que nos llevamos: la inversión.** El modelo del juez, con la pregunta neutra y sin el prompt del producto, marca CONFLICTO 34/42
+>   (§3.1) y 41/42 (los tres párrafos). El producto publicó D 6/49 como contradicción. Si D es como mucho interpretable, eso es
+>   **riesgo de falso positivo**, no un hueco de detección. Anotado, sin medida ni plan.
+> - **Apagado:** `d4c` (prerregistrado, nunca pulsado), `m2` (nunca escrito) y el paso 2 entero.
+> - **Abierto:** si la costura del juez se retira (su comentario dice «si M1 se rechaza»), y en qué dirección se guarda D como caso de no
+>   regresión. Las dos cosas están en el bloque del cierre.
+> - **Fechas.** ⚠️ **EL PUSH TIENE QUE LLEGAR ANTES DEL 15/12, O LA CADUCIDAD NUEVA NO SUBE Y LA CARPETA SE APAGA EN LA FECHA VIEJA.**
+>   Con el paso 2 apagado ya no se pierde ninguna medida, pero sigue siendo lo que el código promete. La carpeta caduca el **15/01/2027** y
+>   no se renueva. El modelo de Code, fijado en `claude-opus-5-5`, se revisa el **15/12**. El juez del producto: el 13/11
+>   `ANALYSIS_JUDGE_MODEL` valía `claude-haiku-5-5`; su valor de hoy no consta.
+> - **Sigue abierto, porque no es de D:** el hueco de la regla 3 de `tramo-de-cita.ts` y que el razonamiento del juez no se guarde
+>   (`lib/llm/texto-de-la-respuesta.ts`). Los dos, en `Estado_Y_Pendientes_14-10-2026.md` §5.
+> - **Defecto conocido y congelado:** el clasificador de la puerta de validez (veces 12 y 30 de Primaria N).
+> - **Pendiente de archivar:** la respuesta rápida de Fable del 12/11 a las 20:00, y la lectura de los dos ciegos si llega. Ni una ni otra
+>   reabren nada por sí solas.
+> - **Lo siguiente del proyecto:** F-119, fase 2.
 
 *Escritas el 26/10/2026, ANTES de la tanda, por el arquitecto. Se califican una por una después, como en el 3.1.3.
 Las transcribe Code; lo de «cómo se mide» es suyo, leído en el código.*
@@ -8853,10 +8853,16 @@ ajuste (ni de usuario ni de proyecto) y se usaba el de la cuenta; los registros 
 en todas las respuestas, el mismo de hoy. Motivo: mientras se mida y se decida, el modelo no se mueve por una actualización. **Revisión el
 15/12**, cuando se sepa si hay paso 2. El comentario va aquí porque el JSON de ajustes no admite comentarios.
 ⚠️ **ES CONFUNDIBLE, Y POR ESO SE ESCRIBE: EL MODELO DE CODE NO TOCA LOS NÚMEROS DE F-130.** Las tandas las hace el juez del producto.
-Cuando Fable habla de «diagnóstico de modelo» en su paso 2, habla **del juez**, no de Code. Lo que Code puede afirmar del juez: en las cinco
-tandas del 13/11, todas las llamadas registran `claude-haiku-5-5` con `esfuerzo: medium` y sin temperatura (el `registro` de cada fichero).
-Lo que **no** puede afirmar: qué valor tiene **hoy** `ANALYSIS_JUDGE_MODEL` en Vercel. Sin esa variable, el código usa Haiku 4.5
-(`lib/analysis/modelo-del-juez.ts`). Antes de una tanda del paso 2, se lee en el panel o en el registro de la primera llamada.
+Cuando Fable habla de «diagnóstico de modelo» en su paso 2, habla **del juez**, no de Code.
+**EL JUEZ: EL 13/11 `ANALYSIS_JUDGE_MODEL` VALÍA `claude-haiku-5-5`, PROBADO POR LAS CINCO TANDAS; SU VALOR DE HOY NO CONSTA.**
+(Corregido el 01/12 a petición del arquitecto: la primera redacción de este punto decía sólo que el valor «no se puede afirmar», y el
+archivo sí lo contestaba para el 13/11.) La prueba: todas las llamadas de las cinco tandas registran `claude-haiku-5-5`, con
+`esfuerzo: medium` y sin temperatura, y ese valor lo resuelve `modeloDelJuez()` (`lib/analysis/modelo-del-juez.ts:33-59`), que **sólo**
+devuelve Haiku 5.5 si la variable vale exactamente `claude-haiku-5-5`; ausente o con otro valor, devuelve Haiku 4.5. La ruta de claridad
+lo toma de ahí (`app/api/admin/medida-f130/claridad/route.ts:51`).
+⚠️ **RIESGO DE MEDIDA:** una tanda corrida con otro juez no es comparable con las de noviembre. **El director mira la variable en Vercel
+antes de cualquier tanda que se vaya a comparar con éstas.** (Escrito para el paso 2, que se apagó el mismo día al cerrarse D; la regla
+vale para cualquier comparación futura con estos números.)
 
 **4 · DOS CABOS DE NOVIEMBRE.**
 - **(a) LA TANDA DE `m1`, VECES 10 A 14: PERMANENTEMENTE SIN VERIFICAR** (arquitecto, 01/12). La salida llegó cortada en el carácter
@@ -8871,3 +8877,58 @@ Lo que **no** puede afirmar: qué valor tiene **hoy** `ANALYSIS_JUDGE_MODEL` en 
   (`consultas-fable/F-130_2026-11-12_consulta-rapida-y-respuesta.md`, fila en `INDICE.md`); si el director la vuelve a pegar, se coteja
   con la huella de (b) y no se duplica. La de las **20:00** NO está archivada: sólo se cita, «según el arquitecto», en «EL CONTROL DE R…»
   (la frase de Fable que abre `PREGUNTA_R_PRIMARIA`). **Pendiente de que el director la pegue.**
+
+### ⚠️ EL CASO D SE CIERRA (decisión del director, 01/12/2026; transmitida por el arquitecto, literal por script)
+```
+LA POSICIÓN DEL DIRECTOR, estable y razonada, alcanzada DOS VECES separadas por
+quince días con el mismo argumento del texto: el §3.1 dice «no el Director
+Clínico» refiriéndose AL PUESTO y no A LA PERSONA; si la misma persona lleva
+los dos puestos, responde COMO Coordinador. «Como mucho sería interpretable.
+No sí o sí contradicción.»
+EL §3.5 QUEDA FUERA POR ACUERDO: habla de ausencias. Director y modelo
+coinciden (39 de 42 «sí se puede» en el control explícito).
+LA PAREJA EN DISPUTA ERA §2.4 ↔ §3.1, y el veredicto es «interpretable».
+POR LA REGLA DEL DIRECTOR DEL 01/11 — en caso de duda no se marca — SE CIERRA.
+```
+**«Cerrado», con la definición de Fable** (respuesta rápida del 12/11, punto 2): no prometido, guardado como caso de no regresión, y **se
+reabre si un segundo corpus trae otro miembro de la clase.**
+
+**Lo que Code comprueba y anota al lado, sin tocar la decisión:**
+- **El «39 de 42»** es la Secundaria R del 13/11 (§2.4 ↔ §3.5, la pregunta con la regla): `SI PUEDE` 39 · `NO PUEDE` 3
+  (`Medida_F130_Claridad_13-11-2026_4_secundaria_R.json`, cuenta laxa). Cuadra.
+- **La regla del 01/11** está en el archivo como «sólo se firma lo que se deduce sin duda» (bloque del 12/11 sobre la zona gris).
+- **Las dos lecturas del director, en orden:** el 13/11 dijo «interpretable» con dos párrafos. El 01/12 a las 16:42 dijo «sí, es una
+  contradicción leyendo los 3 parrafos» (anclada, en el bloque de la RETOMA de arriba). Su posición final deja fuera el §3.5 porque habla
+  de ausencias, y con eso vuelve a la pareja de dos párrafos. Las dos lecturas quedan archivadas tal cual.
+- **Los dos lectores ciegos ya no deciden.** Ningún criterio de calidad del registro lo impide: el listón para cerrar era el más bajo, y
+  ésta es una decisión de producto, que es del director. Si su lectura de los tres párrafos llega, se archiva literal y no reabre nada por sí
+  sola.
+
+**⚠️ LA INVERSIÓN, QUE ES EL HALLAZGO QUE NOS LLEVAMOS** (arquitecto): el frente empezó preguntando por qué el juez no encuentra D y
+acaba al revés. Con la pregunta neutra, el modelo del juez marca CONFLICTO en **34 de 42** (§3.1) y en **41 de 42** (los tres párrafos), y
+el director dice que como mucho es interpretable. **Deja de ser un hueco de detección y pasa a ser RIESGO DE FALSO POSITIVO, y eso sí es un
+problema de producto. Sin medida nueva y sin plan: queda anotado.**
+⚠️ **LAS ETIQUETAS DE ESAS CIFRAS, para que no viajen como lo que no son (Code):** 34/42 y 41/42 son de la tanda de claridad, brazo N. Es
+el **modelo y el esfuerzo del juez** (`claude-haiku-5-5`, `medium`), pero **sin el prompt del juez**, una pregunta cerrada y neutra
+por tirada, y un solo día. **No son el producto.** El producto, con su prompt, publicó D **6 de 49** (12,2 %, Wilson [5,7 %, 24,2 %]:
+línea base, `d4` y `d4b`, bloque del 12/11), y siempre como contradicción. Si D no es contradicción, **ese 6 de 49 es la medida del
+falso positivo en el producto sobre esta pareja**. El 34 y el 41 miden lo que el modelo hace cuando se le pregunta por el par sin las
+reglas del producto.
+
+**LO QUE SE APAGA:**
+- **`d4c`, `m2` y el paso 2 entero.** `d4c` se queda prerregistrado y sin pulsar; `m2` no llegó a escribirse.
+- **La caducidad:** el motivo escrito para ampliarla al 15/01/2027 («por si hay paso 2») **queda sin efecto**. La fecha no se revierte,
+  pero **la carpeta caduca el 15/01/2027 y no se renueva.**
+- ⚠️ **ABIERTO, para el arquitecto (Code):** la costura del juez (`ObtenerRespuestaDelJuez`, `lib/analysis/judge.ts`) lleva escrito «SI M1
+  SE RECHAZA, LA COSTURA SE RETIRA». Con el paso 2 apagado, `m1` no se ha rechazado formalmente, pero ya no tiene caso que medir. Hay
+  que decir si cuenta como rechazo, y si la costura se retira con la carpeta o se queda. La carpeta caduca sola; la costura no.
+- ⚠️ **ABIERTO, para el director (Code):** «guardado como caso de no regresión» no dice **en qué dirección**. Hasta hoy, la guarda de D era
+  que no bajara su detección. Con la inversión, lo que habría que vigilar es que **no suba** su publicación como contradicción. No hay
+  nada construido que guarde ninguna de las dos.
+
+**LO QUE NO SE CIERRA, porque no es de D:** el hueco de la regla 3 de `tramo-de-cita.ts`, que se come positivos verdaderos de cualquier
+clase, y que el razonamiento del juez no se guarde. Los dos siguen en la deuda de `Estado_Y_Pendientes_14-10-2026.md` §5 (comprobado:
+están las dos filas).
+
+**LO SIGUIENTE DEL PROYECTO: F-119, fase 2**, congelada desde octubre. Lo que hace falta para retomarla, en la respuesta de Code al
+arquitecto del 01/12. **El push sigue esperando la frase del director. Nada se pulsa.**
