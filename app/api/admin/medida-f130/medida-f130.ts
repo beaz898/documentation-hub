@@ -22,8 +22,12 @@
 /** Pasada esta fecha, las tres rutas responden 410. Era el 15/11 (la semana 0 de F-130 más margen); el arquitecto la
  *  amplía el 02/11/2026 al 15/12 porque el plan de F-130 tiene cinco pasos y la herramienta la usan el 3 y el 5, así que
  *  el 15/11 llegaba antes que el final del plan. Con ella, la carpeta ya no se borra al acabar la semana 0 sino al
- *  acabar el plan. */
-export const CADUCA_EL = '2026-12-15T00:00:00+01:00';
+ *  acabar el plan.
+ *  ⚠️ El 01/12/2026 el arquitecto la amplía al 15/01/2027, UNA VEZ: si los lectores ciegos confirman D, el paso 2 necesita
+ *  la carpeta, y con el 15/12 se corría el riesgo de descubrir el día 14 que no se podía medir. Es sólo de administrador y
+ *  sin usar no cuesta nada. NO SE AMPLÍA OTRA VEZ sin una decisión explícita con su motivo; si F-130 se cierra antes, se
+ *  deja caducar y la carpeta se borra. */
+export const CADUCA_EL = '2027-01-15T00:00:00+01:00';
 
 export function estaCaducada(ahora: Date): boolean {
   return ahora.getTime() >= new Date(CADUCA_EL).getTime();

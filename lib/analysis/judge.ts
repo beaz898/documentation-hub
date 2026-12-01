@@ -869,7 +869,7 @@ export const INSTRUCCION_DE_SALIDA_DEL_JUEZ = `Responde con este JSON (sin bloqu
  * lo que viene después (la frontera, la puerta de citas, la lectura) sigue siendo el del producto, sin copiarlo. Recibe el prompt
  * del producto y las opciones de la llamada del producto, con su etiqueta, así que sus llamadas se registran como las del juez.
  * NO ES ANDAMIO DE MEDICIÓN (arquitecto, 11/11): es la primera línea de M1 —el juez en dos llamadas—, con el defecto intacto.
- * ⚠️ SI M1 SE RECHAZA, LA COSTURA SE RETIRA. La carpeta de medida caduca el 15/12/2026; la costura no caduca sola.
+ * ⚠️ SI M1 SE RECHAZA, LA COSTURA SE RETIRA. La carpeta de medida caduca el 15/01/2027 (ampliada el 01/12); la costura no caduca sola.
  * ⚠️ LOS TRES INVARIANTES QUE LA VIGILAN: la etiqueta del juez sigue en línea en la llamada y la sustituta recibe esas mismas
  * opciones (`etiquetas-de-llamada.test.ts`); hay UN sitio donde entra la respuesta del juez y POR DEFECTO ese sitio es
  * `callLLMJson` (`evidencia-archivada.test.ts`); y NINGÚN FICHERO DEL PRODUCTO pasa `obtenerRespuesta`, sólo la carpeta de medida
