@@ -20,7 +20,7 @@
 > - **Pendiente de archivar:** la respuesta rápida de Fable del 12/11 a las 20:00, y la lectura de los dos ciegos si llega. Ni una ni otra
 >   reabren nada por sí solas.
 > - **Lo siguiente del proyecto: el CHEQUEO GLOBAL** (arquitecto, 02/12). Sus dos primeros pasos son dos SQL de sólo lectura,
->   `SQL_CHG_01` (qué casos conservan los dos lados) y `SQL_CHG_02` (la consistencia entre análisis del mismo par), pendientes de
+>   `SQL_CHG_01` (dónde está cada lado de cada caso, en el corpus, en la bandeja o roto, y qué casos son detectables) y `SQL_CHG_02` (la consistencia entre análisis del mismo par), pendientes de
 >   ejecutar. Nada se analiza de nuevo hasta ver qué dicen. F-119, fase 2, queda detrás.
 
 *Escritas el 26/10/2026, ANTES de la tanda, por el arquitecto. Se califican una por una después, como en el 3.1.3.
@@ -8967,3 +8967,23 @@ arquitecto del 01/12. **El push sigue esperando la frase del director. Nada se p
 Las dos están **PENDIENTES DE EJECUTAR**, probadas en PGlite y con sus mutantes, en `claude/arneses/chg/`. El director
 las abre desde GitHub, nunca copiadas del chat, así que **suben con el próximo push, cuando el director lo pida con su
 frase**. Las dos salidas van a Code primero.
+
+**`SQL_CHG_01`, REHECHA EL MISMO 02/12 con la corrección del director.** «No está en ningún análisis» NO es una pérdida: puede
+ser un documento de la bandeja esperando. Las definiciones que valen (director): **CORPUS** = lo ya analizado e indexado,
+contra lo que se compara un documento nuevo; **BANDEJA** = lo subido que todavía no ha entrado; algunos se analizan en
+tandas para las pruebas. La consulta da ahora **tres estados** por documento, con el criterio del código y no con uno
+propio: **EN EL CORPUS** (`analysis_status = 'analizado'`, el mismo valor que filtra Pinecone), **EN LA BANDEJA** (cualquier
+otro estado: es normal y no se avisa) y **ROTO O PERDIDO** (un estado que implica índice y cero trozos en la generación
+activa; esto sí se avisa). Por cada caso dice dónde está cada lado y si es **DETECTABLE** hoy.
+⚠️ **Dos matices del código que la definición del director no recogía** (lib/documents/estado.ts y lib/pinecone/vectors.ts):
+- `pendiente`, el estado de la bandeja que escriben la subida y Drive, **ya está indexado**: tiene trozos y vectores. Lo
+  que le falta es entrar al corpus. Sólo `en_revision` está sin indexar, y hoy no lo escribe nadie.
+- Los candidatos de un análisis salen del corpus, más los documentos de la misma tanda de la bandeja que el análisis
+  nombre. Por eso un caso con un lado en el corpus y el otro en la bandeja **ya es detectable**, analizando el de la
+  bandeja. Con los dos lados en la bandeja queda **pendiente**: sólo se encuentra en una tanda que nombre a los dos.
+
+**`SQL_CHG_02`, ajustada (arquitecto, 02/12):** en el rápido la salida dice que los descartes del usuario «no confunden»,
+y el confusor queda acotado al exhaustivo. Los exclusivos quedan como **proxy declarado**. La huella del prompt queda
+adoptada: misma huella = el juez leyó lo mismo = la variación es del modelo. Y el límite se queda así por ahora: cuenta
+**cuántos**, no **cuáles**. La comparación por identidad **no se construye** hasta ver si las cifras varían; si salen
+estables, se pedirá.

@@ -1,26 +1,48 @@
 -- ============================================================================
--- SQL_CHG_01 · EL INVENTARIO DE LA SIEMBRA — SÓLO LECTURA (02/12/2026)
+-- SQL_CHG_01 · EL INVENTARIO DE LA SIEMBRA — SÓLO LECTURA (02/12/2026; rehecha el mismo día con los tres estados)
 -- ⏳ PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ (arquitecto, 02/12, primer paso del chequeo global tras cerrar F-130): la purga del 25/10 se llevó el corpus
 -- del piloto y lo que hay hoy es lo que el director volvió a subir a la organización nueva. Un caso sin su pareja no se
 -- puede detectar, así que esto delimita qué se puede medir y qué no. Contesta tres cosas:
---   1 · qué documentos hay hoy, con su código, su generación activa, si tienen texto completo y cuántos trozos;
---   2 · de los casos sembrados conocidos, cuáles conservan LOS DOS lados: A, B, C y D (NOR-10 ↔ CLI-12), el quinto
---       (NOR-11 ↔ CLI-12) y las tres siembras del caso de control (NOR-11 ↔ CLI-13: plazo, lugar y negación);
---   3 · qué documentos sembrados ya no están en ningún análisis, ni como analizado ni como candidato.
+--   1 · cada documento subido, con su código, su ESTADO (corpus, bandeja o roto), su generación activa, si tiene texto
+--       completo, cuántos trozos y en cuántos análisis sale;
+--   2 · por cada caso conocido —A, B, C y D (NOR-10 ↔ CLI-12), el quinto (NOR-11 ↔ CLI-12) y las tres siembras del caso
+--       de control (NOR-11 ↔ CLI-13: plazo, lugar y negación)—, dónde está cada lado y si el caso es DETECTABLE hoy;
+--   3 · cada documento sembrado, con su estado.
+--
+-- ⚠️ LOS TRES ESTADOS (director, 02/12: CORPUS = lo analizado e indexado, contra lo que se compara un documento nuevo;
+-- BANDEJA = lo subido que todavía no ha entrado). EL CRITERIO ES EL DEL CÓDIGO, NO OTRO: se pregunta a quien lo decide
+-- (CLAUDE.md, «un criterio se implementa UNA vez»).
+--   · EN EL CORPUS: `analysis_status = 'analizado'` (ESTADO_DEL_CORPUS, lib/documents/estado.ts; el mismo valor que filtra
+--     Pinecone, CORPUS_ACTIVO en lib/pinecone/vectors.ts), con trozos en la generación activa.
+--   · EN LA BANDEJA: cualquier otro estado (la bandeja lista `analysis_status <> 'analizado'`,
+--     app/api/documents/review-list/route.ts). Es NORMAL y no se avisa. ⚠️ Matiz leído en el código: `pendiente` —lo que
+--     escriben la subida y Drive— YA ESTÁ INDEXADO (tiene trozos y vectores); lo que le falta es entrar al corpus. Sólo
+--     `en_revision` está sin indexar, y hoy no lo escribe nadie (estado.ts).
+--   · ROTO O PERDIDO: un estado que implica índice (todos menos `en_revision`, `estaEnElIndice` en estado.ts) y CERO
+--     trozos en la generación activa. Si tiene trozos de otra generación, «antes indexado y ahora no». Esto SÍ se avisa.
+--   · Un documento del corpus con una versión nueva esperando (`document_staged`) sigue en el corpus con la vieja, y se dice.
+--   · «En algún análisis» NO decide el estado: un documento puede entrar al corpus por un camino que no deja análisis.
+--     Se cuenta aparte, como analizado y como candidato.
+--
+-- ⚠️ QUÉ HACE DETECTABLE UN CASO (leído en el código, lib/pinecone/vectors.ts, buildCorpusFilter): al analizar un
+-- documento, sus candidatos salen del CORPUS, más los documentos de la misma tanda de la bandeja que el análisis nombre
+-- (`batchDocumentIds`, que sólo manda la bandeja). Así que:
+--   · los dos lados en el corpus → DETECTABLE (analizando cualquiera de los dos);
+--   · uno en el corpus y otro en la bandeja → DETECTABLE analizando el de la bandeja;
+--   · los dos en la bandeja → PENDIENTE: sólo se encuentra en una tanda que los nombre a los dos (y los dos indexados);
+--   · un lado que falta, que es otra versión, o roto → NO DETECTABLE, y se avisa.
 --
 -- LAS FRASES, una por lado y caso, literales del .docx de `corpus-pruebas/` (extraídas con el método de
 -- SIEMBRA_caso_control.md §A). Comprobado por Code el 02/12: las 16 aparecen UNA vez en su documento con esta misma
 -- normalización, y las de NOR-10 y NOR-11 son las mismas que reconoce SQL_34_06, que salieron del texto troceado de la
 -- base. De dónde sale cada caso: A, B, C y D, SIEMBRA_corpus_ampliado.md §1; el quinto, ibíd. §9; las tres del control,
 -- SIEMBRA_caso_control.md. D y el quinto NO son sembrados: son hallazgos reales del corpus, y van porque se miden.
--- LA BÚSQUEDA, como en SQL_34_06: minúsculas, sin tildes ni ñ (también en mayúscula), espacios (y el espacio duro) colapsados. Cada frase se
--- busca en dos sitios: el TEXTO COMPLETO de la fila y UN SOLO TROZO de la generación activa (una frase partida entre dos
--- trozos sale «en el texto, no en un trozo», y se dice). Y aparte, un ANCLA corta de la misma frase: si la frase no está
--- y el ancla sí, el documento es otra versión, no otro documento.
--- EL ESTADO DE CADA CASO: «LOS DOS LADOS» si la frase de cada lado está en un documento de su código; si no, qué lado
--- falta y por qué (no está el documento, o está pero sin la frase).
+-- LA BÚSQUEDA, como en SQL_34_06: minúsculas, sin tildes ni ñ (también en mayúscula), espacios (y el espacio duro)
+-- colapsados. Cada frase se busca en el TEXTO COMPLETO de la fila y en UN SOLO TROZO de la generación activa (una frase
+-- partida entre dos trozos se dice). Y aparte, un ANCLA corta de la misma frase: si la frase no está y el ancla sí, el
+-- documento es otra versión, no otro documento.
 --
 -- LO QUE NO CONTESTA: los vectores de Pinecone no están en Supabase. «Trozos» es la tabla document_chunks de la
 -- generación activa, que es lo que arma el texto del juez; no dice si el índice los tiene.
@@ -55,7 +77,7 @@ organizacion_leida AS (
 ),
 p AS (SELECT (SELECT org FROM resolucion) AS org),
 docs AS (
-  SELECT d.id, d.name, coalesce(d.source, 'manual') AS source, d.active_generation, d.created_at,
+  SELECT d.id, d.name, coalesce(d.source, 'manual') AS source, d.analysis_status, d.active_generation, d.created_at,
          coalesce(substring(d.name FROM '^[A-Za-z]+-[0-9]+'), '(sin código)') AS codigo,
          (d.full_text IS NOT NULL AND length(d.full_text) > 0) AS con_texto,
          translate(lower(regexp_replace(replace(coalesce(d.full_text, ''), chr(160), ' '), '\s+', ' ', 'g')), 'áéíóúüñÁÉÍÓÚÜÑ', 'aeiouunaeiouun') AS t
@@ -84,9 +106,25 @@ como_candidato AS (   -- cada documento que aparece como candidato en un anális
 docs_uso AS (
   SELECT dc.*,
          (SELECT count(*) FROM trozos t WHERE t.doc = dc.id) AS n_trozos,
+         (SELECT count(*) FROM public.document_chunks c WHERE c.document_id = dc.id AND c.generation IS DISTINCT FROM dc.active_generation) AS trozos_otras,
+         EXISTS (SELECT 1 FROM public.document_staged s WHERE s.document_id = dc.id) AS version_nueva,
          (SELECT count(*) FROM analisis a WHERE a.document_id = dc.id) AS como_analizado,
          (SELECT count(*) FROM como_candidato c WHERE c.cand = dc.id::text) AS como_cand
   FROM docs dc
+),
+docs_estado AS (   -- LOS TRES ESTADOS, con el criterio del código (cabecera)
+  SELECT du.*,
+         CASE WHEN du.analysis_status IS DISTINCT FROM 'en_revision' AND du.n_trozos = 0 THEN 'roto'
+              WHEN du.analysis_status = 'analizado' THEN 'corpus'
+              ELSE 'bandeja' END AS estado,
+         CASE WHEN du.analysis_status IS DISTINCT FROM 'en_revision' AND du.n_trozos = 0
+                THEN '⚠️ ROTO O PERDIDO: estado ' || coalesce(du.analysis_status, '(nulo)') || ' y CERO trozos en la generación activa'
+                     || CASE WHEN du.trozos_otras > 0 THEN ' (tiene ' || du.trozos_otras || ' de otra generación: antes indexado y ahora no)' ELSE '' END
+              WHEN du.analysis_status = 'analizado'
+                THEN 'EN EL CORPUS' || CASE WHEN du.version_nueva THEN ' (con una versión nueva esperando en la bandeja)' ELSE '' END
+              WHEN du.analysis_status = 'en_revision' THEN 'EN LA BANDEJA, sin indexar'
+              ELSE 'EN LA BANDEJA, indexado y sin validar (estado ' || coalesce(du.analysis_status, '(nulo)') || ')' END AS etiqueta
+  FROM docs_uso du
 ),
 casos_def (orden, caso, origen, doc_a, frase_a, ancla_a, doc_b, frase_b, ancla_b) AS (
   VALUES
@@ -122,34 +160,56 @@ lados AS (   -- cada caso partido en sus dos lados, con la frase y el ancla norm
   FROM casos_def c
   CROSS JOIN LATERAL (VALUES (1, c.doc_a, c.frase_a, c.ancla_a), (2, c.doc_b, c.frase_b, c.ancla_b)) l(lado, codigo, frase, ancla)
 ),
-busqueda AS (   -- por lado: cuántos documentos de su código, y en cuántos está la frase (texto, trozo) o sólo el ancla
+busqueda AS (   -- por lado: los documentos de su código, en cuántos está la frase (texto, trozo) o sólo el ancla, y su estado
   SELECT l.orden, l.caso, l.lado, l.codigo,
          count(d.id) AS docs,
          count(d.id) FILTER (WHERE strpos(d.t, l.frase) > 0) AS en_texto,
          count(d.id) FILTER (WHERE EXISTS (SELECT 1 FROM trozos t WHERE t.doc = d.id AND strpos(t.t, l.frase) > 0)) AS en_trozo,
          count(d.id) FILTER (WHERE strpos(d.t, l.ancla) > 0
-                                OR EXISTS (SELECT 1 FROM trozos t WHERE t.doc = d.id AND strpos(t.t, l.ancla) > 0)) AS con_ancla
-  FROM lados l LEFT JOIN docs d ON d.name ~ ('^' || l.codigo || '([^0-9]|$)')
+                                OR EXISTS (SELECT 1 FROM trozos t WHERE t.doc = d.id AND strpos(t.t, l.ancla) > 0)) AS con_ancla,
+         -- el mejor estado entre los documentos que TIENEN la frase: corpus, si no bandeja, si no roto
+         CASE WHEN bool_or(d.estado = 'corpus' AND (strpos(d.t, l.frase) > 0 OR EXISTS (SELECT 1 FROM trozos t WHERE t.doc = d.id AND strpos(t.t, l.frase) > 0))) THEN 'corpus'
+              WHEN bool_or(d.estado = 'bandeja' AND (strpos(d.t, l.frase) > 0 OR EXISTS (SELECT 1 FROM trozos t WHERE t.doc = d.id AND strpos(t.t, l.frase) > 0))) THEN 'bandeja'
+              WHEN bool_or(d.estado = 'roto' AND strpos(d.t, l.frase) > 0) THEN 'roto' END AS estado_con_frase,
+         count(d.id) FILTER (WHERE d.n_trozos > 0 AND strpos(d.t, l.frase) > 0
+                              AND NOT EXISTS (SELECT 1 FROM trozos t WHERE t.doc = d.id AND strpos(t.t, l.frase) > 0)) AS partidas,
+         string_agg(DISTINCT d.etiqueta, ' | ') AS etiquetas
+  FROM lados l LEFT JOIN docs_estado d ON d.name ~ ('^' || l.codigo || '([^0-9]|$)')
   GROUP BY l.orden, l.caso, l.lado, l.codigo
 ),
 lado_estado AS (
   SELECT b.*,
-         CASE WHEN b.docs = 0 THEN 'NO ESTÁ ' || b.codigo
-              WHEN b.en_texto > 0 OR b.en_trozo > 0 THEN 'está'
-              WHEN b.con_ancla > 0 THEN b.codigo || ' ESTÁ, PERO ES OTRA VERSIÓN: la frase no, el ancla sí'
-              ELSE b.codigo || ' ESTÁ, PERO SIN LA FRASE NI EL ANCLA' END AS estado,
+         CASE WHEN b.docs = 0 THEN 'falta'
+              WHEN b.estado_con_frase IS NOT NULL THEN b.estado_con_frase
+              ELSE 'sin_frase' END AS donde,
+         CASE WHEN b.docs = 0 THEN 'NO ESTÁ SUBIDO'
+              WHEN b.estado_con_frase = 'corpus' THEN 'EN EL CORPUS'
+              WHEN b.estado_con_frase = 'bandeja' THEN 'EN LA BANDEJA'
+              WHEN b.estado_con_frase = 'roto' THEN 'ROTO'
+              WHEN b.con_ancla > 0 THEN 'ES OTRA VERSIÓN: la frase no, el ancla sí'
+              ELSE 'SUBIDO, PERO SIN LA FRASE NI EL ANCLA' END AS donde_texto,
          b.codigo || ': ' || b.docs || ' documento' || CASE WHEN b.docs = 1 THEN '' ELSE 's' END
+           || coalesce(' (' || b.etiquetas || ')', '')
            || ' · frase en el texto completo: ' || b.en_texto || ' · en un solo trozo: ' || b.en_trozo
            || ' · ancla: ' || b.con_ancla AS detalle
   FROM busqueda b
 ),
 caso_estado AS (
   SELECT a.orden, a.caso, c.origen,
-         CASE WHEN a.estado = 'está' AND b.estado = 'está' THEN 'LOS DOS LADOS: se puede medir'
-              ELSE '⚠️ SIN PAREJA, NO SE PUEDE MEDIR: '
-                   || concat_ws(' · ', CASE WHEN a.estado <> 'está' THEN a.estado END, CASE WHEN b.estado <> 'está' THEN b.estado END) END AS estado,
+         CASE WHEN a.donde IN ('falta', 'sin_frase', 'roto') OR b.donde IN ('falta', 'sin_frase', 'roto') THEN 'no_detectable'
+              WHEN a.donde = 'bandeja' AND b.donde = 'bandeja' THEN 'pendiente'
+              ELSE 'detectable' END AS veredicto,
+         CASE WHEN a.donde IN ('falta', 'sin_frase', 'roto') OR b.donde IN ('falta', 'sin_frase', 'roto')
+                THEN '⚠️ NO DETECTABLE: ' || concat_ws(' · ',
+                       CASE WHEN a.donde IN ('falta', 'sin_frase', 'roto') THEN a.codigo || ' ' || a.donde_texto END,
+                       CASE WHEN b.donde IN ('falta', 'sin_frase', 'roto') THEN b.codigo || ' ' || b.donde_texto END)
+              WHEN a.donde = 'corpus' AND b.donde = 'corpus' THEN 'DETECTABLE: los dos lados en el corpus'
+              WHEN a.donde = 'bandeja' AND b.donde = 'bandeja'
+                THEN 'PENDIENTE DE ANALIZAR: los dos lados en la bandeja; sólo se encuentra en una tanda que nombre a los dos'
+              ELSE 'DETECTABLE analizando ' || CASE WHEN a.donde = 'bandeja' THEN a.codigo ELSE b.codigo END
+                   || ' (en la bandeja) contra ' || CASE WHEN a.donde = 'bandeja' THEN b.codigo ELSE a.codigo END || ' (en el corpus)' END AS estado,
          a.detalle AS detalle_a, b.detalle AS detalle_b,
-         (a.en_texto > a.en_trozo OR b.en_texto > b.en_trozo) AS partida
+         (a.partidas > 0 OR b.partidas > 0) AS partida   -- en el texto completo y en ningún trozo, en un documento CON trozos
   FROM lado_estado a JOIN lado_estado b ON b.orden = a.orden AND b.lado = 2 AND a.lado = 1
   JOIN casos_def c ON c.orden = a.orden
 ),
@@ -181,27 +241,30 @@ SELECT bloque, n, texto FROM (
   UNION ALL
   SELECT '0 · control', 10 + orden, medida || ' → ' || CASE WHEN ok THEN 'OK' ELSE '⚠️⚠️ FALLA' END FROM control
 
-  -- ── 1 · LOS DOCUMENTOS ──
+  -- ── 1 · LOS DOCUMENTOS, con su estado ──
   UNION ALL
   SELECT '1 · documentos', 0,
-         'documentos en el corpus: ' || count(*) || ' · con texto completo: ' || count(*) FILTER (WHERE con_texto)
-         || ' · con trozos en la generación activa: ' || count(*) FILTER (WHERE n_trozos > 0)
-  FROM docs_uso
+         'documentos subidos: ' || count(*) || ' · EN EL CORPUS: ' || count(*) FILTER (WHERE estado = 'corpus')
+         || ' · EN LA BANDEJA: ' || count(*) FILTER (WHERE estado = 'bandeja')
+         || ' · ROTOS O PERDIDOS: ' || count(*) FILTER (WHERE estado = 'roto')
+         || CASE WHEN count(*) FILTER (WHERE estado = 'roto') > 0 THEN ' ⚠️' ELSE '' END
+  FROM docs_estado
   UNION ALL
   SELECT '1 · documentos', row_number() OVER (ORDER BY codigo, name, created_at)::int,
-         codigo || ' · ' || name || ' · id ' || id || ' · origen ' || source
+         codigo || ' · ' || name || ' · ' || etiqueta || ' · id ' || id || ' · origen ' || source
          || ' · generación activa ' || coalesce(active_generation::text, '(nula)')
          || ' · texto completo ' || CASE WHEN con_texto THEN 'sí' ELSE 'NO' END
          || ' · trozos ' || n_trozos
          || ' · análisis como analizado ' || como_analizado || ' · como candidato ' || como_cand
          || ' · alta ' || to_char(created_at AT TIME ZONE 'Europe/Madrid', (SELECT fmt FROM f))
-  FROM docs_uso
+  FROM docs_estado
 
-  -- ── 2 · LOS CASOS ──
+  -- ── 2 · LOS CASOS: dónde está cada lado y si es detectable ──
   UNION ALL
   SELECT '2 · casos', 0,
-         'casos con LOS DOS LADOS: ' || count(*) FILTER (WHERE estado LIKE 'LOS DOS LADOS%') || ' de ' || count(*)
-         || coalesce(' · sin pareja: ' || string_agg(caso, ', ' ORDER BY orden) FILTER (WHERE estado NOT LIKE 'LOS DOS LADOS%'), '')
+         'casos DETECTABLES hoy: ' || count(*) FILTER (WHERE veredicto = 'detectable') || ' de ' || count(*)
+         || ' · PENDIENTES (los dos lados en la bandeja): ' || count(*) FILTER (WHERE veredicto = 'pendiente')
+         || coalesce(' · NO DETECTABLES: ' || string_agg(caso, ', ' ORDER BY orden) FILTER (WHERE veredicto = 'no_detectable'), ' · NO DETECTABLES: 0')
   FROM caso_estado
   UNION ALL
   SELECT '2 · casos', orden * 10,
@@ -213,15 +276,15 @@ SELECT bloque, n, texto FROM (
   UNION ALL
   SELECT '2 · casos', orden * 10 + 2, '   ' || detalle_b FROM caso_estado
 
-  -- ── 3 · LOS DOCUMENTOS SEMBRADOS Y LOS ANÁLISIS ──
+  -- ── 3 · LOS DOCUMENTOS SEMBRADOS: su estado, y los análisis donde salen ──
   UNION ALL
   SELECT '3 · sembrados', s.n,
          s.codigo || ' (' || s.siembra || ') → '
-         || CASE WHEN count(d.id) = 0 THEN 'NO ESTÁ EN EL CORPUS'
-                 WHEN sum(d.como_analizado + d.como_cand) = 0 THEN '⚠️ ESTÁ, Y NO APARECE EN NINGÚN ANÁLISIS'
-                 ELSE 'está, en ' || sum(d.como_analizado) || ' análisis como analizado y ' || sum(d.como_cand) || ' como candidato' END
+         || CASE WHEN count(d.id) = 0 THEN 'NO ESTÁ SUBIDO'
+                 ELSE string_agg(d.etiqueta, ' | ' ORDER BY d.created_at)
+                      || ' · en ' || sum(d.como_analizado) || ' análisis como analizado y ' || sum(d.como_cand) || ' como candidato' END
          || CASE WHEN count(d.id) > 1 THEN ' · ⚠️ ' || count(d.id) || ' documentos con este código' ELSE '' END
-  FROM sembrados s LEFT JOIN docs_uso d ON d.name ~ ('^' || s.codigo || '([^0-9]|$)')
+  FROM sembrados s LEFT JOIN docs_estado d ON d.name ~ ('^' || s.codigo || '([^0-9]|$)')
   GROUP BY s.n, s.codigo, s.siembra
 ) z
 ORDER BY (bloque <> '0 · cuenta'), bloque, n;

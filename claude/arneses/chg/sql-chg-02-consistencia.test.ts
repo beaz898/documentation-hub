@@ -77,8 +77,8 @@ async function sembrar(pertenencias = 1) {
   await an(ORG, '2026-11-14T10:00:00Z', 'style', N10, NOR10, { judgments: [juicio(C12, CLI12, 9)], discrepancies: contra(9, C12, CLI12) });
   await an(OTRA, '2026-11-13T10:00:00Z', 'quick', N10, NOR10, {
     judgments: [juicio(C12, CLI12, 9)], discrepancies: contra(9, C12, CLI12), lecturaDeLasParejas: [lectura(C12, 'otro', 'zzzz')] });
-  // descartes: uno de la organización entre el 2.º y el 3.º de G1; uno de OTRA en el mismo hueco; uno antes de todo
-  await db.query(`INSERT INTO finding_dismissals VALUES ($1,'2026-11-13T12:00:00Z'), ($2,'2026-11-13T12:00:00Z'), ($1,'2026-11-01T12:00:00Z')`, [ORG, OTRA]);
+  // descartes: uno de la organización entre los dos exhaustivos de G2; uno de OTRA en el mismo hueco; uno antes de todo
+  await db.query(`INSERT INTO finding_dismissals VALUES ($1,'2026-11-15T12:00:00Z'), ($2,'2026-11-15T12:00:00Z'), ($1,'2026-11-01T12:00:00Z')`, [ORG, OTRA]);
 }
 async function correr(par?: [string, string], pertenencias = 1): Promise<Fila[]> {
   await sembrar(pertenencias);
@@ -107,15 +107,16 @@ describe('SQL_CHG_02, la consistencia entre análisis del mismo par', () => {
       'análisis rápidos: 5 · exhaustivos: 2 · sin `judgments` guardado: 1 · sin `lecturaDeLasParejas`: 2',
       'pares con más de un análisis del mismo modo: 3 (rápidos 2, exhaustivos 1)',
       'pulsación: RESUMEN (sin par elegido)',
+      'CÓMO SE LEE: en el RÁPIDO los descartes del usuario no confunden (se marcan después de guardar, y esto cuenta lo guardado); el confusor queda acotado al EXHAUSTIVO, con su contador. Misma huella del prompt = el juez leyó lo mismo = la variación es del modelo. Los exclusivos son un PROXY declarado: salen del juicio de la pareja y el usuario no los ve como lista. Se cuenta CUÁNTOS, no CUÁLES: dos análisis con 4 pueden ser 4 distintos.',
     ]);
   }, 60_000);
 
   it('EL RESUMEN: el recorrido de cada cifra por par y modo, la entrada, los descartes y los avisos', async () => {
     const f = await correr();
     expect(de(f, '1 · resumen')).toEqual([
-      'CLI-12_manual.docx → NOR-10_protocolo.docx · rápido · 2 análisis del 17/11/2026 10:00 al 18/11/2026 10:00 · CONTRADICCIONES 1–1 (recorrido 0) · SOLAPAMIENTOS 0–0 (recorrido 0) · exclusivos del juicio sin la lista · modelo: sin guardar · régimen: sin guardar · ENTRADA: sin huella del prompt (anteriores al 11/11) · DESCARTES: permanentes creados en la organización entre análisis 0 · ⚠️ 1 sin juicio de la pareja',
-      'NOR-10_protocolo.docx → CLI-12_manual.docx · exhaustivo · 2 análisis del 15/11/2026 10:00 al 16/11/2026 10:00 · CONTRADICCIONES 2–3 (recorrido 1) · menores 0–1 · SOLAPAMIENTOS 0–0 (recorrido 0) · exclusivos del juicio 1–1 · modelo: claude-haiku-4-5 (y 1 sin guardar) · régimen: pareja_entera · ENTRADA: 2 huellas distintas (cambió lo que leyó el juez) · DESCARTES: huellas ya descartadas que no se publicaron 1 · permanentes creados en la organización entre análisis 0 · ⚠️ el analizado tuvo 2 ids (se volvió a subir)',
-      'NOR-10_protocolo.docx → CLI-12_manual.docx · rápido · 3 análisis del 12/11/2026 10:00 al 14/11/2026 10:00 · CONTRADICCIONES 4–6 (recorrido 2) · SOLAPAMIENTOS 1–2 (recorrido 1) · exclusivos del juicio 2–3 · modelo: claude-haiku-5-5 · régimen: pareja_entera · ENTRADA: la MISMA en todos (la variación es del modelo) · DESCARTES: permanentes creados en la organización entre análisis 1 · ⚠️ 1 con una tarjeta de solapamiento sin puntos (cuenta 1)',
+      'CLI-12_manual.docx → NOR-10_protocolo.docx · rápido · 2 análisis del 17/11/2026 10:00 al 18/11/2026 10:00 · CONTRADICCIONES 1–1 (recorrido 0) · SOLAPAMIENTOS 0–0 (recorrido 0) · exclusivos del juicio sin la lista · modelo: sin guardar · régimen: sin guardar · ENTRADA: sin huella del prompt (anteriores al 11/11) · DESCARTES: no confunden en el rápido · ⚠️ 1 sin juicio de la pareja',
+      'NOR-10_protocolo.docx → CLI-12_manual.docx · exhaustivo · 2 análisis del 15/11/2026 10:00 al 16/11/2026 10:00 · CONTRADICCIONES 2–3 (recorrido 1) · menores 0–1 · SOLAPAMIENTOS 0–0 (recorrido 0) · exclusivos del juicio 1–1 · modelo: claude-haiku-4-5 (y 1 sin guardar) · régimen: pareja_entera · ENTRADA: 2 huellas distintas (cambió lo que leyó el juez) · DESCARTES: huellas ya descartadas que no se publicaron 1 · permanentes creados en la organización entre análisis 1 · ⚠️ el analizado tuvo 2 ids (se volvió a subir)',
+      'NOR-10_protocolo.docx → CLI-12_manual.docx · rápido · 3 análisis del 12/11/2026 10:00 al 14/11/2026 10:00 · CONTRADICCIONES 4–6 (recorrido 2) · SOLAPAMIENTOS 1–2 (recorrido 1) · exclusivos del juicio 2–3 · modelo: claude-haiku-5-5 · régimen: pareja_entera · ENTRADA: la MISMA en todos (la variación es del modelo) · DESCARTES: no confunden en el rápido · ⚠️ 1 con una tarjeta de solapamiento sin puntos (cuenta 1)',
     ]);
     expect(de(f, '2 · total')).toEqual(['grupos: 3 · con las contradicciones VARIANDO: 2 (de ellos con la MISMA entrada en todos: 1) · con los solapamientos VARIANDO: 1 (con la MISMA entrada: 1)']);
     expect(de(f, '3 · detalle')).toEqual([]);
@@ -128,10 +129,10 @@ describe('SQL_CHG_02, la consistencia entre análisis del mismo par', () => {
     expect(de(f, '2 · total')).toEqual([]);
     expect(de(f, '3 · detalle')).toEqual([
       'NOR-10_protocolo.docx → CLI-12_manual.docx · exhaustivo · 1 de 2 · 15/11 10:00:00 · modelo sin guardar · pareja_entera · huella bbbb · contradicciones 3 · menores 1 · solapamientos 0 · exclusivos 1 · ya descartadas sin publicar 0 · descartes permanentes desde el anterior — (es el primero)',
-      'NOR-10_protocolo.docx → CLI-12_manual.docx · exhaustivo · 2 de 2 · 16/11 10:00:00 · claude-haiku-4-5 · pareja_entera · huella cccc · contradicciones 2 · menores 0 · solapamientos 0 · exclusivos 1 · ya descartadas sin publicar 1 · descartes permanentes desde el anterior 0 · ⚠️ otro id del analizado',
-      'NOR-10_protocolo.docx → CLI-12_manual.docx · rápido · 1 de 3 · 12/11 10:00:00 · claude-haiku-5-5 · pareja_entera · huella aaaa · contradicciones 4 · solapamientos 2 · exclusivos 2 · descartes permanentes desde el anterior — (es el primero)',
-      'NOR-10_protocolo.docx → CLI-12_manual.docx · rápido · 2 de 3 · 13/11 10:00:00 · claude-haiku-5-5 · pareja_entera · huella aaaa · contradicciones 5 · solapamientos 1 (tarjeta sin puntos) · exclusivos 2 · descartes permanentes desde el anterior 0',
-      'NOR-10_protocolo.docx → CLI-12_manual.docx · rápido · 3 de 3 · 14/11 10:00:00 · claude-haiku-5-5 · pareja_entera · huella aaaa · contradicciones 6 · solapamientos 2 · exclusivos 3 · descartes permanentes desde el anterior 1',
+      'NOR-10_protocolo.docx → CLI-12_manual.docx · exhaustivo · 2 de 2 · 16/11 10:00:00 · claude-haiku-4-5 · pareja_entera · huella cccc · contradicciones 2 · menores 0 · solapamientos 0 · exclusivos 1 · ya descartadas sin publicar 1 · descartes permanentes desde el anterior 1 · ⚠️ otro id del analizado',
+      'NOR-10_protocolo.docx → CLI-12_manual.docx · rápido · 1 de 3 · 12/11 10:00:00 · claude-haiku-5-5 · pareja_entera · huella aaaa · contradicciones 4 · solapamientos 2 · exclusivos 2',
+      'NOR-10_protocolo.docx → CLI-12_manual.docx · rápido · 2 de 3 · 13/11 10:00:00 · claude-haiku-5-5 · pareja_entera · huella aaaa · contradicciones 5 · solapamientos 1 (tarjeta sin puntos) · exclusivos 2',
+      'NOR-10_protocolo.docx → CLI-12_manual.docx · rápido · 3 de 3 · 14/11 10:00:00 · claude-haiku-5-5 · pareja_entera · huella aaaa · contradicciones 6 · solapamientos 2 · exclusivos 3',
     ]);
   }, 60_000);
 

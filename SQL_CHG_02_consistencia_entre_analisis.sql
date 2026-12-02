@@ -28,8 +28,10 @@
 --   · EXHAUSTIVO: un descarte SÍ cambia lo publicado. La huella ya descartada (la de la sesión, `excludeFingerprints`, y
 --     la permanente, `finding_dismissals`) se salta a Sonnet y no se publica (lib/analysis/double-check.ts), y queda
 --     contada en `discardedFindings` como `exhaustivo.huella_ya_descartada`. Ese contador, por análisis, es el control.
---   · Y en los dos modos, los descartes permanentes creados en la organización ENTRE un análisis y el anterior del mismo
---     grupo. `finding_dismissals` guarda sólo la huella (sha256), no la pareja: la cuenta es de TODA la organización.
+--   · Y en el exhaustivo, además, los descartes permanentes creados en la organización ENTRE un análisis y el anterior
+--     del mismo grupo. `finding_dismissals` guarda sólo la huella (sha256), no la pareja: la cuenta es de TODA la
+--     organización. En el rápido no se muestran, porque no pueden confundir (arquitecto, 02/12: el confusor queda acotado
+--     al exhaustivo, y la salida lo dice así).
 -- ⚠️ Y EL OTRO CONTROL, el de la ENTRADA: `lecturaDeLasParejas[].huellaDelPrompt` (desde el 11/11) es la huella del texto
 -- que se le envió al juez de esa pareja. Dos análisis con la misma huella le mandaron EXACTAMENTE lo mismo: la diferencia
 -- es del modelo. Con huellas distintas cambió la entrada (el documento, el régimen de lectura o el prompt) y la variación
@@ -174,6 +176,12 @@ SELECT bloque, o1, o2, texto FROM (
               ELSE 'pulsación: DETALLE de ' || coalesce(p.analizado, '¿?') || ' → ' || coalesce(p.candidato, '¿?') || ' · grupos que casan: '
                    || (SELECT count(*) FROM elegidos) || CASE WHEN (SELECT count(*) FROM elegidos) = 0 THEN ' ⚠️ NINGUNO: revisa los nombres' ELSE '' END END
   FROM modo_pulsacion m, parametros p
+  UNION ALL
+  SELECT '0 · cuenta', 5, 0,
+         'CÓMO SE LEE: en el RÁPIDO los descartes del usuario no confunden (se marcan después de guardar, y esto cuenta lo guardado);'
+         || ' el confusor queda acotado al EXHAUSTIVO, con su contador. Misma huella del prompt = el juez leyó lo mismo = la variación'
+         || ' es del modelo. Los exclusivos son un PROXY declarado: salen del juicio de la pareja y el usuario no los ve como lista.'
+         || ' Se cuenta CUÁNTOS, no CUÁLES: dos análisis con 4 pueden ser 4 distintos.'
 
   -- ── 1 · EL RESUMEN, un grupo por fila: el recorrido de cada cifra y los controles ──
   UNION ALL
@@ -191,8 +199,10 @@ SELECT bloque, o1, o2, texto FROM (
                                   WHEN g.sin_huella > 0 THEN g.huellas || ' huellas distintas y ' || g.sin_huella || ' sin huella'
                                   WHEN g.huellas = 1 THEN 'la MISMA en todos (la variación es del modelo)'
                                   ELSE g.huellas || ' huellas distintas (cambió lo que leyó el juez)' END
-         || ' · DESCARTES: ' || CASE WHEN g.modo = 'exhaustive' THEN 'huellas ya descartadas que no se publicaron ' || g.ya_descartadas || ' · ' ELSE '' END
-         || 'permanentes creados en la organización entre análisis ' || g.descartes_entre
+         || ' · DESCARTES: ' || CASE WHEN g.modo = 'exhaustive'
+                                     THEN 'huellas ya descartadas que no se publicaron ' || g.ya_descartadas
+                                          || ' · permanentes creados en la organización entre análisis ' || g.descartes_entre
+                                     ELSE 'no confunden en el rápido' END
          || CASE WHEN g.ids_analizado > 1 THEN ' · ⚠️ el analizado tuvo ' || g.ids_analizado || ' ids (se volvió a subir)' ELSE '' END
          || CASE WHEN g.ids_candidato > 1 THEN ' · ⚠️ el candidato tuvo ' || g.ids_candidato || ' ids' ELSE '' END
          || CASE WHEN g.sin_juicio > 0 THEN ' · ⚠️ ' || g.sin_juicio || ' sin juicio de la pareja' ELSE '' END
@@ -222,8 +232,10 @@ SELECT bloque, o1, o2, texto FROM (
          || CASE WHEN cd.modo = 'exhaustive' THEN ' · menores ' || cd.menores ELSE '' END
          || ' · solapamientos ' || cd.solapamientos || CASE WHEN cd.solape_sin_puntos THEN ' (tarjeta sin puntos)' ELSE '' END
          || ' · exclusivos ' || coalesce(cd.exclusivos::text, CASE WHEN cd.con_juicio THEN 'sin la lista' ELSE 'sin juicio' END)
-         || CASE WHEN cd.modo = 'exhaustive' THEN ' · ya descartadas sin publicar ' || coalesce(cd.ya_descartadas::text, 'sin contador') ELSE '' END
-         || ' · descartes permanentes desde el anterior ' || coalesce(cd.descartes_entre::text, '— (es el primero)')
+         || CASE WHEN cd.modo = 'exhaustive'
+                 THEN ' · ya descartadas sin publicar ' || coalesce(cd.ya_descartadas::text, 'sin contador')
+                      || ' · descartes permanentes desde el anterior ' || coalesce(cd.descartes_entre::text, '— (es el primero)')
+                 ELSE '' END
          || CASE WHEN cd.document_id IS DISTINCT FROM first_value(cd.document_id) OVER (PARTITION BY e.analizado, e.candidato, e.modo ORDER BY cd.n)
                  THEN ' · ⚠️ otro id del analizado' ELSE '' END
   FROM elegidos e

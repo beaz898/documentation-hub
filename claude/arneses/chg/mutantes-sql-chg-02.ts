@@ -20,6 +20,7 @@ export const definicion: Definicion = {
     { nombre: 'la numeración y el anterior cruzan grupos', ancla: 'WINDOW w AS (PARTITION BY pp.analizado, pp.candidato, pp.modo ORDER BY pp.created_at, pp.id)', cambio: 'WINDOW w AS (ORDER BY pp.created_at, pp.id)' },
     { nombre: 'descartes de otra organización', ancla: 'WHERE fd.org_id::text = p.org AND fd.created_at > nu.anterior', cambio: 'WHERE fd.created_at > nu.anterior' },
     { nombre: 'descartes desde siempre, no desde el anterior', ancla: 'AND fd.created_at > nu.anterior AND fd.created_at <= nu.created_at', cambio: 'AND fd.created_at <= nu.created_at' },
+    { nombre: 'el rápido enseña descartes como si confundieran', ancla: "|| ' · DESCARTES: ' || CASE WHEN g.modo = 'exhaustive'", cambio: "|| ' · DESCARTES: ' || CASE WHEN g.modo IS NOT NULL" },
     { nombre: 'el contador del exhaustivo con otro nombre', ancla: "->>'exhaustivo.huella_ya_descartada')::int", cambio: "->>'exhaustivo.sin_destino')::int" },
     { nombre: '«la misma entrada» con varias huellas', ancla: "WHEN g.huellas = 1 THEN 'la MISMA", cambio: "WHEN g.huellas >= 1 THEN 'la MISMA" },
     { nombre: 'el prefijo sin la guarda del dígito', ancla: "g.analizado ~ ('^' || p.analizado || '([^0-9]|$)')", cambio: "g.analizado ~ ('^' || p.analizado)" },
