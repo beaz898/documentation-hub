@@ -8,7 +8,7 @@
 --   1 · cada documento subido, con su código, su ESTADO (corpus, bandeja o roto), su generación activa, si tiene texto
 --       completo, cuántos trozos y en cuántos análisis sale;
 --   2 · por cada caso conocido —A, B, C y D (NOR-10 ↔ CLI-12), el quinto (NOR-11 ↔ CLI-12) y las tres siembras del caso
---       de control (NOR-11 ↔ CLI-13: plazo, lugar y negación)—, dónde está cada lado y si el caso es DETECTABLE hoy;
+--       de control (NOR-11 ↔ CLI-13: plazo, lugar y negación)—, dónde está cada lado y si el caso es MEDIBLE hoy;
 --   3 · cada documento sembrado, con su estado.
 --
 -- ⚠️ LOS TRES ESTADOS (director, 02/12: CORPUS = lo analizado e indexado, contra lo que se compara un documento nuevo;
@@ -26,13 +26,15 @@
 --   · «En algún análisis» NO decide el estado: un documento puede entrar al corpus por un camino que no deja análisis.
 --     Se cuenta aparte, como analizado y como candidato.
 --
--- ⚠️ QUÉ HACE DETECTABLE UN CASO (leído en el código, lib/pinecone/vectors.ts, buildCorpusFilter): al analizar un
--- documento, sus candidatos salen del CORPUS, más los documentos de la misma tanda de la bandeja que el análisis nombre
--- (`batchDocumentIds`, que sólo manda la bandeja). Así que:
---   · los dos lados en el corpus → DETECTABLE (analizando cualquiera de los dos);
---   · uno en el corpus y otro en la bandeja → DETECTABLE analizando el de la bandeja;
---   · los dos en la bandeja → PENDIENTE: sólo se encuentra en una tanda que los nombre a los dos (y los dos indexados);
---   · un lado que falta, que es otra versión, o roto → NO DETECTABLE, y se avisa.
+-- ⚠️ QUÉ HACE MEDIBLE UN CASO (leído en el código, lib/pinecone/vectors.ts, buildCorpusFilter): al analizar un
+-- documento, sus candidatos salen del CORPUS, más los documentos de la misma tanda de la bandeja (`batchDocumentIds`:
+-- al analizar una selección, cada documento lleva a los demás seleccionados, hooks/review/useReviewAnalysis.ts). Así que
+-- (recuento del director, 02/12: los tres primeros van al titular):
+--   · los dos lados en el corpus → MEDIBLE (analizando cualquiera de los dos);
+--   · uno en el corpus y otro en la bandeja → MEDIBLE analizando el de la bandeja;
+--   · los dos en la bandeja, indexados → MEDIBLE seleccionándolos juntos en la misma tanda; el titular dice cuántos son;
+--   · un lado que falta, que es otra versión sin la frase, ROTO o SIN INDEXAR (`en_revision`, sin vectores: no puede ser
+--     candidato) → NO MEDIBLE, y se avisa.
 --
 -- LAS FRASES, una por lado y caso, literales del .docx de `corpus-pruebas/` (extraídas con el método de
 -- SIEMBRA_caso_control.md §A). Comprobado por Code el 02/12: las 16 aparecen UNA vez en su documento con esta misma
@@ -116,6 +118,7 @@ docs_estado AS (   -- LOS TRES ESTADOS, con el criterio del código (cabecera)
   SELECT du.*,
          CASE WHEN du.analysis_status IS DISTINCT FROM 'en_revision' AND du.n_trozos = 0 THEN 'roto'
               WHEN du.analysis_status = 'analizado' THEN 'corpus'
+              WHEN du.analysis_status = 'en_revision' THEN 'sin_indexar'   -- bandeja, normal; pero no puede ser candidato
               ELSE 'bandeja' END AS estado,
          CASE WHEN du.analysis_status IS DISTINCT FROM 'en_revision' AND du.n_trozos = 0
                 THEN '⚠️ ROTO O PERDIDO: estado ' || coalesce(du.analysis_status, '(nulo)') || ' y CERO trozos en la generación activa'
@@ -167,9 +170,10 @@ busqueda AS (   -- por lado: los documentos de su código, en cuántos está la 
          count(d.id) FILTER (WHERE EXISTS (SELECT 1 FROM trozos t WHERE t.doc = d.id AND strpos(t.t, l.frase) > 0)) AS en_trozo,
          count(d.id) FILTER (WHERE strpos(d.t, l.ancla) > 0
                                 OR EXISTS (SELECT 1 FROM trozos t WHERE t.doc = d.id AND strpos(t.t, l.ancla) > 0)) AS con_ancla,
-         -- el mejor estado entre los documentos que TIENEN la frase: corpus, si no bandeja, si no roto
+         -- el mejor estado entre los documentos que TIENEN la frase: corpus, si no bandeja indexada, si no sin indexar, si no roto
          CASE WHEN bool_or(d.estado = 'corpus' AND (strpos(d.t, l.frase) > 0 OR EXISTS (SELECT 1 FROM trozos t WHERE t.doc = d.id AND strpos(t.t, l.frase) > 0))) THEN 'corpus'
               WHEN bool_or(d.estado = 'bandeja' AND (strpos(d.t, l.frase) > 0 OR EXISTS (SELECT 1 FROM trozos t WHERE t.doc = d.id AND strpos(t.t, l.frase) > 0))) THEN 'bandeja'
+              WHEN bool_or(d.estado = 'sin_indexar' AND strpos(d.t, l.frase) > 0) THEN 'sin_indexar'
               WHEN bool_or(d.estado = 'roto' AND strpos(d.t, l.frase) > 0) THEN 'roto' END AS estado_con_frase,
          count(d.id) FILTER (WHERE d.n_trozos > 0 AND strpos(d.t, l.frase) > 0
                               AND NOT EXISTS (SELECT 1 FROM trozos t WHERE t.doc = d.id AND strpos(t.t, l.frase) > 0)) AS partidas,
@@ -185,6 +189,7 @@ lado_estado AS (
          CASE WHEN b.docs = 0 THEN 'NO ESTÁ SUBIDO'
               WHEN b.estado_con_frase = 'corpus' THEN 'EN EL CORPUS'
               WHEN b.estado_con_frase = 'bandeja' THEN 'EN LA BANDEJA'
+              WHEN b.estado_con_frase = 'sin_indexar' THEN 'EN LA BANDEJA SIN INDEXAR (en_revision): no puede ser candidato'
               WHEN b.estado_con_frase = 'roto' THEN 'ROTO'
               WHEN b.con_ancla > 0 THEN 'ES OTRA VERSIÓN: la frase no, el ancla sí'
               ELSE 'SUBIDO, PERO SIN LA FRASE NI EL ANCLA' END AS donde_texto,
@@ -196,17 +201,18 @@ lado_estado AS (
 ),
 caso_estado AS (
   SELECT a.orden, a.caso, c.origen,
-         CASE WHEN a.donde IN ('falta', 'sin_frase', 'roto') OR b.donde IN ('falta', 'sin_frase', 'roto') THEN 'no_detectable'
-              WHEN a.donde = 'bandeja' AND b.donde = 'bandeja' THEN 'pendiente'
-              ELSE 'detectable' END AS veredicto,
-         CASE WHEN a.donde IN ('falta', 'sin_frase', 'roto') OR b.donde IN ('falta', 'sin_frase', 'roto')
-                THEN '⚠️ NO DETECTABLE: ' || concat_ws(' · ',
-                       CASE WHEN a.donde IN ('falta', 'sin_frase', 'roto') THEN a.codigo || ' ' || a.donde_texto END,
-                       CASE WHEN b.donde IN ('falta', 'sin_frase', 'roto') THEN b.codigo || ' ' || b.donde_texto END)
-              WHEN a.donde = 'corpus' AND b.donde = 'corpus' THEN 'DETECTABLE: los dos lados en el corpus'
+         CASE WHEN a.donde NOT IN ('corpus', 'bandeja') OR b.donde NOT IN ('corpus', 'bandeja') THEN 'no_medible'
+              WHEN a.donde = 'bandeja' AND b.donde = 'bandeja' THEN 'medible_en_tanda'
+              ELSE 'medible' END AS veredicto,
+         CASE WHEN a.donde NOT IN ('corpus', 'bandeja') OR b.donde NOT IN ('corpus', 'bandeja')
+                THEN '⚠️ NO MEDIBLE: ' || concat_ws(' · ',
+                       CASE WHEN a.donde NOT IN ('corpus', 'bandeja') THEN a.codigo || ' ' || a.donde_texto END,
+                       CASE WHEN b.donde NOT IN ('corpus', 'bandeja') THEN b.codigo || ' ' || b.donde_texto END)
+              WHEN a.donde = 'corpus' AND b.donde = 'corpus' THEN 'MEDIBLE: los dos lados en el corpus'
               WHEN a.donde = 'bandeja' AND b.donde = 'bandeja'
-                THEN 'PENDIENTE DE ANALIZAR: los dos lados en la bandeja; sólo se encuentra en una tanda que nombre a los dos'
-              ELSE 'DETECTABLE analizando ' || CASE WHEN a.donde = 'bandeja' THEN a.codigo ELSE b.codigo END
+                THEN 'MEDIBLE EN LA MISMA TANDA: los dos lados en la bandeja, indexados; se miden seleccionando '
+                     || a.codigo || ' y ' || b.codigo || ' juntos'
+              ELSE 'MEDIBLE analizando ' || CASE WHEN a.donde = 'bandeja' THEN a.codigo ELSE b.codigo END
                    || ' (en la bandeja) contra ' || CASE WHEN a.donde = 'bandeja' THEN b.codigo ELSE a.codigo END || ' (en el corpus)' END AS estado,
          a.detalle AS detalle_a, b.detalle AS detalle_b,
          (a.partidas > 0 OR b.partidas > 0) AS partida   -- en el texto completo y en ningún trozo, en un documento CON trozos
@@ -245,7 +251,8 @@ SELECT bloque, n, texto FROM (
   UNION ALL
   SELECT '1 · documentos', 0,
          'documentos subidos: ' || count(*) || ' · EN EL CORPUS: ' || count(*) FILTER (WHERE estado = 'corpus')
-         || ' · EN LA BANDEJA: ' || count(*) FILTER (WHERE estado = 'bandeja')
+         || ' · EN LA BANDEJA: ' || count(*) FILTER (WHERE estado IN ('bandeja', 'sin_indexar'))
+         || ' (sin indexar: ' || count(*) FILTER (WHERE estado = 'sin_indexar') || ')'
          || ' · ROTOS O PERDIDOS: ' || count(*) FILTER (WHERE estado = 'roto')
          || CASE WHEN count(*) FILTER (WHERE estado = 'roto') > 0 THEN ' ⚠️' ELSE '' END
   FROM docs_estado
@@ -259,12 +266,13 @@ SELECT bloque, n, texto FROM (
          || ' · alta ' || to_char(created_at AT TIME ZONE 'Europe/Madrid', (SELECT fmt FROM f))
   FROM docs_estado
 
-  -- ── 2 · LOS CASOS: dónde está cada lado y si es detectable ──
+  -- ── 2 · LOS CASOS: dónde está cada lado y si se puede medir hoy ──
   UNION ALL
   SELECT '2 · casos', 0,
-         'casos DETECTABLES hoy: ' || count(*) FILTER (WHERE veredicto = 'detectable') || ' de ' || count(*)
-         || ' · PENDIENTES (los dos lados en la bandeja): ' || count(*) FILTER (WHERE veredicto = 'pendiente')
-         || coalesce(' · NO DETECTABLES: ' || string_agg(caso, ', ' ORDER BY orden) FILTER (WHERE veredicto = 'no_detectable'), ' · NO DETECTABLES: 0')
+         'casos MEDIBLES hoy: ' || count(*) FILTER (WHERE veredicto IN ('medible', 'medible_en_tanda')) || ' de ' || count(*)
+         || ' (de ellos, con los dos lados en la bandeja, que se miden seleccionándolos juntos en la misma tanda: '
+         || count(*) FILTER (WHERE veredicto = 'medible_en_tanda') || ')'
+         || coalesce(' · NO MEDIBLES: ' || string_agg(caso, ', ' ORDER BY orden) FILTER (WHERE veredicto = 'no_medible'), ' · NO MEDIBLES: 0')
   FROM caso_estado
   UNION ALL
   SELECT '2 · casos', orden * 10,

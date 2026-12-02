@@ -20,7 +20,7 @@
 > - **Pendiente de archivar:** la respuesta rápida de Fable del 12/11 a las 20:00, y la lectura de los dos ciegos si llega. Ni una ni otra
 >   reabren nada por sí solas.
 > - **Lo siguiente del proyecto: el CHEQUEO GLOBAL** (arquitecto, 02/12). Sus dos primeros pasos son dos SQL de sólo lectura,
->   `SQL_CHG_01` (dónde está cada lado de cada caso, en el corpus, en la bandeja o roto, y qué casos son detectables) y `SQL_CHG_02` (la consistencia entre análisis del mismo par), pendientes de
+>   `SQL_CHG_01` (dónde está cada lado de cada caso, en el corpus, en la bandeja o roto, y qué casos son medibles hoy) y `SQL_CHG_02` (la consistencia entre análisis del mismo par), pendientes de
 >   ejecutar. Nada se analiza de nuevo hasta ver qué dicen. F-119, fase 2, queda detrás.
 
 *Escritas el 26/10/2026, ANTES de la tanda, por el arquitecto. Se califican una por una después, como en el 3.1.3.
@@ -8987,3 +8987,15 @@ y el confusor queda acotado al exhaustivo. Los exclusivos quedan como **proxy de
 adoptada: misma huella = el juez leyó lo mismo = la variación es del modelo. Y el límite se queda así por ahora: cuenta
 **cuántos**, no **cuáles**. La comparación por identidad **no se construye** hasta ver si las cifras varían; si salen
 estables, se pedirá.
+
+**`SQL_CHG_01`, EL RECUENTO DE LO MEDIBLE (director y arquitecto, 02/12, más tarde).** Las dos lecturas del código de
+arriba, aceptadas: manda el criterio del código. Pero un caso con **los dos lados en la bandeja SÍ se mide hoy**: el
+director selecciona los dos documentos en la bandeja y los analiza, y entonces se comparan también entre sí. Comprobado
+en el código: al analizar una selección, cada documento lleva a los demás seleccionados como tanda
+(`hooks/review/useReviewAnalysis.ts`). El cajón «PENDIENTES» desaparece. Ahora:
+- **MEDIBLE HOY**, y los tres van al titular: los dos lados en el corpus; uno en el corpus y otro en la bandeja; o los
+  dos en la bandeja, indexados y en la misma tanda. El titular dice cuántos son medibles en total y, de ésos, cuántos
+  necesitan ir juntos en la misma tanda.
+- **NO MEDIBLE**, con aviso: un lado que falta, que es otra versión sin la frase, que está ROTO o que está SIN INDEXAR
+  (`en_revision`, sin vectores: no puede ser candidato). Como documento, el sin indexar sigue siendo bandeja normal y
+  no lleva aviso.

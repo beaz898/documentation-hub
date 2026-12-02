@@ -26,7 +26,7 @@ const C12_BIS = '0000000f-0000-0000-0000-000000000000';
 const O11 = '00000010-0000-0000-0000-000000000000';
 const R13 = '00000001-0000-0000-0000-000000000000';   // ruido: CLI-13 en otra organización
 
-type Variante = 'base' | 'todo_en_corpus' | 'todo_en_bandeja' | 'cli12_roto';
+type Variante = 'base' | 'todo_en_corpus' | 'todo_en_bandeja' | 'cli12_roto' | 'cli12_sin_indexar';
 interface Opciones { pertenencias?: number; dosCli12?: boolean; variante?: Variante }
 interface Fila { bloque: string; n: number; texto: string }
 let db: PGlite;
@@ -69,9 +69,9 @@ async function sembrar(op: Opciones = {}) {
   await trozo(N10, 1, 0, F.C_NOR);                        // la generación vieja la tiene entera, y no cuenta
   await db.query('INSERT INTO document_staged VALUES ($1,$2,3)', [N10, ORG]);
   // CLI-12, en la bandeja indexado; en las variantes, en el corpus, o «analizado» sin trozos (roto)
-  const estadoC12 = variante === 'todo_en_corpus' || variante === 'cli12_roto' ? 'analizado' : 'pendiente';
+  const estadoC12 = variante === 'todo_en_corpus' || variante === 'cli12_roto' ? 'analizado' : variante === 'cli12_sin_indexar' ? 'en_revision' : 'pendiente';
   await doc(C12, ORG, 'CLI-12_manual.docx', estadoC12, 1, '2026-11-20T09:00:00Z', [F.A_CLI, F.B_CLI, F.C_CLI, D_CLI_OTRA, F.QUINTO_CLI].join('\n'), null);
-  if (variante !== 'cli12_roto')
+  if (variante !== 'cli12_roto' && variante !== 'cli12_sin_indexar')
     for (const [i, t] of [F.A_CLI, F.B_CLI, F.C_CLI, D_CLI_OTRA, F.QUINTO_CLI].entries()) await trozo(C12, 1, i, t);
   // NOR-11 en el corpus, sin texto completo (sólo los trozos), y sin la negación (ni la frase ni el ancla)
   await doc(N11, ORG, 'NOR-11_residuos.docx', 'analizado', 1, '2026-11-21T08:00:00Z', null);
@@ -115,7 +115,7 @@ describe('SQL_CHG_01, el inventario de la siembra', () => {
       const g = await correr({ pertenencias: n });
       expect(g[0].texto).toBe('⚠️⚠️ NO SE HA PODIDO RESOLVER LA ORGANIZACIÓN: el usuario ' + USUARIO + ' tiene ' + n +
         ' pertenencias y tiene que tener UNA. TODO LO QUE SIGUE ESTÁ LEYENDO NADA: NO ES UN RESULTADO.');
-      expect(de(g, '1 · documentos')).toEqual(['documentos subidos: 0 · EN EL CORPUS: 0 · EN LA BANDEJA: 0 · ROTOS O PERDIDOS: 0']);
+      expect(de(g, '1 · documentos')).toEqual(['documentos subidos: 0 · EN EL CORPUS: 0 · EN LA BANDEJA: 0 (sin indexar: 0) · ROTOS O PERDIDOS: 0']);
     }
   }, 60_000);
 
@@ -130,7 +130,7 @@ describe('SQL_CHG_01, el inventario de la siembra', () => {
 
   it('LOS DOCUMENTOS: los tres estados con el criterio del código, y la bandeja sin indexar NO es un aviso', async () => {
     expect(de(await correr(), '1 · documentos')).toEqual([
-      'documentos subidos: 6 · EN EL CORPUS: 2 · EN LA BANDEJA: 3 · ROTOS O PERDIDOS: 1 ⚠️',
+      'documentos subidos: 6 · EN EL CORPUS: 2 · EN LA BANDEJA: 3 (sin indexar: 1) · ROTOS O PERDIDOS: 1 ⚠️',
       'CLI-12 · CLI-12_manual.docx · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id ' + C12 + ' · origen manual · generación activa 1 · texto completo sí · trozos 5 · análisis como analizado 0 · como candidato 3 · alta 20/11/2026 10:00',
       'NOR-10 · NOR-10_protocolo.docx · EN EL CORPUS (con una versión nueva esperando en la bandeja) · id ' + N10 + ' · origen manual · generación activa 2 · texto completo sí · trozos 4 · análisis como analizado 2 · como candidato 0 · alta 20/11/2026 09:00',
       'NOR-100 · NOR-100_otro.docx · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id ' + N100 + ' · origen manual · generación activa 1 · texto completo sí · trozos 1 · análisis como analizado 0 · como candidato 0 · alta 21/11/2026 10:00',
@@ -144,46 +144,51 @@ describe('SQL_CHG_01, el inventario de la siembra', () => {
     const bandeja = '(EN LA BANDEJA, indexado y sin validar (estado pendiente))';
     const corpus10 = '(EN EL CORPUS (con una versión nueva esperando en la bandeja))';
     expect(de(await correr(), '2 · casos')).toEqual([
-      'casos DETECTABLES hoy: 4 de 8 · PENDIENTES (los dos lados en la bandeja): 0 · NO DETECTABLES: D, control 1 · plazo, control 2 · lugar, control 3 · negación',
-      'A (sembrado, SIEMBRA_corpus_ampliado.md §1) → DETECTABLE analizando CLI-12 (en la bandeja) contra NOR-10 (en el corpus)',
+      'casos MEDIBLES hoy: 4 de 8 (de ellos, con los dos lados en la bandeja, que se miden seleccionándolos juntos en la misma tanda: 0) · NO MEDIBLES: D, control 1 · plazo, control 2 · lugar, control 3 · negación',
+      'A (sembrado, SIEMBRA_corpus_ampliado.md §1) → MEDIBLE analizando CLI-12 (en la bandeja) contra NOR-10 (en el corpus)',
       '   NOR-10: 1 documento ' + corpus10 + ' · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1',
       '   CLI-12: 1 documento ' + bandeja + ' · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1',
-      'B (sembrado, SIEMBRA_corpus_ampliado.md §1) → DETECTABLE analizando CLI-12 (en la bandeja) contra NOR-10 (en el corpus)',
+      'B (sembrado, SIEMBRA_corpus_ampliado.md §1) → MEDIBLE analizando CLI-12 (en la bandeja) contra NOR-10 (en el corpus)',
       '   NOR-10: 1 documento ' + corpus10 + ' · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1',
       '   CLI-12: 1 documento ' + bandeja + ' · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1',
-      'C (sembrado, SIEMBRA_corpus_ampliado.md §1) → DETECTABLE analizando CLI-12 (en la bandeja) contra NOR-10 (en el corpus) · ⚠️ una frase está en el texto completo pero partida entre dos trozos',
+      'C (sembrado, SIEMBRA_corpus_ampliado.md §1) → MEDIBLE analizando CLI-12 (en la bandeja) contra NOR-10 (en el corpus) · ⚠️ una frase está en el texto completo pero partida entre dos trozos',
       '   NOR-10: 1 documento ' + corpus10 + ' · frase en el texto completo: 1 · en un solo trozo: 0 · ancla: 1',
       '   CLI-12: 1 documento ' + bandeja + ' · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1',
-      'D (NO sembrado (hallazgo real), SIEMBRA_corpus_ampliado.md §1) → ⚠️ NO DETECTABLE: CLI-12 ES OTRA VERSIÓN: la frase no, el ancla sí',
+      'D (NO sembrado (hallazgo real), SIEMBRA_corpus_ampliado.md §1) → ⚠️ NO MEDIBLE: CLI-12 ES OTRA VERSIÓN: la frase no, el ancla sí',
       '   NOR-10: 1 documento ' + corpus10 + ' · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1',
       '   CLI-12: 1 documento ' + bandeja + ' · frase en el texto completo: 0 · en un solo trozo: 0 · ancla: 1',
-      'el quinto (NO sembrado (hallazgo real), SIEMBRA_corpus_ampliado.md §9) → DETECTABLE analizando CLI-12 (en la bandeja) contra NOR-11 (en el corpus)',
+      'el quinto (NO sembrado (hallazgo real), SIEMBRA_corpus_ampliado.md §9) → MEDIBLE analizando CLI-12 (en la bandeja) contra NOR-11 (en el corpus)',
       '   NOR-11: 1 documento (EN EL CORPUS) · frase en el texto completo: 0 · en un solo trozo: 1 · ancla: 1',
       '   CLI-12: 1 documento ' + bandeja + ' · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1',
-      'control 1 · plazo (sembrado, SIEMBRA_caso_control.md) → ⚠️ NO DETECTABLE: CLI-13 NO ESTÁ SUBIDO',
+      'control 1 · plazo (sembrado, SIEMBRA_caso_control.md) → ⚠️ NO MEDIBLE: CLI-13 NO ESTÁ SUBIDO',
       '   NOR-11: 1 documento (EN EL CORPUS) · frase en el texto completo: 0 · en un solo trozo: 1 · ancla: 1',
       '   CLI-13: 0 documentos · frase en el texto completo: 0 · en un solo trozo: 0 · ancla: 0',
-      'control 2 · lugar (sembrado, SIEMBRA_caso_control.md) → ⚠️ NO DETECTABLE: CLI-13 NO ESTÁ SUBIDO',
+      'control 2 · lugar (sembrado, SIEMBRA_caso_control.md) → ⚠️ NO MEDIBLE: CLI-13 NO ESTÁ SUBIDO',
       '   NOR-11: 1 documento (EN EL CORPUS) · frase en el texto completo: 0 · en un solo trozo: 1 · ancla: 1',
       '   CLI-13: 0 documentos · frase en el texto completo: 0 · en un solo trozo: 0 · ancla: 0',
-      'control 3 · negación (sembrado, SIEMBRA_caso_control.md) → ⚠️ NO DETECTABLE: NOR-11 SUBIDO, PERO SIN LA FRASE NI EL ANCLA · CLI-13 NO ESTÁ SUBIDO',
+      'control 3 · negación (sembrado, SIEMBRA_caso_control.md) → ⚠️ NO MEDIBLE: NOR-11 SUBIDO, PERO SIN LA FRASE NI EL ANCLA · CLI-13 NO ESTÁ SUBIDO',
       '   NOR-11: 1 documento (EN EL CORPUS) · frase en el texto completo: 0 · en un solo trozo: 0 · ancla: 0',
       '   CLI-13: 0 documentos · frase en el texto completo: 0 · en un solo trozo: 0 · ancla: 0',
     ]);
   }, 60_000);
 
-  it('LOS OTROS VEREDICTOS: los dos en el corpus, los dos en la bandeja (pendiente) y un lado roto', async () => {
+  it('LOS OTROS VEREDICTOS: los dos en el corpus, los dos en la bandeja (en la misma tanda), un lado roto y uno sin indexar', async () => {
     const corpus = await correr({ variante: 'todo_en_corpus' });
-    expect(caso(corpus, 10)).toBe('A (sembrado, SIEMBRA_corpus_ampliado.md §1) → DETECTABLE: los dos lados en el corpus');
-    expect(de(corpus, '2 · casos')[0]).toBe('casos DETECTABLES hoy: 4 de 8 · PENDIENTES (los dos lados en la bandeja): 0 · NO DETECTABLES: D, control 1 · plazo, control 2 · lugar, control 3 · negación');
+    expect(caso(corpus, 10)).toBe('A (sembrado, SIEMBRA_corpus_ampliado.md §1) → MEDIBLE: los dos lados en el corpus');
+    expect(de(corpus, '2 · casos')[0]).toBe('casos MEDIBLES hoy: 4 de 8 (de ellos, con los dos lados en la bandeja, que se miden seleccionándolos juntos en la misma tanda: 0) · NO MEDIBLES: D, control 1 · plazo, control 2 · lugar, control 3 · negación');
     const bandeja = await correr({ variante: 'todo_en_bandeja' });
-    expect(caso(bandeja, 10)).toBe('A (sembrado, SIEMBRA_corpus_ampliado.md §1) → PENDIENTE DE ANALIZAR: los dos lados en la bandeja; sólo se encuentra en una tanda que nombre a los dos');
-    // el quinto sigue detectable: NOR-11 está en el corpus
-    expect(caso(bandeja, 50)).toBe('el quinto (NO sembrado (hallazgo real), SIEMBRA_corpus_ampliado.md §9) → DETECTABLE analizando CLI-12 (en la bandeja) contra NOR-11 (en el corpus)');
-    expect(de(bandeja, '2 · casos')[0]).toBe('casos DETECTABLES hoy: 1 de 8 · PENDIENTES (los dos lados en la bandeja): 3 · NO DETECTABLES: D, control 1 · plazo, control 2 · lugar, control 3 · negación');
+    expect(caso(bandeja, 10)).toBe('A (sembrado, SIEMBRA_corpus_ampliado.md §1) → MEDIBLE EN LA MISMA TANDA: los dos lados en la bandeja, indexados; se miden seleccionando NOR-10 y CLI-12 juntos');
+    // el quinto, con NOR-11 en el corpus, se mide desde la bandeja
+    expect(caso(bandeja, 50)).toBe('el quinto (NO sembrado (hallazgo real), SIEMBRA_corpus_ampliado.md §9) → MEDIBLE analizando CLI-12 (en la bandeja) contra NOR-11 (en el corpus)');
+    expect(de(bandeja, '2 · casos')[0]).toBe('casos MEDIBLES hoy: 4 de 8 (de ellos, con los dos lados en la bandeja, que se miden seleccionándolos juntos en la misma tanda: 3) · NO MEDIBLES: D, control 1 · plazo, control 2 · lugar, control 3 · negación');
     const roto = await correr({ variante: 'cli12_roto' });
-    expect(caso(roto, 10)).toBe('A (sembrado, SIEMBRA_corpus_ampliado.md §1) → ⚠️ NO DETECTABLE: CLI-12 ROTO');
-    expect(de(roto, '2 · casos')[0]).toBe('casos DETECTABLES hoy: 0 de 8 · PENDIENTES (los dos lados en la bandeja): 0 · NO DETECTABLES: A, B, C, D, el quinto, control 1 · plazo, control 2 · lugar, control 3 · negación');
+    expect(caso(roto, 10)).toBe('A (sembrado, SIEMBRA_corpus_ampliado.md §1) → ⚠️ NO MEDIBLE: CLI-12 ROTO');
+    expect(de(roto, '2 · casos')[0]).toBe('casos MEDIBLES hoy: 0 de 8 (de ellos, con los dos lados en la bandeja, que se miden seleccionándolos juntos en la misma tanda: 0) · NO MEDIBLES: A, B, C, D, el quinto, control 1 · plazo, control 2 · lugar, control 3 · negación');
+    // sin indexar: normal como documento (bandeja, sin aviso), pero un lado así no puede ser candidato
+    const sinIndexar = await correr({ variante: 'cli12_sin_indexar' });
+    expect(caso(sinIndexar, 10)).toBe('A (sembrado, SIEMBRA_corpus_ampliado.md §1) → ⚠️ NO MEDIBLE: CLI-12 EN LA BANDEJA SIN INDEXAR (en_revision): no puede ser candidato');
+    expect(de(sinIndexar, '2 · casos')[0]).toBe('casos MEDIBLES hoy: 0 de 8 (de ellos, con los dos lados en la bandeja, que se miden seleccionándolos juntos en la misma tanda: 0) · NO MEDIBLES: A, B, C, D, el quinto, control 1 · plazo, control 2 · lugar, control 3 · negación');
+    expect(de(sinIndexar, '1 · documentos')[0]).toBe('documentos subidos: 6 · EN EL CORPUS: 2 · EN LA BANDEJA: 3 (sin indexar: 2) · ROTOS O PERDIDOS: 1 ⚠️');
   }, 60_000);
 
   it('LOS SEMBRADOS: su estado, sin aviso para la bandeja, con aviso para el roto; otra organización no cuenta', async () => {
