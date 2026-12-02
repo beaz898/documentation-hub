@@ -9107,3 +9107,42 @@ bloque,n,texto
 3 · sembrados,10,RRHH-08 (SIEMBRA_guardias_cobertura.md) → EN EL CORPUS · en 1 análisis como analizado y 3 como candidato
 3 · sembrados,11,OPE-13 (SIEMBRA_guardias_cobertura.md) → EN EL CORPUS · en 1 análisis como analizado y 3 como candidato
 ```
+
+## SALIDA DE SQL_CHG_02, PULSACIÓN DE RESUMEN (ejecutada por el director el 02/12/2026, reloj de la base 11:09 Madrid), literal
+
+Pegada a Code primero.
+
+```
+bloque,o1,o2,texto
+0 · cuenta,0,0,organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos
+0 · cuenta,1,0,reloj de la base: 02/12/2026 11:09 Madrid
+0 · cuenta,2,0,análisis rápidos: 118 · exhaustivos: 0 · sin `judgments` guardado: 0 · sin `lecturaDeLasParejas`: 0
+0 · cuenta,3,0,"pares con más de un análisis del mismo modo: 4 (rápidos 4, exhaustivos 0)"
+0 · cuenta,4,0,pulsación: RESUMEN (sin par elegido)
+0 · cuenta,5,0,"CÓMO SE LEE: en el RÁPIDO los descartes del usuario no confunden (se marcan después de guardar, y esto cuenta lo guardado); el confusor queda acotado al EXHAUSTIVO, con su contador. Misma huella del prompt = el juez leyó lo mismo = la variación es del modelo. Los exclusivos son un PROXY declarado: salen del juicio de la pareja y el usuario no los ve como lista. Se cuenta CUÁNTOS, no CUÁLES: dos análisis con 4 pueden ser 4 distintos."
+1 · resumen,1,0,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 63 análisis del 26/10/2026 13:41 al 02/11/2026 18:29 · CONTRADICCIONES 3–8 (recorrido 5) · SOLAPAMIENTOS 1–6 (recorrido 5) · exclusivos del juicio 7–20 · modelo: claude-haiku-5-5 · régimen: pareja_entera · ENTRADA: sin huella del prompt (anteriores al 11/11) · DESCARTES: no confunden en el rápido
+1 · resumen,2,0,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-13_instrucciones-clinicas-residuos.docx · rápido · 63 análisis del 26/10/2026 13:41 al 02/11/2026 18:29 · CONTRADICCIONES 0–1 (recorrido 1) · SOLAPAMIENTOS 0–1 (recorrido 1) · exclusivos del juicio 5–12 · modelo: claude-haiku-5-5 · régimen: pareja_entera · ENTRADA: sin huella del prompt (anteriores al 11/11) · DESCARTES: no confunden en el rápido
+1 · resumen,3,0,NOR-11_gestion-de-residuos-sanitarios.docx → CLI-12_manual-calidad-clinica.docx · rápido · 47 análisis del 26/10/2026 13:28 al 03/11/2026 08:50 · CONTRADICCIONES 0–1 (recorrido 1) · SOLAPAMIENTOS 0–2 (recorrido 2) · exclusivos del juicio 5–12 · modelo: claude-haiku-5-5 · régimen: pareja_entera · ENTRADA: sin huella del prompt (anteriores al 11/11) · DESCARTES: no confunden en el rápido
+1 · resumen,4,0,NOR-11_gestion-de-residuos-sanitarios.docx → CLI-13_instrucciones-clinicas-residuos.docx · rápido · 47 análisis del 26/10/2026 13:28 al 03/11/2026 08:50 · CONTRADICCIONES 2–3 (recorrido 1) · SOLAPAMIENTOS 4–10 (recorrido 6) · exclusivos del juicio 9–21 · modelo: claude-haiku-5-5 · régimen: pareja_entera · ENTRADA: sin huella del prompt (anteriores al 11/11) · DESCARTES: no confunden en el rápido
+2 · total,1,0,grupos: 4 · con las contradicciones VARIANDO: 4 (de ellos con la MISMA entrada en todos: 0) · con los solapamientos VARIANDO: 4 (con la MISMA entrada: 0)
+```
+
+**Lo que dice, leído por Code:**
+- **Cuadra con el archivo:** 118 rápidos, todos con pareja entera, del 26/10 al 03/11 (lo mismo que `SQL_34_12` el 10/11);
+  63 + 47 son los análisis de NOR-10 y NOR-11 que dio `SQL_CHG_01`, y los 8 restantes son el único análisis de cada
+  documento del corpus, que no hace par repetido. Ningún exhaustivo.
+- **SÍ VARÍA, y mucho en el par principal:** NOR-10 → CLI-12 publicó entre 3 y 8 contradicciones, y entre 1 y 6
+  solapamientos. NOR-11 → CLI-13 (tres sembradas), entre 2 y 3 contradicciones y entre 4 y 10 solapamientos.
+- ⚠️ **PERO ESTE RESUMEN NO PUEDE ATRIBUIR ESA VARIACIÓN AL MODELO, por dos motivos:**
+  1. **Ningún análisis tiene huella del prompt**: todos son anteriores al 11/11. El control de la entrada no existe para
+     esta población.
+  2. **Los 118 son la medida de F-130, y el código del juez y del verificador CAMBIÓ dentro de ese periodo.** Commits que
+     tocan `lib/analysis` del 26/10 al 03/11 (`git log`, hora del commit; el despliegue es el push, igual o posterior):
+     el prompt del juez el 26/10 a las 20:59 (fase 2) y el 27/10 a las 09:32 y 10:23; el verificador el 26/10 entre las
+     21:03 y las 21:48, y otra vez el 02/11 a las 00:43 (F-130 paso 2). El del 28/10 a las 14:21 sólo registra las
+     condiciones de la llamada (leído su diff: no cambia el cuerpo que se envía).
+- **La ventana estable** del juez y del verificador va del despliegue del commit del 27/10 a las 10:23 al del 02/11 a
+  las 00:43. La línea base de D (30/10 23:40 – 31/10 23:35, 21 pasadas de NOR-10) cae dentro. Dentro de esa ventana, lo
+  que varía es del modelo.
+- **Siguiente paso, también gratis:** la pulsación de DETALLE de NOR-10 → CLI-12 y de NOR-11 → CLI-13, que trae la fecha
+  de cada análisis. Con ella se separan los análisis de la ventana estable y el recorrido se mide sólo ahí.

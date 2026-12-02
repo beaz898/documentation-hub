@@ -1,6 +1,8 @@
 -- ============================================================================
 -- SQL_CHG_02 · LA CONSISTENCIA ENTRE ANÁLISIS DEL MISMO PAR, CON LO YA PAGADO — SÓLO LECTURA (02/12/2026)
--- ⏳ PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
+-- ✅ EJECUTADA LA PULSACIÓN DE RESUMEN por el director el 02/12/2026 (reloj de la base: 11:09 Madrid); la salida,
+-- literal, en claude/Predicciones_34_Conflicto_Normativo.md, «SALIDA DE SQL_CHG_02». La de DETALLE, pendiente.
+-- Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ (arquitecto, 02/12, segundo paso del chequeo global): la pregunta del director, «¿aparecen 4 hallazgos, luego
 -- 5, luego 6?». Nunca se contó, y está en la base. Para cada PAR (documento analizado → candidato) con más de un análisis
