@@ -1,6 +1,8 @@
 -- ============================================================================
 -- SQL_CHG_01 · EL INVENTARIO DE LA SIEMBRA — SÓLO LECTURA (02/12/2026; rehecha el mismo día con los tres estados)
--- ⏳ PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
+-- ✅ EJECUTADA por el director el 02/12/2026 (reloj de la base: 11:01 Madrid); la salida, literal, en
+-- claude/Predicciones_34_Conflicto_Normativo.md, «SALIDA DE SQL_CHG_01». Sólo SELECT: no escribe, no borra, no cambia
+-- nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ (arquitecto, 02/12, primer paso del chequeo global tras cerrar F-130): la purga del 25/10 se llevó el corpus
 -- del piloto y lo que hay hoy es lo que el director volvió a subir a la organización nueva. Un caso sin su pareja no se

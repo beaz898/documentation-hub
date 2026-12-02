@@ -8999,3 +8999,111 @@ en el código: al analizar una selección, cada documento lleva a los demás sel
 - **NO MEDIBLE**, con aviso: un lado que falta, que es otra versión sin la frase, que está ROTO o que está SIN INDEXAR
   (`en_revision`, sin vectores: no puede ser candidato). Como documento, el sin indexar sigue siendo bandeja normal y
   no lleva aviso.
+
+---
+
+## SALIDA DE SQL_CHG_01 (ejecutada por el director el 02/12/2026, reloj de la base 11:01 Madrid), literal
+
+Pegada a Code primero. Comprobada contra el archivo: 67 trozos en NOR-10 y 55 en CLI-12, como el control de `SQL_34_06`;
+las dos filas de CLI-01 (`c4aef699`, `afade06c`) ya estaban anotadas como duplicado conocido en
+`Estado_Y_Pendientes_14-10-2026.md`.
+
+**Lo que dice, leído por Code:**
+- **Los 8 casos son MEDIBLES hoy**, y ninguno necesita tanda: los ocho tienen un lado en el corpus (CLI-12 o CLI-13) y el
+  otro en la bandeja indexado (NOR-10 o NOR-11). Las 16 frases están en el texto completo y en un solo trozo.
+- **Cero rotos y cero sin indexar.** 45 documentos subidos: 8 en el corpus y 37 en la bandeja, todos en `pendiente`.
+- **NOR-10 y NOR-11 nunca han entrado al corpus**: son los analizados de las tandas (63 y 47 análisis) y por eso nunca
+  salen como candidatos. CLI-12 y CLI-13 son los candidatos (112 y 111).
+- **De los sembrados, sólo falta OPE-14**, que no está subido. Los otros diez están, y los ocho del corpus tienen UN
+  análisis cada uno.
+
+```
+bloque,n,texto
+0 · cuenta,0,organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos
+0 · cuenta,1,reloj de la base: 02/12/2026 11:01 Madrid
+0 · control,11,la normalización: «  Árbol\nÑU  ü» sale «arbol nu u» → OK
+0 · control,12,anclas dentro de su frase: 16 de 16 → OK
+0 · control,13,códigos de los casos con MÁS DE UN documento: ninguno → OK
+1 · documentos,0,documentos subidos: 45 · EN EL CORPUS: 8 · EN LA BANDEJA: 37 (sin indexar: 0) · ROTOS O PERDIDOS: 0
+1 · documentos,1,"(sin código) · Actas_Direccion_2025.docx · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id b30ee5b2-2d7a-46e6-a668-ce40eaef2895 · origen onedrive · generación activa 1 · texto completo sí · trozos 6 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,2,"(sin código) · Facturacion_2025.xlsx · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 0592a014-1c2e-4164-bdee-b9e2ab8c896e · origen onedrive · generación activa 1 · texto completo sí · trozos 80 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,3,"(sin código) · new 1.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 6057a364-3917-4623-a5d0-16d82eaf7e67 · origen onedrive · generación activa 1 · texto completo sí · trozos 3 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,4,"(sin código) · new 10.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 5cfd87a3-fbfd-4fde-8b35-d165b28ed668 · origen onedrive · generación activa 1 · texto completo sí · trozos 2 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,5,"(sin código) · new 12.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 290ffd4a-a946-4a46-b20e-1973984cfbee · origen onedrive · generación activa 1 · texto completo sí · trozos 3 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,6,"(sin código) · new 13.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 18892982-3c03-4b88-8549-fef84565db4b · origen onedrive · generación activa 1 · texto completo sí · trozos 3 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,7,"(sin código) · new 14.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 8933b77e-0427-495c-b7f8-161806499b76 · origen onedrive · generación activa 1 · texto completo sí · trozos 2 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,8,"(sin código) · new 15.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 3d5d17ef-cf41-4430-ba96-7420b9bfc53a · origen onedrive · generación activa 1 · texto completo sí · trozos 3 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,9,"(sin código) · new 3.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 0202a9e0-e147-4d1a-8d32-3a8d28448a2a · origen onedrive · generación activa 1 · texto completo sí · trozos 1 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,10,"(sin código) · new 4.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 3fc7a789-1c06-4307-b142-39058e09d5e2 · origen onedrive · generación activa 1 · texto completo sí · trozos 1 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,11,"(sin código) · new 6.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id dbc8a443-5fc4-4bf0-8636-3fb90e3f65f9 · origen onedrive · generación activa 1 · texto completo sí · trozos 1 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,12,"(sin código) · new 7.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 2c4e76d0-73b0-435d-979c-ca74f06ebe72 · origen onedrive · generación activa 1 · texto completo sí · trozos 4 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,13,"(sin código) · new 8.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id a4de1a6d-f18f-4bbc-b895-c96255b5ec21 · origen onedrive · generación activa 1 · texto completo sí · trozos 3 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,14,"(sin código) · new 9.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 0a27b27c-5255-43f4-b5b5-bf71245de4eb · origen onedrive · generación activa 1 · texto completo sí · trozos 2 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,15,"(sin código) · Protocolo_Visitas_Centros.docx · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 40dbee93-b8b7-49ff-9730-73193cb23872 · origen onedrive · generación activa 1 · texto completo sí · trozos 4 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,16,"(sin código) · Registro_Visitas.xlsx · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 19c22a22-3cec-4755-bcb2-01a7b7762a1b · origen onedrive · generación activa 1 · texto completo sí · trozos 8 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,17,"CLI-01 · CLI-01_protocolo-esterilizacion-instrumental.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id c4aef699-1a27-4d20-a202-7da99fbed323 · origen onedrive · generación activa 1 · texto completo sí · trozos 8 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,18,"CLI-01 · CLI-01_protocolo-esterilizacion-instrumental.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id afade06c-6028-4cdb-a5b8-684af4f26b02 · origen onedrive · generación activa 1 · texto completo sí · trozos 8 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:03"
+1 · documentos,19,"CLI-03 · CLI-03_historia-clinica-consentimiento-informado.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 39754a96-22a1-432d-854c-f04e94f9a9a1 · origen onedrive · generación activa 1 · texto completo sí · trozos 6 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,20,CLI-12 · CLI-12_manual-calidad-clinica.docx · EN EL CORPUS · id facac5fd-ca7a-4f04-abf9-4926bb955e0a · origen onedrive · generación activa 1 · texto completo sí · trozos 55 · análisis como analizado 1 · como candidato 112 · alta 26/10/2026 00:03
+1 · documentos,21,CLI-13 · CLI-13_instrucciones-clinicas-residuos.docx · EN EL CORPUS · id b8b2602d-54cc-4b79-833f-8daa1de8f691 · origen onedrive · generación activa 1 · texto completo sí · trozos 11 · análisis como analizado 1 · como candidato 111 · alta 26/10/2026 00:03
+1 · documentos,22,CLI-20 · CLI-20_protocolo-urgencias-dentales.txt · EN EL CORPUS · id 08b42358-2ad7-4073-bc6e-060f0581c952 · origen onedrive · generación activa 1 · texto completo sí · trozos 8 · análisis como analizado 1 · como candidato 2 · alta 26/10/2026 00:03
+1 · documentos,23,"MKT-01 · MKT-01_manual-identidad-corporativa.docx · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id c6ae3b4a-07d1-43ee-a250-ca5daf75f533 · origen onedrive · generación activa 1 · texto completo sí · trozos 5 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,24,"NOR-01 · NOR-01_rgpd-proteccion-datos-pacientes.pdf · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id fce67a3b-32a1-4b4b-b9b5-2a5d700004a0 · origen onedrive · generación activa 1 · texto completo sí · trozos 5 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,25,"NOR-04 · NOR-04_plan-de-emergencia-y-evacuacion.pdf · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id f1baf0be-af97-4f49-b114-5a068f8f45f9 · origen onedrive · generación activa 1 · texto completo sí · trozos 4 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,26,"NOR-10 · NOR-10_protocolo-esterilizacion-instrumental.docx · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id d3c82d7f-5b6b-4e91-b082-aebdac0c7c94 · origen onedrive · generación activa 1 · texto completo sí · trozos 67 · análisis como analizado 63 · como candidato 0 · alta 26/10/2026 00:03"
+1 · documentos,27,"NOR-11 · NOR-11_gestion-de-residuos-sanitarios.docx · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 596aeaeb-09dc-414f-932d-0f1bda4a366f · origen onedrive · generación activa 1 · texto completo sí · trozos 15 · análisis como analizado 47 · como candidato 0 · alta 26/10/2026 00:03"
+1 · documentos,28,"OPE-01 · OPE-01_manual-apertura-y-cierre-de-clinica.docx · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 2f26a986-c997-45a3-9de4-7d9a6aa2caf5 · origen onedrive · generación activa 1 · texto completo sí · trozos 4 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,29,"OPE-02 · OPE-02_agenda-y-gestion-de-citas.xlsx · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 96981cf8-3b8c-4c1e-9588-590881f4fddd · origen onedrive · generación activa 1 · texto completo sí · trozos 17 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,30,"OPE-03 · OPE-03_protocolo-acogida-al-paciente.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 68ad3dbb-a3c1-4447-ac62-38924d2501e2 · origen onedrive · generación activa 1 · texto completo sí · trozos 7 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,31,"OPE-04 · OPE-04_gestion-de-no-presentados.md · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id acc84231-9d73-4a36-8b41-d4063efba21e · origen onedrive · generación activa 1 · texto completo sí · trozos 1 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,32,"OPE-05 · OPE-05_atencion-telefonica.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 1c09a45b-ff59-4a69-b5fb-18f8f05bf710 · origen onedrive · generación activa 1 · texto completo sí · trozos 5 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,33,"OPE-06 · OPE-06_presupuestos-y-financiacion.xlsx · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 64d69334-b281-47a6-aaa4-aa3ade7492dd · origen onedrive · generación activa 1 · texto completo sí · trozos 114 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,34,"OPE-07 · OPE-07_cobros-y-facturacion.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 42cf044d-6a6b-488d-98ab-643ee450ac15 · origen onedrive · generación activa 1 · texto completo sí · trozos 5 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,35,"OPE-08 · OPE-08_proveedores-y-pedidos.xlsx · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id a2c8cc55-c789-48eb-8735-8ba11d2a5561 · origen onedrive · generación activa 1 · texto completo sí · trozos 35 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,36,OPE-10 · OPE-10_tarifario-tratamientos-2026.xlsx · EN EL CORPUS · id aead5dd6-531d-4a73-8113-e305e6544bb1 · origen onedrive · generación activa 1 · texto completo sí · trozos 64 · análisis como analizado 1 · como candidato 5 · alta 26/10/2026 00:03
+1 · documentos,37,OPE-11 · OPE-11_tarifario-tratamientos-seguros.xlsx · EN EL CORPUS · id 6b3382a2-f398-4243-82e3-e8a40a0332ff · origen onedrive · generación activa 1 · texto completo sí · trozos 64 · análisis como analizado 1 · como candidato 3 · alta 26/10/2026 00:03
+1 · documentos,38,OPE-13 · OPE-13_cobertura-por-clinica.xlsx · EN EL CORPUS · id 1b823243-251a-4fc1-8f25-73bde3085215 · origen onedrive · generación activa 1 · texto completo sí · trozos 15 · análisis como analizado 1 · como candidato 3 · alta 26/10/2026 00:03
+1 · documentos,39,OPE-15 · OPE-15_tarifario-mutua-2026.xlsx · EN EL CORPUS · id a55afeb8-1cdb-4a9e-afd2-38d06561a6b2 · origen onedrive · generación activa 1 · texto completo sí · trozos 34 · análisis como analizado 1 · como candidato 0 · alta 26/10/2026 13:02
+1 · documentos,40,"RRHH-02 · RRHH-02_convenio-y-jornada.docx · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 1e2fb5e2-ede1-4297-aa17-3c10a6d65023 · origen onedrive · generación activa 1 · texto completo sí · trozos 1 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,41,"RRHH-03 · RRHH-03_vacaciones-y-permisos.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 8648a1e0-77e5-42d5-b807-65ac93d546db · origen onedrive · generación activa 1 · texto completo sí · trozos 4 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,42,"RRHH-04 · RRHH-04_formacion-obligatoria-reciclaje.md · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id c3d723aa-a987-4474-8586-3bd3e8c6133b · origen onedrive · generación activa 1 · texto completo sí · trozos 1 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:02"
+1 · documentos,43,"RRHH-05 · RRHH-05_uniformidad-e-imagen.txt · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id f0073442-5c40-42e7-8bc8-7554068923ed · origen onedrive · generación activa 1 · texto completo sí · trozos 3 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:03"
+1 · documentos,44,"RRHH-06 · RRHH-06_evaluacion-del-desempeno.xlsx · EN LA BANDEJA, indexado y sin validar (estado pendiente) · id 8fb797f5-da60-45db-ac79-27cc86154659 · origen onedrive · generación activa 1 · texto completo sí · trozos 20 · análisis como analizado 0 · como candidato 0 · alta 26/10/2026 00:03"
+1 · documentos,45,RRHH-08 · RRHH-08 .xlsx · EN EL CORPUS · id cd331773-fe8a-4c82-9efc-6b9a16c65afc · origen onedrive · generación activa 1 · texto completo sí · trozos 15 · análisis como analizado 1 · como candidato 3 · alta 26/10/2026 00:03
+2 · casos,0,"casos MEDIBLES hoy: 8 de 8 (de ellos, con los dos lados en la bandeja, que se miden seleccionándolos juntos en la misma tanda: 0) · NO MEDIBLES: 0"
+2 · casos,10,"A (sembrado, SIEMBRA_corpus_ampliado.md §1) → MEDIBLE analizando NOR-10 (en la bandeja) contra CLI-12 (en el corpus)"
+2 · casos,11,"   NOR-10: 1 documento (EN LA BANDEJA, indexado y sin validar (estado pendiente)) · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1"
+2 · casos,12,"   CLI-12: 1 documento (EN EL CORPUS) · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1"
+2 · casos,20,"B (sembrado, SIEMBRA_corpus_ampliado.md §1) → MEDIBLE analizando NOR-10 (en la bandeja) contra CLI-12 (en el corpus)"
+2 · casos,21,"   NOR-10: 1 documento (EN LA BANDEJA, indexado y sin validar (estado pendiente)) · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1"
+2 · casos,22,"   CLI-12: 1 documento (EN EL CORPUS) · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1"
+2 · casos,30,"C (sembrado, SIEMBRA_corpus_ampliado.md §1) → MEDIBLE analizando NOR-10 (en la bandeja) contra CLI-12 (en el corpus)"
+2 · casos,31,"   NOR-10: 1 documento (EN LA BANDEJA, indexado y sin validar (estado pendiente)) · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1"
+2 · casos,32,"   CLI-12: 1 documento (EN EL CORPUS) · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1"
+2 · casos,40,"D (NO sembrado (hallazgo real), SIEMBRA_corpus_ampliado.md §1) → MEDIBLE analizando NOR-10 (en la bandeja) contra CLI-12 (en el corpus)"
+2 · casos,41,"   NOR-10: 1 documento (EN LA BANDEJA, indexado y sin validar (estado pendiente)) · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1"
+2 · casos,42,"   CLI-12: 1 documento (EN EL CORPUS) · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1"
+2 · casos,50,"el quinto (NO sembrado (hallazgo real), SIEMBRA_corpus_ampliado.md §9) → MEDIBLE analizando NOR-11 (en la bandeja) contra CLI-12 (en el corpus)"
+2 · casos,51,"   NOR-11: 1 documento (EN LA BANDEJA, indexado y sin validar (estado pendiente)) · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1"
+2 · casos,52,"   CLI-12: 1 documento (EN EL CORPUS) · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1"
+2 · casos,60,"control 1 · plazo (sembrado, SIEMBRA_caso_control.md) → MEDIBLE analizando NOR-11 (en la bandeja) contra CLI-13 (en el corpus)"
+2 · casos,61,"   NOR-11: 1 documento (EN LA BANDEJA, indexado y sin validar (estado pendiente)) · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1"
+2 · casos,62,"   CLI-13: 1 documento (EN EL CORPUS) · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1"
+2 · casos,70,"control 2 · lugar (sembrado, SIEMBRA_caso_control.md) → MEDIBLE analizando NOR-11 (en la bandeja) contra CLI-13 (en el corpus)"
+2 · casos,71,"   NOR-11: 1 documento (EN LA BANDEJA, indexado y sin validar (estado pendiente)) · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1"
+2 · casos,72,"   CLI-13: 1 documento (EN EL CORPUS) · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1"
+2 · casos,80,"control 3 · negación (sembrado, SIEMBRA_caso_control.md) → MEDIBLE analizando NOR-11 (en la bandeja) contra CLI-13 (en el corpus)"
+2 · casos,81,"   NOR-11: 1 documento (EN LA BANDEJA, indexado y sin validar (estado pendiente)) · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1"
+2 · casos,82,"   CLI-13: 1 documento (EN EL CORPUS) · frase en el texto completo: 1 · en un solo trozo: 1 · ancla: 1"
+3 · sembrados,1,"NOR-10 (SIEMBRA_corpus_ampliado.md) → EN LA BANDEJA, indexado y sin validar (estado pendiente) · en 63 análisis como analizado y 0 como candidato"
+3 · sembrados,2,CLI-12 (SIEMBRA_corpus_ampliado.md) → EN EL CORPUS · en 1 análisis como analizado y 112 como candidato
+3 · sembrados,3,"NOR-11 (SIEMBRA_caso_control.md) → EN LA BANDEJA, indexado y sin validar (estado pendiente) · en 47 análisis como analizado y 0 como candidato"
+3 · sembrados,4,CLI-13 (SIEMBRA_caso_control.md) → EN EL CORPUS · en 1 análisis como analizado y 111 como candidato
+3 · sembrados,5,OPE-10 (SIEMBRA_corpus_ampliado.md y SIEMBRA_OPE-15.md) → EN EL CORPUS · en 1 análisis como analizado y 5 como candidato
+3 · sembrados,6,OPE-11 (SIEMBRA_corpus_ampliado.md y SIEMBRA_OPE-14.md) → EN EL CORPUS · en 1 análisis como analizado y 3 como candidato
+3 · sembrados,7,OPE-14 (SIEMBRA_OPE-14.md) → NO ESTÁ SUBIDO
+3 · sembrados,8,OPE-15 (SIEMBRA_OPE-15.md) → EN EL CORPUS · en 1 análisis como analizado y 0 como candidato
+3 · sembrados,9,CLI-20 (SIEMBRA_CLI-20.md) → EN EL CORPUS · en 1 análisis como analizado y 2 como candidato
+3 · sembrados,10,RRHH-08 (SIEMBRA_guardias_cobertura.md) → EN EL CORPUS · en 1 análisis como analizado y 3 como candidato
+3 · sembrados,11,OPE-13 (SIEMBRA_guardias_cobertura.md) → EN EL CORPUS · en 1 análisis como analizado y 3 como candidato
+```
