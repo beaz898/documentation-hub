@@ -1,6 +1,7 @@
 -- ============================================================================
 -- SQL_CHG_04 · LO QUE CUESTA HOY UNA PASADA DEL JUEZ, CON LOS TOKENS GUARDADOS — SÓLO LECTURA (02/12/2026)
--- ⏳ PENDIENTE DE EJECUTAR. La ejecuta el director desde GitHub y pega la salida a Code primero.
+-- ✅ EJECUTADA por el director el 02/12/2026 (reloj de la base: 14:53 Madrid). La salida, literal, en
+-- claude/Predicciones_34_Conflicto_Normativo.md, «SALIDA DE SQL_CHG_04»: 0,0085 USD por pasada del juez de la pareja.
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ (arquitecto, 02/12): el cuadro de costes de la consulta a Fable pone cada opción como MÚLTIPLO de lo que se

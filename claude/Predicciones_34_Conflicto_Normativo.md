@@ -9454,3 +9454,46 @@ Sin veredicto, como pidió el arquitecto: es el dato.
 La señaló Code al contestar la consulta.
 
 La deuda de las nueve llamadas que envían `temperature` queda escrita, con sus sitios, en `claude/Estado_Y_Pendientes_14-10-2026.md` §5.
+
+## SALIDA DE SQL_CHG_04 (ejecutada por el director el 02/12/2026, reloj de la base 14:53 Madrid), literal
+
+Pegada a Code primero.
+
+```
+bloque,o1,o2,texto
+0 · controles,0,0,organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos
+0 · controles,1,0,reloj de la base: 02/12/2026 14:53 Madrid
+0 · controles,2,0,pasadas leídas: 9 · esperadas: 9 · OK · documentos CLI-12: 1 · OK
+0 · controles,3,0,pasadas con peticiones FUERA DEL DETALLE (más de 200; sus tokens no se suman aquí): 0 · OK
+0 · controles,4,0,peticiones de un modelo SIN PRECIO en la tabla: 0 · OK
+0 · controles,5,0,"la salida del juez de la pareja, por dos caminos (registro por llamada / lecturaDeLasParejas): coincide en 9 de 9 · OK"
+1 · juez de la pareja,1,0,pasada 1 · 02/12 11:27:50 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / medium · peticiones 1 · entrada 54095 · salida 5406 · caché escrita 0 · caché leída 0 · prompt mayor 54095 · USD 0.008113
+1 · juez de la pareja,2,0,pasada 2 · 02/12 11:36:21 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / medium · peticiones 1 · entrada 54095 · salida 8040 · caché escrita 0 · caché leída 0 · prompt mayor 54095 · USD 0.009430
+1 · juez de la pareja,3,0,pasada 3 · 02/12 11:37:23 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / medium · peticiones 1 · entrada 54095 · salida 6675 · caché escrita 0 · caché leída 0 · prompt mayor 54095 · USD 0.008747
+1 · juez de la pareja,4,0,pasada 4 · 02/12 11:38:24 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / medium · peticiones 1 · entrada 54095 · salida 5427 · caché escrita 0 · caché leída 0 · prompt mayor 54095 · USD 0.008123
+1 · juez de la pareja,5,0,pasada 5 · 02/12 11:41:16 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / medium · peticiones 1 · entrada 54095 · salida 5945 · caché escrita 0 · caché leída 0 · prompt mayor 54095 · USD 0.008382
+1 · juez de la pareja,6,0,pasada 6 · 02/12 11:42:35 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / medium · peticiones 1 · entrada 54095 · salida 6960 · caché escrita 0 · caché leída 0 · prompt mayor 54095 · USD 0.008890
+1 · juez de la pareja,7,0,pasada 7 · 02/12 11:43:21 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / medium · peticiones 1 · entrada 54095 · salida 4892 · caché escrita 0 · caché leída 0 · prompt mayor 54095 · USD 0.007856
+1 · juez de la pareja,8,0,pasada 8 · 02/12 11:44:54 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / medium · peticiones 1 · entrada 54095 · salida 6505 · caché escrita 0 · caché leída 0 · prompt mayor 54095 · USD 0.008662
+1 · juez de la pareja,9,0,pasada 9 · 02/12 11:50:44 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / medium · peticiones 1 · entrada 54095 · salida 6112 · caché escrita 0 · caché leída 0 · prompt mayor 54095 · USD 0.008466
+2 · resumen,1,0,JUEZ DE LA PAREJA (la casilla ×1 del cuadro) · USD por pasada: mínimo 0.007856 · mediana 0.008466 · media 0.008519 · máximo 0.009430 · tokens medios: entrada 54095 · salida 6218 (de 4892 a 8040) · caché leída 0 · la salida es el 36 % del coste (con la tarifa de hasta 100.000)
+2 · resumen,2,0,"JUEZ ENTERO (todas las parejas, 2 por pasada) · USD medio por pasada 0.013572 · ANÁLISIS ENTERO · USD medio por pasada 0.033638 · el juez de la pareja es el 25 % del análisis, y el juez entero el 40 %"
+2 · resumen,3,1,etapa verificador · claude-haiku-4-5-20251001 · 13 peticiones en 9 pasadas · USD medio por pasada 0.013627
+2 · resumen,3,2,etapa juez · claude-haiku-5-5 · 18 peticiones en 9 pasadas · USD medio por pasada 0.013572
+2 · resumen,3,3,etapa rerank · claude-haiku-4-5-20251001 · 9 peticiones en 9 pasadas · USD medio por pasada 0.004909
+2 · resumen,3,4,etapa sintesis · claude-haiku-4-5-20251001 · 9 peticiones en 9 pasadas · USD medio por pasada 0.001532
+```
+
+**Lectura de Code.**
+
+**Cuadra:**
+- **Recalculado a mano:** la pasada 1 da 54.095 × 0,10 + 5.406 × 0,50 = 8.112,5 por millón; la parte de la salida, 3.109 de 8.518,5, es el 36 %; las cuatro etapas suman 0,03364, el total del análisis.
+- **La entrada es idéntica en las nueve, 54.095 tokens**, como exige la misma huella del prompt: es un control más de que el juez leyó lo mismo.
+- **Ningún prompt pasa de 100.000:** tarifa baja, así que los múltiplos de precio de Sonnet 5 (×20) y Opus 5 (×50) se sostienen.
+- **Sin repeticiones ni fallos** en el juez de la pareja.
+
+**La casilla ×1:** 0,0085 USD de media por pasada del juez de NOR-10 → CLI-12. Entrada 0,0054 (64 %), salida 0,0031 (36 %).
+
+**La salida varía de 4.892 a 8.040 tokens con la misma entrada.** Es el razonamiento cambiando de una pasada a otra. El coste, de 0,0079 a 0,0094.
+
+**El juez entero es el 40 % del análisis.** El verificador (Haiku 4.5, 13 peticiones en 9 pasadas) cuesta lo mismo que el juez entero: 0,0136 frente a 0,0136.
