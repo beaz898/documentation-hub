@@ -9259,3 +9259,38 @@ bloque,o1,o2,texto
 - El arquitecto lo archiva como **el resultado del paso 2 del chequeo**, y retira su condición de la mañana («sólo si
   las cifras salen estables») para la comparación por identidad. Lo que decide si esto es un problema o ruido de
   borde es **cuáles**, no cuántos.
+
+## SQL_CHG_03, «CUÁLES, NO CUÁNTOS»: ESCRITA Y PENDIENTE DE EJECUTAR (02/12/2026)
+
+El arquitecto retira su condición de la mañana y encarga la comparación por identidad sobre las nueve pasadas de hoy.
+Las decisiones (arquitecto, 02/12, respondiendo a la propuesta de Code):
+1. **El criterio de caso es el de SQL_34_06, sin cambios.** El titular dice cuántas celdas salen DUDOSAS. Si las de
+   A son mayoría, esa fila no contesta la pregunta de A, y **no se inventa un discriminador entre A y D**: lo
+   deciden ellos.
+2. **La identidad tiene dos niveles.**
+   - **(a) Exacta:** las dos citas, iguales salvo espacios. Es la del producto al descartar (`huellaDeProsa`).
+   - **(b) Por ubicación:** el par de trozos. Es un proxy declarado en la salida, y la salida dice además que **el
+     número de trozo es un artefacto de la indexación, no lo que leyó el juez**: con `pareja_entera` el juez lee los
+     documentos enteros.
+   - La salida trae la LECTURA escrita: con (b) inestable, FONDO; con (b) estable y (a) inestable, PRESENTACIÓN;
+     con los dos estables, ESTABLE.
+   - `topic` queda descartado.
+3. **Los solapamientos se cuentan por punto**, con los mismos dos niveles. Una tarjeta sin `puntos` se cuenta aparte.
+4. **El bloque 1 va primero y se lee solo:** las cinco primeras líneas contestan ya si A, B y C salen en todas.
+
+**Lo que propone Code y tiene que decidir el director:** el UMBRAL de la lectura, 75 % de lo publicado saliendo en
+todas las pasadas. Es una definición, no una medida. Los dos porcentajes salen siempre al lado.
+
+**Tres errores de la consulta que cazó el arnés antes de entregarla:**
+- un hallazgo dudoso, al tocar dos casos, se contaba dos veces en «publicados» por la unión con los casos;
+- la muestra de la cita salía con su salto de línea;
+- la muestra dependía de la intercalación de la base (`min()` sobre texto): ahora es la del primer hallazgo.
+
+**Mutantes, 28 de 28 rojos.** Uno de la primera tanda era EQUIVALENTE (la marca de sin puntos frente a la cláusula
+del WHERE que ya la cubre) y se sustituyó por la cláusula. Los otros dos supervivientes eran casos que faltaban en el
+arnés y se añadieron: la resolución con dos pertenencias, y un núcleo con dos hallazgos en la misma pasada.
+
+⚠️ **Lo que el arquitecto dio por visto y no está en las salidas:** «el caso de la tarjeta sin puntos existe, salió
+una en el resumen». Ni el resumen de las 11:09 ni el detalle de las 11:56 marcan ninguna tarjeta sin puntos (`grep`
+de «sin puntos» en las dos salidas archivadas: 0). La rama está construida y probada igual; si sale o no en las nueve,
+lo dirá SQL_CHG_03.
