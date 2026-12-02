@@ -9346,3 +9346,87 @@ Arnés: 6 tests, con dos variantes de datos para que cada rama tenga su caso dec
   - **Los casos en el arnés:** 1 de 124 (0,81 %) da «EL 1 %», y 1 de 214 (0,47 %) da «MENOS DEL 1 %».
   - Code calculó mal el primero (lo dio por menos del 1 %) y el arnés lo cazó: la consulta estaba bien.
 - **Arnés:** 7 tests. **Mutantes:** 37 de 37 rojos.
+
+## SALIDA DE SQL_CHG_03 (ejecutada por el director el 02/12/2026, reloj de la base 13:59 Madrid), literal
+
+Pegada a Code primero.
+
+```
+bloque,o1,o2,texto
+0 · titular,0,0,organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos
+0 · titular,1,0,"¿A, B Y C EN TODAS LAS PASADAS? SÍ (umbral 100 %, el archivado: una sola ausencia es regresión) · en 9 pasadas con la misma entrada: A sale en 9 de 9 · B sale en 9 de 9 · C sale en 9 de 9 · D sale en 0 de 9 (no sembrada, sin guarda, fuera del veredicto)"
+0 · titular,2,0,celdas DUDOSAS: 0 de 36 · ninguna: la tabla contesta entera.
+0 · titular,3,0,las pasadas: los rápidos de NOR-10 cuyo juicio con CLI-12 lleva la huella del prompt 5734d0b9869a11a4 (el juez recibió exactamente el mismo texto) · 9 de 9 esperadas · del 02/12/2026 11:27 al 02/12/2026 11:50 Madrid
+0 · titular,4,0,"CÓMO SE LEE el bloque 1: el criterio de SQL_34_06 sin cambios. Un caso sale en una pasada si publicó una contradicción con el candidato cuya cita del lado del analizado toca la frase del caso dentro de su párrafo; si toca la de dos casos, es DUDOSA y no cuenta en ninguno."
+1 · casos,1,0,A · 1 sí · 2 sí · 3 sí · 4 sí · 5 sí · 6 sí · 7 sí · 8 sí · 9 sí · sale 9 · dudosa 0 · no 0
+1 · casos,2,0,B · 1 sí · 2 sí · 3 sí · 4 sí · 5 sí · 6 sí · 7 sí · 8 sí · 9 sí · sale 9 · dudosa 0 · no 0
+1 · casos,3,0,C · 1 sí · 2 sí · 3 sí · 4 sí · 5 sí · 6 sí · 7 sí · 8 sí · 9 sí · sale 9 · dudosa 0 · no 0
+1 · casos,4,0,D · 1 no · 2 no · 3 no · 4 no · 5 no · 6 no · 7 no · 8 no · 9 no · sale 0 · dudosa 0 · no 9
+2 · contradicciones,0,0,"CÓMO SE LEE: (a) EXACTA, las dos citas iguales salvo los espacios: la identidad del producto al descartar (huellaDeProsa); una palabra de más ya es otro hallazgo. (b) POR UBICACIÓN, UN PROXY: el trozo donde cae cada cita en la generación activa. ⚠️ El número de trozo es un artefacto de la indexación, no lo que leyó el juez: con pareja_entera el juez lee los documentos enteros y los límites de trozo no existen para él; es un localizador que ponemos nosotros. Junta citas distintas del mismo sitio y también hallazgos distintos del mismo par de trozos (las identidades con dos en una misma pasada lo delatan). Una cita que no cabe en un solo trozo conserva su identidad exacta."
+2 · contradicciones,1,0,"(a) exacta: 41 publicados en 9 pasadas · 14 distintos · EN TODAS: 1 (9 de lo publicado, 22 %) · en algunas: 5 · en una sola: 8"
+2 · contradicciones,2,0,"(b) por ubicación: 41 publicados en 9 pasadas · 6 distintos · EN TODAS: 3 (28 de lo publicado, 68 %) · en algunas: 3 · en una sola: 0 · sin ubicar: 0 · en el solape de dos trozos: 1 · con dos o más en una misma pasada: 2"
+2 · contradicciones,3,0,"¿CUÁNTA BASURA PUBLICA? (sin veredicto: es ruido, no fiabilidad, y se arregla subiendo el nivel para publicar) · de 41 publicados, salen en 1 o 2 pasadas: 4 (10 %) · el reparto, por ubicación (una cita distinta del mismo hallazgo no es ruido), pasadas → publicados: 2 → 4 · 8 → 9 · 9 → 28"
+2 · contradicciones,4,0,"¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? VARÍA EL 78 % DE LO PUBLICADO, Y SOBRE TODO CÓMO LO CITA. · de 41 publicados: igual en todas 9 (22 %) · en todas pero citado distinto 19 (46 %) · no sale en todas 13 (32 %)"
+2 · contradicciones,10,1,trozos 2 ↔ 3 · en 9 de 9 · 9 publicados · casos: A · «El responsable último del cumplimiento de este protocolo en cada centro es el Director Clí…»
+2 · contradicciones,10,2,"trozos 36 ↔ 34 · en 9 de 9 · 10 publicados · casos: B · «El control biológico del autoclave se realiza semanalmente, todos los lunes a primera hora…»"
+2 · contradicciones,10,3,trozos 58 ↔ 51 · en 9 de 9 · 9 publicados · casos: C · «mantiene su esterilidad durante un máximo de 6 meses desde la fecha de esterilización impr…»
+2 · contradicciones,10,4,trozos 2 ↔ 4 · en 8 de 9 · 9 publicados · «la decisión de retirar del servicio un autoclave que no supere un control biológico— no es…»
+2 · contradicciones,10,5,"trozos 39 ↔ 20 · en 2 de 9 · 2 publicados · «habitualmente el propio Director Clínico o el Coordinador de Calidad, como interlocutor ún…»"
+2 · contradicciones,10,6,"trozos 42 ↔ 4 · en 2 de 9 · 2 publicados · «comité de calidad de la red, formado por los Directores Clínicos de las tres clínicas y el…»"
+3 · solapamientos,0,0,"CÓMO SE LEE: (a) EXACTA, las dos citas iguales salvo los espacios: la identidad del producto al descartar (huellaDeProsa); una palabra de más ya es otro hallazgo. (b) POR UBICACIÓN, UN PROXY: el trozo donde cae cada cita en la generación activa. ⚠️ El número de trozo es un artefacto de la indexación, no lo que leyó el juez: con pareja_entera el juez lee los documentos enteros y los límites de trozo no existen para él; es un localizador que ponemos nosotros. Junta citas distintas del mismo sitio y también hallazgos distintos del mismo par de trozos (las identidades con dos en una misma pasada lo delatan). Una cita que no cabe en un solo trozo conserva su identidad exacta. Los solapamientos se cuentan punto a punto."
+3 · solapamientos,1,0,"(a) exacta: 30 publicados en 9 pasadas · 23 distintos · EN TODAS: 0 (0 de lo publicado, 0 %) · en algunas: 5 · en una sola: 18"
+3 · solapamientos,2,0,"(b) por ubicación: 30 publicados en 9 pasadas · 13 distintos · EN TODAS: 0 (0 de lo publicado, 0 %) · en algunas: 8 · en una sola: 5 · sin ubicar: 0 · en el solape de dos trozos: 0 · con dos o más en una misma pasada: 1"
+3 · solapamientos,3,0,"¿CUÁNTA BASURA PUBLICA? (sin veredicto: es ruido, no fiabilidad, y se arregla subiendo el nivel para publicar) · de 30 publicados, salen en 1 o 2 pasadas: 17 (57 %) · el reparto, por ubicación (una cita distinta del mismo hallazgo no es ruido), pasadas → publicados: 1 → 5 · 2 → 12 · 3 → 3 · 4 → 4 · 6 → 6"
+3 · solapamientos,4,0,"¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? VARÍA EL 100 % DE LO PUBLICADO, Y SOBRE TODO LO QUE ENCUENTRA. · de 30 publicados: igual en todas 0 (0 %) · en todas pero citado distinto 0 (0 %) · no sale en todas 30 (100 %)"
+3 · solapamientos,5,0,tarjetas sin puntos: 0
+3 · solapamientos,10,1,trozos 50 ↔ 19 · en 6 de 9 · 6 publicados · «Trimestralmente se realiza una auditoría interna de trazabilidad que selecciona de forma a…»
+3 · solapamientos,10,2,trozos 30 ↔ 35 · en 4 de 9 · 4 publicados · «Cada autoclave recibe mantenimiento técnico preventivo trimestral por parte del servicio t…»
+3 · solapamientos,10,3,trozos 31 ↔ 35 · en 3 de 9 · 3 publicados · «El certificado de validación anual es requisito para continuar operando el equipo…»
+3 · solapamientos,10,4,trozos 36 ↔ 34 · en 2 de 9 · 2 publicados · «mediante indicador biológico con esporas de Geobacillus stearothermophilus introducido en …»
+3 · solapamientos,10,5,trozos 43 ↔ 17 · en 2 de 9 · 2 publicados · «Ninguna clínica puede contratar de forma autónoma un proveedor de estas categorías sin pas…»
+3 · solapamientos,10,6,trozos 44 ↔ 18 · en 2 de 9 · 4 publicados · «Dirección de Operaciones traslada la alerta a las tres clínicas en un plazo máximo de 24 h…»
+3 · solapamientos,10,7,trozos 46 ↔ 20 · en 2 de 9 · 2 publicados · «un registro completado tras varias cargas del día es una fuente habitual de errores de tra…»
+3 · solapamientos,10,8,trozos 64 ↔ 36 · en 2 de 9 · 2 publicados · «Anualmente se realiza una sesión de reciclaje obligatoria para todo el personal habilitado…»
+3 · solapamientos,10,9,"trozos 39 ↔ 20 · en 1 de 9 · 1 publicado · «El Director Clínico designa a una persona de referencia por clínica, habitualmente el prop…»"
+3 · solapamientos,10,10,trozos 54 ↔ 50 · en 1 de 9 · 1 publicado · «El almacén estéril debe mantenerse a una humedad relativa inferior al 70 % y protegido de …»
+3 · solapamientos,10,11,trozos 56 ↔ 50 · en 1 de 9 · 1 publicado · «Los paquetes se almacenan de forma que el primero en entrar sea el primero en salir (rotac…»
+3 · solapamientos,10,12,"trozos 58 ↔ 20 · en 1 de 9 · 1 publicado · «Semanalmente, el personal auxiliar revisa las fechas de caducidad de todo el almacén estér…»"
+3 · solapamientos,10,13,"trozos 58 ↔ 50 · en 1 de 9 · 1 publicado · «Semanalmente, el personal auxiliar revisa las fechas de caducidad de todo el almacén estér…»"
+4 · controles,1,0,reloj de la base: 02/12/2026 13:59 Madrid · NO APLICA
+4 · controles,2,0,documentos CLI-12 en la organización: 1 (tiene que ser uno) · OK
+4 · controles,3,0,pasadas leídas: 9 · esperadas: 9 · OK
+4 · controles,4,0,ids del analizado en esas pasadas: 1 (tiene que ser uno) · OK
+4 · controles,5,0,trozos en la generación activa · del analizado: 67 · del candidato: 55 · OK
+4 · controles,6,0,frases de los casos dentro de su párrafo: 5 de 5 · OK
+```
+
+**Lectura de Code.**
+
+**Cuadra con lo archivado:**
+- Los 41 publicados son la suma de las contradicciones de las pasadas 64 a 72 en el detalle de SQL_CHG_02 (4+5+4+5+4+3+4+7+5), y los 30 puntos de solapamiento son la de sus solapamientos (2+3+5+3+3+5+1+5+3).
+- Los 67 y 55 trozos son los de SQL_34_06 y SQL_CHG_01.
+- La lista por ubicación suma 41 y 30.
+- El reparto y las tres partes cierran: 9 + 19 + 13 = 41.
+- Los seis controles dan OK.
+- Ninguna tarjeta sin puntos, como ya decían el resumen y el detalle de SQL_CHG_02.
+
+**1 · El núcleo es fiable: SÍ.** A, B y C salen en las nueve pasadas, con cero celdas dudosas. D sale en 0 de 9 (su línea base del 30-31/10 era 3 de 21); no tiene guarda y no entra en el veredicto.
+
+**2 · Ruido en las contradicciones: 4 de 41 (10 %)**, dos hallazgos que salen en dos pasadas cada uno:
+- «trozos 39 ↔ 20», la persona de referencia por clínica;
+- «trozos 42 ↔ 4», el comité de calidad de la red.
+
+**3 · Varía el 78 %, sobre todo cómo lo cita (19 frente a 13).** Al desglosar las 13 que «no salen en todas»:
+- **9 son un solo hallazgo que sale en 8 de 9:** «trozos 2 ↔ 4», NOR-10 §2.1 «la responsabilidad última —incluida… la decisión de retirar del servicio un autoclave que no supere un control biológico— no es delegable» frente a CLI-12 §3.1.
+  - ⚠️ **No es un hallazgo nuevo.** El registro de la siembra mete la retirada del autoclave DENTRO de A (`corpus-pruebas/SIEMBRA_corpus_ampliado.md:57-69`, citado en este registro el 10-11/11, «20 de las 21 hablan de la retirada del autoclave»).
+  - El criterio congelado de SQL_34_06 sólo reconoce A por su frase del §2.1 («El responsable último del cumplimiento…») y por la segunda del §2.4, así que esta otra cara de A cuenta como «no caso».
+  - Visto así, el juez publica A dos veces en 8 de las 9 pasadas: una por la responsabilidad y otra por la retirada del autoclave.
+- **Las otras 4 son el ruido** del punto 2.
+- **Además, dos identidades tienen dos hallazgos en una misma pasada:** B (10 publicados en 9 pasadas) y la retirada del autoclave (9 en 8).
+- **Lo que varía de una pasada a otra («3 a 7»)** es: la retirada del autoclave que falta en una pasada, dos duplicados en el mismo sitio, dos hallazgos del borde y, sobre todo, la cita con que se publica lo mismo. **No es que A, B o C entren y salgan.**
+
+**Los solapamientos son otra cosa.** Ninguno sale en las nueve pasadas: varía el 100 %, y todo es lo que encuentra. 17 de 30 (57 %) salen en una o dos pasadas, y el más estable, «trozos 50 ↔ 19» (la auditoría trimestral de trazabilidad), sale en 6 de 9. Además, el mismo sitio aparece unas veces como contradicción y otras como solapamiento:
+- «36 ↔ 34», donde está B: contradicción en las 9 y solapamiento en 2;
+- «39 ↔ 20»: contradicción en 2 y solapamiento en 1.
+
+Sin veredicto, como pidió el arquitecto: es el dato.

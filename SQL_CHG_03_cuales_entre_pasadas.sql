@@ -1,6 +1,7 @@
 -- ============================================================================
 -- SQL_CHG_03 · CUÁLES, NO CUÁNTOS: LOS HALLAZGOS DE LAS PASADAS CON LA MISMA ENTRADA — SÓLO LECTURA (02/12/2026)
--- ⏳ PENDIENTE DE EJECUTAR. La ejecuta el director desde GitHub y pega la salida a Code primero.
+-- ✅ EJECUTADA por el director el 02/12/2026 (reloj de la base: 13:59 Madrid). La salida, literal, en
+-- claude/Predicciones_34_Conflicto_Normativo.md, «SALIDA DE SQL_CHG_03»: A, B y C en 9 de 9, SÍ.
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ (arquitecto, 02/12, tercer paso del chequeo global): SQL_CHG_02 midió que nueve pasadas rápidas de NOR-10
