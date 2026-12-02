@@ -56,7 +56,13 @@ const contra = (n: string, e: string, cand = C12) => ({ topic: 'x', newDocSays: 
 const punto = (n: string, e: string) => ({ descripcion: 'd', citaNuevo: n, citaExistente: e });
 const lectura = (cand: string, huella: string) => ({ documentId: cand, regimen: 'pareja_entera', modelo: 'claude-haiku-5-5', huellaDelPrompt: huella });
 
-async function sembrar(pertenencias = 1) {
+// LAS VARIANTES, una por rama de los veredictos (la base da NO, ENCUENTRA en contradicciones y CITA en solapamientos):
+//   · 'si': C también en la pasada 3 → SÍ, aunque D siga dudosa en la 1 (D no entra en el veredicto); y una
+//     contradicción más que sale en una sola pasada → contradicciones A PARTES IGUALES (7 citado, 7 encuentra);
+//   · 'no_contesta': C también en la 3, y en la 2 la A sólo como cita de todo el §2.4 (dudosa) → NO CONTESTA; y el
+//     punto de solapamiento de la 2 con la misma cita que el de la 1 y la 3 → solapamientos NO VARÍA.
+type Variante = 'base' | 'si' | 'no_contesta';
+async function sembrar(pertenencias = 1, variante: Variante = 'base') {
   await db.exec('DELETE FROM memberships; DELETE FROM organizations; DELETE FROM documents; DELETE FROM document_chunks; DELETE FROM analysis_results;');
   await db.query(`INSERT INTO organizations VALUES ($1, 'Mi workspace'), ($2, 'Ajena')`, [ORG, OTRA]);
   if (pertenencias >= 1) await db.query('INSERT INTO memberships VALUES ($1, $2)', [USUARIO, ORG]);
@@ -88,15 +94,18 @@ async function sembrar(pertenencias = 1) {
                { existingDocumentId: N11, existingDocument: 'NOR-11', puntos: [punto(X1, 'algo')] }],
     lecturaDeLasParejas: [lectura(C12, H), lectura(N11, 'nnnn')] });
   await an(ORG, '2026-12-02T10:36:00Z', 'quick', N10, NOR10, {
-    discrepancies: [contra(FRASES.A_NOR.replace(' último ', '  último\n'), FRASES.A_CLI), contra(B_CORTA, FRASES.B_CLI),
+    discrepancies: [variante === 'no_contesta' ? contra(P24, FRASES.A_CLI) : contra(FRASES.A_NOR.replace(' último ', '  último\n'), FRASES.A_CLI),
+                    contra(B_CORTA, FRASES.B_CLI),
                     contra(FRASES.C_NOR, FRASES.C_CLI), contra(FRASES.D_NOR, FRASES.D_CLI), contra(U2, OTRA_CLI),
                     contra(A_RESTO, FRASES.A_CLI)],
-    overlaps: [{ existingDocumentId: C12, existingDocument: 'CLI-12', puntos: [punto(B_CORTA2, FRASES.B_CLI)] },
+    overlaps: [{ existingDocumentId: C12, existingDocument: 'CLI-12', puntos: [punto(variante === 'no_contesta' ? B_CORTA : B_CORTA2, FRASES.B_CLI)] },
                { existingDocumentId: C12, existingDocument: 'CLI-12', puntos: [] }],
     lecturaDeLasParejas: [lectura(C12, H)] });
   await an(ORG, '2026-12-02T10:50:00Z', 'quick', N10, NOR10, {
     discrepancies: [contra(FRASES.A_NOR, FRASES.A_CLI), contra(FRASES.B_NOR, FRASES.B_CLI), contra(U, OTRA_CLI), contra(S, OTRA_CLI),
-                    contra(X2, FRASES.C_CLI), contra(CORTA_D, FRASES.D_CLI)],
+                    contra(X2, FRASES.C_CLI), contra(CORTA_D, FRASES.D_CLI),
+                    ...(variante === 'base' ? [] : [contra(FRASES.C_NOR, FRASES.C_CLI)]),
+                    ...(variante === 'si' ? [contra(X1, FRASES.A_CLI)] : [])],
     overlaps: [{ existingDocumentId: C12, existingDocument: 'CLI-12' },
                { existingDocumentId: C12, existingDocument: 'CLI-12', puntos: [punto(B_CORTA, FRASES.B_CLI)] }],
     lecturaDeLasParejas: [lectura(C12, H)] });
@@ -108,11 +117,10 @@ async function sembrar(pertenencias = 1) {
   await an(ORG, '2026-12-02T10:43:00Z', 'quick', N10, NOR10, conC([lectura(C12, 'otra000000000000')]));
   await an(ORG, '2026-12-02T10:44:00Z', 'quick', N10, NOR10, conC([lectura(N11, H)]));
 }
-async function correr(opciones: { pertenencias?: number; esperado?: number; umbral?: string } = {}): Promise<Fila[]> {
-  await sembrar(opciones.pertenencias ?? 1);
+async function correr(opciones: { pertenencias?: number; esperado?: number; variante?: Variante } = {}): Promise<Fila[]> {
+  await sembrar(opciones.pertenencias ?? 1, opciones.variante ?? 'base');
   const sql = readFileSync('SQL_CHG_03_cuales_entre_pasadas.sql', 'utf8').replaceAll('public.', '')
-    .replace('9 AS esperado', `${opciones.esperado ?? 3} AS esperado`)
-    .replace('0.75::numeric AS umbral', `${opciones.umbral ?? '0.75'}::numeric AS umbral`);
+    .replace('9 AS esperado', `${opciones.esperado ?? 3} AS esperado`);
   const filas = (await db.query<Fila>(sql)).rows;
   if (process.env.VOLCAR_CHG_03) writeFileSync(process.env.VOLCAR_CHG_03, filas.map(f => [f.bloque, f.o1, f.o2, f.texto].join(' | ')).join('\n'));
   return filas;
@@ -124,7 +132,7 @@ describe('SQL_CHG_03, cuáles salen entre pasadas con la misma entrada', () => {
     const f = await correr();
     expect(f.slice(0, 5).map(x => x.texto)).toEqual([
       'organización leída: ' + ORG + ' · «Mi workspace» · 5 documentos',
-      '¿A, B Y C EN TODAS? en 3 pasadas con la misma entrada · A sale en 3 de 3 · B sale en 3 de 3 · C sale en 2 de 3 · D sale en 1 de 3 (+1 dudosa) (no sembrada, sin guarda)',
+      '¿A, B Y C EN TODAS LAS PASADAS? NO: C falta en 1 (pasada 3) (umbral 100 %, el archivado: una sola ausencia es regresión) · en 3 pasadas con la misma entrada: A sale en 3 de 3 · B sale en 3 de 3 · C sale en 2 de 3 · D sale en 1 de 3 (+1 dudosa) (no sembrada, sin guarda, fuera del veredicto)',
       'celdas DUDOSAS: 1 de 12 · ⚠️ D dudosa en 1: en esas celdas la cita toca a la vez la frase de A y la de D (§2.4) y esta tabla NO contesta si salió ese caso. No hay discriminador entre A y D: lo deciden el arquitecto y el director.',
       'las pasadas: los rápidos de NOR-10 cuyo juicio con CLI-12 lleva la huella del prompt ' + H + ' (el juez recibió exactamente el mismo texto) · 3 de 3 esperadas · del 02/12/2026 11:27 al 02/12/2026 11:50 Madrid',
       'CÓMO SE LEE el bloque 1: el criterio de SQL_34_06 sin cambios. Un caso sale en una pasada si publicó una contradicción con el candidato cuya cita del lado del analizado toca la frase del caso dentro de su párrafo; si toca la de dos casos, es DUDOSA y no cuenta en ninguno.',
@@ -143,7 +151,10 @@ describe('SQL_CHG_03, cuáles salen entre pasadas con la misma entrada', () => {
     expect(c.slice(1)).toEqual([
       '(a) exacta: 18 publicados en 3 pasadas · 14 distintos · EN TODAS: 1 (3 de lo publicado, 17 %) · en algunas: 2 · en una sola: 11',
       '(b) por ubicación: 18 publicados en 3 pasadas · 9 distintos · EN TODAS: 3 (10 de lo publicado, 56 %) · en algunas: 1 · en una sola: 5 · sin ubicar: 2 · en el solape de dos trozos: 1 · con dos o más en una misma pasada: 2',
-      'LECTURA: FONDO: incluso por ubicación, la parte de lo publicado que sale en todas las pasadas está por debajo del umbral. El juez encuentra cosas distintas. En todas: (a) 17 % · (b) 56 % · umbral 75 % (propuesto por Code; lo decide el director)',
+      // el ruido por ubicación: los 2 de 4 ↔ 4 y los cuatro sueltos salen en 1; los de 3 ↔ 2, en 2
+      '¿CUÁNTA BASURA PUBLICA? (sin veredicto: es ruido, no fiabilidad, y se arregla subiendo el nivel para publicar) · de 18 publicados, salen en 1 o 2 pasadas: 8 (44 %) · el reparto, por ubicación (una cita distinta del mismo hallazgo no es ruido), pasadas → publicados: 1 → 6 · 2 → 2 · 3 → 10',
+      // 3 igual (la A exacta), 10 − 3 = 7 citado distinto, 18 − 10 = 8 no sale en todas
+      '¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? VARÍA SOBRE TODO LO QUE ENCUENTRA. · de 18 publicados: igual en todas 3 (17 %) · en todas pero citado distinto 7 (39 %) · no sale en todas 8 (44 %)',
       // A en las tres, y en la pasada 2 además el resto del §2.1: el núcleo tiene 4 publicados en 3 pasadas
       'trozos 0 ↔ 0 · en 3 de 3 · 4 publicados · casos: A · «' + FRASES.A_NOR.slice(0, 90) + '…»',
       // el §2.4 entero (dudosa), la frase de D y la cita corta: tres citas distintas en el mismo par de trozos
@@ -164,19 +175,21 @@ describe('SQL_CHG_03, cuáles salen entre pasadas con la misma entrada', () => {
     expect(s.slice(1)).toEqual([
       '(a) exacta: 3 publicados en 3 pasadas · 2 distintos · EN TODAS: 0 (0 de lo publicado, 0 %) · en algunas: 1 · en una sola: 1',
       '(b) por ubicación: 3 publicados en 3 pasadas · 1 distintos · EN TODAS: 1 (3 de lo publicado, 100 %) · en algunas: 0 · en una sola: 0 · sin ubicar: 0 · en el solape de dos trozos: 0 · con dos o más en una misma pasada: 0',
-      'LECTURA: PRESENTACIÓN: por ubicación lo publicado sale en todas las pasadas, pero con las citas exactas no. El juez encuentra lo mismo y lo cita distinto (más leve que el fondo). En todas: (a) 0 % · (b) 100 % · umbral 75 % (propuesto por Code; lo decide el director)',
+      '¿CUÁNTA BASURA PUBLICA? (sin veredicto: es ruido, no fiabilidad, y se arregla subiendo el nivel para publicar) · de 3 publicados, salen en 1 o 2 pasadas: 0 (0 %) · el reparto, por ubicación (una cita distinta del mismo hallazgo no es ruido), pasadas → publicados: 3 → 3',
+      '¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? VARÍA SOBRE TODO CÓMO LO CITA. · de 3 publicados: igual en todas 0 (0 %) · en todas pero citado distinto 3 (100 %) · no sale en todas 0 (0 %)',
       'tarjetas sin puntos: 1 (no tienen citas: no se identifican y no entran en la cuenta)',
       'trozos 2 ↔ 1 · en 3 de 3 · 3 publicados · «' + B_CORTA + '…»',
     ]);
   }, 60_000);
 
-  it('EL UMBRAL DECIDE: (b) 10 de 18 y (a) 3 de 18, así que al 60 % es FONDO, al 55 % PRESENTACIÓN y al 15 % ESTABLE', async () => {
-    const lectura60 = de(await correr({ umbral: '0.60' }), '2 · contradicciones')[3];
-    expect(lectura60).toMatch(/^LECTURA: FONDO: .* · umbral 60 %/);
-    const lectura55 = de(await correr({ umbral: '0.55' }), '2 · contradicciones')[3];
-    expect(lectura55).toMatch(/^LECTURA: PRESENTACIÓN: .* · umbral 55 %/);
-    const lectura15 = de(await correr({ umbral: '0.15' }), '2 · contradicciones')[3];
-    expect(lectura15).toMatch(/^LECTURA: ESTABLE: lo publicado sale en todas las pasadas, y con las mismas citas\. .* · umbral 15 %/);
+  it('LAS OTRAS RAMAS: SÍ aunque D salga dudosa, NO CONTESTA con A dudosa, A PARTES IGUALES y NO VARÍA', async () => {
+    const si = await correr({ variante: 'si' });
+    expect(si[1].texto).toBe('¿A, B Y C EN TODAS LAS PASADAS? SÍ (umbral 100 %, el archivado: una sola ausencia es regresión) · en 3 pasadas con la misma entrada: A sale en 3 de 3 · B sale en 3 de 3 · C sale en 3 de 3 · D sale en 1 de 3 (+1 dudosa) (no sembrada, sin guarda, fuera del veredicto)');
+    // la C exacta y la A exacta en las tres (6); por ubicación, 13 en todas de 20: 7 citado distinto y 7 que no salen en todas
+    expect(de(si, '2 · contradicciones')[4]).toBe('¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? VARÍAN A PARTES IGUALES lo que encuentra y cómo lo cita. · de 20 publicados: igual en todas 6 (30 %) · en todas pero citado distinto 7 (35 %) · no sale en todas 7 (35 %)');
+    const nc = await correr({ variante: 'no_contesta' });
+    expect(nc[1].texto).toBe('¿A, B Y C EN TODAS LAS PASADAS? NO CONTESTA: ninguna falta, pero A sale dudosa en 1 (ver la línea siguiente) (umbral 100 %, el archivado: una sola ausencia es regresión) · en 3 pasadas con la misma entrada: A sale en 2 de 3 (+1 dudosa) · B sale en 3 de 3 · C sale en 3 de 3 · D sale en 1 de 3 (+1 dudosa) (no sembrada, sin guarda, fuera del veredicto)');
+    expect(de(nc, '3 · solapamientos')[4]).toBe('¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? NO VARÍA: todo lo publicado sale en todas las pasadas, con la misma cita. · de 3 publicados: igual en todas 3 (100 %) · en todas pero citado distinto 0 (0 %) · no sale en todas 0 (0 %)');
   }, 60_000);
 
   it('LOS CONTROLES, y un control que falla lo grita en el titular', async () => {
@@ -191,7 +204,7 @@ describe('SQL_CHG_03, cuáles salen entre pasadas con la misma entrada', () => {
       'frases de los casos dentro de su párrafo: 5 de 5 · OK',
     ]);
     const g = await correr({ esperado: 9 });
-    expect(de(g, '0 · titular')[1]).toMatch(/^⚠️⚠️ UN CONTROL FALLA \(bloque 4\): LO QUE SIGUE NO ES UN RESULTADO · ¿A, B Y C EN TODAS\?/);
+    expect(de(g, '0 · titular')[1]).toMatch(/^⚠️⚠️ UN CONTROL FALLA \(bloque 4\): LO QUE SIGUE NO ES UN RESULTADO · ¿A, B Y C EN TODAS LAS PASADAS\? NO: C falta/);
     expect(de(g, '4 · controles')[2]).toBe('pasadas leídas: 3 · esperadas: 9 · ⚠️⚠️ FALLA');
   }, 60_000);
 
@@ -200,9 +213,9 @@ describe('SQL_CHG_03, cuáles salen entre pasadas con la misma entrada', () => {
     expect(dos[0].texto).toBe('⚠️⚠️ NO SE HA PODIDO RESOLVER LA ORGANIZACIÓN: el usuario ' + USUARIO + ' tiene 2 pertenencias y tiene que tener UNA. TODO LO QUE SIGUE ESTÁ LEYENDO NADA: NO ES UN RESULTADO.');
     const f = await correr({ pertenencias: 0 });
     expect(f[0].texto).toBe('⚠️⚠️ NO SE HA PODIDO RESOLVER LA ORGANIZACIÓN: el usuario ' + USUARIO + ' tiene 0 pertenencias y tiene que tener UNA. TODO LO QUE SIGUE ESTÁ LEYENDO NADA: NO ES UN RESULTADO.');
-    expect(f[1].texto).toBe('⚠️⚠️ UN CONTROL FALLA (bloque 4): LO QUE SIGUE NO ES UN RESULTADO · ¿A, B Y C EN TODAS? en 0 pasadas con la misma entrada · ⚠️ NINGUNA PASADA: no hay nada que contestar');
+    expect(f[1].texto).toBe('⚠️⚠️ UN CONTROL FALLA (bloque 4): LO QUE SIGUE NO ES UN RESULTADO · ¿A, B Y C EN TODAS LAS PASADAS? ⚠️ NINGUNA PASADA: no hay nada que contestar');
     expect(f.every(x => typeof x.texto === 'string' && x.texto.length > 0)).toBe(true);
     expect(de(f, '1 · casos')).toEqual([]);
-    expect(de(f, '2 · contradicciones')[3]).toMatch(/^LECTURA: SIN LECTURA: con menos de dos pasadas/);
+    expect(de(f, '2 · contradicciones')[4]).toBe('¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? SIN LECTURA: con menos de dos pasadas no hay nada que comparar.');
   }, 60_000);
 });

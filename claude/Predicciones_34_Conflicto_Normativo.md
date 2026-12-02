@@ -9294,3 +9294,40 @@ arnés y se añadieron: la resolución con dos pertenencias, y un núcleo con do
 una en el resumen». Ni el resumen de las 11:09 ni el detalle de las 11:56 marcan ninguna tarjeta sin puntos (`grep`
 de «sin puntos» en las dos salidas archivadas: 0). La rama está construida y probada igual; si sale o no en las nueve,
 lo dirá SQL_CHG_03.
+
+**SQL_CHG_03 rehecha el mismo día: tres preguntas que no se mezclan (arquitecto, 02/12).** El umbral del 75 % que
+proponía Code se retira. Literal:
+
+```
+1 · ¿ES FIABLE EL NÚCLEO?   → ¿salen A, B y C en las NUEVE? Sí o no.
+                               Umbral 100 %, el ya archivado. Esto es la promesa
+                               al cliente y no se mezcla con nada más.
+
+2 · ¿CUÁNTA BASURA PUBLICA? → qué parte de lo publicado sale en 1 o 2 pasadas.
+                               No es fiabilidad: es ruido, y se arregla subiendo
+                               el nivel para publicar. Sin veredicto, el reparto.
+
+3 · ¿VARÍA LO QUE ENCUENTRA  → la comparación entre (a) exacta y (b) por ubicación.
+    O CÓMO LO CITA?            Esa sí da un veredicto, y no necesita umbral: basta
+                               con que las dos cifras salgan juntas.
+```
+
+**Cómo lo ha escrito Code, y lo que ha decidido al escribirlo (para que el arquitecto lo vete si no es lo que quería):**
+1. **El veredicto tiene tres valores, no dos.** Las celdas dudosas no son ni sí ni no, y la regla tiene que poner cada
+   caso en una sola casilla:
+   - **SÍ**: A, B y C salen en todas;
+   - **NO**: alguna falta en alguna pasada, con la pasada nombrada;
+   - **NO CONTESTA**: ninguna falta, pero hay celdas dudosas de A, B o C.
+   
+   D sigue en la tabla y queda fuera del veredicto, porque no tiene guarda. Está comprobado: con D dudosa, sale SÍ.
+2. **El ruido se cuenta por ubicación (b)**: una cita distinta del mismo hallazgo no es ruido. Se da el reparto entero
+   por número de pasadas y se destaca «en 1 o 2».
+3. **La pregunta 3, sin umbral.** Como (b) nunca separa lo que (a) junta, lo publicado se parte exactamente en tres:
+   - igual en todas;
+   - en todas pero citado distinto, que es (b) − (a);
+   - no sale en todas, que es 100 − (b).
+   
+   El veredicto compara las dos últimas: SOBRE TODO LO QUE ENCUENTRA, SOBRE TODO CÓMO LO CITA, A PARTES IGUALES, o NO
+   VARÍA si las dos son cero.
+
+Arnés: 6 tests, con dos variantes de datos para que cada rama tenga su caso decisivo. Mutantes: 35 de 35 rojos.

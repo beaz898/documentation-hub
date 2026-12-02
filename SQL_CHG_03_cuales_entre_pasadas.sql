@@ -5,11 +5,16 @@
 --
 -- PARA QUÉ (arquitecto, 02/12, tercer paso del chequeo global): SQL_CHG_02 midió que nueve pasadas rápidas de NOR-10
 -- contra CLI-12 con la MISMA huella del prompt (5734d0b9869a11a4) publican de 3 a 7 contradicciones. Eso dice CUÁNTOS.
--- Lo que decide si es un problema o ruido de borde es CUÁLES. Tres bloques, y el primero se lee solo:
---   1 · ¿APARECEN A, B Y C EN CADA PASADA? Una tabla caso × pasada (A, B, C y D). Las cinco primeras líneas de la
---       salida ya lo contestan.
---   2 · EL NÚCLEO Y EL BORDE de las contradicciones: cuántos hallazgos salen en todas las pasadas, en algunas y en una.
---   3 · Lo mismo para los SOLAPAMIENTOS, punto a punto.
+-- Lo que decide si es un problema o ruido de borde es CUÁLES. TRES PREGUNTAS, que no se mezclan (arquitecto, 02/12):
+--   1 · ¿ES FIABLE EL NÚCLEO? ¿Salen A, B y C en TODAS las pasadas? SÍ o NO, con el umbral ya archivado: el 100 %
+--       (F-130: «A, B y C, con guarda: si bajan del 100 %, es regresión»). Es la promesa al cliente. Tres valores, y
+--       todo caso cae en uno: SÍ (las tres en todas), NO (alguna falta en alguna pasada) y NO CONTESTA (ninguna falta,
+--       pero hay celdas DUDOSAS). D sale en la tabla y no entra en el veredicto: no tiene guarda.
+--   2 · ¿CUÁNTA BASURA PUBLICA? Qué parte de lo publicado sale en una o dos pasadas. No es fiabilidad: es ruido, y se
+--       arregla subiendo el nivel para publicar. SIN VEREDICTO: el reparto por número de pasadas.
+--   3 · ¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? La comparación entre (a) y (b), abajo. Da un veredicto SIN UMBRAL.
+-- El bloque 1 (la tabla caso × pasada) va primero y las cinco primeras líneas de la salida ya contestan la pregunta 1.
+-- Los bloques 2 (contradicciones) y 3 (solapamientos, punto a punto) contestan las preguntas 2 y 3.
 --
 -- EL CRITERIO DE CASO (bloque 1) ES EL DE SQL_34_06, SIN CAMBIOS: el congelado, que ya sirvió de control positivo
 -- (reprodujo a SQL_34_05). Una pasada tiene un caso si publicó una contradicción con el candidato cuya cita del lado de
@@ -29,21 +34,24 @@
 --       dos hallazgos distintos que caigan en el mismo par de trozos, que es su debilidad (se cuenta). Una cita que no
 --       está entera en un solo trozo no se ubica y conserva su identidad exacta, así que (b) nunca separa lo que (a)
 --       junta.
---   La LECTURA de la comparación, escrita en la salida, con el UMBRAL de abajo sobre «qué parte de lo publicado sale en
---   todas las pasadas»:
---     · (b) por debajo del umbral ................ FONDO: el juez encuentra cosas distintas.
---     · (b) por encima y (a) por debajo .......... PRESENTACIÓN: encuentra lo mismo y lo cita distinto (más leve).
---     · los dos por encima ....................... ESTABLE: lo mismo y citado igual.
---   ⚠️ EL UMBRAL ES UNA DEFINICIÓN, NO UNA MEDIDA: lo propone Code y lo decide el director. Los dos porcentajes salen
---   siempre al lado, para que se pueda leer con otro.
+--   LA PREGUNTA 3, SIN UMBRAL. Como (b) nunca separa lo que (a) junta, lo publicado se parte EXACTAMENTE en tres:
+--     · IGUAL EN TODAS ............ su identidad exacta (a) sale en todas las pasadas;
+--     · CITADO DISTINTO ........... su ubicación (b) sale en todas, pero no su cita exacta: varía CÓMO LO CITA;
+--     · NO SALE EN TODAS .......... ni su ubicación sale en todas: varía LO QUE ENCUENTRA.
+--   El veredicto compara las dos últimas, sin parámetro: «sobre todo LO QUE ENCUENTRA», «sobre todo CÓMO LO CITA», «a
+--   partes iguales», o «no varía» si las dos son cero. Las cifras salen siempre juntas.
+--   (Hasta la versión anterior de esta consulta, el 02/12, la lectura llevaba un umbral del 75 % propuesto por Code. Se
+--   retira: el arquitecto separa la fiabilidad —umbral 100 %, el archivado, sólo para A, B y C— del ruido, que va sin
+--   veredicto, y de esta comparación, que no lo necesita.)
 --   Descartado `topic`: lo redacta el modelo en cada pasada y no sirve ni de proxy.
 -- Una tarjeta de solapamiento SIN `puntos` no tiene citas: no se identifica, se cuenta aparte y no entra en la lectura.
 --
 -- LAS PASADAS: los análisis RÁPIDOS de NOR-10 cuyo juicio de la pareja con CLI-12 lleva la huella del prompt de abajo
 -- (`lecturaDeLasParejas[].huellaDelPrompt`). Misma huella = el juez recibió exactamente el mismo texto.
--- ✅ PROBADA EN PGLITE (claude/arneses/chg/sql-chg-03-cuales.test.ts, 6 tests: las tres lecturas con el umbral movido, la
--- dudosa, lo sin ubicar, el solape, la tarjeta sin puntos y los señuelos) y con sus mutantes
--- (claude/arneses/chg/mutantes-sql-chg-03.ts, 28 de 28 rojos). CON DATOS REALES NO SE HA EJECUTADO.
+-- ✅ PROBADA EN PGLITE (claude/arneses/chg/sql-chg-03-cuales.test.ts, 6 tests: los tres valores del veredicto —con D
+-- dudosa fuera de él—, las cuatro lecturas de la pregunta 3, el reparto del ruido, la dudosa, lo sin ubicar, el solape,
+-- la tarjeta sin puntos y los señuelos) y con sus mutantes (claude/arneses/chg/mutantes-sql-chg-03.ts, 35 de 35 rojos).
+-- CON DATOS REALES NO SE HA EJECUTADO.
 -- ============================================================================
 -- ── LA RESOLUCIÓN DE LA ORGANIZACIÓN (26/10/2026), IDÉNTICA EN TODAS LAS CONSULTAS QUE MIRAN HACIA DELANTE ──
 -- La organización NO se escribe: es la ÚNICA a la que pertenece el USUARIO del director. Si tiene cero o más de una,
@@ -72,8 +80,7 @@ parametros AS (
          'NOR-10'::text AS analizado,               -- ← el documento ANALIZADO (prefijo); los casos A, B, C y D son suyos
          'CLI-12'::text AS candidato,               -- ← el CANDIDATO (prefijo)
          '5734d0b9869a11a4'::text AS huella,        -- ← la HUELLA DEL PROMPT de las pasadas (SQL_CHG_02, detalle del 02/12)
-         9 AS esperado,                             -- ← cuántas pasadas tienen que salir (las nueve del 02/12, 11:27 a 11:50)
-         0.75::numeric AS umbral                    -- ← UMBRAL de la lectura: parte de lo publicado que sale en TODAS (propuesto)
+         9 AS esperado                              -- ← cuántas pasadas tienen que salir (las nueve del 02/12, 11:27 a 11:50)
 ),
 cand_docs AS (   -- el candidato por su prefijo, con la guarda del dígito (CLI-1 no coge CLI-12)
   SELECT d.id::text AS id, d.active_generation
@@ -169,8 +176,18 @@ por_caso AS (   -- cada caso en cada pasada: sí, dudosa o no
 fila_caso AS (
   SELECT caso, orden, count(*) FILTER (WHERE estado = 'sí') AS si, count(*) FILTER (WHERE estado = 'dudosa') AS dudosas,
          count(*) FILTER (WHERE estado = 'no') AS no,
-         string_agg(n || ' ' || estado, ' · ' ORDER BY n) AS celdas
+         string_agg(n || ' ' || estado, ' · ' ORDER BY n) AS celdas,
+         string_agg(n::text, ', ' ORDER BY n) FILTER (WHERE estado = 'no') AS pasadas_no
   FROM por_caso GROUP BY caso, orden
+),
+veredicto AS (   -- PREGUNTA 1, al 100 % archivado y sólo con A, B y C: SÍ, NO o NO CONTESTA; todo caso cae en uno
+  SELECT CASE WHEN EXISTS (SELECT 1 FROM fila_caso WHERE caso IN ('A', 'B', 'C') AND no > 0)
+              THEN 'NO: ' || (SELECT string_agg(caso || ' falta en ' || no || ' (pasada' || CASE WHEN no > 1 THEN 's ' ELSE ' ' END || pasadas_no || ')', ' · ' ORDER BY orden)
+                                FROM fila_caso WHERE caso IN ('A', 'B', 'C') AND no > 0)
+              WHEN EXISTS (SELECT 1 FROM fila_caso WHERE caso IN ('A', 'B', 'C') AND dudosas > 0)
+              THEN 'NO CONTESTA: ninguna falta, pero ' || (SELECT string_agg(caso || ' sale dudosa en ' || dudosas, ' · ' ORDER BY orden)
+                                FROM fila_caso WHERE caso IN ('A', 'B', 'C') AND dudosas > 0) || ' (ver la línea siguiente)'
+              ELSE 'SÍ' END AS texto
 ),
 -- ── EL NÚCLEO Y EL BORDE, por tipo y por nivel de identidad ──
 identidades AS (
@@ -196,20 +213,29 @@ niveles AS (
   LEFT JOIN identidades i ON i.tipo = tp.tipo AND i.nivel = nv.nivel
   GROUP BY tp.tipo, nv.nivel, t.n
 ),
-lectura AS (   -- la comparación de (a) y (b), escrita
+partes AS (   -- PREGUNTA 3: lo publicado partido en tres, exacto porque (b) nunca separa lo que (a) junta
   SELECT a.tipo, a.publicados,
-         round(100.0 * a.pub_en_todas / nullif(a.publicados, 0)) AS pa,
-         round(100.0 * b.pub_en_todas / nullif(b.publicados, 0)) AS pb,
-         CASE WHEN t.n < 2 THEN 'SIN LECTURA: con menos de dos pasadas no hay nada que comparar.'
-              WHEN a.publicados = 0 THEN 'SIN LECTURA: ninguna pasada publicó nada de este tipo contra el candidato.'
-              WHEN b.pub_en_todas < p.umbral * b.publicados
-                THEN 'FONDO: incluso por ubicación, la parte de lo publicado que sale en todas las pasadas está por debajo del umbral. El juez encuentra cosas distintas.'
-              WHEN a.pub_en_todas < p.umbral * a.publicados
-                THEN 'PRESENTACIÓN: por ubicación lo publicado sale en todas las pasadas, pero con las citas exactas no. El juez encuentra lo mismo y lo cita distinto (más leve que el fondo).'
-              ELSE 'ESTABLE: lo publicado sale en todas las pasadas, y con las mismas citas.' END AS texto
+         a.pub_en_todas AS igual,                           -- su cita exacta sale en todas
+         b.pub_en_todas - a.pub_en_todas AS citado,         -- su ubicación sale en todas, su cita no: varía CÓMO LO CITA
+         b.publicados - b.pub_en_todas AS encuentra         -- ni su ubicación sale en todas: varía LO QUE ENCUENTRA
   FROM niveles a JOIN niveles b ON b.tipo = a.tipo AND b.nivel = 'b'
-  CROSS JOIN total t CROSS JOIN parametros p
   WHERE a.nivel = 'a'
+),
+lectura AS (   -- el veredicto, SIN UMBRAL: compara las dos partes que varían
+  SELECT pt.*,
+         CASE WHEN t.n < 2 THEN 'SIN LECTURA: con menos de dos pasadas no hay nada que comparar.'
+              WHEN pt.publicados = 0 THEN 'SIN LECTURA: ninguna pasada publicó nada de este tipo contra el candidato.'
+              WHEN pt.citado = 0 AND pt.encuentra = 0 THEN 'NO VARÍA: todo lo publicado sale en todas las pasadas, con la misma cita.'
+              WHEN pt.encuentra > pt.citado THEN 'VARÍA SOBRE TODO LO QUE ENCUENTRA.'
+              WHEN pt.citado > pt.encuentra THEN 'VARÍA SOBRE TODO CÓMO LO CITA.'
+              ELSE 'VARÍAN A PARTES IGUALES lo que encuentra y cómo lo cita.' END AS texto
+  FROM partes pt CROSS JOIN total t
+),
+reparto AS (   -- PREGUNTA 2, sin veredicto: lo publicado según en cuántas pasadas sale su hallazgo, POR UBICACIÓN
+  SELECT r.tipo, sum(r.pub) AS publicados, coalesce(sum(r.pub) FILTER (WHERE r.en <= 2), 0) AS en_1_o_2,
+         string_agg(r.en || ' → ' || r.pub, ' · ' ORDER BY r.en) AS texto
+  FROM (SELECT tipo, en, sum(publicados) AS pub FROM identidades WHERE nivel = 'b' GROUP BY tipo, en) r
+  GROUP BY r.tipo
 ),
 sin_puntos AS (SELECT count(*) AS k FROM crudos WHERE sin_puntos),
 ubicacion AS (
@@ -254,11 +280,12 @@ SELECT bloque, o1, o2, texto FROM (
   UNION ALL
   SELECT '0 · titular', 1, 0,
          CASE WHEN f.alguna THEN '⚠️⚠️ UN CONTROL FALLA (bloque 4): LO QUE SIGUE NO ES UN RESULTADO · ' ELSE '' END
-         || '¿A, B Y C EN TODAS? en ' || t.n || ' pasadas con la misma entrada · '
-         || coalesce((SELECT string_agg(caso || ' sale en ' || si || ' de ' || t.n || CASE WHEN dudosas > 0 THEN ' (+' || dudosas || ' dudosa' || CASE WHEN dudosas > 1 THEN 's' ELSE '' END || ')' ELSE '' END
-                               || CASE WHEN caso = 'D' THEN ' (no sembrada, sin guarda)' ELSE '' END, ' · ' ORDER BY orden) FROM fila_caso),
-                     '⚠️ NINGUNA PASADA: no hay nada que contestar')
-  FROM falla f, total t
+         || '¿A, B Y C EN TODAS LAS PASADAS? '
+         || CASE WHEN t.n = 0 THEN '⚠️ NINGUNA PASADA: no hay nada que contestar'
+                 ELSE v.texto || ' (umbral 100 %, el archivado: una sola ausencia es regresión) · en ' || t.n || ' pasadas con la misma entrada: '
+                      || (SELECT string_agg(caso || ' sale en ' || si || ' de ' || t.n || CASE WHEN dudosas > 0 THEN ' (+' || dudosas || ' dudosa' || CASE WHEN dudosas > 1 THEN 's' ELSE '' END || ')' ELSE '' END
+                                            || CASE WHEN caso = 'D' THEN ' (no sembrada, sin guarda, fuera del veredicto)' ELSE '' END, ' · ' ORDER BY orden) FROM fila_caso) END
+  FROM falla f, total t, veredicto v
   UNION ALL
   SELECT '0 · titular', 2, 0,
          'celdas DUDOSAS: ' || coalesce((SELECT sum(dudosas) FROM fila_caso), 0) || ' de ' || (4 * t.n)
@@ -306,12 +333,24 @@ SELECT bloque, o1, o2, texto FROM (
                  ELSE '' END
   FROM niveles nv CROSS JOIN total t LEFT JOIN ubicacion u ON u.tipo = nv.tipo
   UNION ALL
-  SELECT CASE l.tipo WHEN 'contradiccion' THEN '2 · contradicciones' ELSE '3 · solapamientos' END, 3, 0,
-         'LECTURA: ' || l.texto || ' En todas: (a) ' || coalesce(l.pa || ' %', '—') || ' · (b) ' || coalesce(l.pb || ' %', '—')
-         || ' · umbral ' || round(100 * p.umbral) || ' % (propuesto por Code; lo decide el director)'
-  FROM lectura l, parametros p
+  SELECT CASE tp.tipo WHEN 'contradiccion' THEN '2 · contradicciones' ELSE '3 · solapamientos' END, 3, 0,
+         '¿CUÁNTA BASURA PUBLICA? (sin veredicto: es ruido, no fiabilidad, y se arregla subiendo el nivel para publicar) · '
+         || CASE WHEN r.publicados IS NULL THEN 'nada publicado'
+                 ELSE 'de ' || r.publicados || ' publicados, salen en 1 o 2 pasadas: ' || r.en_1_o_2 || ' ('
+                      || round(100.0 * r.en_1_o_2 / r.publicados) || ' %) · el reparto, por ubicación (una cita distinta del mismo'
+                      || ' hallazgo no es ruido), pasadas → publicados: ' || r.texto END
+  FROM (VALUES ('contradiccion'), ('solapamiento')) tp(tipo) LEFT JOIN reparto r ON r.tipo = tp.tipo
   UNION ALL
-  SELECT '3 · solapamientos', 4, 0,
+  SELECT CASE l.tipo WHEN 'contradiccion' THEN '2 · contradicciones' ELSE '3 · solapamientos' END, 4, 0,
+         '¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? ' || l.texto
+         || CASE WHEN l.publicados > 0 THEN
+              ' · de ' || l.publicados || ' publicados: igual en todas ' || l.igual || ' (' || round(100.0 * l.igual / l.publicados) || ' %)'
+              || ' · en todas pero citado distinto ' || l.citado || ' (' || round(100.0 * l.citado / l.publicados) || ' %)'
+              || ' · no sale en todas ' || l.encuentra || ' (' || round(100.0 * l.encuentra / l.publicados) || ' %)'
+            ELSE '' END
+  FROM lectura l
+  UNION ALL
+  SELECT '3 · solapamientos', 5, 0,
          'tarjetas sin puntos: ' || k || CASE WHEN k > 0 THEN ' (no tienen citas: no se identifican y no entran en la cuenta)' ELSE '' END
   FROM sin_puntos
   UNION ALL

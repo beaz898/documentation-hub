@@ -28,14 +28,22 @@ export const definicion: Definicion = {
     { nombre: 'la dudosa cuenta como sí', ancla: "AND e.caso = c.caso AND NOT e.dudoso) THEN 'sí'", cambio: "AND e.caso = c.caso) THEN 'sí'" },
     { nombre: '«en todas» con dos basta', ancla: '         count(i.clave) FILTER (WHERE i.en = t.n) AS en_todas,', cambio: '         count(i.clave) FILTER (WHERE i.en >= 2) AS en_todas,' },
     { nombre: 'lo publicado en todas, mal sumado', ancla: 'coalesce(sum(i.publicados) FILTER (WHERE i.en = t.n), 0) AS pub_en_todas', cambio: 'coalesce(sum(i.en) FILTER (WHERE i.en = t.n), 0) AS pub_en_todas' },
-    { nombre: 'la lectura mira (a) donde tiene que mirar (b)', ancla: 'WHEN b.pub_en_todas < p.umbral * b.publicados', cambio: 'WHEN a.pub_en_todas < p.umbral * a.publicados' },
-    { nombre: 'la lectura sin la rama de presentación', ancla: "              WHEN a.pub_en_todas < p.umbral * a.publicados", cambio: "              WHEN false" },
+    { nombre: 'una D que falta tumba el veredicto', ancla: "SELECT 1 FROM fila_caso WHERE caso IN ('A', 'B', 'C') AND no > 0)", cambio: 'SELECT 1 FROM fila_caso WHERE no > 0)' },
+    { nombre: 'una D dudosa deja sin contestar', ancla: "SELECT 1 FROM fila_caso WHERE caso IN ('A', 'B', 'C') AND dudosas > 0)", cambio: 'SELECT 1 FROM fila_caso WHERE dudosas > 0)' },
+    { nombre: 'con A dudosa el veredicto dice SÍ', ancla: "WHEN EXISTS (SELECT 1 FROM fila_caso WHERE caso IN ('A', 'B', 'C') AND dudosas > 0)", cambio: 'WHEN false' },
+    { nombre: 'lo que encuentra y cómo lo cita, al revés', ancla: "WHEN pt.encuentra > pt.citado THEN", cambio: "WHEN pt.encuentra < pt.citado THEN" },
+    { nombre: 'sin la rama de a partes iguales', ancla: "WHEN pt.citado > pt.encuentra THEN", cambio: "WHEN pt.citado >= pt.encuentra THEN" },
+    { nombre: '«no varía» aunque varíe la cita', ancla: 'WHEN pt.citado = 0 AND pt.encuentra = 0 THEN', cambio: 'WHEN pt.encuentra = 0 THEN' },
+    { nombre: 'citado distinto sin restar lo igual', ancla: 'b.pub_en_todas - a.pub_en_todas AS citado', cambio: 'b.pub_en_todas AS citado' },
+    { nombre: 'el ruido cuenta también lo que sale en tres', ancla: 'FILTER (WHERE r.en <= 2)', cambio: 'FILTER (WHERE r.en <= 3)' },
+    { nombre: 'el ruido por identidad exacta', ancla: "FROM identidades WHERE nivel = 'b' GROUP BY tipo, en", cambio: "FROM identidades WHERE nivel = 'a' GROUP BY tipo, en" },
     { nombre: 'publicados por fila de la unión, no por hallazgo', ancla: 'count(DISTINCT (h.n, h.i)) AS publicados', cambio: 'count(*) AS publicados' },
     { nombre: 'la tarjeta sin puntos entra en la cuenta', ancla: '  WHERE NOT cr.sin_puntos', cambio: '  WHERE true' },
     // (el de cambiar la marca de sin_puntos por «pu.p IS NULL» es EQUIVALENTE: el WHERE ya deja fuera la fila nula de unos
     // puntos vacíos. Lo que sí decide es esa cláusula del WHERE.)
     { nombre: 'unos puntos vacíos dejan pasar una fila sin citas', ancla: " AND (pu.p IS NOT NULL OR jsonb_typeof(o.t->'puntos') IS DISTINCT FROM 'array')", cambio: '' },
     { nombre: 'un control que falla no se grita en el titular', ancla: "CASE WHEN f.alguna THEN '⚠️⚠️ UN CONTROL FALLA (bloque 4): LO QUE SIGUE NO ES UN RESULTADO · ' ELSE '' END", cambio: "''" },
-    { nombre: 'sin pasadas, el titular sale vacío', ancla: "                     '⚠️ NINGUNA PASADA: no hay nada que contestar')", cambio: '                     NULL)' },
+    // sin pasadas no hay casos, y el veredicto cae solo en «SÍ»: la rama de cero es la que lo impide
+    { nombre: 'sin pasadas, el titular dice SÍ', ancla: "CASE WHEN t.n = 0 THEN '⚠️ NINGUNA PASADA: no hay nada que contestar'", cambio: "CASE WHEN false THEN ''" },
   ],
 };
