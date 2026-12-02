@@ -9430,3 +9430,27 @@ bloque,o1,o2,texto
 - «39 ↔ 20»: contradicción en 2 y solapamiento en 1.
 
 Sin veredicto, como pidió el arquitecto: es el dato.
+
+## LA TEMPERATURA DEL JUEZ, CONSULTADA (02/12/2026): CORRECCIÓN DEL ARQUITECTO Y UNA OPCIÓN DESCARTADA
+
+**Lo que dice el código** (Code, 02/12):
+- Con `ANALYSIS_JUDGE_MODEL=claude-haiku-5-5`, el juez NO envía `temperature` (`lib/analysis/modelo-del-juez.ts:56`, `lib/analysis/judge.ts:994`, `lib/llm/anthropic-client.ts:121`).
+- Envía `output_config: { effort: 'medium' }`.
+- No envía `thinking` ni un presupuesto de razonamiento.
+- Las demás llamadas del pipeline sí envían temperatura, entre 0 y 0,3.
+
+**Lo que dice la referencia de la API** (página en vivo de `effort` y de `POST /v1/messages`, y copia local de la referencia en Claude Code, 02/12):
+- **(a)** No hay ningún parámetro de semilla ni de determinismo. La referencia añade que `temperature = 0` «never guaranteed identical outputs».
+- **(b)** Haiku 4.5 no admite `effort`: no está en la lista de modelos de la página en vivo.
+- **(c)** Haiku 5.5 sólo acepta `temperature: 1` con la versión `2023-06-01`, y ninguna con `2026-10-21`. Esa versión rechaza `temperature` en TODOS los modelos.
+
+**Descartado pasar el juez a Haiku 4.5** (arquitecto, 02/12). Con `2026-10-21` la temperatura desaparece en todos los modelos: 4.5 sería apostar por una palanca que desaparece, y habría que mudarse igual. Además se perdería el esfuerzo.
+
+**CORRECCIÓN DEL ARQUITECTO, con su nombre:** retira su frase «la temperatura probablemente explica lo de hoy».
+- Lo medido no separa la temperatura de lo demás.
+- El esfuerzo adaptativo también varía.
+- La temperatura 0 nunca garantizó salidas idénticas.
+
+La señaló Code al contestar la consulta.
+
+La deuda de las nueve llamadas que envían `temperature` queda escrita, con sus sitios, en `claude/Estado_Y_Pendientes_14-10-2026.md` §5.
