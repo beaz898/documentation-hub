@@ -887,6 +887,10 @@ le promete al cliente. **Si D se cierra tras la tanda de claridad, se cierra con
 01/11 no se marca. El paso 2 de F-130, `d4c` y `m2` quedan apagados. Lo que deja es una inversión: lo que se veía como un hueco de
 detección pasa a ser riesgo de falso positivo, anotado sin plan. Todo, con sus cifras y lo que queda abierto, en
 `claude/Predicciones_34_Conflicto_Normativo.md`, «EL CASO D SE CIERRA». Lo siguiente del proyecto es F-119, fase 2 (§3.3).
+⚠️ **Y EL 02/12/2026, OTRA DECISIÓN DEL DIRECTOR: D SE QUEDA COMO ESTÁ.** No hay cambio de producto, y **D no tiene guarda en ninguna
+dirección**: lo de arriba, «el caso se queda como guarda», ya no vale para D. El riesgo de falso positivo queda rebajado, porque el
+usuario puede descartarlo con el botón. A, B y C sí tienen guarda: si bajan del 100 %, es regresión. Lo siguiente pasa a ser el
+chequeo global, con `SQL_CHG_01` y `SQL_CHG_02` (pendientes de ejecutar), por delante de F-119. Todo, en el mismo fichero, «D SE QUEDA COMO ESTÁ».
 
 **Fuente.** El par está archivado en un solo fichero, como la casa: `claude/consultas-fable/F-130_2026-10-28_que-decide-lo-que-un-juez-escribe.md`
 (consulta en (c), dictamen en (d), cotejo en su cabecera; fila en `claude/consultas-fable/INDICE.md`). Las once predicciones, literales, en `claude/Predicciones_34_Conflicto_Normativo.md`.

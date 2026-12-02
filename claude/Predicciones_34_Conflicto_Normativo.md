@@ -1,25 +1,27 @@
 # Predicciones del 3.4 · conflicto normativo, fases 2+3
 
-> **NOTA DE RETOMA — F-130, al 01/12/2026.** Se reescribe en cada parón; la historia va abajo, por fechas, y no se toca.
-> - **Dónde estamos. ⚠️ EL CASO D ESTÁ CERRADO** (decisión del director, 01/12/2026): la pareja en disputa es §2.4 ↔ §3.1, el veredicto es
->   «interpretable» y, por la regla del 01/11, no se marca. «Cerrado» quiere decir no prometido, guardado como caso de no regresión, y se
->   reabre si un segundo corpus trae otro miembro de la clase. Último bloque: «EL CASO D SE CIERRA», al final del fichero.
-> - **Lo que nos llevamos: la inversión.** El modelo del juez, con la pregunta neutra y sin el prompt del producto, marca CONFLICTO 34/42
->   (§3.1) y 41/42 (los tres párrafos). El producto publicó D 6/49 como contradicción. Si D es como mucho interpretable, eso es
->   **riesgo de falso positivo**, no un hueco de detección. Anotado, sin medida ni plan.
+> **NOTA DE RETOMA — F-130, al 02/12/2026.** Se reescribe en cada parón; la historia va abajo, por fechas, y no se toca.
+> - **Dónde estamos. ⚠️ F-130 ESTÁ CERRADO.** El caso D se cerró el 01/12 (director): la pareja en disputa es §2.4 ↔ §3.1, el veredicto
+>   es «interpretable» y, por la regla del 01/11, no se marca. **El 02/12 el director decidió además que D se queda como está**: sin
+>   cambio de producto y **sin guarda en ninguna dirección**. Si aparece como contradicción, el usuario la descarta con el botón. Los dos
+>   bloques, al final del fichero: «EL CASO D SE CIERRA» y «D SE QUEDA COMO ESTÁ».
+> - **La guarda que sí hay: A, B y C.** Si bajan del 100 %, es regresión.
+> - **Lo que nos llevamos: la inversión, REBAJADA.** El modelo del juez, con la pregunta neutra y sin el prompt del producto, marca
+>   CONFLICTO 34/42 (§3.1) y 41/42 (los tres párrafos). El producto publicó D 6/49 como contradicción. El 01/12 se anotó como **riesgo de
+>   falso positivo**; el 02/12 el director acepta esa presentación porque el usuario puede descartarla. Lo escrito no se borra.
 > - **Apagado:** `d4c` (prerregistrado, nunca pulsado), `m2` (nunca escrito) y el paso 2 entero.
-> - **Abierto:** si la costura del juez se retira (su comentario dice «si M1 se rechaza»), y en qué dirección se guarda D como caso de no
->   regresión. Las dos cosas están en el bloque del cierre.
-> - **Fechas.** ⚠️ **EL PUSH TIENE QUE LLEGAR ANTES DEL 15/12, O LA CADUCIDAD NUEVA NO SUBE Y LA CARPETA SE APAGA EN LA FECHA VIEJA.**
->   Con el paso 2 apagado ya no se pierde ninguna medida, pero sigue siendo lo que el código promete. La carpeta caduca el **15/01/2027** y
->   no se renueva. El modelo de Code, fijado en `claude-opus-5-5`, se revisa el **15/12**. El juez del producto: el 13/11
->   `ANALYSIS_JUDGE_MODEL` valía `claude-haiku-5-5`; su valor de hoy no consta.
+> - **Abierto:** si la costura del juez se retira (su comentario dice «si M1 se rechaza»). Está en el bloque del cierre.
+> - **Fechas.** El push llegó el **02/12** con la frase del director, y Vercel salió en verde, así que la caducidad nueva está en
+>   producción: la carpeta caduca el **15/01/2027** y no se renueva. El modelo de Code, fijado en `claude-opus-5-5`, se revisa el
+>   **15/12**. El juez del producto: el 13/11 `ANALYSIS_JUDGE_MODEL` valía `claude-haiku-5-5`; su valor de hoy no consta.
 > - **Sigue abierto, porque no es de D:** el hueco de la regla 3 de `tramo-de-cita.ts` y que el razonamiento del juez no se guarde
 >   (`lib/llm/texto-de-la-respuesta.ts`). Los dos, en `Estado_Y_Pendientes_14-10-2026.md` §5.
 > - **Defecto conocido y congelado:** el clasificador de la puerta de validez (veces 12 y 30 de Primaria N).
 > - **Pendiente de archivar:** la respuesta rápida de Fable del 12/11 a las 20:00, y la lectura de los dos ciegos si llega. Ni una ni otra
 >   reabren nada por sí solas.
-> - **Lo siguiente del proyecto:** F-119, fase 2.
+> - **Lo siguiente del proyecto: el CHEQUEO GLOBAL** (arquitecto, 02/12). Sus dos primeros pasos son dos SQL de sólo lectura,
+>   `SQL_CHG_01` (qué casos conservan los dos lados) y `SQL_CHG_02` (la consistencia entre análisis del mismo par), pendientes de
+>   ejecutar. Nada se analiza de nuevo hasta ver qué dicen. F-119, fase 2, queda detrás.
 
 *Escritas el 26/10/2026, ANTES de la tanda, por el arquitecto. Se califican una por una después, como en el 3.1.3.
 Las transcribe Code; lo de «cómo se mide» es suyo, leído en el código.*
@@ -8934,3 +8936,34 @@ están las dos filas).
 arquitecto del 01/12. **El push sigue esperando la frase del director. Nada se pulsa.**
 
 **RETIRADA DEL HOOK DEL PUSH (arquitecto, 01/12/2026, el mismo día que lo pidió):** `push-con-confirmacion.mjs` y la regla `ask` de `git push` se quitan porque la fricción costaba más que el riesgo. No había habido nunca un push sin la frase del director; la ventana salía cuando él ya lo había pedido; daba falsos positivos (un `git commit` con «git push» en el mensaje); y `Bash(node *)` lo dejaba incompleto. La barrera vuelve a ser disciplina de Code. Se queda el estrechamiento local de los permisos de `git`.
+
+---
+
+## ⚠️ D SE QUEDA COMO ESTÁ (director, 02/12/2026) — y el chequeo global empieza
+
+**La decisión, literal** (director, 02/12/2026, transmitida por el arquitecto):
+
+> «Si lo presenta como una contradicción y hay un botón para decir que no lo es, no hace falta un apartado aparte. Puede
+> ser una contradicción, aparece en contradicciones, ya está. Si después no lo es, se indica y está bien.»
+
+**Lo que se sigue de ella, escrito para que no se redecida:**
+- **(a) No hay cambio de producto.** Ni etiqueta de «posible» ni sección aparte para D.
+- **(b) D NO TIENE GUARDA EN NINGUNA DIRECCIÓN.** Que aparezca no es regresión, y que no aparezca tampoco. Esto contesta
+  la segunda de las dos cosas que el cierre del 01/12 dejó abiertas, «en qué dirección se guarda D». La primera, si la
+  costura del juez se retira, sigue abierta.
+- **(c) EL «RIESGO DE FALSO POSITIVO» DEL 01/12 QUEDA REBAJADO POR ESTA DECISIÓN.** El producto sí presenta D como
+  contradicción, y el director acepta esa presentación porque el usuario puede descartarla con el botón. Lo escrito el
+  01/12 («la inversión», en el bloque «EL CASO D SE CIERRA») no se borra: esta decisión va al lado, con su fecha.
+- **A, B y C SÍ tienen guarda, y en la dirección obvia: si bajan del 100 %, es regresión.**
+
+**F-130 queda cerrado.** Lo siguiente es el **CHEQUEO GLOBAL** (arquitecto, 02/12). Sus dos primeros pasos son gratis
+(SQL de sólo lectura, cero créditos) y nada se analiza de nuevo hasta ver qué dicen:
+- **`SQL_CHG_01_inventario_de_la_siembra.sql`**: qué documentos hay hoy en el corpus, qué casos conocidos conservan los
+  dos lados (A, B, C, D, el quinto y las tres siembras de NOR-11 ↔ CLI-13) y qué documentos sembrados ya no están en
+  ningún análisis. Un caso sin su pareja no se puede detectar: esto delimita qué se puede medir.
+- **`SQL_CHG_02_consistencia_entre_analisis.sql`**: la pregunta del director, «¿aparecen 4 hallazgos, luego 5, luego
+  6?». Por cada par con más de un análisis del mismo modo, cuánto publicó cada uno, con dos controles: los descartes
+  del usuario y la huella del prompt.
+Las dos están **PENDIENTES DE EJECUTAR**, probadas en PGlite y con sus mutantes, en `claude/arneses/chg/`. El director
+las abre desde GitHub, nunca copiadas del chat, así que **suben con el próximo push, cuando el director lo pida con su
+frase**. Las dos salidas van a Code primero.
