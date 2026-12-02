@@ -5,7 +5,7 @@ export const definicion: Definicion = {
   fichero: 'SQL_CHG_03_cuales_entre_pasadas.sql',
   arnes: 'claude/arneses/chg/sql-chg-03-cuales.test.ts',
   proyecto: 'arneses',
-  tests: 6,
+  tests: 7,
   mutantes: [
     { nombre: 'la resolución no exige UNA pertenencia', ancla: '         CASE WHEN count(m.org_id) = 1 THEN min(m.org_id::text) END AS org', cambio: '         min(m.org_id::text) AS org' },
     { nombre: 'pasadas de otra organización', ancla: "  WHERE ar.org_id::text = p.org AND ar.analysis_type = 'quick'", cambio: "  WHERE ar.analysis_type = 'quick'" },
@@ -34,6 +34,8 @@ export const definicion: Definicion = {
     { nombre: 'lo que encuentra y cómo lo cita, al revés', ancla: "WHEN pt.encuentra > pt.citado THEN", cambio: "WHEN pt.encuentra < pt.citado THEN" },
     { nombre: 'sin la rama de a partes iguales', ancla: "WHEN pt.citado > pt.encuentra THEN", cambio: "WHEN pt.citado >= pt.encuentra THEN" },
     { nombre: '«no varía» aunque varíe la cita', ancla: 'WHEN pt.citado = 0 AND pt.encuentra = 0 THEN', cambio: 'WHEN pt.encuentra = 0 THEN' },
+    { nombre: 'la magnitud cuenta sólo lo que encuentra', ancla: "ELSE 'EL ' || round(100.0 * (pt.citado + pt.encuentra) / pt.publicados) || ' %' END", cambio: "ELSE 'EL ' || round(100.0 * pt.encuentra / pt.publicados) || ' %' END" },
+    { nombre: 'lo que redondea a 0 dice «varía el 0 %»', ancla: "WHEN round(100.0 * (pt.citado + pt.encuentra) / pt.publicados) = 0 THEN 'MENOS DEL 1 %'", cambio: "WHEN false THEN 'MENOS DEL 1 %'" },
     { nombre: 'citado distinto sin restar lo igual', ancla: 'b.pub_en_todas - a.pub_en_todas AS citado', cambio: 'b.pub_en_todas AS citado' },
     { nombre: 'el ruido cuenta también lo que sale en tres', ancla: 'FILTER (WHERE r.en <= 2)', cambio: 'FILTER (WHERE r.en <= 3)' },
     { nombre: 'el ruido por identidad exacta', ancla: "FROM identidades WHERE nivel = 'b' GROUP BY tipo, en", cambio: "FROM identidades WHERE nivel = 'a' GROUP BY tipo, en" },

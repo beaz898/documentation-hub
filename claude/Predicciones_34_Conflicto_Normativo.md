@@ -9331,3 +9331,18 @@ proponía Code se retira. Literal:
    VARÍA si las dos son cero.
 
 Arnés: 6 tests, con dos variantes de datos para que cada rama tenga su caso decisivo. Mutantes: 35 de 35 rojos.
+
+**SQL_CHG_03: las tres decisiones de Code, aceptadas; y la magnitud dentro de la frase (arquitecto, 02/12).**
+- **Aceptado el tercer valor del veredicto, NO CONTESTA:** «una dudosa es "no lo sé" y meterla en "no" inventaría una
+  regresión no medida».
+- **Aceptado el ruido por ubicación:** «si fuera por cita exacta, una redacción distinta contaría como basura nueva».
+- **El arquitecto comprobó la aritmética de las tres partes:** cierra.
+- **El retoque, de redacción y no de lógica:** el veredicto de la pregunta 3 comparaba las dos partes que varían, pero
+  no decía cuánto pesaban. Con 95 % igual, 3 % citado y 2 % encuentra, decía «VARÍA SOBRE TODO CÓMO LO CITA», que es
+  cierto y engañoso. Ahora la frase lleva la magnitud, citado + encuentra sobre lo publicado: «VARÍA EL 83 % DE LO
+  PUBLICADO, Y SOBRE TODO LO QUE ENCUENTRA».
+  - **Un borde que añade Code, de redacción y no un umbral:** si varía algo pero redondea a 0, la frase dice «MENOS DEL
+    1 %», porque «varía el 0 %» se contradiría.
+  - **Los casos en el arnés:** 1 de 124 (0,81 %) da «EL 1 %», y 1 de 214 (0,47 %) da «MENOS DEL 1 %».
+  - Code calculó mal el primero (lo dio por menos del 1 %) y el arnés lo cazó: la consulta estaba bien.
+- **Arnés:** 7 tests. **Mutantes:** 37 de 37 rojos.

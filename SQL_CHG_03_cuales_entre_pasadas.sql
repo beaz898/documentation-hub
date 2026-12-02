@@ -38,8 +38,10 @@
 --     · IGUAL EN TODAS ............ su identidad exacta (a) sale en todas las pasadas;
 --     · CITADO DISTINTO ........... su ubicación (b) sale en todas, pero no su cita exacta: varía CÓMO LO CITA;
 --     · NO SALE EN TODAS .......... ni su ubicación sale en todas: varía LO QUE ENCUENTRA.
---   El veredicto compara las dos últimas, sin parámetro: «sobre todo LO QUE ENCUENTRA», «sobre todo CÓMO LO CITA», «a
---   partes iguales», o «no varía» si las dos son cero. Las cifras salen siempre juntas.
+--   El veredicto dice CUÁNTO varía y QUÉ varía más, sin parámetro: «VARÍA EL 83 % DE LO PUBLICADO, Y SOBRE TODO LO QUE
+--   ENCUENTRA» (o «CÓMO LO CITA», o «A PARTES IGUALES»), donde el porcentaje es citado + encuentra sobre lo publicado; o
+--   «NO VARÍA» si las dos son cero. La magnitud va en la frase para que se sostenga sola (arquitecto, 02/12): sin ella,
+--   un 95 % igual con un 3 % citado distinto se leería «varía sobre todo cómo lo cita». Las cifras salen al lado.
 --   (Hasta la versión anterior de esta consulta, el 02/12, la lectura llevaba un umbral del 75 % propuesto por Code. Se
 --   retira: el arquitecto separa la fiabilidad —umbral 100 %, el archivado, sólo para A, B y C— del ruido, que va sin
 --   veredicto, y de esta comparación, que no lo necesita.)
@@ -48,9 +50,10 @@
 --
 -- LAS PASADAS: los análisis RÁPIDOS de NOR-10 cuyo juicio de la pareja con CLI-12 lleva la huella del prompt de abajo
 -- (`lecturaDeLasParejas[].huellaDelPrompt`). Misma huella = el juez recibió exactamente el mismo texto.
--- ✅ PROBADA EN PGLITE (claude/arneses/chg/sql-chg-03-cuales.test.ts, 6 tests: los tres valores del veredicto —con D
--- dudosa fuera de él—, las cuatro lecturas de la pregunta 3, el reparto del ruido, la dudosa, lo sin ubicar, el solape,
--- la tarjeta sin puntos y los señuelos) y con sus mutantes (claude/arneses/chg/mutantes-sql-chg-03.ts, 35 de 35 rojos).
+-- ✅ PROBADA EN PGLITE (claude/arneses/chg/sql-chg-03-cuales.test.ts, 7 tests: los tres valores del veredicto —con D
+-- dudosa fuera de él—, las cuatro lecturas de la pregunta 3 con su magnitud —y mucho igual con poca variación, que no se
+-- lee como si variara mucho—, el reparto del ruido, la dudosa, lo sin ubicar, el solape, la tarjeta sin puntos y los
+-- señuelos) y con sus mutantes (claude/arneses/chg/mutantes-sql-chg-03.ts, 37 de 37 rojos).
 -- CON DATOS REALES NO SE HA EJECUTADO.
 -- ============================================================================
 -- ── LA RESOLUCIÓN DE LA ORGANIZACIÓN (26/10/2026), IDÉNTICA EN TODAS LAS CONSULTAS QUE MIRAN HACIA DELANTE ──
@@ -221,14 +224,19 @@ partes AS (   -- PREGUNTA 3: lo publicado partido en tres, exacto porque (b) nun
   FROM niveles a JOIN niveles b ON b.tipo = a.tipo AND b.nivel = 'b'
   WHERE a.nivel = 'a'
 ),
-lectura AS (   -- el veredicto, SIN UMBRAL: compara las dos partes que varían
+lectura AS (   -- el veredicto, SIN UMBRAL: CUÁNTO varía (citado + encuentra sobre lo publicado) y QUÉ varía más
+  -- La magnitud va en la frase (arquitecto, 02/12): «sobre todo cómo lo cita» con un 95 % igual sería cierto y engañoso.
+  -- Si varía algo pero redondea a 0, dice «MENOS DEL 1 %»: «varía el 0 %» se contradiría. Es redacción, no un umbral.
   SELECT pt.*,
          CASE WHEN t.n < 2 THEN 'SIN LECTURA: con menos de dos pasadas no hay nada que comparar.'
               WHEN pt.publicados = 0 THEN 'SIN LECTURA: ninguna pasada publicó nada de este tipo contra el candidato.'
               WHEN pt.citado = 0 AND pt.encuentra = 0 THEN 'NO VARÍA: todo lo publicado sale en todas las pasadas, con la misma cita.'
-              WHEN pt.encuentra > pt.citado THEN 'VARÍA SOBRE TODO LO QUE ENCUENTRA.'
-              WHEN pt.citado > pt.encuentra THEN 'VARÍA SOBRE TODO CÓMO LO CITA.'
-              ELSE 'VARÍAN A PARTES IGUALES lo que encuentra y cómo lo cita.' END AS texto
+              ELSE 'VARÍA ' || CASE WHEN round(100.0 * (pt.citado + pt.encuentra) / pt.publicados) = 0 THEN 'MENOS DEL 1 %'
+                                    ELSE 'EL ' || round(100.0 * (pt.citado + pt.encuentra) / pt.publicados) || ' %' END
+                   || ' DE LO PUBLICADO, '
+                   || CASE WHEN pt.encuentra > pt.citado THEN 'Y SOBRE TODO LO QUE ENCUENTRA.'
+                           WHEN pt.citado > pt.encuentra THEN 'Y SOBRE TODO CÓMO LO CITA.'
+                           ELSE 'A PARTES IGUALES ENTRE LO QUE ENCUENTRA Y CÓMO LO CITA.' END END AS texto
   FROM partes pt CROSS JOIN total t
 ),
 reparto AS (   -- PREGUNTA 2, sin veredicto: lo publicado según en cuántas pasadas sale su hallazgo, POR UBICACIÓN

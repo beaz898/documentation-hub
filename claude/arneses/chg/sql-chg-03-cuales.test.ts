@@ -60,9 +60,16 @@ const lectura = (cand: string, huella: string) => ({ documentId: cand, regimen: 
 //   · 'si': C también en la pasada 3 → SÍ, aunque D siga dudosa en la 1 (D no entra en el veredicto); y una
 //     contradicción más que sale en una sola pasada → contradicciones A PARTES IGUALES (7 citado, 7 encuentra);
 //   · 'no_contesta': C también en la 3, y en la 2 la A sólo como cita de todo el §2.4 (dudosa) → NO CONTESTA; y el
-//     punto de solapamiento de la 2 con la misma cita que el de la 1 y la 3 → solapamientos NO VARÍA.
-type Variante = 'base' | 'si' | 'no_contesta';
+//     punto de solapamiento de la 2 con la misma cita que el de la 1 y la 3 → solapamientos NO VARÍA;
+//   · 'mucho_igual': como la anterior en los solapamientos, más 40 puntos idénticos en las tres pasadas y UN punto de
+//     la 1 citado distinto en el mismo sitio → 123 igual, 1 citado, 0 encuentra: varía EL 1 %, y la frase lo tiene que
+//     decir (arquitecto, 02/12: mucho igual y poca variación no puede leerse como si variara mucho);
+//   · 'casi_todo_igual': lo mismo con 70 → 1 de 214, el 0,47 %, que redondea a 0: «MENOS DEL 1 %», nunca «EL 0 %».
+type Variante = 'base' | 'si' | 'no_contesta' | 'mucho_igual' | 'casi_todo_igual';
+const tarjetaComun = (k: number) => ({ existingDocumentId: C12, existingDocument: 'CLI-12',
+  puntos: Array.from({ length: k }, (_, i) => punto('Punto común número ' + i + ' del solapamiento.', 'Lado del manual ' + i + '.')) });
 async function sembrar(pertenencias = 1, variante: Variante = 'base') {
+  const comunes = variante === 'mucho_igual' ? 40 : variante === 'casi_todo_igual' ? 70 : 0;
   await db.exec('DELETE FROM memberships; DELETE FROM organizations; DELETE FROM documents; DELETE FROM document_chunks; DELETE FROM analysis_results;');
   await db.query(`INSERT INTO organizations VALUES ($1, 'Mi workspace'), ($2, 'Ajena')`, [ORG, OTRA]);
   if (pertenencias >= 1) await db.query('INSERT INTO memberships VALUES ($1, $2)', [USUARIO, ORG]);
@@ -90,16 +97,19 @@ async function sembrar(pertenencias = 1, variante: Variante = 'base') {
   await an(ORG, '2026-12-02T10:27:00Z', 'quick', N10, NOR10, {
     discrepancies: [contra(FRASES.A_NOR, FRASES.A_CLI), contra(FRASES.B_NOR, FRASES.B_CLI), contra(FRASES.C_NOR, FRASES.C_CLI),
                     contra(P24, FRASES.D_CLI), contra(X1, OTRA_CLI), contra(X2, OTRA_CLI), contra(FRASES.B_NOR, 'algo', N11)],
-    overlaps: [{ existingDocumentId: C12, existingDocument: 'CLI-12', puntos: [punto(B_CORTA, FRASES.B_CLI)] },
-               { existingDocumentId: N11, existingDocument: 'NOR-11', puntos: [punto(X1, 'algo')] }],
+    overlaps: [{ existingDocumentId: C12, existingDocument: 'CLI-12',
+                 puntos: [punto(B_CORTA, FRASES.B_CLI), ...(comunes > 0 ? [punto(B_CORTA2, FRASES.B_CLI)] : [])] },
+               { existingDocumentId: N11, existingDocument: 'NOR-11', puntos: [punto(X1, 'algo')] },
+               ...(comunes > 0 ? [tarjetaComun(comunes)] : [])],
     lecturaDeLasParejas: [lectura(C12, H), lectura(N11, 'nnnn')] });
   await an(ORG, '2026-12-02T10:36:00Z', 'quick', N10, NOR10, {
     discrepancies: [variante === 'no_contesta' ? contra(P24, FRASES.A_CLI) : contra(FRASES.A_NOR.replace(' último ', '  último\n'), FRASES.A_CLI),
                     contra(B_CORTA, FRASES.B_CLI),
                     contra(FRASES.C_NOR, FRASES.C_CLI), contra(FRASES.D_NOR, FRASES.D_CLI), contra(U2, OTRA_CLI),
                     contra(A_RESTO, FRASES.A_CLI)],
-    overlaps: [{ existingDocumentId: C12, existingDocument: 'CLI-12', puntos: [punto(variante === 'no_contesta' ? B_CORTA : B_CORTA2, FRASES.B_CLI)] },
-               { existingDocumentId: C12, existingDocument: 'CLI-12', puntos: [] }],
+    overlaps: [{ existingDocumentId: C12, existingDocument: 'CLI-12', puntos: [punto(variante === 'no_contesta' || comunes > 0 ? B_CORTA : B_CORTA2, FRASES.B_CLI)] },
+               { existingDocumentId: C12, existingDocument: 'CLI-12', puntos: [] },
+               ...(comunes > 0 ? [tarjetaComun(comunes)] : [])],
     lecturaDeLasParejas: [lectura(C12, H)] });
   await an(ORG, '2026-12-02T10:50:00Z', 'quick', N10, NOR10, {
     discrepancies: [contra(FRASES.A_NOR, FRASES.A_CLI), contra(FRASES.B_NOR, FRASES.B_CLI), contra(U, OTRA_CLI), contra(S, OTRA_CLI),
@@ -107,7 +117,8 @@ async function sembrar(pertenencias = 1, variante: Variante = 'base') {
                     ...(variante === 'base' ? [] : [contra(FRASES.C_NOR, FRASES.C_CLI)]),
                     ...(variante === 'si' ? [contra(X1, FRASES.A_CLI)] : [])],
     overlaps: [{ existingDocumentId: C12, existingDocument: 'CLI-12' },
-               { existingDocumentId: C12, existingDocument: 'CLI-12', puntos: [punto(B_CORTA, FRASES.B_CLI)] }],
+               { existingDocumentId: C12, existingDocument: 'CLI-12', puntos: [punto(B_CORTA, FRASES.B_CLI)] },
+               ...(comunes > 0 ? [tarjetaComun(comunes)] : [])],
     lecturaDeLasParejas: [lectura(C12, H)] });
   // lo que no entra: cada uno publicaría una C que haría salir C en todas
   const conC = (huellas: object[]) => ({ discrepancies: [contra(FRASES.C_NOR, FRASES.C_CLI)], lecturaDeLasParejas: huellas });
@@ -154,7 +165,7 @@ describe('SQL_CHG_03, cuáles salen entre pasadas con la misma entrada', () => {
       // el ruido por ubicación: los 2 de 4 ↔ 4 y los cuatro sueltos salen en 1; los de 3 ↔ 2, en 2
       '¿CUÁNTA BASURA PUBLICA? (sin veredicto: es ruido, no fiabilidad, y se arregla subiendo el nivel para publicar) · de 18 publicados, salen en 1 o 2 pasadas: 8 (44 %) · el reparto, por ubicación (una cita distinta del mismo hallazgo no es ruido), pasadas → publicados: 1 → 6 · 2 → 2 · 3 → 10',
       // 3 igual (la A exacta), 10 − 3 = 7 citado distinto, 18 − 10 = 8 no sale en todas
-      '¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? VARÍA SOBRE TODO LO QUE ENCUENTRA. · de 18 publicados: igual en todas 3 (17 %) · en todas pero citado distinto 7 (39 %) · no sale en todas 8 (44 %)',
+      '¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? VARÍA EL 83 % DE LO PUBLICADO, Y SOBRE TODO LO QUE ENCUENTRA. · de 18 publicados: igual en todas 3 (17 %) · en todas pero citado distinto 7 (39 %) · no sale en todas 8 (44 %)',
       // A en las tres, y en la pasada 2 además el resto del §2.1: el núcleo tiene 4 publicados en 3 pasadas
       'trozos 0 ↔ 0 · en 3 de 3 · 4 publicados · casos: A · «' + FRASES.A_NOR.slice(0, 90) + '…»',
       // el §2.4 entero (dudosa), la frase de D y la cita corta: tres citas distintas en el mismo par de trozos
@@ -176,7 +187,7 @@ describe('SQL_CHG_03, cuáles salen entre pasadas con la misma entrada', () => {
       '(a) exacta: 3 publicados en 3 pasadas · 2 distintos · EN TODAS: 0 (0 de lo publicado, 0 %) · en algunas: 1 · en una sola: 1',
       '(b) por ubicación: 3 publicados en 3 pasadas · 1 distintos · EN TODAS: 1 (3 de lo publicado, 100 %) · en algunas: 0 · en una sola: 0 · sin ubicar: 0 · en el solape de dos trozos: 0 · con dos o más en una misma pasada: 0',
       '¿CUÁNTA BASURA PUBLICA? (sin veredicto: es ruido, no fiabilidad, y se arregla subiendo el nivel para publicar) · de 3 publicados, salen en 1 o 2 pasadas: 0 (0 %) · el reparto, por ubicación (una cita distinta del mismo hallazgo no es ruido), pasadas → publicados: 3 → 3',
-      '¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? VARÍA SOBRE TODO CÓMO LO CITA. · de 3 publicados: igual en todas 0 (0 %) · en todas pero citado distinto 3 (100 %) · no sale en todas 0 (0 %)',
+      '¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? VARÍA EL 100 % DE LO PUBLICADO, Y SOBRE TODO CÓMO LO CITA. · de 3 publicados: igual en todas 0 (0 %) · en todas pero citado distinto 3 (100 %) · no sale en todas 0 (0 %)',
       'tarjetas sin puntos: 1 (no tienen citas: no se identifican y no entran en la cuenta)',
       'trozos 2 ↔ 1 · en 3 de 3 · 3 publicados · «' + B_CORTA + '…»',
     ]);
@@ -186,10 +197,19 @@ describe('SQL_CHG_03, cuáles salen entre pasadas con la misma entrada', () => {
     const si = await correr({ variante: 'si' });
     expect(si[1].texto).toBe('¿A, B Y C EN TODAS LAS PASADAS? SÍ (umbral 100 %, el archivado: una sola ausencia es regresión) · en 3 pasadas con la misma entrada: A sale en 3 de 3 · B sale en 3 de 3 · C sale en 3 de 3 · D sale en 1 de 3 (+1 dudosa) (no sembrada, sin guarda, fuera del veredicto)');
     // la C exacta y la A exacta en las tres (6); por ubicación, 13 en todas de 20: 7 citado distinto y 7 que no salen en todas
-    expect(de(si, '2 · contradicciones')[4]).toBe('¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? VARÍAN A PARTES IGUALES lo que encuentra y cómo lo cita. · de 20 publicados: igual en todas 6 (30 %) · en todas pero citado distinto 7 (35 %) · no sale en todas 7 (35 %)');
+    expect(de(si, '2 · contradicciones')[4]).toBe('¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? VARÍA EL 70 % DE LO PUBLICADO, A PARTES IGUALES ENTRE LO QUE ENCUENTRA Y CÓMO LO CITA. · de 20 publicados: igual en todas 6 (30 %) · en todas pero citado distinto 7 (35 %) · no sale en todas 7 (35 %)');
     const nc = await correr({ variante: 'no_contesta' });
     expect(nc[1].texto).toBe('¿A, B Y C EN TODAS LAS PASADAS? NO CONTESTA: ninguna falta, pero A sale dudosa en 1 (ver la línea siguiente) (umbral 100 %, el archivado: una sola ausencia es regresión) · en 3 pasadas con la misma entrada: A sale en 2 de 3 (+1 dudosa) · B sale en 3 de 3 · C sale en 3 de 3 · D sale en 1 de 3 (+1 dudosa) (no sembrada, sin guarda, fuera del veredicto)');
     expect(de(nc, '3 · solapamientos')[4]).toBe('¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? NO VARÍA: todo lo publicado sale en todas las pasadas, con la misma cita. · de 3 publicados: igual en todas 3 (100 %) · en todas pero citado distinto 0 (0 %) · no sale en todas 0 (0 %)');
+  }, 60_000);
+
+  it('MUCHO IGUAL Y POCA VARIACIÓN NO SE LEE COMO SI VARIARA MUCHO: la magnitud va en la frase, y lo que redondea a 0 dice «menos del 1 %»', async () => {
+    // 3 + 120 iguales en las tres pasadas, y un punto de la 1 citado distinto en el mismo sitio: 1 de 124, el 0,81 %
+    const l = de(await correr({ variante: 'mucho_igual' }), '3 · solapamientos')[4];
+    expect(l).toBe('¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? VARÍA EL 1 % DE LO PUBLICADO, Y SOBRE TODO CÓMO LO CITA. · de 124 publicados: igual en todas 123 (99 %) · en todas pero citado distinto 1 (1 %) · no sale en todas 0 (0 %)');
+    // 3 + 210 iguales y el mismo punto: 1 de 214, el 0,47 %, redondea a 0
+    const m = de(await correr({ variante: 'casi_todo_igual' }), '3 · solapamientos')[4];
+    expect(m).toBe('¿VARÍA LO QUE ENCUENTRA O CÓMO LO CITA? VARÍA MENOS DEL 1 % DE LO PUBLICADO, Y SOBRE TODO CÓMO LO CITA. · de 214 publicados: igual en todas 213 (100 %) · en todas pero citado distinto 1 (0 %) · no sale en todas 0 (0 %)');
   }, 60_000);
 
   it('LOS CONTROLES, y un control que falla lo grita en el titular', async () => {
