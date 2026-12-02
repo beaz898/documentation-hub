@@ -1,7 +1,8 @@
 -- ============================================================================
 -- SQL_CHG_02 · LA CONSISTENCIA ENTRE ANÁLISIS DEL MISMO PAR, CON LO YA PAGADO — SÓLO LECTURA (02/12/2026)
 -- ✅ EJECUTADA LA PULSACIÓN DE RESUMEN por el director el 02/12/2026 (reloj de la base: 11:09 Madrid); la salida,
--- literal, en claude/Predicciones_34_Conflicto_Normativo.md, «SALIDA DE SQL_CHG_02». La de DETALLE, pendiente.
+-- literal, en claude/Predicciones_34_Conflicto_Normativo.md, «SALIDA DE SQL_CHG_02». ✅ EJECUTADA TAMBIÉN LA DE DETALLE de
+-- NOR-10 → CLI-12 el mismo día (reloj de la base: 11:56), con las nueve pasadas de hoy; literal en el mismo registro.
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ (arquitecto, 02/12, segundo paso del chequeo global): la pregunta del director, «¿aparecen 4 hallazgos, luego

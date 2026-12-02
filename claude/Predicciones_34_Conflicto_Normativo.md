@@ -9146,3 +9146,116 @@ bloque,o1,o2,texto
   que varía es del modelo.
 - **Siguiente paso, también gratis:** la pulsación de DETALLE de NOR-10 → CLI-12 y de NOR-11 → CLI-13, que trae la fecha
   de cada análisis. Con ella se separan los análisis de la ventana estable y el recorrido se mide sólo ahí.
+
+## RESULTADO DEL PASO 2 DEL CHEQUEO GLOBAL: LA VARIACIÓN ES DEL MODELO (02/12/2026)
+
+**Salida de SQL_CHG_02, pulsación de DETALLE de NOR-10 → CLI-12**, ejecutada por el director el 02/12/2026 (reloj de
+la base: 11:56 Madrid), pegada a Code primero. Incluye nueve pasadas rápidas de hoy, de 11:27 a 11:50, todas con la
+MISMA huella del prompt. Literal:
+
+```
+bloque,o1,o2,texto
+0 · cuenta,0,0,organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos
+0 · cuenta,1,0,reloj de la base: 02/12/2026 11:56 Madrid
+0 · cuenta,2,0,análisis rápidos: 127 · exhaustivos: 0 · sin `judgments` guardado: 0 · sin `lecturaDeLasParejas`: 0
+0 · cuenta,3,0,"pares con más de un análisis del mismo modo: 4 (rápidos 4, exhaustivos 0)"
+0 · cuenta,4,0,pulsación: DETALLE de NOR-10 → CLI-12 · grupos que casan: 1
+0 · cuenta,5,0,"CÓMO SE LEE: en el RÁPIDO los descartes del usuario no confunden (se marcan después de guardar, y esto cuenta lo guardado); el confusor queda acotado al EXHAUSTIVO, con su contador. Misma huella del prompt = el juez leyó lo mismo = la variación es del modelo. Los exclusivos son un PROXY declarado: salen del juicio de la pareja y el usuario no los ve como lista. Se cuenta CUÁNTOS, no CUÁLES: dos análisis con 4 pueden ser 4 distintos."
+3 · detalle,1,1,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 1 de 72 · 26/10 13:41:23 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 6 · solapamientos 3 · exclusivos 10
+3 · detalle,1,2,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 2 de 72 · 26/10 13:43:07 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 3 · exclusivos 10
+3 · detalle,1,3,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 3 de 72 · 26/10 13:52:40 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 4 · exclusivos 9
+3 · detalle,1,4,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 4 de 72 · 26/10 13:56:03 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 5 · exclusivos 11
+3 · detalle,1,5,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 5 de 72 · 26/10 13:57:42 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 3 · exclusivos 10
+3 · detalle,1,6,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 6 de 72 · 26/10 14:01:53 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 2 · exclusivos 15
+3 · detalle,1,7,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 7 de 72 · 26/10 23:38:53 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 4 · exclusivos 8
+3 · detalle,1,8,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 8 de 72 · 26/10 23:39:50 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 5 · exclusivos 16
+3 · detalle,1,9,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 9 de 72 · 26/10 23:40:39 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 3 · exclusivos 8
+3 · detalle,1,10,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 10 de 72 · 26/10 23:41:22 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 1 · exclusivos 11
+3 · detalle,1,11,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 11 de 72 · 26/10 23:42:09 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 3 · exclusivos 14
+3 · detalle,1,12,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 12 de 72 · 26/10 23:44:24 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 3 · exclusivos 9
+3 · detalle,1,13,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 13 de 72 · 26/10 23:45:38 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 2 · exclusivos 9
+3 · detalle,1,14,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 14 de 72 · 26/10 23:46:36 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 3 · exclusivos 10
+3 · detalle,1,15,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 15 de 72 · 28/10 08:21:39 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 3 · exclusivos 10
+3 · detalle,1,16,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 16 de 72 · 28/10 08:23:35 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 6 · solapamientos 2 · exclusivos 10
+3 · detalle,1,17,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 17 de 72 · 28/10 08:24:29 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 3 · exclusivos 7
+3 · detalle,1,18,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 18 de 72 · 28/10 08:25:32 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 6 · solapamientos 2 · exclusivos 10
+3 · detalle,1,19,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 19 de 72 · 28/10 08:27:05 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 1 · exclusivos 8
+3 · detalle,1,20,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 20 de 72 · 28/10 08:29:01 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 4 · exclusivos 13
+3 · detalle,1,21,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 21 de 72 · 28/10 08:30:53 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 2 · exclusivos 10
+3 · detalle,1,22,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 22 de 72 · 30/10 23:58:11 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 3 · solapamientos 2 · exclusivos 10
+3 · detalle,1,23,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 23 de 72 · 30/10 23:58:58 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 3 · solapamientos 1 · exclusivos 10
+3 · detalle,1,24,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 24 de 72 · 30/10 23:59:46 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 3 · exclusivos 10
+3 · detalle,1,25,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 25 de 72 · 31/10 00:00:36 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 1 · exclusivos 10
+3 · detalle,1,26,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 26 de 72 · 31/10 00:01:22 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 2 · exclusivos 10
+3 · detalle,1,27,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 27 de 72 · 31/10 00:02:26 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 6 · exclusivos 10
+3 · detalle,1,28,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 28 de 72 · 31/10 00:03:15 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 6 · solapamientos 2 · exclusivos 10
+3 · detalle,1,29,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 29 de 72 · 31/10 00:04:07 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 1 · exclusivos 20
+3 · detalle,1,30,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 30 de 72 · 31/10 00:04:56 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 2 · exclusivos 10
+3 · detalle,1,31,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 31 de 72 · 31/10 00:05:47 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 4 · exclusivos 10
+3 · detalle,1,32,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 32 de 72 · 31/10 00:06:49 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 2 · exclusivos 10
+3 · detalle,1,33,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 33 de 72 · 31/10 00:07:38 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 5 · exclusivos 8
+3 · detalle,1,34,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 34 de 72 · 31/10 00:08:16 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 3 · solapamientos 3 · exclusivos 10
+3 · detalle,1,35,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 35 de 72 · 31/10 00:09:02 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 1 · exclusivos 10
+3 · detalle,1,36,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 36 de 72 · 31/10 00:09:47 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 6 · solapamientos 1 · exclusivos 7
+3 · detalle,1,37,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 37 de 72 · 31/10 00:10:42 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 6 · solapamientos 3 · exclusivos 9
+3 · detalle,1,38,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 38 de 72 · 31/10 00:11:34 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 6 · solapamientos 3 · exclusivos 11
+3 · detalle,1,39,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 39 de 72 · 31/10 00:12:27 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 5 · exclusivos 10
+3 · detalle,1,40,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 40 de 72 · 31/10 00:13:23 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 3 · exclusivos 10
+3 · detalle,1,41,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 41 de 72 · 31/10 00:14:23 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 5 · exclusivos 10
+3 · detalle,1,42,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 42 de 72 · 31/10 00:15:28 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 7 · solapamientos 4 · exclusivos 8
+3 · detalle,1,43,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 43 de 72 · 02/11 17:54:03 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 5 · exclusivos 12
+3 · detalle,1,44,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 44 de 72 · 02/11 17:55:08 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 6 · solapamientos 4 · exclusivos 11
+3 · detalle,1,45,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 45 de 72 · 02/11 17:56:03 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 6 · solapamientos 2 · exclusivos 10
+3 · detalle,1,46,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 46 de 72 · 02/11 17:56:54 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 6 · solapamientos 4 · exclusivos 10
+3 · detalle,1,47,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 47 de 72 · 02/11 17:57:53 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 6 · solapamientos 5 · exclusivos 9
+3 · detalle,1,48,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 48 de 72 · 02/11 17:58:59 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 4 · exclusivos 8
+3 · detalle,1,49,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 49 de 72 · 02/11 18:03:32 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 4 · exclusivos 11
+3 · detalle,1,50,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 50 de 72 · 02/11 18:05:55 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 2 · exclusivos 8
+3 · detalle,1,51,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 51 de 72 · 02/11 18:07:05 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 2 · exclusivos 11
+3 · detalle,1,52,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 52 de 72 · 02/11 18:08:07 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 3 · exclusivos 9
+3 · detalle,1,53,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 53 de 72 · 02/11 18:10:11 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 3 · exclusivos 10
+3 · detalle,1,54,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 54 de 72 · 02/11 18:14:49 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 3 · exclusivos 10
+3 · detalle,1,55,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 55 de 72 · 02/11 18:16:36 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 3 · exclusivos 7
+3 · detalle,1,56,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 56 de 72 · 02/11 18:19:03 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 3 · exclusivos 10
+3 · detalle,1,57,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 57 de 72 · 02/11 18:20:13 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 5 · solapamientos 4 · exclusivos 7
+3 · detalle,1,58,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 58 de 72 · 02/11 18:21:16 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 6 · solapamientos 3 · exclusivos 8
+3 · detalle,1,59,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 59 de 72 · 02/11 18:24:17 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 3 · solapamientos 3 · exclusivos 10
+3 · detalle,1,60,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 60 de 72 · 02/11 18:25:06 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 1 · exclusivos 7
+3 · detalle,1,61,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 61 de 72 · 02/11 18:26:22 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 8 · solapamientos 3 · exclusivos 10
+3 · detalle,1,62,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 62 de 72 · 02/11 18:27:48 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 1 · exclusivos 12
+3 · detalle,1,63,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 63 de 72 · 02/11 18:29:41 · claude-haiku-5-5 · pareja_entera · huella sin guardar · contradicciones 4 · solapamientos 3 · exclusivos 11
+3 · detalle,1,64,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 64 de 72 · 02/12 11:27:50 · claude-haiku-5-5 · pareja_entera · huella 5734d0b9869a11a4 · contradicciones 4 · solapamientos 2 · exclusivos 7
+3 · detalle,1,65,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 65 de 72 · 02/12 11:36:21 · claude-haiku-5-5 · pareja_entera · huella 5734d0b9869a11a4 · contradicciones 5 · solapamientos 3 · exclusivos 10
+3 · detalle,1,66,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 66 de 72 · 02/12 11:37:23 · claude-haiku-5-5 · pareja_entera · huella 5734d0b9869a11a4 · contradicciones 4 · solapamientos 5 · exclusivos 10
+3 · detalle,1,67,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 67 de 72 · 02/12 11:38:24 · claude-haiku-5-5 · pareja_entera · huella 5734d0b9869a11a4 · contradicciones 5 · solapamientos 3 · exclusivos 10
+3 · detalle,1,68,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 68 de 72 · 02/12 11:41:16 · claude-haiku-5-5 · pareja_entera · huella 5734d0b9869a11a4 · contradicciones 4 · solapamientos 3 · exclusivos 10
+3 · detalle,1,69,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 69 de 72 · 02/12 11:42:35 · claude-haiku-5-5 · pareja_entera · huella 5734d0b9869a11a4 · contradicciones 3 · solapamientos 5 · exclusivos 16
+3 · detalle,1,70,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 70 de 72 · 02/12 11:43:21 · claude-haiku-5-5 · pareja_entera · huella 5734d0b9869a11a4 · contradicciones 4 · solapamientos 1 · exclusivos 9
+3 · detalle,1,71,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 71 de 72 · 02/12 11:44:54 · claude-haiku-5-5 · pareja_entera · huella 5734d0b9869a11a4 · contradicciones 7 · solapamientos 5 · exclusivos 10
+3 · detalle,1,72,NOR-10_protocolo-esterilizacion-instrumental.docx → CLI-12_manual-calidad-clinica.docx · rápido · 72 de 72 · 02/12 11:50:44 · claude-haiku-5-5 · pareja_entera · huella 5734d0b9869a11a4 · contradicciones 5 · solapamientos 3 · exclusivos 12
+```
+
+**Lectura de Code**, con las cifras recalculadas desde la salida archivada con un guion (no a mano):
+
+| Tramo | Pasadas | Contradicciones | Media | Solapamientos | Exclusivos | Huella del prompt |
+|---|---|---|---|---|---|---|
+| 26/10 tarde, antes del cambio del juez de las 20:59 | 1–6 | 4–6 | 4,50 | 2–5 | 9–15 | sin guardar |
+| 26/10 noche, antes de los cambios del 27/10 | 7–14 | 4–5 | 4,50 | 1–5 | 8–16 | sin guardar |
+| ventana estable, 28/10 y 30–31/10 | 15–42 | 3–7 | 4,79 | 1–6 | 7–20 | sin guardar |
+| · de ella, la línea base de D (30–31/10) | 22–42 | 3–7 | 4,76 | 1–6 | 7–20 | sin guardar |
+| 02/11 tarde, tras el verificador del 02/11 00:43 | 43–63 | 3–8 | 4,86 | 1–5 | 7–12 | sin guardar |
+| los 63 de octubre y noviembre | 1–63 | 3–8 | 4,75 | 1–6 | 7–20 | sin guardar |
+| **hoy, 02/12** | **64–72** | **3–7** | **4,56** | **1–5** | **7–16** | **5734d0b9869a11a4 en las nueve** |
+
+- **Hoy:** 3, 4, 4, 4, 4, 5, 5, 5, 7 contradicciones, con la entrada probada idéntica (misma huella del prompt en las
+  nueve). Entrada igual y salida distinta: **la variación es del modelo**.
+- **Los cambios de código de octubre no la explicaban.** Ningún tramo, tampoco la ventana estable, se separa de los
+  demás: todos van de 3–4 a 6–8 con medias entre 4,5 y 4,9.
+- **Los exclusivos van de 7 a 16 hoy.** Salen del juicio, antes de la puerta de citas y del verificador, así que
+  **el juez mismo varía**, no sólo lo que queda después de filtrar. Son un proxy declarado.
+- Sigue siendo una medida de **CUÁNTOS, no de CUÁLES**: dos pasadas con 4 pueden ser 4 hallazgos distintos. Eso lo
+  mide SQL_CHG_03.
+- Control de la cuenta: 127 rápidos = los 118 del resumen de las 11:09 + las 9 de hoy.
+- El arquitecto lo archiva como **el resultado del paso 2 del chequeo**, y retira su condición de la mañana («sólo si
+  las cifras salen estables») para la comparación por identidad. Lo que decide si esto es un problema o ruido de
+  borde es **cuáles**, no cuántos.
