@@ -17,6 +17,20 @@ import { HAIKU_55_MODEL, HAIKU_MODEL } from '@/lib/llm/modelos';
  */
 export const VARIABLE_MODELO_DEL_JUEZ = 'ANALYSIS_JUDGE_MODEL';
 
+/**
+ * F-130 (02/12/2026): EL ESFUERZO DEL JUEZ, detrás de una variable para poder medir `high` sin tocar
+ * código (decisión del director). Sin ella, `medium`, como hasta hoy. Sólo cuenta con Haiku 5.5: con
+ * Haiku 4.5 no viaja `output_config` y, si está puesta, lo dice en el log. Un valor que no sea uno de
+ * los cinco niveles deja `medium` y lo dice en el log. Lo que viajó queda en el registro por llamada
+ * (`parametros.esfuerzo`, leído del cuerpo enviado por `parametrosEnviados`, anthropic-client.ts).
+ * ⚠️ `max_tokens` sigue en 16.000 con cualquier nivel: con más esfuerzo hay más pensamiento dentro de
+ * ese máximo, y una salida que llegue a 16.000 es un corte, no un juicio.
+ */
+export const VARIABLE_ESFUERZO_DEL_JUEZ = 'ANALYSIS_JUDGE_EFFORT';
+
+const NIVELES_DE_ESFUERZO = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
+export type EsfuerzoDelJuez = (typeof NIVELES_DE_ESFUERZO)[number];
+
 export interface ModeloDelJuez {
   modelo: string;
   maxOutputTokens: number;
@@ -24,7 +38,20 @@ export interface ModeloDelJuez {
    *  recomienda omitirla. */
   temperature?: number;
   /** Sólo con Haiku 5.5: Haiku 4.5 no está entre los modelos que admiten `output_config`. */
-  outputConfig?: { effort: 'medium' };
+  outputConfig?: { effort: EsfuerzoDelJuez };
+}
+
+function esfuerzoDelJuez(): EsfuerzoDelJuez {
+  const valor = process.env[VARIABLE_ESFUERZO_DEL_JUEZ];
+  if (valor === undefined) return 'medium';
+  if ((NIVELES_DE_ESFUERZO as readonly string[]).includes(valor)) return valor as EsfuerzoDelJuez;
+  console.warn(`[judge] ${VARIABLE_ESFUERZO_DEL_JUEZ}="${valor}" no es un nivel (${NIVELES_DE_ESFUERZO.join(', ')}): el juez sigue con medium`);
+  return 'medium';
+}
+
+function avisarSiSeIgnoraElEsfuerzo(): void {
+  const valor = process.env[VARIABLE_ESFUERZO_DEL_JUEZ];
+  if (valor !== undefined) console.warn(`[judge] ${VARIABLE_ESFUERZO_DEL_JUEZ}="${valor}" no cuenta con ${HAIKU_MODEL}: no admite output_config`);
 }
 
 /** Haiku 4.5: la llamada del juez EXACTAMENTE como antes de F-128. */
@@ -32,13 +59,14 @@ const CON_HAIKU_45: ModeloDelJuez = { modelo: HAIKU_MODEL, maxOutputTokens: 4096
 
 export function modeloDelJuez(): ModeloDelJuez {
   const valor = process.env[VARIABLE_MODELO_DEL_JUEZ];
-  if (valor === undefined || valor === HAIKU_MODEL) return CON_HAIKU_45;
+  if (valor === undefined || valor === HAIKU_MODEL) { avisarSiSeIgnoraElEsfuerzo(); return CON_HAIKU_45; }
   if (valor === HAIKU_55_MODEL) {
-    // EL DIAL DE ESFUERZO, FIJADO Y NO DEJADO AL DEFECTO (arquitecto, 19/10/2026): `medium` es hoy
+    // EL DIAL DE ESFUERZO, ENVIADO Y NO DEJADO AL DEFECTO (arquitecto, 19/10/2026): `medium` es hoy
     // el valor por defecto de Haiku 5.5, y mandarlo se comporta exactamente igual que omitirlo
     // (documentación de Anthropic, verificada por el arquitecto ese día). Se manda explícito para
     // que, si el defecto cambia algún día, las mediciones sigan siendo comparables y no cambien
-    // sin que nadie se entere.
+    // sin que nadie se entere. Desde el 02/12/2026 el nivel lo elige `ANALYSIS_JUDGE_EFFORT`
+    // (`esfuerzoDelJuez`), y sin ella sigue siendo `medium`.
     //
     // LO QUE HAIKU 5.5 RECHAZA CON UN 400, según su guía de migración (documentación de Anthropic,
     // leída por el arquitecto el 19/10/2026), y cómo se evita aquí:
@@ -53,8 +81,9 @@ export function modeloDelJuez(): ModeloDelJuez {
     // que el juez escriba nada, y se leería como un fallo de calidad cuando sería de
     // configuración. 16.000 es la cifra del ejemplo de la propia guía. Lo que gastó de verdad queda
     // en `lecturaDeLasParejas[].tokensDeSalida`.
-    return { modelo: HAIKU_55_MODEL, maxOutputTokens: 16000, outputConfig: { effort: 'medium' } };
+    return { modelo: HAIKU_55_MODEL, maxOutputTokens: 16000, outputConfig: { effort: esfuerzoDelJuez() } };
   }
   console.warn(`[judge] ${VARIABLE_MODELO_DEL_JUEZ}="${valor}" no es "${HAIKU_55_MODEL}": el juez sigue con ${HAIKU_MODEL}`);
+  avisarSiSeIgnoraElEsfuerzo();
   return CON_HAIKU_45;
 }

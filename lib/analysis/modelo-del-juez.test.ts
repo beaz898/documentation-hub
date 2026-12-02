@@ -20,7 +20,7 @@ vi.mock('./llm-client', () => ({
 }));
 
 import { judgeAllDocuments } from './judge';
-import { modeloDelJuez, VARIABLE_MODELO_DEL_JUEZ } from './modelo-del-juez';
+import { modeloDelJuez, VARIABLE_ESFUERZO_DEL_JUEZ, VARIABLE_MODELO_DEL_JUEZ } from './modelo-del-juez';
 import { HAIKU_55_MODEL, HAIKU_MODEL } from '@/lib/llm/modelos';
 
 async function juzgar() {
@@ -62,6 +62,36 @@ describe('el modelo del juez', () => {
     expect(lectura.modelo).toBe(HAIKU_55_MODEL);
     expect(lectura.tokensDeSalida).toBe(123);
     expect(lectura.parametros).toEqual(PARAMETROS);
+  });
+
+  // 02/12/2026: ANALYSIS_JUDGE_EFFORT. Sin ella, medium (el caso de arriba); con un nivel, ese nivel
+  // en la llamada; con cualquier otra cosa, medium y aviso; con Haiku 4.5, nada viaja y aviso.
+  it('con claude-haiku-5-5 y ANALYSIS_JUDGE_EFFORT=high: el dial en high, y lo demás igual', async () => {
+    vi.stubEnv(VARIABLE_MODELO_DEL_JUEZ, HAIKU_55_MODEL);
+    vi.stubEnv(VARIABLE_ESFUERZO_DEL_JUEZ, 'high');
+    const { opts } = await juzgar();
+    expect(opts).toEqual({ maxOutputTokens: 16000, sinTemperatura: true, modeloExacto: HAIKU_55_MODEL, outputConfig: { effort: 'high' } });
+    vi.stubEnv(VARIABLE_ESFUERZO_DEL_JUEZ, 'low');
+    expect(modeloDelJuez().outputConfig).toEqual({ effort: 'low' });
+  });
+
+  it('⚠️ CONTROL — un esfuerzo que no es un nivel deja medium y lo dice en el log', () => {
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.stubEnv(VARIABLE_MODELO_DEL_JUEZ, HAIKU_55_MODEL);
+    vi.stubEnv(VARIABLE_ESFUERZO_DEL_JUEZ, 'High');
+    expect(modeloDelJuez().outputConfig).toEqual({ effort: 'medium' });
+    expect(aviso).toHaveBeenCalledTimes(1);
+    vi.stubEnv(VARIABLE_ESFUERZO_DEL_JUEZ, 'medium');
+    expect(modeloDelJuez().outputConfig).toEqual({ effort: 'medium' });
+    expect(aviso).toHaveBeenCalledTimes(1);
+  });
+
+  it('⚠️ CONTROL — con Haiku 4.5 el esfuerzo no viaja, y si está puesto lo dice en el log', () => {
+    const aviso = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.stubEnv(VARIABLE_MODELO_DEL_JUEZ, HAIKU_MODEL);
+    vi.stubEnv(VARIABLE_ESFUERZO_DEL_JUEZ, 'high');
+    expect(modeloDelJuez()).toEqual({ modelo: HAIKU_MODEL, maxOutputTokens: 4096, temperature: 0.1 });
+    expect(aviso).toHaveBeenCalledTimes(1);
   });
 
   it('⚠️ CONTROL — cualquier otro valor deja Haiku 4.5 y lo dice en el log', () => {
