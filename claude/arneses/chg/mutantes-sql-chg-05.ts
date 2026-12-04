@@ -5,7 +5,7 @@ export const definicion: Definicion = {
   fichero: 'SQL_CHG_05_por_sitio_voto_y_curva.sql',
   arnes: 'claude/arneses/chg/sql-chg-05-sitio.test.ts',
   proyecto: 'arneses',
-  tests: 9,
+  tests: 10,
   mutantes: [
     { nombre: 'la resolución no exige UNA pertenencia', ancla: '         CASE WHEN count(m.org_id) = 1 THEN min(m.org_id::text) END AS org', cambio: '         min(m.org_id::text) AS org' },
     { nombre: 'pasadas de otra organización', ancla: "  WHERE ar.org_id::text = p.org AND ar.analysis_type = 'quick'", cambio: "  WHERE ar.analysis_type = 'quick'" },
@@ -49,5 +49,14 @@ export const definicion: Definicion = {
     { nombre: 'lo fuera del detalle no hace fallar', ancla: 'count(*) FILTER (WHERE juez_pet = 0 OR con_fuera) = 0', cambio: 'count(*) FILTER (WHERE juez_pet = 0) = 0' },
     { nombre: 'un control que falla no se grita en el titular', ancla: "CASE WHEN f.alguna THEN '⚠️⚠️ UN CONTROL FALLA (bloque 5): LO QUE SIGUE NO ES UN RESULTADO · ' ELSE '' END", cambio: "''" },
     { nombre: 'sin pasadas, P-C3 acierta', ancla: "    CASE WHEN (SELECT n FROM total) < 2 THEN 'SIN LECTURA'\n         WHEN r.c_despues <= pr.pc3_recorrido_max", cambio: "    CASE WHEN false THEN 'SIN LECTURA'\n         WHEN r.c_despues <= pr.pc3_recorrido_max" },
+    // 04/12, el esfuerzo
+    { nombre: 'el esfuerzo no filtra', ancla: '  WHERE h.esfuerzo = p.esfuerzo', cambio: '  WHERE true' },
+    { nombre: 'el esfuerzo de cualquier etapa', ancla: "          WHERE x.r->>'etapa' = 'juez') AS esfuerzo", cambio: '          ) AS esfuerzo' },
+    { nombre: 'las fechas y la cuenta de todas las de la huella', ancla: 'FROM parametros p LEFT JOIN pasadas pa ON true', cambio: 'FROM parametros p LEFT JOIN con_huella pa ON true' },
+    { nombre: 'la sin registro cuenta como de otro esfuerzo', ancla: "WHERE h.esfuerzo <> p.esfuerzo) || ' de otro esfuerzo'", cambio: "WHERE h.esfuerzo IS DISTINCT FROM p.esfuerzo) || ' de otro esfuerzo'" },
+    { nombre: 'el titular no dice lo que lee', ancla: "(SELECT linea FROM organizacion_leida) || ' · ' || (SELECT linea FROM lo_que_se_lee) AS texto", cambio: '(SELECT linea FROM organizacion_leida) AS texto' },
+    // 04/12, cero ternas
+    { nombre: 'con cero ternas la línea del sitio sale vacía', ancla: "|| ' ternas (' || coalesce(round(100.0 * sv.pasa / nullif((SELECT k FROM nternas), 0))::text, '—') || ' %)'", cambio: "|| ' ternas (' || round(100.0 * sv.pasa / nullif((SELECT k FROM nternas), 0)) || ' %)'" },
+    { nombre: 'con cero ternas el borde dice «ningún sitio»', ancla: "|| coalesce(round(100.0 * pasa / nullif((SELECT k FROM nternas), 0))::text, '—') || ' %)', ' · ' ORDER BY sitio)", cambio: "|| round(100.0 * pasa / nullif((SELECT k FROM nternas), 0)) || ' %)', ' · ' ORDER BY sitio)" },
   ],
 };

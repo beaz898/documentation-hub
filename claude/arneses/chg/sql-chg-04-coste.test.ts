@@ -13,6 +13,8 @@ import { PGlite } from '@electric-sql/pglite';
  *     TRAMO DE MÁS DE 100.000 (0,5, 0,05 y 2,5: 0,06075), y el verificador en Haiku 4.5 (0,0045).
  * Y lo que NO tiene que entrar: otra huella, otra organización y CLI-120 (guarda del dígito). Dos variantes rompen un
  * control cada una: un modelo sin precio y un registro con peticiones fuera del detalle.
+ * 04/12: el esfuerzo y la parada. Con la misma huella, una pasada de 'high' cortada por max_tokens (después de las tres)
+ * y una sin registro; la pasada 2 dice end_turn en sus respuestas y nada en la fallida, que no cuenta.
  */
 const USUARIO = 'a9625e93-af2a-4416-a465-5c2fa2a25bdf';
 const ORG = '68bf28c3-8352-4052-8eb4-3a7e31b74b53';
@@ -39,10 +41,11 @@ beforeAll(async () => {
 afterAll(async () => { await db.close(); });
 
 type Variante = 'base' | 'sin_tarifa' | 'fuera';
-const peticion = (etapa: string, modelo: string, entrada: number, salida: number, o: { pareja?: string; vuelta?: number; resultado?: string; lectura?: number } = {}) => ({
+const peticion = (etapa: string, modelo: string, entrada: number, salida: number, o: { pareja?: string; vuelta?: number; resultado?: string; lectura?: number; esfuerzo?: string; parada?: string } = {}) => ({
   etapa, modelo, ...(o.pareja ? { pareja: o.pareja } : {}), vuelta: o.vuelta ?? 1, intento: 1, resultado: o.resultado ?? 'ok',
   tokens: { entrada, salida, escrituraCache: 0, lecturaCache: o.lectura ?? 0 },
-  parametros: etapa === 'juez' ? { maxTokens: 16000, temperatura: 'sin_enviar', esfuerzo: 'medium' } : { maxTokens: 2048, temperatura: 0.1, esfuerzo: 'sin_enviar' },
+  parametros: etapa === 'juez' ? { maxTokens: 16000, temperatura: 'sin_enviar', esfuerzo: o.esfuerzo ?? 'medium' } : { maxTokens: 2048, temperatura: 0.1, esfuerzo: 'sin_enviar' },
+  ...(o.parada ? { motivoDeParada: o.parada } : {}),
 });
 const lectura = (cand: string, huella: string, salida: number) => ({ documentId: cand, regimen: 'pareja_entera', huellaDelPrompt: huella, tokensDeSalida: salida });
 
@@ -70,8 +73,8 @@ async function sembrar(pertenencias = 1, variante: Variante = 'base') {
     llamadasAlModelo: { peticiones: [
       peticion('rerank', H45, 1000, 100),
       peticion('juez', H55, 0, 0, { pareja: C12, resultado: 'http' }),
-      peticion('juez', H55, 40000, 3000, { pareja: C12 }),
-      peticion('juez', H55, 41000, 3000, { pareja: C12, vuelta: 2, lectura: 1000 }),
+      peticion('juez', H55, 40000, 3000, { pareja: C12, parada: 'end_turn' }),
+      peticion('juez', H55, 41000, 3000, { pareja: C12, vuelta: 2, lectura: 1000, parada: 'end_turn' }),
     ], sinEtapa: 0, fueraDelDetalle: null } });
   await an(ORG, '2026-12-02T10:50:00Z', {
     lecturaDeLasParejas: [lectura(C12, H, 5000)],
@@ -84,19 +87,25 @@ async function sembrar(pertenencias = 1, variante: Variante = 'base') {
     llamadasAlModelo: { peticiones: [peticion('juez', H55, 2000000, 0, { pareja: C12 })], sinEtapa: 0, fueraDelDetalle: null } });
   await an(ORG, '2026-12-02T10:40:00Z', caro('otra000000000000'));
   await an(OTRA, '2026-12-02T10:41:00Z', caro(H));
+  // 04/12: la misma huella con 'high', cortada (54.000 · 0,10 + 16.000 · 0,50 = 13.400 por millón), y otra sin registro
+  await an(ORG, '2026-12-02T11:05:00Z', { lecturaDeLasParejas: [lectura(C12, H, 16000)],
+    llamadasAlModelo: { peticiones: [peticion('juez', H55, 54000, 16000, { pareja: C12, esfuerzo: 'high', parada: 'max_tokens' })], sinEtapa: 0, fueraDelDetalle: null } });
+  await an(ORG, '2026-12-02T10:45:00Z', { lecturaDeLasParejas: [lectura(C12, H, 1)] });
 }
-async function correr(opciones: { pertenencias?: number; esperado?: number; variante?: Variante } = {}): Promise<Fila[]> {
+async function correr(opciones: { pertenencias?: number; esperado?: number; variante?: Variante; esfuerzo?: string } = {}): Promise<Fila[]> {
   await sembrar(opciones.pertenencias ?? 1, opciones.variante ?? 'base');
   const sql = readFileSync('SQL_CHG_04_coste_del_juez.sql', 'utf8').replaceAll('public.', '')
-    .replace('9 AS esperado', `${opciones.esperado ?? 3} AS esperado`);
+    .replace('9 AS esperado', `${opciones.esperado ?? 3} AS esperado`).replace("'medium'::text AS esfuerzo", `'${opciones.esfuerzo ?? 'medium'}'::text AS esfuerzo`);
   return (await db.query<Fila>(sql)).rows;
 }
 const de = (f: Fila[], bloque: string) => f.filter(x => x.bloque === bloque).map(x => x.texto);
+const LEE = 'LO QUE SE LEE: el juez con esfuerzo «medium» · 3 pasadas, del 02/12/2026 11:27 al 02/12/2026 11:50 Madrid'
+  + ' · con la misma huella quedan fuera 1 de otro esfuerzo (high) y 1 sin el esfuerzo en el registro';
 
 describe('SQL_CHG_04, lo que cuesta hoy una pasada del juez', () => {
   it('LOS CONTROLES, en verde con los datos buenos', async () => {
     const c = de(await correr(), '0 · controles');
-    expect(c[0]).toBe('organización leída: ' + ORG + ' · «Mi workspace» · 4 documentos');
+    expect(c[0]).toBe('organización leída: ' + ORG + ' · «Mi workspace» · 4 documentos · ' + LEE);
     expect(c[1]).toMatch(/^reloj de la base: \d\d\/\d\d\/\d{4} \d\d:\d\d Madrid$/);
     expect(c.slice(2)).toEqual([
       'pasadas leídas: 3 · esperadas: 3 · OK · documentos CLI-12: 1 · OK',
@@ -108,11 +117,11 @@ describe('SQL_CHG_04, lo que cuesta hoy una pasada del juez', () => {
 
   it('EL JUEZ DE LA PAREJA, PASADA A PASADA: las repeticiones y la fallida suman, y el tramo de más de 100.000 cambia el precio', async () => {
     expect(de(await correr(), '1 · juez de la pareja')).toEqual([
-      'pasada 1 · 02/12 11:27:00 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / medium · peticiones 1 · entrada 40000 · salida 4000 · caché escrita 0 · caché leída 0 · prompt mayor 40000 · USD 0.006000',
+      'pasada 1 · 02/12 11:27:00 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / medium · peticiones 1 · entrada 40000 · salida 4000 (parada: sin registrar) · caché escrita 0 · caché leída 0 · prompt mayor 40000 · USD 0.006000',
       // 0 + (40.000·0,10 + 3.000·0,50) + (41.000·0,10 + 3.000·0,50 + 1.000·0,01) = 5.500 + 5.610, por millón
-      'pasada 2 · 02/12 11:36:00 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / medium · peticiones 3 (1 repetición por JSON) (1 fallida) · entrada 81000 · salida 6000 · caché escrita 0 · caché leída 1000 · prompt mayor 42000 · USD 0.011110',
+      'pasada 2 · 02/12 11:36:00 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / medium · peticiones 3 (1 repetición por JSON) (1 fallida) · entrada 81000 · salida 6000 (parada: end_turn) · caché escrita 0 · caché leída 1000 · prompt mayor 42000 · USD 0.011110',
       // 95.000·0,50 + 15.000·0,05 + 5.000·2,50 = 60.750, por millón: la entrada sola no pasa de 100.000, el prompt sí
-      'pasada 3 · 02/12 11:50:00 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / medium · peticiones 1 · entrada 95000 · salida 5000 · caché escrita 0 · caché leída 15000 · prompt mayor 110000 (⚠️ TRAMO DE MÁS DE 100.000) · USD 0.060750',
+      'pasada 3 · 02/12 11:50:00 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / medium · peticiones 1 · entrada 95000 · salida 5000 (parada: sin registrar) · caché escrita 0 · caché leída 15000 · prompt mayor 110000 (⚠️ TRAMO DE MÁS DE 100.000) · USD 0.060750',
     ]);
   }, 60_000);
 
@@ -137,10 +146,21 @@ describe('SQL_CHG_04, lo que cuesta hoy una pasada del juez', () => {
     expect(de(f, '0 · controles')[3]).toBe('pasadas con peticiones FUERA DEL DETALLE (más de 200; sus tokens no se suman aquí): 1 · ⚠️⚠️ FALLA: los totales se quedan cortos');
   }, 60_000);
 
+  it('EL ESFUERZO Y LA PARADA (04/12): con «high» lee SÓLO la suya, y un corte por max_tokens se grita', async () => {
+    const f = await correr({ esfuerzo: 'high', esperado: 1 });
+    expect(de(f, '0 · controles')[0]).toBe('organización leída: ' + ORG + ' · «Mi workspace» · 4 documentos · LO QUE SE LEE: el juez con esfuerzo «high» · 1 pasada, del 02/12/2026 12:05 al 02/12/2026 12:05 Madrid'
+      + ' · con la misma huella quedan fuera 3 de otro esfuerzo (medium) y 1 sin el esfuerzo en el registro');
+    expect(de(f, '0 · controles')[2]).toBe('pasadas leídas: 1 · esperadas: 1 · OK · documentos CLI-12: 1 · OK');
+    expect(de(f, '1 · juez de la pareja')).toEqual([
+      'pasada 1 · 02/12 12:05:00 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / high · peticiones 1 · entrada 54000 · salida 16000 (parada: max_tokens · ⚠️⚠️ CORTADA: la salida llegó a max_tokens) · caché escrita 0 · caché leída 0 · prompt mayor 54000 · USD 0.013400',
+    ]);
+  }, 60_000);
+
   it('LAS PASADAS QUE FALTAN y LA ORGANIZACIÓN SIN RESOLVER lo dicen', async () => {
     expect(de(await correr({ esperado: 9 }), '0 · controles')[2]).toBe('pasadas leídas: 3 · esperadas: 9 · ⚠️⚠️ FALLA · documentos CLI-12: 1 · OK');
     const g = await correr({ pertenencias: 2 });
-    expect(g[0].texto).toBe('⚠️⚠️ NO SE HA PODIDO RESOLVER LA ORGANIZACIÓN: el usuario ' + USUARIO + ' tiene 2 pertenencias y tiene que tener UNA. TODO LO QUE SIGUE ESTÁ LEYENDO NADA: NO ES UN RESULTADO.');
+    expect(g[0].texto).toBe('⚠️⚠️ NO SE HA PODIDO RESOLVER LA ORGANIZACIÓN: el usuario ' + USUARIO + ' tiene 2 pertenencias y tiene que tener UNA. TODO LO QUE SIGUE ESTÁ LEYENDO NADA: NO ES UN RESULTADO.'
+      + ' · LO QUE SE LEE: el juez con esfuerzo «medium» · 0 pasadas · con la misma huella quedan fuera 0 de otro esfuerzo y 0 sin el esfuerzo en el registro');
     expect(de(g, '0 · controles')[2]).toBe('pasadas leídas: 0 · esperadas: 3 · ⚠️⚠️ FALLA · documentos CLI-12: 0 · ⚠️⚠️ FALLA (tiene que ser uno)');
   }, 60_000);
 });

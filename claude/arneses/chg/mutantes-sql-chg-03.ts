@@ -5,7 +5,7 @@ export const definicion: Definicion = {
   fichero: 'SQL_CHG_03_cuales_entre_pasadas.sql',
   arnes: 'claude/arneses/chg/sql-chg-03-cuales.test.ts',
   proyecto: 'arneses',
-  tests: 7,
+  tests: 8,
   mutantes: [
     { nombre: 'la resolución no exige UNA pertenencia', ancla: '         CASE WHEN count(m.org_id) = 1 THEN min(m.org_id::text) END AS org', cambio: '         min(m.org_id::text) AS org' },
     { nombre: 'pasadas de otra organización', ancla: "  WHERE ar.org_id::text = p.org AND ar.analysis_type = 'quick'", cambio: "  WHERE ar.analysis_type = 'quick'" },
@@ -47,5 +47,12 @@ export const definicion: Definicion = {
     { nombre: 'un control que falla no se grita en el titular', ancla: "CASE WHEN f.alguna THEN '⚠️⚠️ UN CONTROL FALLA (bloque 4): LO QUE SIGUE NO ES UN RESULTADO · ' ELSE '' END", cambio: "''" },
     // sin pasadas no hay casos, y el veredicto cae solo en «SÍ»: la rama de cero es la que lo impide
     { nombre: 'sin pasadas, el titular dice SÍ', ancla: "CASE WHEN t.n = 0 THEN '⚠️ NINGUNA PASADA: no hay nada que contestar'", cambio: "CASE WHEN false THEN ''" },
+    // 04/12, el esfuerzo
+    { nombre: 'el esfuerzo no filtra', ancla: '  WHERE h.esfuerzo = p.esfuerzo', cambio: '  WHERE true' },
+    { nombre: 'el esfuerzo de cualquier etapa', ancla: "          WHERE x.r->>'etapa' = 'juez') AS esfuerzo", cambio: '          ) AS esfuerzo' },
+    { nombre: 'las fechas y la cuenta de todas las de la huella', ancla: 'FROM parametros p LEFT JOIN pasadas pa ON true', cambio: 'FROM parametros p LEFT JOIN con_huella pa ON true' },
+    { nombre: 'la sin registro cuenta como de otro esfuerzo', ancla: "WHERE h.esfuerzo <> p.esfuerzo) || ' de otro esfuerzo'", cambio: "WHERE h.esfuerzo IS DISTINCT FROM p.esfuerzo) || ' de otro esfuerzo'" },
+    { nombre: 'el titular no dice lo que lee', ancla: "(SELECT linea FROM organizacion_leida) || ' · ' || (SELECT linea FROM lo_que_se_lee) AS texto", cambio: '(SELECT linea FROM organizacion_leida) AS texto' },
+    { nombre: 'dos esfuerzos casan con uno', ancla: "(SELECT string_agg(DISTINCT x.r->'parametros'->>'esfuerzo', ', ')", cambio: "(SELECT min(x.r->'parametros'->>'esfuerzo')" },
   ],
 };

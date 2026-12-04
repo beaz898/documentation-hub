@@ -14,6 +14,8 @@ import { FRASES } from './textos';
  * Solapamientos: el mismo sitio con dos citas exactas distintas (PRESENTACIÓN), una tarjeta sin `puntos` y otra con
  * `puntos` vacío. Y lo que NO tiene que entrar: otra organización, un exhaustivo, NOR-100 (guarda del dígito), otra huella
  * y la huella buena pero en la pareja con otro candidato. El umbral se mueve para que salgan las tres lecturas.
+ * 04/12: el esfuerzo. Con la misma huella, una pasada de 'high' (después de las tres: movería las fechas), una con dos
+ * esfuerzos en su juez (no casa con ninguno) y una sin registro; leída con 'high', sólo la suya.
  */
 const USUARIO = 'a9625e93-af2a-4416-a465-5c2fa2a25bdf';
 const ORG = '68bf28c3-8352-4052-8eb4-3a7e31b74b53';
@@ -55,6 +57,9 @@ afterAll(async () => { await db.close(); });
 const contra = (n: string, e: string, cand = C12) => ({ topic: 'x', newDocSays: n, existingDocSays: e, existingDocumentId: cand, existingDocument: 'CLI-12_manual.docx' });
 const punto = (n: string, e: string) => ({ descripcion: 'd', citaNuevo: n, citaExistente: e });
 const lectura = (cand: string, huella: string) => ({ documentId: cand, regimen: 'pareja_entera', modelo: 'claude-haiku-5-5', huellaDelPrompt: huella });
+// el registro por llamada, sólo con lo que lee la consulta: el esfuerzo de cada juez (el rerank no lleva, como en el real)
+const registro = (...esfuerzos: string[]) => ({ peticiones: [{ etapa: 'rerank', parametros: { esfuerzo: 'sin_enviar' } },
+  ...esfuerzos.map(e => ({ etapa: 'juez', pareja: C12, parametros: { esfuerzo: e } }))], sinEtapa: 0, fueraDelDetalle: null });
 
 // LAS VARIANTES, una por rama de los veredictos (la base da NO, ENCUENTRA en contradicciones y CITA en solapamientos):
 //   · 'si': C también en la pasada 3 → SÍ, aunque D siga dudosa en la 1 (D no entra en el veredicto); y una
@@ -101,7 +106,7 @@ async function sembrar(pertenencias = 1, variante: Variante = 'base') {
                  puntos: [punto(B_CORTA, FRASES.B_CLI), ...(comunes > 0 ? [punto(B_CORTA2, FRASES.B_CLI)] : [])] },
                { existingDocumentId: N11, existingDocument: 'NOR-11', puntos: [punto(X1, 'algo')] },
                ...(comunes > 0 ? [tarjetaComun(comunes)] : [])],
-    lecturaDeLasParejas: [lectura(C12, H), lectura(N11, 'nnnn')] });
+    lecturaDeLasParejas: [lectura(C12, H), lectura(N11, 'nnnn')], llamadasAlModelo: registro('medium', 'medium') });
   await an(ORG, '2026-12-02T10:36:00Z', 'quick', N10, NOR10, {
     discrepancies: [variante === 'no_contesta' ? contra(P24, FRASES.A_CLI) : contra(FRASES.A_NOR.replace(' último ', '  último\n'), FRASES.A_CLI),
                     contra(B_CORTA, FRASES.B_CLI),
@@ -110,7 +115,7 @@ async function sembrar(pertenencias = 1, variante: Variante = 'base') {
     overlaps: [{ existingDocumentId: C12, existingDocument: 'CLI-12', puntos: [punto(variante === 'no_contesta' || comunes > 0 ? B_CORTA : B_CORTA2, FRASES.B_CLI)] },
                { existingDocumentId: C12, existingDocument: 'CLI-12', puntos: [] },
                ...(comunes > 0 ? [tarjetaComun(comunes)] : [])],
-    lecturaDeLasParejas: [lectura(C12, H)] });
+    lecturaDeLasParejas: [lectura(C12, H)], llamadasAlModelo: registro('medium') });
   await an(ORG, '2026-12-02T10:50:00Z', 'quick', N10, NOR10, {
     discrepancies: [contra(FRASES.A_NOR, FRASES.A_CLI), contra(FRASES.B_NOR, FRASES.B_CLI), contra(U, OTRA_CLI), contra(S, OTRA_CLI),
                     contra(X2, FRASES.C_CLI), contra(CORTA_D, FRASES.D_CLI),
@@ -119,30 +124,38 @@ async function sembrar(pertenencias = 1, variante: Variante = 'base') {
     overlaps: [{ existingDocumentId: C12, existingDocument: 'CLI-12' },
                { existingDocumentId: C12, existingDocument: 'CLI-12', puntos: [punto(B_CORTA, FRASES.B_CLI)] },
                ...(comunes > 0 ? [tarjetaComun(comunes)] : [])],
-    lecturaDeLasParejas: [lectura(C12, H)] });
+    lecturaDeLasParejas: [lectura(C12, H)], llamadasAlModelo: registro('medium') });
   // lo que no entra: cada uno publicaría una C que haría salir C en todas
-  const conC = (huellas: object[]) => ({ discrepancies: [contra(FRASES.C_NOR, FRASES.C_CLI)], lecturaDeLasParejas: huellas });
+  const conC = (huellas: object[], esfuerzos = ['medium']) => ({ discrepancies: [contra(FRASES.C_NOR, FRASES.C_CLI)], lecturaDeLasParejas: huellas,
+    llamadasAlModelo: registro(...esfuerzos) });
   await an(OTRA, '2026-12-02T10:40:00Z', 'quick', N10, NOR10, conC([lectura(C12, H)]));
   await an(ORG, '2026-12-02T10:41:00Z', 'exhaustive', N10, NOR10, conC([lectura(C12, H)]));
   await an(ORG, '2026-12-02T10:42:00Z', 'quick', N100, 'NOR-100_otro.docx', conC([lectura(C12, H)]));
   await an(ORG, '2026-12-02T10:43:00Z', 'quick', N10, NOR10, conC([lectura(C12, 'otra000000000000')]));
   await an(ORG, '2026-12-02T10:44:00Z', 'quick', N10, NOR10, conC([lectura(N11, H)]));
+  // 04/12, la misma huella con otro esfuerzo, con dos y sin registro: con 'medium' no entra ninguna
+  await an(ORG, '2026-12-02T11:05:00Z', 'quick', N10, NOR10, conC([lectura(C12, H)], ['high']));
+  await an(ORG, '2026-12-02T10:45:00Z', 'quick', N10, NOR10, conC([lectura(C12, H)], ['medium', 'high']));
+  await an(ORG, '2026-12-02T10:46:00Z', 'quick', N10, NOR10, conC([lectura(C12, H)], []));
 }
-async function correr(opciones: { pertenencias?: number; esperado?: number; variante?: Variante } = {}): Promise<Fila[]> {
+async function correr(opciones: { pertenencias?: number; esperado?: number; variante?: Variante; esfuerzo?: string } = {}): Promise<Fila[]> {
   await sembrar(opciones.pertenencias ?? 1, opciones.variante ?? 'base');
   const sql = readFileSync('SQL_CHG_03_cuales_entre_pasadas.sql', 'utf8').replaceAll('public.', '')
-    .replace('9 AS esperado', `${opciones.esperado ?? 3} AS esperado`);
+    .replace('9 AS esperado', `${opciones.esperado ?? 3} AS esperado`).replace("'medium'::text AS esfuerzo", `'${opciones.esfuerzo ?? 'medium'}'::text AS esfuerzo`);
   const filas = (await db.query<Fila>(sql)).rows;
   if (process.env.VOLCAR_CHG_03) writeFileSync(process.env.VOLCAR_CHG_03, filas.map(f => [f.bloque, f.o1, f.o2, f.texto].join(' | ')).join('\n'));
   return filas;
 }
 const de = (f: Fila[], bloque: string) => f.filter(x => x.bloque === bloque).map(x => x.texto);
+const LEE = 'LO QUE SE LEE: el juez con esfuerzo «medium» · 3 pasadas, del 02/12/2026 11:27 al 02/12/2026 11:50 Madrid'
+  + ' · con la misma huella quedan fuera 2 de otro esfuerzo (high · high, medium) y 1 sin el esfuerzo en el registro';
+const NADA = ' · LO QUE SE LEE: el juez con esfuerzo «medium» · 0 pasadas · con la misma huella quedan fuera 0 de otro esfuerzo y 0 sin el esfuerzo en el registro';
 
 describe('SQL_CHG_03, cuáles salen entre pasadas con la misma entrada', () => {
   it('LAS CINCO PRIMERAS LÍNEAS contestan solas: la organización, A B C D, las dudosas, las pasadas y el criterio', async () => {
     const f = await correr();
     expect(f.slice(0, 5).map(x => x.texto)).toEqual([
-      'organización leída: ' + ORG + ' · «Mi workspace» · 5 documentos',
+      'organización leída: ' + ORG + ' · «Mi workspace» · 5 documentos · ' + LEE,
       '¿A, B Y C EN TODAS LAS PASADAS? NO: C falta en 1 (pasada 3) (umbral 100 %, el archivado: una sola ausencia es regresión) · en 3 pasadas con la misma entrada: A sale en 3 de 3 · B sale en 3 de 3 · C sale en 2 de 3 · D sale en 1 de 3 (+1 dudosa) (no sembrada, sin guarda, fuera del veredicto)',
       'celdas DUDOSAS: 1 de 12 · ⚠️ D dudosa en 1: en esas celdas la cita toca a la vez la frase de A y la de D (§2.4) y esta tabla NO contesta si salió ese caso. No hay discriminador entre A y D: lo deciden el arquitecto y el director.',
       'las pasadas: los rápidos de NOR-10 cuyo juicio con CLI-12 lleva la huella del prompt ' + H + ' (el juez recibió exactamente el mismo texto) · 3 de 3 esperadas · del 02/12/2026 11:27 al 02/12/2026 11:50 Madrid',
@@ -228,11 +241,19 @@ describe('SQL_CHG_03, cuáles salen entre pasadas con la misma entrada', () => {
     expect(de(g, '4 · controles')[2]).toBe('pasadas leídas: 3 · esperadas: 9 · ⚠️⚠️ FALLA');
   }, 60_000);
 
+  it('EL ESFUERZO (04/12): con «high» lee SÓLO la suya, y el titular dice qué esfuerzo, qué fechas y qué deja fuera', async () => {
+    const f = await correr({ esfuerzo: 'high', esperado: 1 });
+    expect(f[0].texto).toBe('organización leída: ' + ORG + ' · «Mi workspace» · 5 documentos · LO QUE SE LEE: el juez con esfuerzo «high» · 1 pasada, del 02/12/2026 12:05 al 02/12/2026 12:05 Madrid'
+      + ' · con la misma huella quedan fuera 4 de otro esfuerzo (high, medium · medium) y 1 sin el esfuerzo en el registro');
+    expect(de(f, '4 · controles')[2]).toBe('pasadas leídas: 1 · esperadas: 1 · OK');
+    expect(de(f, '1 · casos')[2]).toBe('C · 1 sí · sale 1 · dudosa 0 · no 0');
+  }, 60_000);
+
   it('SIN ORGANIZACIÓN, o con dos, no lee a nadie, y lo dice sin líneas en blanco', async () => {
     const dos = await correr({ pertenencias: 2 });
-    expect(dos[0].texto).toBe('⚠️⚠️ NO SE HA PODIDO RESOLVER LA ORGANIZACIÓN: el usuario ' + USUARIO + ' tiene 2 pertenencias y tiene que tener UNA. TODO LO QUE SIGUE ESTÁ LEYENDO NADA: NO ES UN RESULTADO.');
+    expect(dos[0].texto).toBe('⚠️⚠️ NO SE HA PODIDO RESOLVER LA ORGANIZACIÓN: el usuario ' + USUARIO + ' tiene 2 pertenencias y tiene que tener UNA. TODO LO QUE SIGUE ESTÁ LEYENDO NADA: NO ES UN RESULTADO.' + NADA);
     const f = await correr({ pertenencias: 0 });
-    expect(f[0].texto).toBe('⚠️⚠️ NO SE HA PODIDO RESOLVER LA ORGANIZACIÓN: el usuario ' + USUARIO + ' tiene 0 pertenencias y tiene que tener UNA. TODO LO QUE SIGUE ESTÁ LEYENDO NADA: NO ES UN RESULTADO.');
+    expect(f[0].texto).toBe('⚠️⚠️ NO SE HA PODIDO RESOLVER LA ORGANIZACIÓN: el usuario ' + USUARIO + ' tiene 0 pertenencias y tiene que tener UNA. TODO LO QUE SIGUE ESTÁ LEYENDO NADA: NO ES UN RESULTADO.' + NADA);
     expect(f[1].texto).toBe('⚠️⚠️ UN CONTROL FALLA (bloque 4): LO QUE SIGUE NO ES UN RESULTADO · ¿A, B Y C EN TODAS LAS PASADAS? ⚠️ NINGUNA PASADA: no hay nada que contestar');
     expect(f.every(x => typeof x.texto === 'string' && x.texto.length > 0)).toBe(true);
     expect(de(f, '1 · casos')).toEqual([]);

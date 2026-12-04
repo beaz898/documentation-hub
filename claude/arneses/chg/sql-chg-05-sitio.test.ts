@@ -13,6 +13,8 @@ import { FRASES } from './textos';
  * O2. La precedencia quita B en la 1 y la 2 y O2 en la 1 (F es contradicción ahí): O2 aparece por primera vez en la 4.
  * Y lo que NO tiene que entrar: otra organización, un exhaustivo, NOR-100, otra huella y la pareja con otro candidato.
  * Dos variantes de nueve pasadas reproducen la forma del dato real para la predicción del arquitecto sobre el voto.
+ * 04/12: el esfuerzo. Con la misma huella, una pasada de 'high' (después de las cinco) y una sin juez en el registro;
+ * leída con 'high' y una esperada, la consulta entera corre con una sola pasada y cero ternas.
  */
 const USUARIO = 'a9625e93-af2a-4416-a465-5c2fa2a25bdf';
 const ORG = '68bf28c3-8352-4052-8eb4-3a7e31b74b53';
@@ -56,9 +58,10 @@ const contra = (n: string, e: string, cand = C12) => ({ topic: 'x', newDocSays: 
 const punto = (n: string, e: string) => ({ descripcion: 'd', citaNuevo: n, citaExistente: e });
 const tarjeta = (...p: object[]) => ({ existingDocumentId: C12, existingDocument: 'CLI-12', puntos: p });
 const lectura = (cand: string, huella: string) => ({ documentId: cand, regimen: 'pareja_entera', huellaDelPrompt: huella });
-const pet = (etapa: string, comienzoMs: number, latenciaMs: number, o: { pareja?: string; esperaMs?: number } = {}) =>
+const pet = (etapa: string, comienzoMs: number, latenciaMs: number, o: { pareja?: string; esperaMs?: number; esfuerzo?: string } = {}) =>
   ({ etapa, ...(o.pareja ? { pareja: o.pareja } : {}), modelo: 'claude-haiku-5-5', vuelta: 1, intento: 1, resultado: 'ok',
-     comienzoMs, esperaMs: o.esperaMs ?? 0, latenciaMs, tokens: { entrada: 1, salida: 1, escrituraCache: 0, lecturaCache: 0 } });
+     comienzoMs, esperaMs: o.esperaMs ?? 0, latenciaMs, tokens: { entrada: 1, salida: 1, escrituraCache: 0, lecturaCache: 0 },
+     parametros: { esfuerzo: etapa === 'juez' ? o.esfuerzo ?? 'medium' : 'sin_enviar' } });
 const registro = (peticiones: object[], fuera = false) =>
   ({ peticiones, sinEtapa: 0, fueraDelDetalle: fuera ? { peticiones: 1, tokens: {}, latenciaMs: 0, esperaMs: 0 } : null });
 
@@ -87,7 +90,8 @@ const O3 = punto(W, OTRA2);   // «7 ↔ 5»: ninguna contradicción en ese siti
 //   · plana: sin el O2 de la 4 y con O3 en la 2 → ningún sitio nuevo en las tres últimas (sí en las cuatro): P-C2 falla;
 //   · tercera: sin el O2 de la 4 y con O3 en la 3 → nuevo en la antepenúltima (no en las dos últimas): P-C2 acierta;
 //   · dudosa: una cita de todo el §2.4 (toca A y D) en la 1, la 2 y la 3: su sitio no tiene caso;
-//   · sin_registro / fuera: la 3 sin peticiones / la 2 con peticiones fuera del detalle: el control 6 falla.
+//   · sin_registro / fuera: la 3 sin peticiones del juez CON LA PAREJA (sólo la de CLI-13) / la 2 con peticiones fuera
+//     del detalle: el control 6 falla.
 type Variante = 'base' | 'tres' | 'cuatro' | 'uno' | 'borde2' | 'c3' | 'plana' | 'tercera' | 'dudosa' | 'sin_registro' | 'fuera';
 type Nueve = { e1: number[]; e2: number[]; e3?: number[] };
 
@@ -118,17 +122,21 @@ async function sembrar(pertenencias = 1, v: Variante = 'base') {
     [pet('rerank', 0, 3000), pet('juez', 3000, 20000, { pareja: C12 }), pet('juez', 3000, 30000, { pareja: C13 }), pet('verificador', 33000, 4000, { esperaMs: 500 })]);
   await pasada(30, [A, B, C, F, ...(v === 'dudosa' ? [DUDOSA] : [])], [tarjeta(OV_B, ...(v === 'plana' ? [O3] : []))],
     [pet('juez', 1000, 10000, { pareja: C12 }), pet('juez', 12000, 12000, { pareja: C12, esperaMs: 2000 })], v === 'fuera');
-  await pasada(33, [A, B, C, F, ...(v === 'dudosa' ? [DUDOSA] : [])], [tarjeta(O1, ...(v === 'tercera' ? [O3] : []))], v === 'sin_registro' ? [] : [pet('juez', 0, 15000, { pareja: C12 })]);
+  await pasada(33, [A, B, C, F, ...(v === 'dudosa' ? [DUDOSA] : [])], [tarjeta(O1, ...(v === 'tercera' ? [O3] : []))], [pet('juez', 0, 15000, { pareja: v === 'sin_registro' ? C13 : C12 })]);
   await pasada(36, [A, B, ...(v === 'uno' ? [F] : []), ...(v === 'borde2' ? [E] : [])], v === 'plana' || v === 'tercera' ? [] : [tarjeta(O2)],
     [pet('juez', 0, 18000, { pareja: C12 })]);
   await pasada(39, [A, B, ...(v === 'c3' ? [] : [C]), E], [], [pet('juez', 0, 30000, { pareja: C12 })]);
   // lo que no entra: cada uno añadiría una pasada y un sitio nuevo
-  const ajeno = (huellas: object[]) => ({ discrepancies: [G], lecturaDeLasParejas: huellas });
+  const ajeno = (huellas: object[], peticiones = [pet('juez', 0, 1000, { pareja: C12 })]) => ({ discrepancies: [G], lecturaDeLasParejas: huellas,
+    llamadasAlModelo: registro(peticiones) });
   await an(OTRA, '2026-12-02T10:40:00Z', 'quick', N10, NOR10, ajeno([lectura(C12, H)]));
   await an(ORG, '2026-12-02T10:41:00Z', 'exhaustive', N10, NOR10, ajeno([lectura(C12, H)]));
   await an(ORG, '2026-12-02T10:42:00Z', 'quick', N100, 'NOR-100_otro.docx', ajeno([lectura(C12, H)]));
   await an(ORG, '2026-12-02T10:43:00Z', 'quick', N10, NOR10, ajeno([lectura(C12, 'otra000000000000')]));
   await an(ORG, '2026-12-02T10:44:00Z', 'quick', N10, NOR10, ajeno([lectura(C13, H)]));
+  // 04/12: la misma huella con 'high' y sin juez en el registro: con 'medium' no entra ninguna
+  await an(ORG, '2026-12-02T11:05:00Z', 'quick', N10, NOR10, ajeno([lectura(C12, H)], [pet('juez', 0, 40000, { pareja: C12, esfuerzo: 'high' })]));
+  await an(ORG, '2026-12-02T10:45:00Z', 'quick', N10, NOR10, ajeno([lectura(C12, H)], [pet('rerank', 0, 1000)]));
 }
 // NUEVE PASADAS con la forma del dato real: A, B y C en todas; F en las ocho primeras; dos sitios del borde en dos cada uno
 async function sembrarNueve(n: Nueve) {
@@ -139,9 +147,9 @@ async function sembrarNueve(n: Nueve) {
       overlaps: [], lecturaDeLasParejas: [lectura(C12, H)], llamadasAlModelo: registro([pet('juez', 0, 10000, { pareja: C12 })]) });
   }
 }
-async function leer(esperado: number): Promise<Fila[]> {
+async function leer(esperado: number, esfuerzo = 'medium'): Promise<Fila[]> {
   const sql = readFileSync('SQL_CHG_05_por_sitio_voto_y_curva.sql', 'utf8').replaceAll('public.', '')
-    .replace('9 AS esperado', `${esperado} AS esperado`);
+    .replace('9 AS esperado', `${esperado} AS esperado`).replace("'medium'::text AS esfuerzo", `'${esfuerzo}'::text AS esfuerzo`);
   const filas = (await db.query<Fila>(sql)).rows;
   if (process.env.VOLCAR_CHG_05) writeFileSync(process.env.VOLCAR_CHG_05, filas.map(f => [f.bloque, f.o1, f.o2, f.texto].join(' | ')).join('\n'));
   return filas;
@@ -154,12 +162,14 @@ const de = (f: Fila[], bloque: string) => f.filter(x => x.bloque === bloque).map
 const P_C1 = 'P-C1 (Fable: A, B y C en todas las ternas; cada sitio del borde en menos del 10 %): ';
 const P_C2 = 'P-C2 (Fable: la curva de solapamientos no se aplana, hay sitios nuevos en las tres últimas pasadas): ';
 const VOTO = 'EL VOTO «≥2 DE 3» (simulado, sin construir nada) · recuento de contradicciones publicado por terna: ';
+const LEE = 'LO QUE SE LEE: el juez con esfuerzo «medium» · 5 pasadas, del 02/12/2026 11:27 al 02/12/2026 11:39 Madrid'
+  + ' · con la misma huella quedan fuera 1 de otro esfuerzo (high) y 1 sin el esfuerzo en el registro';
 
 describe('SQL_CHG_05, por sitio: el recuento colapsado, el voto simulado, la curva y la latencia', () => {
   it('EL TITULAR: las cinco calificaciones con su cifra, y la latencia', async () => {
     const f = await correr();
     expect(de(f, '0 · titular')).toEqual([
-      'organización leída: ' + ORG + ' · «Mi workspace» · 5 documentos',
+      'organización leída: ' + ORG + ' · «Mi workspace» · 5 documentos · ' + LEE,
       'P-C3 (Fable, recorrido de 2 o menos tras colapsar): ACIERTA · PREDICCIÓN DEL ARQUITECTO (recorrido de 2 o 3): ACIERTA · contradicciones por pasada tras colapsar: de 2 a 4, recorrido 2 (antes de colapsar: 4)',
       // A, B y C pasan en las 10; F (1, 2, 3) en las 7 con dos de ellas; E nunca
       VOTO + '3 en 3 (30 %) · 4 en 7 (70 %) · de 10 ternas · PREDICCIÓN DEL ARQUITECTO (4 en ~83 %, 5 en ~17 %): FALLA',
@@ -265,9 +275,24 @@ describe('SQL_CHG_05, por sitio: el recuento colapsado, el voto simulado, la cur
     expect(de(await correr({ variante: 'fuera' }), '5 · controles')[5]).toBe('pasadas sin peticiones del juez con la pareja en el registro: 0 · con peticiones fuera del detalle: 1 · ⚠️⚠️ FALLA');
   }, 60_000);
 
+  it('EL ESFUERZO (04/12): con «high» lee SÓLO la suya, y la consulta entera corre con una pasada y cero ternas', async () => {
+    await sembrar();
+    const f = await leer(1, 'high');
+    expect(de(f, '0 · titular')[0]).toBe('organización leída: ' + ORG + ' · «Mi workspace» · 5 documentos · LO QUE SE LEE: el juez con esfuerzo «high» · 1 pasada, del 02/12/2026 12:05 al 02/12/2026 12:05 Madrid'
+      + ' · con la misma huella quedan fuera 5 de otro esfuerzo (medium) y 1 sin el esfuerzo en el registro');
+    expect(de(f, '1 · por sitio')[1]).toBe('pasada 1 · contradicciones 1 → 1 · solapamientos (puntos) 0 → por sitio 0 → con la precedencia 0');
+    expect(de(f, '4 · latencia')).toEqual(['pasada 1 · juez de la pareja 40.0 s en 1 petición · análisis entero 40.0 s · el juez de la pareja es el 100 % del tramo']);
+    expect(de(f, '5 · controles')[2]).toBe('pasadas leídas: 1 · esperadas: 1 · OK');
+    // con cero ternas el porcentaje no existe: la línea sale con «—», no vacía, y el borde no dice «ningún sitio»
+    expect(de(f, '2 · voto')[1]).toBe('trozos 7 ↔ 4 · en 1 de 1 · pasa en 0 de 0 ternas (— %)');
+    expect(de(f, '0 · titular')[3]).toBe(P_C1 + 'SIN LECTURA · A en 0 de 0 · B en 0 de 0 · C en 0 de 0 · borde: trozos 7 ↔ 4 (en 1 de 1) pasa en 0 (— %)');
+    expect(f.every(x => typeof x.texto === 'string' && x.texto.length > 0)).toBe(true);
+  }, 60_000);
+
   it('SIN ORGANIZACIÓN, o con dos, no lee a nadie, y lo dice sin líneas en blanco', async () => {
     const dos = await correr({ pertenencias: 2 });
-    expect(dos[0].texto).toBe('⚠️⚠️ NO SE HA PODIDO RESOLVER LA ORGANIZACIÓN: el usuario ' + USUARIO + ' tiene 2 pertenencias y tiene que tener UNA. TODO LO QUE SIGUE ESTÁ LEYENDO NADA: NO ES UN RESULTADO.');
+    expect(dos[0].texto).toBe('⚠️⚠️ NO SE HA PODIDO RESOLVER LA ORGANIZACIÓN: el usuario ' + USUARIO + ' tiene 2 pertenencias y tiene que tener UNA. TODO LO QUE SIGUE ESTÁ LEYENDO NADA: NO ES UN RESULTADO.'
+      + ' · LO QUE SE LEE: el juez con esfuerzo «medium» · 0 pasadas · con la misma huella quedan fuera 0 de otro esfuerzo y 0 sin el esfuerzo en el registro');
     const f = await correr({ pertenencias: 0 });
     expect(f[1].texto).toBe('⚠️⚠️ UN CONTROL FALLA (bloque 5): LO QUE SIGUE NO ES UN RESULTADO · P-C3 (Fable, recorrido de 2 o menos tras colapsar): SIN LECTURA · PREDICCIÓN DEL ARQUITECTO (recorrido de 2 o 3): SIN LECTURA · contradicciones por pasada tras colapsar: de — a —, recorrido — (antes de colapsar: —)');
     expect(f.every(x => typeof x.texto === 'string' && x.texto.length > 0)).toBe(true);

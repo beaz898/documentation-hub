@@ -44,11 +44,17 @@
 -- análisis entero, del comienzo de la primera petición al final de la última (`comienzoMs + esperaMs + latenciaMs`).
 -- Es lo que añadiría como mucho esperar a la primera llamada para que las otras dos lean la caché.
 --
+-- ⚠️ 04/12/2026: EL ESFUERZO, PARÁMETRO NUEVO (arquitecto). La huella del prompt no cambia con el esfuerzo, así que las pasadas
+-- se separan por el esfuerzo de su juez en el registro por llamada (`parametros.esfuerzo`); el titular dice siempre qué
+-- esfuerzo y qué fechas lee, y cuántas deja fuera con la misma huella. Con 'medium' lee lo mismo que la versión ejecutada
+-- arriba: las nueve llevaban 'medium' (SQL_CHG_04, ejecutada). 
 -- LAS PASADAS: las de SQL_CHG_03, con su mismo criterio (la huella del prompt en la pareja con el candidato).
--- ✅ PROBADA EN PGLITE (claude/arneses/chg/sql-chg-05-sitio.test.ts, 9 tests con las cuentas a mano: cada calificación
+-- ✅ PROBADA EN PGLITE (claude/arneses/chg/sql-chg-05-sitio.test.ts, 10 tests —el décimo, el esfuerzo con una sola pasada, del 04/12— con las cuentas a mano: cada calificación
 -- en sus dos ramas, la precedencia que retrasa la primera aparición de un sitio, la esperada sin sitios, la dudosa sin
 -- caso, y dos tandas de nueve pasadas con la forma del dato real) y con sus mutantes
--- (claude/arneses/chg/mutantes-sql-chg-05.ts, 37 de 37 rojos). CON DATOS REALES NO SE HA EJECUTADO.
+-- (claude/arneses/chg/mutantes-sql-chg-05.ts, 44 de 44 rojos). Con datos reales, ejecutada el 04/12 (arriba), con la versión sin
+-- el parámetro del esfuerzo. ⚠️ El 04/12 se corrigió además un defecto que esa ejecución no podía mostrar: con una o dos
+-- pasadas (cero ternas) la línea de cada sitio del bloque 2 salía VACÍA y el titular de P-C1 decía «ningún sitio».
 -- ============================================================================
 -- ── LA RESOLUCIÓN DE LA ORGANIZACIÓN (26/10/2026), IDÉNTICA EN TODAS LAS CONSULTAS QUE MIRAN HACIA DELANTE ──
 -- ⚠️ a9625e93-af2a-4416-a465-5c2fa2a25bdf ES A LA VEZ EL ID DEL USUARIO DEL DIRECTOR Y EL DE LA ORGANIZACIÓN DEL
@@ -75,6 +81,7 @@ parametros AS (
          'NOR-10'::text AS analizado,               -- ← el documento ANALIZADO (prefijo)
          'CLI-12'::text AS candidato,               -- ← el CANDIDATO (prefijo)
          '5734d0b9869a11a4'::text AS huella,        -- ← la HUELLA DEL PROMPT de las pasadas (las de SQL_CHG_03)
+         'medium'::text AS esfuerzo,                -- ← el ESFUERZO del juez de las pasadas: 'medium' o 'high' (04/12)
          9 AS esperado                              -- ← cuántas pasadas tienen que salir
 ),
 prediccion AS (   -- las cifras de las predicciones, escritas ANTES de ejecutar (ver la cabecera)
@@ -88,13 +95,34 @@ cand_docs AS (   -- el candidato por su prefijo, con la guarda del dígito (CLI-
   WHERE d.org_id::text = p.org AND d.name ~ ('^' || p.candidato || '([^0-9]|$)')
 ),
 cand AS (SELECT CASE WHEN count(*) = 1 THEN min(id) END AS id FROM cand_docs),
-pasadas AS (
+con_huella AS (   -- los rápidos del analizado con ESA huella en su pareja con el candidato, y el esfuerzo de su juez
   SELECT ar.id, ar.created_at, ar.document_id::text AS doc, ar.analysis AS a,
-         row_number() OVER (ORDER BY ar.created_at, ar.id) AS n
+         -- 04/12: la huella no cambia con el esfuerzo (sólo cambia output_config), así que el esfuerzo se lee aparte: el de
+         -- las peticiones del juez en el registro por llamada. Dos esfuerzos distintos en una pasada no casan con ninguno;
+         -- sin registro, NULL, que no casa con ninguno y se cuenta en «LO QUE SE LEE».
+         (SELECT string_agg(DISTINCT x.r->'parametros'->>'esfuerzo', ', ')
+          FROM jsonb_array_elements(CASE WHEN jsonb_typeof(ar.analysis->'llamadasAlModelo'->'peticiones') = 'array'
+                                         THEN ar.analysis->'llamadasAlModelo'->'peticiones' ELSE '[]'::jsonb END) x(r)
+          WHERE x.r->>'etapa' = 'juez') AS esfuerzo
   FROM public.analysis_results ar, parametros p, cand c
   WHERE ar.org_id::text = p.org AND ar.analysis_type = 'quick'
     AND ar.document_name ~ ('^' || p.analizado || '([^0-9]|$)')
     AND ar.analysis->'lecturaDeLasParejas' @> jsonb_build_array(jsonb_build_object('documentId', c.id, 'huellaDelPrompt', p.huella))
+),
+pasadas AS (   -- las de ESE esfuerzo, numeradas por su orden
+  SELECT h.id, h.created_at, h.doc, h.a, row_number() OVER (ORDER BY h.created_at, h.id) AS n
+  FROM con_huella h, parametros p
+  WHERE h.esfuerzo = p.esfuerzo
+),
+lo_que_se_lee AS (   -- 04/12: el titular dice SIEMPRE qué esfuerzo y qué fechas lee, y qué deja fuera con la misma huella
+  SELECT 'LO QUE SE LEE: el juez con esfuerzo «' || p.esfuerzo || '» · ' || count(pa.id) || CASE WHEN count(pa.id) = 1 THEN ' pasada' ELSE ' pasadas' END
+         || coalesce(', del ' || to_char(min(pa.created_at) AT TIME ZONE 'Europe/Madrid', 'DD/MM/YYYY HH24:MI') || ' al '
+                     || to_char(max(pa.created_at) AT TIME ZONE 'Europe/Madrid', 'DD/MM/YYYY HH24:MI') || ' Madrid', '')
+         || ' · con la misma huella quedan fuera ' || (SELECT count(*) FROM con_huella h WHERE h.esfuerzo <> p.esfuerzo) || ' de otro esfuerzo'
+         || coalesce(' (' || (SELECT string_agg(DISTINCT h.esfuerzo, ' · ') FROM con_huella h WHERE h.esfuerzo <> p.esfuerzo) || ')', '')
+         || ' y ' || (SELECT count(*) FROM con_huella h WHERE h.esfuerzo IS NULL) || ' sin el esfuerzo en el registro' AS linea
+  FROM parametros p LEFT JOIN pasadas pa ON true
+  GROUP BY p.esfuerzo
 ),
 total AS (SELECT count(*) AS n FROM pasadas),
 trozos AS (   -- los trozos de la GENERACIÓN ACTIVA, normalizados como en SQL_CHG_01 y SQL_CHG_03
@@ -313,7 +341,7 @@ veredictos AS (
 
 SELECT bloque, o1, o2, texto FROM (
   -- ── 0 · EL TITULAR: las cinco calificaciones, cada una con su cifra ──
-  SELECT '0 · titular' AS bloque, 0 AS o1, 0 AS o2, (SELECT linea FROM organizacion_leida) AS texto
+  SELECT '0 · titular' AS bloque, 0 AS o1, 0 AS o2, (SELECT linea FROM organizacion_leida) || ' · ' || (SELECT linea FROM lo_que_se_lee) AS texto
   UNION ALL
   SELECT '0 · titular', 1, 0,
          CASE WHEN f.alguna THEN '⚠️⚠️ UN CONTROL FALLA (bloque 5): LO QUE SIGUE NO ES UN RESULTADO · ' ELSE '' END
@@ -334,7 +362,7 @@ SELECT bloque, o1, o2, texto FROM (
          'P-C1 (Fable: A, B y C en todas las ternas; cada sitio del borde en menos del 10 %): ' || v.pc1 || ' · '
          || (SELECT string_agg(caso || ' en ' || ternas || ' de ' || (SELECT k FROM nternas), ' · ' ORDER BY orden) FROM caso_terna)
          || ' · borde: ' || coalesce((SELECT string_agg(sitio || ' (en ' || en || ' de ' || (SELECT n FROM total) || ') pasa en ' || pasa || ' ('
-                                                  || round(100.0 * pasa / nullif((SELECT k FROM nternas), 0)) || ' %)', ' · ' ORDER BY sitio)
+                                                  || coalesce(round(100.0 * pasa / nullif((SELECT k FROM nternas), 0))::text, '—') || ' %)', ' · ' ORDER BY sitio)
                                       FROM sitio_voto WHERE en <= 2), 'ningún sitio sale en 1 o 2 pasadas')
   FROM veredictos v
   UNION ALL
@@ -382,7 +410,7 @@ SELECT bloque, o1, o2, texto FROM (
   UNION ALL
   SELECT '2 · voto', 1, (row_number() OVER (ORDER BY sv.en DESC, sv.sitio))::int,
          sv.sitio || ' · en ' || sv.en || ' de ' || (SELECT n FROM total) || ' · pasa en ' || sv.pasa || ' de ' || (SELECT k FROM nternas)
-         || ' ternas (' || round(100.0 * sv.pasa / nullif((SELECT k FROM nternas), 0)) || ' %)' || coalesce(' · casos: ' || sv.casos, '')
+         || ' ternas (' || coalesce(round(100.0 * sv.pasa / nullif((SELECT k FROM nternas), 0))::text, '—') || ' %)' || coalesce(' · casos: ' || sv.casos, '')
   FROM sitio_voto sv
   UNION ALL
   SELECT '2 · voto', 2, 0,

@@ -5,7 +5,7 @@ export const definicion: Definicion = {
   fichero: 'SQL_CHG_04_coste_del_juez.sql',
   arnes: 'claude/arneses/chg/sql-chg-04-coste.test.ts',
   proyecto: 'arneses',
-  tests: 5,
+  tests: 6,
   mutantes: [
     { nombre: 'la resolución no exige UNA pertenencia', ancla: '         CASE WHEN count(m.org_id) = 1 THEN min(m.org_id::text) END AS org', cambio: '         min(m.org_id::text) AS org' },
     { nombre: 'pasadas de otra organización', ancla: "  WHERE ar.org_id::text = p.org AND ar.analysis_type = 'quick'", cambio: "  WHERE ar.analysis_type = 'quick'" },
@@ -22,5 +22,15 @@ export const definicion: Definicion = {
     { nombre: 'el control cruzado de la salida mira otra pareja', ancla: "WHERE l->>'documentId' = (SELECT id FROM cand) LIMIT 1) AS salida_lectura", cambio: "LIMIT 1) AS salida_lectura" },
     { nombre: 'la media del análisis sin el juez', ancla: '         coalesce(sum(cp.usd), 0) AS usd_analisis,', cambio: "         coalesce(sum(cp.usd) FILTER (WHERE cp.etapa <> 'juez'), 0) AS usd_analisis," },
     { nombre: 'la media por etapa divide por las peticiones y no por las pasadas', ancla: 'sum(cp.usd) / nullif((SELECT n FROM total), 0) AS usd_medio', cambio: 'avg(cp.usd) AS usd_medio' },
+    // 04/12, el esfuerzo
+    { nombre: 'el esfuerzo no filtra', ancla: '  WHERE h.esfuerzo = p.esfuerzo', cambio: '  WHERE true' },
+    { nombre: 'el esfuerzo de cualquier etapa', ancla: "          WHERE x.r->>'etapa' = 'juez') AS esfuerzo", cambio: '          ) AS esfuerzo' },
+    { nombre: 'las fechas y la cuenta de todas las de la huella', ancla: 'FROM parametros p LEFT JOIN pasadas pa ON true', cambio: 'FROM parametros p LEFT JOIN con_huella pa ON true' },
+    { nombre: 'la sin registro cuenta como de otro esfuerzo', ancla: "WHERE h.esfuerzo <> p.esfuerzo) || ' de otro esfuerzo'", cambio: "WHERE h.esfuerzo IS DISTINCT FROM p.esfuerzo) || ' de otro esfuerzo'" },
+    { nombre: 'el titular no dice lo que lee', ancla: "(SELECT linea FROM organizacion_leida) || ' · ' || (SELECT linea FROM lo_que_se_lee) AS texto", cambio: '(SELECT linea FROM organizacion_leida) AS texto' },
+    // 04/12, la parada
+    { nombre: 'la parada de la petición fallida cuenta', ancla: " FILTER (WHERE cp.resultado = 'ok') AS paradas", cambio: ' AS paradas' },
+    { nombre: 'el corte no se grita', ancla: "CASE WHEN jp.cortada THEN ' · ⚠️⚠️ CORTADA: la salida llegó a max_tokens' ELSE '' END", cambio: "''" },
+    { nombre: 'la parada de otro campo', ancla: "x.r->>'motivoDeParada' AS parada", cambio: "x.r->>'stopReason' AS parada" },
   ],
 };

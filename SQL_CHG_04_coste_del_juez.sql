@@ -2,6 +2,11 @@
 -- SQL_CHG_04 · LO QUE CUESTA HOY UNA PASADA DEL JUEZ, CON LOS TOKENS GUARDADOS — SÓLO LECTURA (02/12/2026)
 -- ✅ EJECUTADA por el director el 02/12/2026 (reloj de la base: 14:53 Madrid). La salida, literal, en
 -- claude/Predicciones_34_Conflicto_Normativo.md, «SALIDA DE SQL_CHG_04»: 0,0085 USD por pasada del juez de la pareja.
+-- ⚠️ 04/12/2026: EL ESFUERZO, PARÁMETRO NUEVO (arquitecto). La huella del prompt no cambia con el esfuerzo, así que las pasadas
+-- se separan por el esfuerzo de su juez en el registro por llamada (`parametros.esfuerzo`); el titular dice siempre qué
+-- esfuerzo y qué fechas lee, y cuántas deja fuera con la misma huella. Con 'medium' lee lo mismo que la versión ejecutada
+-- arriba: las nueve llevaban 'medium' (SQL_CHG_04, ejecutada). Y desde ese día, cada pasada dice por qué paró el juez de la pareja (`motivoDeParada`):
+-- «sin registrar» antes del 04/12, y ⚠️⚠️ CORTADA si llegó a max_tokens.
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ (arquitecto, 02/12): el cuadro de costes de la consulta a Fable pone cada opción como MÚLTIPLO de lo que se
@@ -29,9 +34,9 @@
 -- EL RAZONAMIENTO YA ESTÁ DENTRO DE `salida`: «the tokens Claude spends reasoning are billed as output tokens, even when
 -- the thinking text isn't returned to you» (https://platform.claude.com/docs/en/build-with-claude/thinking, 02/12/2026).
 -- `salida` es el `output_tokens` que devuelve la API, así que es lo facturado, razonamiento incluido.
--- ✅ PROBADA EN PGLITE (claude/arneses/chg/sql-chg-04-coste.test.ts, 5 tests, las cuentas a mano en sus comentarios:
+-- ✅ PROBADA EN PGLITE (claude/arneses/chg/sql-chg-04-coste.test.ts, 6 tests —el sexto, el esfuerzo y la parada, del 04/12—, las cuentas a mano en sus comentarios:
 -- el tramo de más de 100.000 por el prompt entero, la repetición, la fallida, la caché, un modelo sin precio y lo que
--- queda fuera del detalle) y con sus mutantes (claude/arneses/chg/mutantes-sql-chg-04.ts, 15 de 15 rojos).
+-- queda fuera del detalle) y con sus mutantes (claude/arneses/chg/mutantes-sql-chg-04.ts, 23 de 23 rojos).
 -- CON DATOS REALES NO SE HA EJECUTADO.
 --
 -- QUÉ SACA: 0 · los controles; 1 · el juez de la pareja, pasada a pasada; 2 · el resumen (el juez de la pareja, el juez
@@ -65,6 +70,7 @@ parametros AS (
          'NOR-10'::text AS analizado,               -- ← el documento ANALIZADO (prefijo)
          'CLI-12'::text AS candidato,               -- ← el CANDIDATO (prefijo)
          '5734d0b9869a11a4'::text AS huella,        -- ← la HUELLA DEL PROMPT de las pasadas (las de SQL_CHG_03)
+         'medium'::text AS esfuerzo,                -- ← el ESFUERZO del juez de las pasadas: 'medium' o 'high' (04/12)
          9 AS esperado                              -- ← cuántas pasadas tienen que salir
 ),
 precios (modelo, desde, hasta, p_entrada, p_escritura, p_lectura, p_salida) AS (   -- USD por millón, ver la cabecera
@@ -78,12 +84,34 @@ cand_docs AS (   -- el candidato por su prefijo, con la guarda del dígito (CLI-
   WHERE d.org_id::text = p.org AND d.name ~ ('^' || p.candidato || '([^0-9]|$)')
 ),
 cand AS (SELECT CASE WHEN count(*) = 1 THEN min(id) END AS id FROM cand_docs),
-pasadas AS (   -- los rápidos del analizado con ESA huella en su pareja con el candidato (el mismo criterio que SQL_CHG_03)
-  SELECT ar.id, ar.created_at, ar.analysis AS a, row_number() OVER (ORDER BY ar.created_at, ar.id) AS n
+con_huella AS (   -- los rápidos del analizado con ESA huella en su pareja con el candidato, y el esfuerzo de su juez
+  SELECT ar.id, ar.created_at, ar.document_id::text AS doc, ar.analysis AS a,
+         -- 04/12: la huella no cambia con el esfuerzo (sólo cambia output_config), así que el esfuerzo se lee aparte: el de
+         -- las peticiones del juez en el registro por llamada. Dos esfuerzos distintos en una pasada no casan con ninguno;
+         -- sin registro, NULL, que no casa con ninguno y se cuenta en «LO QUE SE LEE».
+         (SELECT string_agg(DISTINCT x.r->'parametros'->>'esfuerzo', ', ')
+          FROM jsonb_array_elements(CASE WHEN jsonb_typeof(ar.analysis->'llamadasAlModelo'->'peticiones') = 'array'
+                                         THEN ar.analysis->'llamadasAlModelo'->'peticiones' ELSE '[]'::jsonb END) x(r)
+          WHERE x.r->>'etapa' = 'juez') AS esfuerzo
   FROM public.analysis_results ar, parametros p, cand c
   WHERE ar.org_id::text = p.org AND ar.analysis_type = 'quick'
     AND ar.document_name ~ ('^' || p.analizado || '([^0-9]|$)')
     AND ar.analysis->'lecturaDeLasParejas' @> jsonb_build_array(jsonb_build_object('documentId', c.id, 'huellaDelPrompt', p.huella))
+),
+pasadas AS (   -- las de ESE esfuerzo, numeradas por su orden
+  SELECT h.id, h.created_at, h.doc, h.a, row_number() OVER (ORDER BY h.created_at, h.id) AS n
+  FROM con_huella h, parametros p
+  WHERE h.esfuerzo = p.esfuerzo
+),
+lo_que_se_lee AS (   -- 04/12: el titular dice SIEMPRE qué esfuerzo y qué fechas lee, y qué deja fuera con la misma huella
+  SELECT 'LO QUE SE LEE: el juez con esfuerzo «' || p.esfuerzo || '» · ' || count(pa.id) || CASE WHEN count(pa.id) = 1 THEN ' pasada' ELSE ' pasadas' END
+         || coalesce(', del ' || to_char(min(pa.created_at) AT TIME ZONE 'Europe/Madrid', 'DD/MM/YYYY HH24:MI') || ' al '
+                     || to_char(max(pa.created_at) AT TIME ZONE 'Europe/Madrid', 'DD/MM/YYYY HH24:MI') || ' Madrid', '')
+         || ' · con la misma huella quedan fuera ' || (SELECT count(*) FROM con_huella h WHERE h.esfuerzo <> p.esfuerzo) || ' de otro esfuerzo'
+         || coalesce(' (' || (SELECT string_agg(DISTINCT h.esfuerzo, ' · ') FROM con_huella h WHERE h.esfuerzo <> p.esfuerzo) || ')', '')
+         || ' y ' || (SELECT count(*) FROM con_huella h WHERE h.esfuerzo IS NULL) || ' sin el esfuerzo en el registro' AS linea
+  FROM parametros p LEFT JOIN pasadas pa ON true
+  GROUP BY p.esfuerzo
 ),
 total AS (SELECT count(*) AS n FROM pasadas),
 peticiones AS (   -- cada petición del registro, con su precio
@@ -93,7 +121,8 @@ peticiones AS (   -- cada petición del registro, con su precio
          coalesce((x.r->'tokens'->>'salida')::bigint, 0) AS salida,
          coalesce((x.r->'tokens'->>'escrituraCache')::bigint, 0) AS escritura,
          coalesce((x.r->'tokens'->>'lecturaCache')::bigint, 0) AS lectura,
-         x.r->'parametros'->>'temperatura' AS temperatura, x.r->'parametros'->>'esfuerzo' AS esfuerzo
+         x.r->'parametros'->>'temperatura' AS temperatura, x.r->'parametros'->>'esfuerzo' AS esfuerzo,
+         x.r->>'motivoDeParada' AS parada   -- 04/12: el stop_reason; ausente antes de ese día
   FROM pasadas pa
   CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(pa.a->'llamadasAlModelo'->'peticiones') = 'array'
                                                THEN pa.a->'llamadasAlModelo'->'peticiones' ELSE '[]'::jsonb END) x(r)
@@ -115,6 +144,8 @@ juez_pareja AS (   -- el juez de la pareja con el candidato, por pasada
          max(cp.prompt) AS prompt_max, sum(cp.usd) AS usd, bool_and(cp.con_tarifa) AS con_tarifa,
          string_agg(DISTINCT cp.modelo, ', ') AS modelos,
          string_agg(DISTINCT coalesce(cp.temperatura, '¿?') || ' / ' || coalesce(cp.esfuerzo, '¿?'), ', ') AS condiciones,
+         string_agg(DISTINCT coalesce(cp.parada, 'sin registrar'), ', ') FILTER (WHERE cp.resultado = 'ok') AS paradas,
+         coalesce(bool_or(cp.parada = 'max_tokens'), false) AS cortada,
          (SELECT (l->>'tokensDeSalida')::bigint FROM jsonb_array_elements(CASE WHEN jsonb_typeof(pa.a->'lecturaDeLasParejas') = 'array'
                    THEN pa.a->'lecturaDeLasParejas' ELSE '[]'::jsonb END) l
            WHERE l->>'documentId' = (SELECT id FROM cand) LIMIT 1) AS salida_lectura
@@ -140,7 +171,7 @@ etapas AS (   -- el análisis entero, por etapa y modelo: la media por pasada
 fmt AS (SELECT 'FM999990.000000'::text AS patron)
 
 SELECT bloque, o1, o2, texto FROM (
-  SELECT '0 · controles' AS bloque, 0 AS o1, 0 AS o2, (SELECT linea FROM organizacion_leida) AS texto
+  SELECT '0 · controles' AS bloque, 0 AS o1, 0 AS o2, (SELECT linea FROM organizacion_leida) || ' · ' || (SELECT linea FROM lo_que_se_lee) AS texto
   UNION ALL
   SELECT '0 · controles', 1, 0, 'reloj de la base: ' || to_char(now() AT TIME ZONE 'Europe/Madrid', 'DD/MM/YYYY HH24:MI') || ' Madrid'
   UNION ALL
@@ -173,7 +204,9 @@ SELECT bloque, o1, o2, texto FROM (
          || ' · ' || coalesce(jp.modelos, 'sin peticiones') || ' · temperatura / esfuerzo: ' || coalesce(jp.condiciones, '—')
          || ' · peticiones ' || jp.peticiones || CASE WHEN jp.repeticiones > 0 THEN ' (' || jp.repeticiones || ' repetición por JSON)' ELSE '' END
          || CASE WHEN jp.fallidas > 0 THEN ' (' || jp.fallidas || ' fallida)' ELSE '' END
-         || ' · entrada ' || jp.entrada || ' · salida ' || jp.salida || ' · caché escrita ' || jp.escritura || ' · caché leída ' || jp.lectura
+         || ' · entrada ' || jp.entrada || ' · salida ' || jp.salida
+         || ' (parada: ' || coalesce(jp.paradas, '—') || CASE WHEN jp.cortada THEN ' · ⚠️⚠️ CORTADA: la salida llegó a max_tokens' ELSE '' END || ')'
+         || ' · caché escrita ' || jp.escritura || ' · caché leída ' || jp.lectura
          || ' · prompt mayor ' || coalesce(jp.prompt_max::text, '—')
          || CASE WHEN jp.prompt_max > 100000 THEN ' (⚠️ TRAMO DE MÁS DE 100.000)' ELSE '' END
          || ' · USD ' || coalesce(to_char(jp.usd, (SELECT patron FROM fmt)), 'SIN PRECIO')
