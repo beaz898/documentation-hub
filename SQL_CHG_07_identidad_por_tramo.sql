@@ -3,6 +3,19 @@
 -- ✅ EJECUTADA por el director el 04/12/2026 (reloj de la base: 22:00 Madrid). La salida, literal, en
 -- claude/Predicciones_34_Conflicto_Normativo.md, «SALIDA DE SQL_CHG_07»: por tramo, 8 identidades de contradicción y 16
 -- de solapamiento (6 y 13 por par de trozos); la regla no junta ningún par de sitios, sólo separa. P1 y P2, FALLAN.
+-- ⏳ CON EL 40 % (director, 04/12, después de esa ejecución), PENDIENTE DE EJECUTAR. Lo anterior no cambia: el 40 % va en
+-- dos líneas nuevas del titular (o1 = 5 y 6). LA REGLA DEL DIRECTOR: en cada lado, solape = caracteres compartidos / la
+-- longitud de la cita MÁS CORTA; el mismo hallazgo sólo si llega al umbral (≥ 40 %, decidido antes de ver el resultado)
+-- EN LOS DOS LADOS, o si la cita exacta es igual. Se falla hacia MOSTRAR. Precisiones de Code, declaradas:
+--   · los caracteres compartidos son los de la mejor pareja de apariciones dentro de un MISMO trozo (como «se pisan»);
+--   · la cuenta de identidades usa el cierre, como la de un carácter: los pares que junta sin llegar al 40 % salen
+--     contados en la línea 5 y marcados «NO LLEGA, pero el cierre los junta» en la lista, para que se vea qué funde;
+--   · «entre el 1 % y el 99 %» se lee «parcial: más de 0 y menos de 100 %», para que no se escape nada por debajo del 1 %;
+--     la lista sale una vez por cada dos citas exactas distintas, con cuántos pares de publicadas representa.
+-- ⚠️ LÍMITE, visto en el arnés: dos citas que comparten texto en el solape de dos trozos pero que están enteras cada una en
+-- un trozo distinto no se comparan (0 %), porque las posiciones son por trozo. La posición en el DOCUMENTO lo resolvería.
+-- La parte del 40 % se prueba SÓLO CON EL ARNÉS, sin mutantes ni suite: consultas de medida de sólo lectura (propuesta
+-- del arquitecto, aprobada por el director con su mensaje del 04/12). Su caso decisivo: 22 de 55 llega, 22 de 56 no.
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ: la fase 1 del plan del director del 04/12 («identidad del hallazgo por TRAMO»), la única aprobada hoy y la
@@ -45,7 +58,7 @@
 --
 -- LAS PASADAS: las de SQL_CHG_03, con su mismo criterio (la huella del prompt en la pareja con el candidato), del
 -- esfuerzo de `parametros` (el del juez en el registro por llamada, como en SQL_CHG_05 desde el 04/12).
--- ✅ PROBADA EN PGLITE (claude/arneses/chg/sql-chg-07-tramo.test.ts, 8 tests, con las cuentas a mano: la misma frase
+-- ✅ PROBADA EN PGLITE (claude/arneses/chg/sql-chg-07-tramo.test.ts, 8 tests más 1 del 40 %, con las cuentas a mano: la misma frase
 -- del candidato con otra del analizado en el mismo par de trozos, que se separa; dos tramos distintos del mismo par; una
 -- cadena por el cierre cuyo extremo lleva el id menor; una cita en el solape de dos trozos; una cita dos veces en un trozo;
 -- una que cruza dos trozos; un solo carácter compartido; las cuatro ramas de P2) y con sus mutantes
@@ -318,6 +331,58 @@ cita AS (   -- cómo se escribe una cita en la salida: pasada, rótulo, las dos 
   FROM nodos c JOIN rotulos r ON r.tipo = c.tipo AND r.ident = c.ident
   JOIN donde dn ON dn.id = c.id AND dn.lado = 'n' JOIN donde de ON de.id = c.id AND de.lado = 'e'
 ),
+-- ── AL 40 % (director, 04/12, tras la primera ejecución): el solape de cada lado sobre la cita MÁS CORTA ──
+umbral AS (SELECT 40 AS pct),   -- ← el UMBRAL del director, decidido antes de ver el resultado; llega si es ≥
+solapes AS (   -- por par y lado: los caracteres compartidos (el máximo entre apariciones de un mismo trozo) y la cita más corta
+  SELECT p.a, p.b, p.tipo, p.exacta, l.lado, l.corta,
+         coalesce((SELECT max(least(x.fin, y.fin) - greatest(x.ini, y.ini) + 1)
+                   FROM apariciones x JOIN apariciones y ON y.id = p.b AND y.lado = x.lado AND y.trozo = x.trozo
+                                                       AND x.ini <= y.fin AND y.ini <= x.fin
+                   WHERE x.id = p.a AND x.lado = l.lado), 0) AS comunes
+  FROM pares p JOIN citas ca ON ca.id = p.a JOIN citas cb ON cb.id = p.b
+  CROSS JOIN LATERAL (VALUES ('n', least(length(ca.qn), length(cb.qn))), ('e', least(length(ca.qe), length(cb.qe)))) l(lado, corta)
+),
+pct AS (   -- los dos lados de cada par en una fila; llega si comunes ≥ umbral × corta EN LOS DOS LADOS (sin redondear)
+  SELECT sn.a, sn.b, sn.tipo, sn.exacta, sn.comunes AS cn, sn.corta AS ln, se.comunes AS ce, se.corta AS le,
+         CASE WHEN sn.corta > 0 THEN 100.0 * sn.comunes / sn.corta END AS pn,
+         CASE WHEN se.corta > 0 THEN 100.0 * se.comunes / se.corta END AS pe,
+         (sn.corta > 0 AND se.corta > 0 AND 100 * sn.comunes >= u.pct * sn.corta AND 100 * se.comunes >= u.pct * se.corta) AS llega
+  FROM solapes sn JOIN solapes se ON se.a = sn.a AND se.b = sn.b AND se.lado = 'e' CROSS JOIN umbral u
+  WHERE sn.lado = 'n'
+),
+enlaces40 AS (   -- «el mismo al 40 %», o la cita exacta igual, en los dos sentidos
+  SELECT a, b FROM pct WHERE llega OR exacta
+  UNION ALL
+  SELECT b, a FROM pct WHERE llega OR exacta
+),
+alcance40 (id, otro) AS (   -- el cierre, como el de un carácter: los pares que junta sin llegar salen contados y marcados
+  SELECT id, id FROM citas
+  UNION
+  SELECT al.id, e.b FROM alcance40 al JOIN enlaces40 e ON e.a = al.otro
+),
+nodos40 AS (SELECT x.id, x.tipo, x.ident, (SELECT min(al.otro) FROM alcance40 al WHERE al.id = x.id) AS ident40 FROM nodos x),
+cuentas40 AS (   -- cuántas al 40 %, qué identidades de un carácter se parten y cuántos pares junta el cierre sin que lleguen
+  SELECT c.tipo, c.por_tramo,
+         (SELECT count(DISTINCT x.ident40) FROM nodos40 x WHERE x.tipo = c.tipo) AS al40,
+         coalesce((SELECT string_agg(r.rotulo || ' en ' || k.partes, ', ' ORDER BY r.en DESC, r.publicados DESC, r.ident)
+                   FROM rotulos r JOIN (SELECT tipo, ident, count(DISTINCT ident40) AS partes FROM nodos40 GROUP BY tipo, ident) k
+                     ON k.tipo = r.tipo AND k.ident = r.ident
+                   WHERE r.tipo = c.tipo AND k.partes > 1), 'ninguna') AS se_parten,
+         (SELECT count(*) FROM pct p JOIN nodos40 x ON x.id = p.a JOIN nodos40 y ON y.id = p.b
+          WHERE p.tipo = c.tipo AND x.ident40 = y.ident40 AND NOT (p.llega OR p.exacta)) AS por_cierre
+  FROM cuentas c
+),
+parciales AS (   -- los pares con solape PARCIAL (más de 0 y menos de 100 %) en algún lado: uno por cada dos citas exactas distintas
+  SELECT z.*, row_number() OVER (ORDER BY z.tipo, z.ident, z.a, z.b) AS orden FROM (
+    SELECT p.*, x.ident, x.ident40 = y.ident40 AS misma40, ra.rotulo AS r1, rb.rotulo AS r2,
+           row_number() OVER (PARTITION BY p.tipo, least(ca.clave_a, cb.clave_a), greatest(ca.clave_a, cb.clave_a) ORDER BY p.a, p.b) AS r,
+           count(*) OVER (PARTITION BY p.tipo, least(ca.clave_a, cb.clave_a), greatest(ca.clave_a, cb.clave_a)) AS veces
+    FROM pct p JOIN citas ca ON ca.id = p.a JOIN citas cb ON cb.id = p.b
+    JOIN nodos40 x ON x.id = p.a JOIN nodos40 y ON y.id = p.b
+    JOIN rotulos ra ON ra.tipo = x.tipo AND ra.ident = x.ident JOIN rotulos rb ON rb.tipo = y.tipo AND rb.ident = y.ident
+    WHERE NOT p.exacta AND ((p.pn > 0 AND p.pn < 100) OR (p.pe > 0 AND p.pe < 100))
+  ) z WHERE z.r = 1
+),
 -- ── LA PREDICCIÓN DEL ARQUITECTO, con su regla de la cabecera ──
 veredictos AS (
   SELECT
@@ -398,8 +463,31 @@ SELECT bloque, o1, o2, texto FROM (
          || ' · P2, «las dos repeticiones de la pasada ' || pr.p2_pasada || ' son la misma frase» (cada par se pisa en los dos lados): '
          || v.p2 || CASE WHEN v.p2 = 'SIN LECTURA' THEN ' (la pasada ' || pr.p2_pasada || ' tiene ' || v.p2_repes || ' repeticiones)' ELSE '' END
   FROM veredictos v, prediccion pr
+  UNION ALL
+  SELECT '0 · titular', 5, 0,
+         '5 · AL ' || u.pct || ' % (director, 04/12: en cada lado, caracteres compartidos / la cita MÁS CORTA; el mismo hallazgo sólo si'
+         || ' llega al ' || u.pct || ' % EN LOS DOS LADOS, o si la cita exacta es igual; con el cierre) · contradicciones: ' || c.al40
+         || ' identidades (a un carácter, ' || c.por_tramo || ') · se parten: ' || c.se_parten || ' · pares que junta el cierre sin llegar: '
+         || c.por_cierre || ' · puntos de solapamiento: ' || s.al40 || ' identidades (a un carácter, ' || s.por_tramo || ') · se parten: '
+         || s.se_parten || ' · pares que junta el cierre sin llegar: ' || s.por_cierre
+         || ' · pares de citas distintas con solape PARCIAL (más de 0 y menos de 100 %) en algún lado: '
+         || (SELECT count(*) FROM parciales WHERE tipo = 'contradiccion') || ' en contradicciones y '
+         || (SELECT count(*) FROM parciales WHERE tipo = 'solapamiento') || ' en solapamientos (todos, debajo, con sus dos porcentajes)'
+  FROM umbral u, cuentas40 c, cuentas40 s WHERE c.tipo = 'contradiccion' AND s.tipo = 'solapamiento'
+  UNION ALL
+  SELECT '0 · titular', 6, pa.orden::int,
+         CASE pa.tipo WHEN 'contradiccion' THEN 'contradicciones' ELSE 'solapamientos' END || ' · '
+         || CASE WHEN pa.r1 = pa.r2 THEN 'dentro de ' || pa.r1 ELSE 'entre ' || pa.r1 || ' y ' || pa.r2 END
+         || ' · analizado ' || coalesce(replace(to_char(round(pa.pn, 1), 'FM990.0'), '.', ',') || ' % (' || pa.cn || ' de ' || pa.ln || ')', 'sin cita')
+         || ' · candidato ' || coalesce(replace(to_char(round(pa.pe, 1), 'FM990.0'), '.', ',') || ' % (' || pa.ce || ' de ' || pa.le || ')', 'sin cita')
+         || ' · AL ' || u.pct || ' %: ' || CASE WHEN pa.llega THEN 'EL MISMO' WHEN pa.misma40 THEN 'NO LLEGA, pero el cierre los junta' ELSE 'DISTINTOS' END
+         || ' · ' || pa.veces || CASE WHEN pa.veces = 1 THEN ' par' ELSE ' pares' END || ' de publicadas con estas dos citas · '
+         || (SELECT texto FROM cita WHERE id = pa.a) || ' ⟷ ' || (SELECT texto FROM cita WHERE id = pa.b)
+  FROM parciales pa, umbral u
+  UNION ALL
+  SELECT '0 · titular', 6, 0, 'ningún par con solape parcial en ningún lado' WHERE NOT EXISTS (SELECT 1 FROM parciales)
 
-  -- ── 1 y 2 · LAS IDENTIDADES Y LAS REPETICIONES, contradicciones y solapamientos por separado ──
+  -- ── 1 y 2 ·LAS IDENTIDADES Y LAS REPETICIONES, contradicciones y solapamientos por separado ──
   UNION ALL
   SELECT CASE c.tipo WHEN 'contradiccion' THEN '1 · contradicciones' ELSE '2 · solapamientos' END, 0, 0,
          'CÓMO SE LEE: cada identidad por tramo (la cadena de citas que se pisan en los dos lados), en cuántas pasadas sale, cuántas'
