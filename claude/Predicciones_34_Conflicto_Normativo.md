@@ -9725,3 +9725,47 @@ bloque,o1,o2,texto
 - **Lo que escribe el juez no lo marca el tamaño de la entrada, sino lo que tiene que contar.** Dos tablas parecidas con muchas filas distintas escriben más que dos documentos largos.
 - **La pareja más grande posible hoy es la misma NOR-10 ↔ CLI-12** (NOR-10 está ahora en `pendiente`): 121.696 caracteres, que caben en la ventana. Ninguna pareja de hoy pasa de la ventana. Si alguna la llenara, la recta da unos 64.500 tokens de entrada (7.762 + 0,3784 × 150.000); eso es aritmética de Code, no una medición.
 - **Inferencia, no medida:** si un día una pareja de tablas pasa de 16.000 con `medium`, el corte puede pillar al modelo ya escribiendo el JSON largo de las filas. Eso es el camino (B), el silencioso, y no el (A), que es el que avisa.
+
+## CAMBIO DE RUMBO: LA IDENTIDAD DEL HALLAZGO POR TRAMO, Y SU FASE 1, `SQL_CHG_07`, ESCRITA Y PENDIENTE DE EJECUTAR (04/12/2026)
+
+**La decisión del director (04/12), por el arquitecto:**
+- **La memoria por pareja y la votación quedan descartadas.** No encajan en el flujo real: el usuario corrige y reanaliza, así que el documento cambia entre análisis.
+- **Lo único que se plantea es la identidad del hallazgo por TRAMO:** dos hallazgos son el mismo si sus citas se pisan en los dos documentos. No por par de trozos, que funde dos hallazgos distintos del mismo trozo (el trozo 2 de NOR-10 tiene A y la retirada del autoclave).
+- **El plan va por fases:**
+  - fase 1, simularla sobre las nueve pasadas;
+  - fase 2, conservar la posición;
+  - fase 3, desduplicar con precedencia;
+  - fase 4, los descartes por la frase real;
+  - fase 5, el contador.
+- **Las fases 2 a 5 se aprueban una a una.** Hoy, sólo la fase 1, que no toca el producto.
+
+**Los tres hechos del código que la sostienen** (Code, 04/12, sólo lectura):
+- En el rápido, un descarte no sobrevive a otra cita: la huella de prosa es la cita en crudo de los dos lados.
+- La posición se calcula y se tira: `coincidencia-de-cita.ts` la descarta, y la de `tramo-de-cita` muere en `construirDiscrepancias`.
+- No hay desduplicación activa: `mergeContradictions` se llama con una lista vacía.
+
+**LA PREDICCIÓN DEL ARQUITECTO, literal, ANTES de ejecutar:** «las contradicciones siguen siendo 6 identidades y las dos repeticiones de la pasada 8 son la misma frase».
+
+**Sus reglas, escritas en la cabecera de `SQL_CHG_07` antes de ver el dato:**
+- **P1 ACIERTA si salen exactamente 6 identidades por tramo en las contradicciones;** si no, FALLA.
+- **P2 se lee como «cada par de citas de cada repetición de la pasada 8 se pisa en los dos lados, o es la misma cita exacta».**
+  - ACIERTA si es así.
+  - FALLA si algún par no se pisa en algún lado.
+  - SIN LECTURA si la pasada 8 no tiene exactamente dos repeticiones.
+  - ⚠️ Lectura de Code, declarada: dos trozos disjuntos de UNA misma frase saldrían FALLA, y el arquitecto quizá los contaría como «la misma frase». Por eso la salida lleva las citas enteras.
+
+**Las dos repeticiones son las de `SQL_CHG_03` y `SQL_CHG_05`, archivadas arriba:** B («trozos 36 ↔ 34», 10 publicadas en 9 pasadas) y la retirada del autoclave («trozos 2 ↔ 4», 9 en 8), las dos en la pasada 8, que pasa de 7 a 5 al colapsar.
+
+**Una cifra del encargo, corregida antes de ejecutar.** El encargo pone «23 y 12 en solapamientos». `SQL_CHG_03` dio **13** por par de trozos; **12** es lo que queda en `SQL_CHG_05` después de la precedencia, que `SQL_CHG_07` no aplica. El control 5 de la consulta compara con 14, 6, 23 y 13.
+
+**La regla, con las dos precisiones de Code, declaradas en la cabecera:**
+1. Se pisan en un lado si, en algún trozo, alguna aparición de cada una comparte un carácter. Es cualquier aparición, no la primera ni el trozo menor, por el solape de dos trozos.
+2. La identidad es el cierre transitivo de «se pisan en los dos lados, o la cita exacta es igual». Las cadenas que el cierre une sin que sus extremos se pisen salen listadas.
+
+Contradicciones y solapamientos, cada uno con los suyos y sin la precedencia.
+
+**Prueba:**
+- Arnés de 8 tests (`claude/arneses/chg/sql-chg-07-tramo.test.ts`). Mutantes: 31 de 31 rojos.
+- En la primera tanda sobrevivieron dos, y los dos señalaban algo:
+  - **la cadena:** en la siembra, la cita puente tenía el id menor y bastaba con los vecinos; se reordenó para que lo tenga un extremo;
+  - **el filtro de «un solo lado»:** estaba repetido y una copia tapaba la otra; quedó en un solo sitio.
