@@ -150,6 +150,8 @@ async function leer(o: { esperado?: number; p1?: number; p2_pasada?: number; ref
 }
 const de = (f: Fila[], bloque: string) => f.filter(x => x.bloque === bloque).map(x => x.texto);
 const AL40 = '5 · AL 40 % (director, 04/12: en cada lado, caracteres compartidos / la cita MÁS CORTA; el mismo hallazgo sólo si llega al 40 % EN LOS DOS LADOS, o si la cita exacta es igual; con el cierre) · ';
+const CORTAS = (cb: number, cd: number, cm: number | null, sb: number, sd: number, sm: number | null) =>
+  ` · citas con algún lado de menos de 40 caracteres (el mínimo que propone Code, sin decidir): ${cb} de ${cd} en contradicciones (la más corta, ${cm ?? '—'}) y ${sb} de ${sd} en solapamientos (la más corta, ${sm ?? '—'})`;
 
 describe('SQL_CHG_07, la identidad del hallazgo por tramo', () => {
   it('EL TITULAR: las tres preguntas y la predicción, con sus cifras', async () => {
@@ -161,7 +163,7 @@ describe('SQL_CHG_07, la identidad del hallazgo por tramo', () => {
       "2 · LAS REPETICIONES EN UNA MISMA PASADA (dos o más en el mismo par de trozos), par a par · contradicciones: pasada 1, trozos 0 ↔ 0: se pisan SÓLO en el lado del candidato · pasada 1, trozos 1 ↔ 1: EL MISMO TRAMO citado distinto: se pisan en los dos lados · pasada 1, trozos 3 ↔ 3: DOS TRAMOS DISTINTOS del mismo par de trozos: no se pisan en ningún lado · pasada 2, trozos 0 ↔ 0: se pisan SÓLO en el lado del candidato · pasada 2, trozos 6 ↔ 5: EL MISMO TRAMO citado distinto: se pisan en los dos lados · pasada 3, trozos 1 ↔ 1: EL MISMO TRAMO citado distinto: se pisan en los dos lados · pasada 3, trozos 8 ↔ 4: EL MISMO TRAMO citado distinto: se pisan en los dos lados · pasada 4, trozos 0 ↔ 0: LA MISMA CITA dos veces · pasada 4, trozos 0 ↔ 0: se pisan SÓLO en el lado del candidato · pasada 4, trozos 0 ↔ 0: se pisan SÓLO en el lado del candidato · pasada 4, trozos 3 ↔ 3: DOS TRAMOS DISTINTOS del mismo par de trozos: no se pisan en ningún lado · solapamientos: pasada 3, trozos 1 ↔ 1: EL MISMO TRAMO citado distinto: se pisan en los dos lados (las citas, enteras, en los bloques 1 y 2)",
       "3 · LOS CASOS DIFÍCILES, sin resolver (detalle en el bloque 3) · pares de citas que se pisan SÓLO en un lado: 29 en contradicciones, 0 en solapamientos · pares que el cierre une sin que se pisen: 4 en contradicciones (8 cadenas X–Y–Z, una por cada Y), 0 en solapamientos (0 cadenas X–Y–Z, una por cada Y) · citas que no están enteras en ningún trozo de un lado: 2 · citas que aparecen en más de un sitio de un lado: 3",
       "PREDICCIÓN DEL ARQUITECTO (04/12, antes de ejecutar) · P1, «las contradicciones siguen siendo 6 identidades»: FALLA (salen 10) · P2, «las dos repeticiones de la pasada 8 son la misma frase» (cada par se pisa en los dos lados): SIN LECTURA (la pasada 8 tiene 0 repeticiones)",
-      AL40 + 'contradicciones: 10 identidades (a un carácter, 10) · se parten: ninguna · pares que junta el cierre sin llegar: 4 · puntos de solapamiento: 2 identidades (a un carácter, 2) · se parten: ninguna · pares que junta el cierre sin llegar: 0 · pares de citas distintas con solape PARCIAL (más de 0 y menos de 100 %) en algún lado: 0 en contradicciones y 0 en solapamientos (todos, debajo, con sus dos porcentajes)',
+      AL40 + 'contradicciones: 10 identidades (a un carácter, 10) · se parten: ninguna · pares que junta el cierre sin llegar: 4 · puntos de solapamiento: 2 identidades (a un carácter, 2) · se parten: ninguna · pares que junta el cierre sin llegar: 0 · pares de citas distintas con solape PARCIAL (más de 0 y menos de 100 %) en algún lado: 0 en contradicciones y 0 en solapamientos (todos, debajo, con sus dos porcentajes)' + CORTAS(4, 32, 32, 0, 5, 59),
       // P2 y P3 comparten S, pero cada una está entera en un trozo distinto: sin trozo común no se comparan (el límite del solape)
       'ningún par con solape parcial en ningún lado',
     ]);
@@ -172,14 +174,14 @@ describe('SQL_CHG_07, la identidad del hallazgo por tramo', () => {
     await sembrar(1, 'u40');
     let t = de(await leer({ esperado: 1, refs: [2, 1, 0, 0] }), '0 · titular');
     expect(t.slice(5)).toEqual([
-      AL40 + 'contradicciones: 1 identidades (a un carácter, 1) · se parten: ninguna · pares que junta el cierre sin llegar: 0 · puntos de solapamiento: 0 identidades (a un carácter, 0) · se parten: ninguna · pares que junta el cierre sin llegar: 0 · pares de citas distintas con solape PARCIAL (más de 0 y menos de 100 %) en algún lado: 1 en contradicciones y 0 en solapamientos (todos, debajo, con sus dos porcentajes)',
+      AL40 + 'contradicciones: 1 identidades (a un carácter, 1) · se parten: ninguna · pares que junta el cierre sin llegar: 0 · puntos de solapamiento: 0 identidades (a un carácter, 0) · se parten: ninguna · pares que junta el cierre sin llegar: 0 · pares de citas distintas con solape PARCIAL (más de 0 y menos de 100 %) en algún lado: 1 en contradicciones y 0 en solapamientos (todos, debajo, con sus dos porcentajes)' + CORTAS(0, 2, 55, 0, 0, null),
       'contradicciones · dentro de C1 · analizado 40,0 % (22 de 55) · candidato 100,0 % (59 de 59) · AL 40 %: EL MISMO · 1 par de publicadas con estas dos citas · '
         + F_ + ' ⟷ pasada 1 · C1 · analizado «' + Q40 + '» (trozo 3 [48–102]) ↔ candidato «' + E1 + '» (trozo 3 [1–59])',
     ]);
     await sembrar(1, 'u39');
     t = de(await leer({ esperado: 1, refs: [2, 1, 2, 1] }), '0 · titular');
     expect(t.slice(5)).toEqual([
-      AL40 + 'contradicciones: 2 identidades (a un carácter, 1) · se parten: C1 en 2 · pares que junta el cierre sin llegar: 0 · puntos de solapamiento: 2 identidades (a un carácter, 1) · se parten: S1 en 2 · pares que junta el cierre sin llegar: 0 · pares de citas distintas con solape PARCIAL (más de 0 y menos de 100 %) en algún lado: 1 en contradicciones y 1 en solapamientos (todos, debajo, con sus dos porcentajes)',
+      AL40 + 'contradicciones: 2 identidades (a un carácter, 1) · se parten: C1 en 2 · pares que junta el cierre sin llegar: 0 · puntos de solapamiento: 2 identidades (a un carácter, 1) · se parten: S1 en 2 · pares que junta el cierre sin llegar: 0 · pares de citas distintas con solape PARCIAL (más de 0 y menos de 100 %) en algún lado: 1 en contradicciones y 1 en solapamientos (todos, debajo, con sus dos porcentajes)' + CORTAS(0, 2, 56, 0, 2, 56),
       'contradicciones · dentro de C1 · analizado 39,3 % (22 de 56) · candidato 100,0 % (59 de 59) · AL 40 %: DISTINTOS · 1 par de publicadas con estas dos citas · '
         + F_ + ' ⟷ pasada 1 · C1 · analizado «' + Q39 + '» (trozo 3 [48–103]) ↔ candidato «' + E1 + '» (trozo 3 [1–59])',
       'solapamientos · dentro de S1 · analizado 39,3 % (22 de 56) · candidato 100,0 % (59 de 59) · AL 40 %: DISTINTOS · 1 par de publicadas con estas dos citas · '
@@ -187,7 +189,7 @@ describe('SQL_CHG_07, la identidad del hallazgo por tramo', () => {
     ]);
     await sembrar(1, 'cierre');
     t = de(await leer({ esperado: 1, refs: [3, 1, 0, 0] }), '0 · titular');
-    expect(t[5]).toBe(AL40 + 'contradicciones: 1 identidades (a un carácter, 1) · se parten: ninguna · pares que junta el cierre sin llegar: 1 · puntos de solapamiento: 0 identidades (a un carácter, 0) · se parten: ninguna · pares que junta el cierre sin llegar: 0 · pares de citas distintas con solape PARCIAL (más de 0 y menos de 100 %) en algún lado: 1 en contradicciones y 0 en solapamientos (todos, debajo, con sus dos porcentajes)');
+    expect(t[5]).toBe(AL40 + 'contradicciones: 1 identidades (a un carácter, 1) · se parten: ninguna · pares que junta el cierre sin llegar: 1 · puntos de solapamiento: 0 identidades (a un carácter, 0) · se parten: ninguna · pares que junta el cierre sin llegar: 0 · pares de citas distintas con solape PARCIAL (más de 0 y menos de 100 %) en algún lado: 1 en contradicciones y 0 en solapamientos (todos, debajo, con sus dos porcentajes)' + CORTAS(0, 3, 56, 0, 0, null));
     expect(t[6]).toMatch(/^contradicciones · dentro de C1 · analizado 39,3 % \(22 de 56\) · candidato 100,0 % \(59 de 59\) · AL 40 %: NO LLEGA, pero el cierre los junta · 1 par /);
   }, 60_000);
 
@@ -302,7 +304,7 @@ describe('SQL_CHG_07, la identidad del hallazgo por tramo', () => {
       '2 · LAS REPETICIONES EN UNA MISMA PASADA (dos o más en el mismo par de trozos), par a par · contradicciones: ninguna · solapamientos: ninguna (las citas, enteras, en los bloques 1 y 2)',
       '3 · LOS CASOS DIFÍCILES, sin resolver (detalle en el bloque 3) · pares de citas que se pisan SÓLO en un lado: 0 en contradicciones, 0 en solapamientos · pares que el cierre une sin que se pisen: 0 en contradicciones (0 cadenas X–Y–Z, una por cada Y), 0 en solapamientos (0 cadenas X–Y–Z, una por cada Y) · citas que no están enteras en ningún trozo de un lado: 0 · citas que aparecen en más de un sitio de un lado: 0',
       'PREDICCIÓN DEL ARQUITECTO (04/12, antes de ejecutar) · P1, «las contradicciones siguen siendo 6 identidades»: SIN LECTURA (salen 0) · P2, «las dos repeticiones de la pasada 8 son la misma frase» (cada par se pisa en los dos lados): SIN LECTURA (la pasada 8 tiene 0 repeticiones)',
-      AL40 + 'contradicciones: 0 identidades (a un carácter, 0) · se parten: ninguna · pares que junta el cierre sin llegar: 0 · puntos de solapamiento: 0 identidades (a un carácter, 0) · se parten: ninguna · pares que junta el cierre sin llegar: 0 · pares de citas distintas con solape PARCIAL (más de 0 y menos de 100 %) en algún lado: 0 en contradicciones y 0 en solapamientos (todos, debajo, con sus dos porcentajes)',
+      AL40 + 'contradicciones: 0 identidades (a un carácter, 0) · se parten: ninguna · pares que junta el cierre sin llegar: 0 · puntos de solapamiento: 0 identidades (a un carácter, 0) · se parten: ninguna · pares que junta el cierre sin llegar: 0 · pares de citas distintas con solape PARCIAL (más de 0 y menos de 100 %) en algún lado: 0 en contradicciones y 0 en solapamientos (todos, debajo, con sus dos porcentajes)' + CORTAS(0, 0, null, 0, 0, null),
       'ningún par con solape parcial en ningún lado',
     ]);
     expect(de(f, '3 · casos difíciles')[1]).toBe('ninguno: todo par se pisa en los dos lados o en ninguno, ninguna identidad necesita el cierre y toda cita está una vez en un trozo');

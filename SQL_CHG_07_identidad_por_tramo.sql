@@ -333,6 +333,14 @@ cita AS (   -- cómo se escribe una cita en la salida: pasada, rótulo, las dos 
 ),
 -- ── AL 40 % (director, 04/12, tras la primera ejecución): el solape de cada lado sobre la cita MÁS CORTA ──
 umbral AS (SELECT 40 AS pct),   -- ← el UMBRAL del director, decidido antes de ver el resultado; llega si es ≥
+minimo AS (SELECT 40 AS chars), -- ← la LONGITUD MÍNIMA que propone Code (sin decidir): aquí sólo se cuenta, no filtra
+cortas AS (   -- cuántas citas publicadas tienen algún lado por debajo del mínimo, y cuánto mide la más corta
+  SELECT tp.tipo,
+         (SELECT count(*) FROM citas c, minimo m WHERE c.tipo = tp.tipo AND least(length(c.qn), length(c.qe)) < m.chars) AS bajo,
+         (SELECT count(*) FROM citas c WHERE c.tipo = tp.tipo) AS de,
+         (SELECT min(least(length(c.qn), length(c.qe))) FROM citas c WHERE c.tipo = tp.tipo) AS la_menor
+  FROM (VALUES ('contradiccion'), ('solapamiento')) tp(tipo)
+),
 solapes AS (   -- por par y lado: los caracteres compartidos (el máximo entre apariciones de un mismo trozo) y la cita más corta
   SELECT p.a, p.b, p.tipo, p.exacta, l.lado, l.corta,
          coalesce((SELECT max(least(x.fin, y.fin) - greatest(x.ini, y.ini) + 1)
@@ -473,7 +481,11 @@ SELECT bloque, o1, o2, texto FROM (
          || ' · pares de citas distintas con solape PARCIAL (más de 0 y menos de 100 %) en algún lado: '
          || (SELECT count(*) FROM parciales WHERE tipo = 'contradiccion') || ' en contradicciones y '
          || (SELECT count(*) FROM parciales WHERE tipo = 'solapamiento') || ' en solapamientos (todos, debajo, con sus dos porcentajes)'
-  FROM umbral u, cuentas40 c, cuentas40 s WHERE c.tipo = 'contradiccion' AND s.tipo = 'solapamiento'
+         || ' · citas con algún lado de menos de ' || m.chars || ' caracteres (el mínimo que propone Code, sin decidir): '
+         || kc.bajo || ' de ' || kc.de || ' en contradicciones (la más corta, ' || coalesce(kc.la_menor::text, '—') || ') y '
+         || ks.bajo || ' de ' || ks.de || ' en solapamientos (la más corta, ' || coalesce(ks.la_menor::text, '—') || ')'
+  FROM umbral u, minimo m, cuentas40 c, cuentas40 s, cortas kc, cortas ks
+  WHERE c.tipo = 'contradiccion' AND s.tipo = 'solapamiento' AND kc.tipo = 'contradiccion' AND ks.tipo = 'solapamiento'
   UNION ALL
   SELECT '0 · titular', 6, pa.orden::int,
          CASE pa.tipo WHEN 'contradiccion' THEN 'contradicciones' ELSE 'solapamientos' END || ' · '
