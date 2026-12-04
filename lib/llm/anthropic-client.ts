@@ -195,6 +195,9 @@ async function callAnthropicRaw(
       }
       const body = await res.json();
       const usageRaw = (body as Record<string, unknown>)?.usage as Record<string, number> | undefined;
+      // 04/12/2026: por qué paró, para que un corte por max_tokens no se lea como «encontró menos»
+      const parada = (body as Record<string, unknown>)?.stop_reason;
+      const motivoDeParada = typeof parada === 'string' ? parada : 'sin_dato';
       const resultado = {
         body,
         inputTokens:         usageRaw?.input_tokens                ?? 0,
@@ -205,7 +208,7 @@ async function callAnthropicRaw(
       };
       apuntarPeticion(datos, { intento: attempt + 1, resultado: 'ok', estadoHttp: res.status, latenciaMs: Date.now() - t0, tokens: {
         entrada: resultado.inputTokens, salida: resultado.outputTokens,
-        escrituraCache: resultado.cacheCreationTokens, lecturaCache: resultado.cacheReadTokens }, ...reloj });
+        escrituraCache: resultado.cacheCreationTokens, lecturaCache: resultado.cacheReadTokens }, ...reloj, motivoDeParada });
       return resultado;
     } catch (err) {
       lastError = err instanceof Error ? err.message : String(err);

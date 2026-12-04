@@ -107,7 +107,7 @@ describe('el registro por llamada al modelo (3.1.1, paso 2)', () => {
     expect(s).not.toContain('"ok":true');                      // la respuesta del modelo tampoco
     // 28/10: «parametros», las condiciones de la llamada; sólo números y el nivel de esfuerzo, ningún contenido
     expect(Object.keys(registro.peticiones[0]).sort()).toEqual(
-      ['comienzoMs', 'entradaEstimada', 'esperaMs', 'estadoHttp', 'etapa', 'intento', 'latenciaMs', 'modelo', 'n', 'parametros', 'pareja', 'resultado', 'tokens', 'vuelta']);
+      ['comienzoMs', 'entradaEstimada', 'esperaMs', 'estadoHttp', 'etapa', 'intento', 'latenciaMs', 'modelo', 'motivoDeParada', 'n', 'parametros', 'pareja', 'resultado', 'tokens', 'vuelta']);
     expect(Object.keys(registro.peticiones[0].parametros ?? {}).sort()).toEqual(['esfuerzo', 'maxTokens', 'temperatura']);
   });
 

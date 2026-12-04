@@ -104,6 +104,12 @@ export interface PeticionRegistrada {
   entradaEstimada?: number;
   /** 28/10/2026. AUSENTE en los análisis de antes de ese día. */
   parametros?: ParametrosEnviados;
+  /** 04/12/2026: el `stop_reason` de la respuesta, tal cual lo da la API ('end_turn', 'max_tokens', 'refusal'…), o
+   *  «sin_dato» si una respuesta 200 no lo trae. Sólo en las peticiones 'ok'; AUSENTE en las demás y en los análisis de
+   *  antes de ese día. Es un valor de la API, no contenido. Está para leer un corte como corte: con 'max_tokens' la salida
+   *  se truncó y el JSON reparado dice menos de lo que el modelo iba a decir, que no es «encontró menos» (arquitecto,
+   *  04/12, antes de medir `effort: high` con `max_tokens` en 16.000). */
+  motivoDeParada?: string;
 }
 
 export interface RegistroDeLlamadas {
@@ -141,7 +147,7 @@ export interface DatosDeLaLlamada {
 export function apuntarPeticion(
   datos: DatosDeLaLlamada,
   peticion: { intento: number; resultado: PeticionRegistrada['resultado']; estadoHttp?: number; latenciaMs: number; tokens: CuatroCifras;
-    esperaMs: number; comienzo: number },
+    esperaMs: number; comienzo: number; motivoDeParada?: string },
 ): void {
   const abierto = contexto.getStore();
   if (!abierto) return;
@@ -174,5 +180,6 @@ export function apuntarPeticion(
     tokens: { ...peticion.tokens },
     ...(datos.entradaEstimada !== undefined ? { entradaEstimada: datos.entradaEstimada } : {}),
     ...(datos.parametros ? { parametros: { ...datos.parametros } } : {}),
+    ...(peticion.motivoDeParada !== undefined ? { motivoDeParada: peticion.motivoDeParada } : {}),
   });
 }
