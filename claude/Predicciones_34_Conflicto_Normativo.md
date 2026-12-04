@@ -9590,3 +9590,67 @@ bloque,o1,o2,texto
 - El juez de la pareja tarda de 19,4 a 30,6 s y es entre el 68 % y el 78 % del análisis, que tarda de 28,5 a 39,1 s.
 - ⚠️ **Cruzada con la salida de SQL_CHG_04** (aritmética de Code, no medición nueva): la latencia del juez sigue casi exactamente a sus tokens de salida, con r = 0,993, unos 285 tokens por segundo y un fijo de unos 2,0 s. La pasada 2, la más lenta, es la de 8.040 tokens; la 7, la más rápida, la de 4.892.
 - **Lo que eso dice del experimento de `high`:** si la salida llega a los 16.000 de `max_tokens`, el juez tardaría unos 58 s y el análisis unos 67 s. Cabe en los 120 s de `maxDuration` de `app/api/analyze-v2/route.ts`. No cabría si además hubiera una segunda vuelta por JSON mal formado: 58 + 1,5 + 58 s más el resto pasa de 120.
+
+## LA PRIMERA PASADA CON `effort: high` (04/12/2026, 17:26), leída con SQL_CHG_04 y SQL_CHG_05 (esfuerzo 'high', esperado 1), literal
+
+Pegadas a Code primero. El director pulsó UNA pasada, no nueve, para ver antes si `high` tocaba el techo.
+
+**SQL_CHG_04** (reloj de la base 18:07 Madrid):
+
+```
+bloque,o1,o2,texto
+0 · controles,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · LO QUE SE LEE: el juez con esfuerzo «high» · 1 pasada, del 04/12/2026 17:26 al 04/12/2026 17:26 Madrid · con la misma huella quedan fuera 9 de otro esfuerzo (medium) y 0 sin el esfuerzo en el registro"
+0 · controles,1,0,reloj de la base: 04/12/2026 18:07 Madrid
+0 · controles,2,0,pasadas leídas: 1 · esperadas: 1 · OK · documentos CLI-12: 1 · OK
+0 · controles,3,0,pasadas con peticiones FUERA DEL DETALLE (más de 200; sus tokens no se suman aquí): 0 · OK
+0 · controles,4,0,peticiones de un modelo SIN PRECIO en la tabla: 0 · OK
+0 · controles,5,0,"la salida del juez de la pareja, por dos caminos (registro por llamada / lecturaDeLasParejas): coincide en 0 de 1 · ⚠️⚠️ FALLA"
+1 · juez de la pareja,1,0,pasada 1 · 04/12 17:26:08 · claude-haiku-5-5 · temperatura / esfuerzo: sin_enviar / high · peticiones 1 · entrada 54095 · salida 16000 (parada: max_tokens · ⚠️⚠️ CORTADA: la salida llegó a max_tokens) · caché escrita 0 · caché leída 0 · prompt mayor 54095 · USD 0.013410
+2 · resumen,1,0,JUEZ DE LA PAREJA (la casilla ×1 del cuadro) · USD por pasada: mínimo 0.013410 · mediana 0.013409 · media 0.013410 · máximo 0.013410 · tokens medios: entrada 54095 · salida 16000 (de 16000 a 16000) · caché leída 0 · la salida es el 60 % del coste (con la tarifa de hasta 100.000)
+2 · resumen,2,0,"JUEZ ENTERO (todas las parejas, 2 por pasada) · USD medio por pasada 0.020134 · ANÁLISIS ENTERO · USD medio por pasada 0.030254 · el juez de la pareja es el 44 % del análisis, y el juez entero el 67 %"
+2 · resumen,3,1,etapa juez · claude-haiku-5-5 · 2 peticiones en 1 pasadas · USD medio por pasada 0.020134
+2 · resumen,3,2,etapa rerank · claude-haiku-4-5-20251001 · 1 peticiones en 1 pasadas · USD medio por pasada 0.004908
+2 · resumen,3,3,etapa verificador · claude-haiku-4-5-20251001 · 1 peticiones en 1 pasadas · USD medio por pasada 0.003819
+2 · resumen,3,4,etapa sintesis · claude-haiku-4-5-20251001 · 1 peticiones en 1 pasadas · USD medio por pasada 0.001393
+```
+
+**SQL_CHG_05** (reloj de la base 18:09 Madrid):
+
+```
+bloque,o1,o2,texto
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · LO QUE SE LEE: el juez con esfuerzo «high» · 1 pasada, del 04/12/2026 17:26 al 04/12/2026 17:26 Madrid · con la misma huella quedan fuera 9 de otro esfuerzo (medium) y 0 sin el esfuerzo en el registro"
+0 · titular,1,0,"P-C3 (Fable, recorrido de 2 o menos tras colapsar): SIN LECTURA · PREDICCIÓN DEL ARQUITECTO (recorrido de 2 o 3): SIN LECTURA · contradicciones por pasada tras colapsar: de 0 a 0, recorrido 0 (antes de colapsar: 0)"
+0 · titular,2,0,"EL VOTO «≥2 DE 3» (simulado, sin construir nada) · recuento de contradicciones publicado por terna: ninguna terna · de 0 ternas · PREDICCIÓN DEL ARQUITECTO (4 en ~83 %, 5 en ~17 %): SIN LECTURA"
+0 · titular,3,0,"P-C1 (Fable: A, B y C en todas las ternas; cada sitio del borde en menos del 10 %): SIN LECTURA · A en 0 de 0 · B en 0 de 0 · C en 0 de 0 · borde: ningún sitio sale en 1 o 2 pasadas"
+0 · titular,4,0,"P-C2 (Fable: la curva de solapamientos no se aplana, hay sitios nuevos en las tres últimas pasadas): SIN LECTURA · sitios nuevos en las pasadas 1 a 1: 0 · en total 0 sitios distintos en 1 pasadas"
+0 · titular,5,0,"LA LATENCIA (sin medir hasta hoy): el juez de la pareja tarda de 62.9 a 62.9 s (mediana 62.9 s) · el análisis entero, de 70.4 a 70.4 s (mediana 70.4 s) · esperar a la primera llamada para leer la caché añadiría, como mucho, lo que tarda una del juez"
+1 · por sitio,0,0,"CÓMO SE LEE: el sitio es la identidad (b) de SQL_CHG_03, un proxy: el par de trozos donde caen las dos citas. Colapsar deja cada sitio UNA vez por pasada; la precedencia quita el solapamiento de un sitio que esa misma pasada publica como contradicción. ⚠️ Las dos caras de A (la responsabilidad y la retirada del autoclave) son DOS sitios: colapsar no las junta."
+1 · por sitio,1,0,pasada 1 · contradicciones 0 → 0 · solapamientos (puntos) 0 → por sitio 0 → con la precedencia 0
+1 · por sitio,100,0,en total · contradicciones 0 → 0 (recorrido 0 → 0) · solapamientos 0 → 0 → 0 (recorrido con la precedencia 0)
+2 · voto,0,0,"CÓMO SE LEE: cada sitio de contradicción, en cuántas pasadas sale y en cuántas de las 0 ternas pasaría «≥2 de 3». Lo que no pasa NO SE PUBLICARÍA: un hallazgo que hoy sale a veces dejaría de salir en esa terna. Lo decide el director."
+2 · voto,2,0,"lo que el voto tira, por terna: sitios de contradicción vistos en alguna de sus pasadas que no pasan · —"
+2 · voto,3,0,"los solapamientos con el mismo voto (por sitio, tras la precedencia), recuento por terna: —"
+3 · curva,1,0,"antes de la precedencia, en el orden real · sitios acumulados por pasada: 1 → 0 (+0)"
+3 · curva,2,0,"después de la precedencia, en el orden real · sitios acumulados por pasada: 1 → 0 (+0)"
+3 · curva,3,0,"después de la precedencia, la ESPERADA sobre todos los órdenes (exacta): 1 → 0.0"
+4 · latencia,1,0,pasada 1 · juez de la pareja 62.9 s en 1 petición · análisis entero 70.4 s · el juez de la pareja es el 89 % del tramo
+5 · controles,1,0,reloj de la base: 04/12/2026 18:09 Madrid · NO APLICA
+5 · controles,2,0,documentos CLI-12 en la organización: 1 (tiene que ser uno) · OK
+5 · controles,3,0,pasadas leídas: 1 · esperadas: 1 · OK
+5 · controles,4,0,ternas: 0 (todas las de 3 pasadas distintas de 1) · NO APLICA
+5 · controles,5,0,trozos en la generación activa · del analizado: 67 · del candidato: 55 · OK
+5 · controles,6,0,pasadas sin peticiones del juez con la pareja en el registro: 0 · con peticiones fuera del detalle: 0 · OK
+```
+
+**Lectura de Code.**
+- **a. El esfuerzo registrado es `high`.** La variable hace efecto.
+- **b. Salida: 16.000 tokens**, el `max_tokens` exacto. Con `medium`, la media era 6.218 y el máximo 8.040.
+- **c. ⚠️ El motivo de parada es `max_tokens`: la respuesta se cortó.** Por la regla del arquitecto, el experimento no sigue sin decidir antes qué hacer con `max_tokens`.
+- **d. El juez de la pareja tardó 62,9 s y el análisis entero 70,4 s.** Publicó **0 contradicciones y 0 solapamientos** con CLI-12. Ese 0 es el corte, no una lectura de la pareja.
+- **El control 5 de SQL_CHG_04 falla, y cuadra con el corte** (lectura de Code sobre el código; NO lo ha visto en el dato):
+  - `lecturaDeLasParejas[].tokensDeSalida` la escribe `alTerminar` (`lib/analysis/judge.ts:999`), y `callAnthropicJson` lo llama después de leer el texto de la respuesta (`lib/llm/anthropic-client.ts`).
+  - Si las 16.000 fueron todas razonamiento y no llegó ningún bloque de texto, `callAnthropicTextWithTokens` lanza «Empty text response» antes de `alTerminar`. Por eso la lectura queda sin tokens, el control da 0 de 1 y no hay segunda vuelta: la repetición sólo salta si el JSON no se puede leer, y aquí no había texto que leer.
+  - Entonces el juez cae en su `catch` (`judge.ts`, `recordStageFailure('judge', …)`) y devuelve un juicio vacío.
+  - Lo confirmaría el `stageFailures` guardado en ese análisis. No se ha consultado.
+- **La latencia predicha se sostiene:** con la recta de las nueve de `medium` (unos 2,0 s fijos más 3,51 ms por token), 16.000 tokens dan 58 s; han sido 62,9. El análisis, 70,4 s, cabe en los 120 de `maxDuration`.
+- **Coste del juez de la pareja: 0,01341 USD**, 1,6 veces la media de `medium`, por una respuesta que no publicó nada.
