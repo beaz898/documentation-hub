@@ -147,6 +147,21 @@ Para el director: las contradicciones importantes salen siempre. Lo que baila es
 «hay 2 publicaciones duplicadas (B una vez, la otra cara de A una vez), así que 41 publicaciones → 39 apariciones de sitio, y el
 mínimo se queda en 3 porque una pasada no trae la otra cara de A. **Yo predigo recorrido de 2 o 3, no «2 o menos».**»
 
+**SEGUNDA PREDICCIÓN DEL ARQUITECTO, sobre el voto «≥2 de 3» simulado, escrita ANTES de ejecutar SQL_CHG_05** (02/12):
+«Mi cuenta a mano dice 4 en ~83 % y 5 en ~17 %, porque la otra cara de A sale en 8 de 9 y por tanto pasa el voto en las 84
+ternas.» SQL_CHG_05 la califica así: acierta si 4 sale en el 83 % de las ternas y 5 en el 17 %, redondeados.
+⚠️ Nota de Code, antes de ejecutar: la cuenta sale exacta (70 y 14 de 84) **sólo si** los dos sitios del borde salen en
+pares de pasadas que no comparten ninguna. Si comparten una, da 71, 12 y 1 con 6. SQL_CHG_03 no dice qué pasadas son.
+
+**EL DIRECTOR RETIRA EL DISEÑO DE DOS NIVELES** (02/12, por el arquitecto): no contesta su pregunta. No quiere «posible» y
+«muy posible»: quiere que el NÚMERO no varíe. SQL_CHG_05 simula un solo nivel, «≥2 de 3». Sigue sin decidirse ninguna votación.
+
+**AL REGISTRO, ERROR DEL ARQUITECTO (04/12/2026; «mi quinto error del día», sus palabras)**: dijo que «la duplicidad de A se
+arregla al colapsar por sitio», y es falso. Las dos caras de A caen en sitios distintos —la responsabilidad en «trozos 2 ↔ 3», la
+retirada del autoclave en «trozos 2 ↔ 4»— y no colapsan. Lo que colapsa son las publicaciones repetidas de un mismo sitio dentro
+de una misma pasada (B y la retirada del autoclave). Lo cazó Code al construir SQL_CHG_05, y SQL_CHG_05 no inventa un criterio
+para juntar las dos caras: decidir que son un solo hallazgo sería otra identidad, y no está decidida.
+
 **LO QUE NO CAMBIA** (arquitecto, 02/12): la votación hace que un hallazgo que hoy sale a veces no salga nunca. Eso cambia lo que
 promete el producto: no lo cierra un sí de Fable, lo decide el director. **Nada de votación todavía.**
 
