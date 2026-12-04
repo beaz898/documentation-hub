@@ -1,6 +1,8 @@
 -- ============================================================================
 -- SQL_CHG_07 · LA IDENTIDAD DEL HALLAZGO POR TRAMO, SIMULADA SOBRE LAS NUEVE PASADAS — SÓLO LECTURA (04/12/2026)
--- ⏳ PENDIENTE DE EJECUTAR: la ejecuta el director desde GitHub. La salida va a Code primero.
+-- ✅ EJECUTADA por el director el 04/12/2026 (reloj de la base: 22:00 Madrid). La salida, literal, en
+-- claude/Predicciones_34_Conflicto_Normativo.md, «SALIDA DE SQL_CHG_07»: por tramo, 8 identidades de contradicción y 16
+-- de solapamiento (6 y 13 por par de trozos); la regla no junta ningún par de sitios, sólo separa. P1 y P2, FALLAN.
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ: la fase 1 del plan del director del 04/12 («identidad del hallazgo por TRAMO»), la única aprobada hoy y la
@@ -47,7 +49,7 @@
 -- del candidato con otra del analizado en el mismo par de trozos, que se separa; dos tramos distintos del mismo par; una
 -- cadena por el cierre cuyo extremo lleva el id menor; una cita en el solape de dos trozos; una cita dos veces en un trozo;
 -- una que cruza dos trozos; un solo carácter compartido; las cuatro ramas de P2) y con sus mutantes
--- (claude/arneses/chg/mutantes-sql-chg-07.ts, 31 de 31 rojos). CON DATOS REALES NO SE HA EJECUTADO.
+-- (claude/arneses/chg/mutantes-sql-chg-07.ts, 31 de 31 rojos). Con datos reales, ejecutada el 04/12 (arriba).
 -- LATENTES, sin caso decisivo: (1) «tocarse no es pisarse» frente a «tocarse es pisarse»: dos citas normalizadas y
 -- recortadas casi nunca se tocan sin compartir nada, porque entre dos frases media un espacio; haría falta un texto sin
 -- espacio entre frases. (2) El ejemplo de cada grupo del bloque 3 es UNO (el de ids menores): los demás no se ven, sólo
