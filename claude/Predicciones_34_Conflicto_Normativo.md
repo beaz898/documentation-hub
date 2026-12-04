@@ -9654,3 +9654,9 @@ bloque,o1,o2,texto
   - Lo confirmaría el `stageFailures` guardado en ese análisis. No se ha consultado.
 - **La latencia predicha se sostiene:** con la recta de las nueve de `medium` (unos 2,0 s fijos más 3,51 ms por token), 16.000 tokens dan 58 s; han sido 62,9. El análisis, 70,4 s, cabe en los 120 de `maxDuration`.
 - **Coste del juez de la pareja: 0,01341 USD**, 1,6 veces la media de `medium`, por una respuesta que no publicó nada.
+
+**`high` QUEDA DESCARTADO: decisión del director (04/12/2026), por el TIEMPO y no por el coste.** El análisis pasa de unos 31 s
+(mediana de las nueve de `medium`) a 70,4 s, sobre una espera que ya está en la deuda técnica como demasiado larga. El dato: la
+entrada es idéntica (54.095 tokens); la salida, 16.000, cortada por `max_tokens`; el juez de la pareja tardó 62,9 s; publicó 0
+contradicciones con CLI-12; y costó 1,6 veces lo de `medium`. **El juez se queda en `medium`, y `ANALYSIS_JUDGE_EFFORT` vuelve a
+su valor por defecto** (lo quita el director en Vercel; sin ella, `medium`). `max_tokens` no se toca.
