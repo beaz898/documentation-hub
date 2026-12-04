@@ -1,7 +1,9 @@
 -- ============================================================================
 -- SQL_CHG_06 · EL CORTE DEL JUEZ: QUÉ PASÓ EN LA PASADA DE `high`, CUÁNTO ESCRIBE EL JUEZ Y LA PAREJA MÁS GRANDE
 --   — SÓLO LECTURA (04/12/2026)
--- ⏳ PENDIENTE DE EJECUTAR: la ejecuta el director desde GitHub. La salida va a Code primero.
+-- ✅ EJECUTADA por el director el 04/12/2026 (reloj de la base: 18:57 Madrid). La salida, literal, en
+-- claude/Predicciones_34_Conflicto_Normativo.md, «SALIDA DE SQL_CHG_06»: la pasada de high cayó por «Empty text response»;
+-- con medium, 0 cortadas en 257 respuestas, máxima 14.003 (dos tarifarios .xlsx con 13.743 de entrada).
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ (arquitecto, 04/12): la pasada de `effort: high` del 04/12, 17:26, se cortó en max_tokens (16.000) y publicó
@@ -26,7 +28,7 @@
 --       (tokens del prompt frente a caracteres mostrados de la pareja); el control 4 dice con cuántas y con qué r².
 --       ⚠️ Es una cota: que dos documentos puedan formar pareja no quiere decir que el rerank los vaya a juntar.
 -- ✅ PROBADA EN PGLITE (claude/arneses/chg/sql-chg-06-corte.test.ts, 7 tests con las cuentas a mano) y con sus
--- mutantes (claude/arneses/chg/mutantes-sql-chg-06.ts, 18 de 18 rojos). CON DATOS REALES NO SE HA EJECUTADO.
+-- mutantes (claude/arneses/chg/mutantes-sql-chg-06.ts, 18 de 18 rojos). Con datos reales, ejecutada el 04/12 (arriba).
 -- LATENTES, sin caso decisivo en el arnés: el LIMIT 10 de las salidas mayores (el arnés tiene 7) y el filtro
 -- `regimen = 'pareja_entera'` del control 3 (todas las lecturas del arnés lo son).
 -- ============================================================================

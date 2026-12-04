@@ -9660,3 +9660,68 @@ bloque,o1,o2,texto
 entrada es idéntica (54.095 tokens); la salida, 16.000, cortada por `max_tokens`; el juez de la pareja tardó 62,9 s; publicó 0
 contradicciones con CLI-12; y costó 1,6 veces lo de `medium`. **El juez se queda en `medium`, y `ANALYSIS_JUDGE_EFFORT` vuelve a
 su valor por defecto** (lo quita el director en Vercel; sin ella, `medium`). `max_tokens` no se toca.
+
+## SALIDA DE SQL_CHG_06 (ejecutada por el director el 04/12/2026, reloj de la base 18:57 Madrid), literal
+
+Pegada a Code primero.
+
+```
+bloque,o1,o2,texto
+0 · titular,0,0,organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos
+0 · titular,1,0,1 · LA PASADA DEL CORTE (esfuerzo «high»): 1 análisis · con fallo de etapa del juez: 1 · mensajes: «Empty text response from Anthropic»
+0 · titular,2,0,3 · CUÁNTO ESCRIBE EL JUEZ: 259 respuestas en el registro · salida máxima 16000 · de más de 10000: 4 · CORTADAS por max_tokens: 1 (con esfuerzo distinto de «high»: 0)
+0 · titular,3,0,"4 · LA PAREJA MÁS GRANDE POSIBLE HOY: NOR-10_protocolo-esterilizacion-instrumental.docx (pendiente, 66669) ↔ CLI-12_manual-calidad-clinica.docx (55027) · 121696 caracteres en trozos · cabe en la ventana de 150000 · entrada ESTIMADA: 53815 tokens"
+1 · la pasada del corte,10,0,"04/12/2026 17:26 Madrid · «NOR-10_protocolo-esterilizacion-instrumental.docx» · quick · recomendación REVISAR · fallos de etapa: 1 · resumen: «El análisis NO llegó a completarse: 1 etapa del proceso fallaron (judge). Lo que no aparece aquí puede ser que no exista o que no se llegara a comprobar, así qu…»"
+1 · la pasada del corte,10,1,fallo de etapa «judge»: «Empty text response from Anthropic»
+1 · la pasada del corte,10,101,juez con «CLI-12_manual-calidad-clinica.docx» · vuelta 1 · ok · esfuerzo high · salida 16000 de 16000 · parada max_tokens · tokens apuntados en la lectura de la pareja: NO CONSTAN
+1 · la pasada del corte,10,102,juez con «CLI-13_instrucciones-clinicas-residuos.docx» · vuelta 1 · ok · esfuerzo high · salida 5931 de 16000 · parada end_turn · tokens apuntados en la lectura de la pareja: 5931
+2 · fallos de etapa,0,0,análisis leídos: 128 · con algún fallo de etapa: 1
+2 · fallos de etapa,1,0,etapa «judge» · «Empty text response from Anthropic» · 1 veces en 1 análisis · del 04/12/2026 al 04/12/2026
+3 · salida del juez,1,0,"claude-haiku-5-5 · esfuerzo high · max_tokens 16000 · 2 respuestas, del 04/12/2026 al 04/12/2026 · salida: p50 10966 · p95 15497 · p99 15899 · máxima 16000 · de más de 10000: 1 · cortadas: 1 · con el motivo de parada guardado: 2"
+3 · salida del juez,2,0,"claude-haiku-5-5 · esfuerzo medium · max_tokens 16000 · 144 respuestas, del 30/10/2026 al 02/12/2026 · salida: p50 5286 · p95 9061 · p99 9827 · máxima 11733 · de más de 10000: 1 · cortadas: 0 · con el motivo de parada guardado: 0"
+3 · salida del juez,3,0,"claude-haiku-5-5 · esfuerzo sin registrar · max_tokens sin registrar · 113 respuestas, del 26/10/2026 al 28/10/2026 · salida: p50 5392 · p95 8727 · p99 10287 · máxima 14003 · de más de 10000: 2 · cortadas: 0 · con el motivo de parada guardado: 0"
+3 · salida del juez,100,1,salida 16000 de 16000 (⚠️ CORTADA) · 04/12/2026 17:26 · quick · «NOR-10_protocolo-esterilizacion-instrumental.docx» ↔ «CLI-12_manual-calidad-clinica.docx» · claude-haiku-5-5 · esfuerzo high · prompt 54095 · parada max_tokens
+3 · salida del juez,100,2,salida 14003 de ¿? · 26/10/2026 12:47 · quick · «OPE-10_tarifario-tratamientos-2026.xlsx» ↔ «OPE-11_tarifario-tratamientos-seguros.xlsx» · claude-haiku-5-5 · esfuerzo sin registrar · prompt 13743 · parada sin registrar
+3 · salida del juez,100,3,salida 11733 de 16000 · 03/11/2026 08:19 · quick · «NOR-11_gestion-de-residuos-sanitarios.docx» ↔ «CLI-13_instrucciones-clinicas-residuos.docx» · claude-haiku-5-5 · esfuerzo medium · prompt 17841 · parada sin registrar
+3 · salida del juez,100,4,salida 10340 de ¿? · 26/10/2026 12:48 · quick · «OPE-11_tarifario-tratamientos-seguros.xlsx» ↔ «OPE-10_tarifario-tratamientos-2026.xlsx» · claude-haiku-5-5 · esfuerzo sin registrar · prompt 13743 · parada sin registrar
+3 · salida del juez,100,5,salida 9932 de 16000 · 31/10/2026 00:02 · quick · «NOR-10_protocolo-esterilizacion-instrumental.docx» ↔ «CLI-12_manual-calidad-clinica.docx» · claude-haiku-5-5 · esfuerzo medium · prompt 54095 · parada sin registrar
+3 · salida del juez,100,6,salida 9896 de ¿? · 26/10/2026 23:37 · quick · «NOR-11_gestion-de-residuos-sanitarios.docx» ↔ «CLI-13_instrucciones-clinicas-residuos.docx» · claude-haiku-5-5 · esfuerzo sin registrar · prompt 17030 · parada sin registrar
+3 · salida del juez,100,7,salida 9687 de 16000 · 03/11/2026 08:22 · quick · «NOR-11_gestion-de-residuos-sanitarios.docx» ↔ «CLI-13_instrucciones-clinicas-residuos.docx» · claude-haiku-5-5 · esfuerzo medium · prompt 17841 · parada sin registrar
+3 · salida del juez,100,8,salida 9370 de 16000 · 31/10/2026 00:15 · quick · «NOR-10_protocolo-esterilizacion-instrumental.docx» ↔ «CLI-12_manual-calidad-clinica.docx» · claude-haiku-5-5 · esfuerzo medium · prompt 54095 · parada sin registrar
+3 · salida del juez,100,9,salida 9252 de 16000 · 03/11/2026 08:48 · quick · «NOR-11_gestion-de-residuos-sanitarios.docx» ↔ «CLI-13_instrucciones-clinicas-residuos.docx» · claude-haiku-5-5 · esfuerzo medium · prompt 17841 · parada sin registrar
+3 · salida del juez,100,10,salida 9240 de 16000 · 02/11/2026 18:26 · quick · «NOR-10_protocolo-esterilizacion-instrumental.docx» ↔ «CLI-12_manual-calidad-clinica.docx» · claude-haiku-5-5 · esfuerzo medium · prompt 54095 · parada sin registrar
+3 · salida del juez,200,0,"en lecturaDeLasParejas (desde el 19/10, también lo que no está en el registro): 258 parejas con tokensDeSalida · máxima 14003 · de más de 10000: 3"
+4 · tamaños,1,0,NOR-10_protocolo-esterilizacion-instrumental.docx · pendiente · 66669 caracteres en trozos
+4 · tamaños,2,0,CLI-12_manual-calidad-clinica.docx · analizado · 55027 caracteres en trozos
+4 · tamaños,3,0,OPE-06_presupuestos-y-financiacion.xlsx · pendiente · 21640 caracteres en trozos
+4 · tamaños,4,0,OPE-11_tarifario-tratamientos-seguros.xlsx · analizado · 15894 caracteres en trozos
+4 · tamaños,5,0,OPE-10_tarifario-tratamientos-2026.xlsx · analizado · 14886 caracteres en trozos
+4 · tamaños,6,0,NOR-11_gestion-de-residuos-sanitarios.docx · pendiente · 14676 caracteres en trozos
+4 · tamaños,7,0,CLI-13_instrucciones-clinicas-residuos.docx · analizado · 9797 caracteres en trozos
+4 · tamaños,8,0,OPE-08_proveedores-y-pedidos.xlsx · pendiente · 8812 caracteres en trozos
+5 · controles,1,0,reloj de la base: 04/12/2026 18:57 Madrid
+5 · controles,2,0,análisis con un juez de esfuerzo «high»: 1 · OK
+5 · controles,3,0,la medida de la pareja de referencia (NOR-10 ↔ CLI-12): en trozos 121696 · montada por el juez la última vez que la leyó entera 121936 · los trozos son el 100 % de lo montado
+5 · controles,4,0,"la recta de la entrada (Haiku 5.5, primera vuelta): 259 peticiones, de 1813 a 121936 caracteres · tokens = 7762 + 0.3784 × caracteres · r² 0.995 · OK"
+```
+
+**Lectura de Code.**
+
+**Cuadra por tres caminos:**
+- **Las salidas de más de 10.000, contadas de dos maneras.** El registro tiene 4 (14.003, 11.733, 10.340 y la de `high`) y `lecturaDeLasParejas` tiene 3, porque la de `high` no llegó a apuntarse.
+- **Las respuestas, contadas de dos maneras.** El registro tiene 259 y las lecturas 258: la que falta es la misma.
+- **La recta.** Sale `tokens = 7.762 + 0,3784 × caracteres`, con r² 0,995 sobre 259 peticiones. Para NOR-10 ↔ CLI-12 estima 53.815 tokens frente a los 54.095 medidos, un 0,5 % menos. Los trozos miden el 100 % de lo montado (121.696 frente a 121.936).
+
+**1 · LA PASADA DEL CORTE, CONFIRMADA EN EL DATO.** Hay un fallo de etapa del juez con el mensaje «Empty text response from Anthropic». El juez con CLI-12 respondió 16.000 de 16.000, parada `max_tokens`, y la lectura de la pareja no apuntó los tokens. Es el camino (A) de la deuda: cortado en el razonamiento, sin texto. El análisis quedó en REVISAR, con el resumen de incompleto, así que el usuario vio el aviso. Se confirma la lectura de Code y se corrige la del arquitecto («el JSON se reparó y quedó vacío»). El otro juez de la misma pasada, con CLI-13, terminó normal: 5.931 tokens, `end_turn`.
+
+**2 · EN TODA LA HISTORIA, ÉSE ES EL ÚNICO FALLO DE ETAPA.** Uno en 128 análisis, el del 04/12.
+
+**3 · CON `medium` NO SE HA CORTADO NUNCA, PERO EL MARGEN NO ESTÁ EN LA PAREJA GRANDE.**
+- **Las 257 respuestas que no son de `high` son todas `medium` con `max_tokens` 16.000**, también las 113 «sin registrar» del 26 al 28/10. El fichero vigente del 19/10 al 02/12 los fija en el código (`76a8caef`, `lib/analysis/modelo-del-juez.ts:56`, comprobado con `git show`). Cortadas: 0.
+- **Salida de esas 257:** p50 unos 5.300, p95 unos 9.000, p99 de 9.800 a 10.300.
+- **La máxima fue 14.003, el 26/10:** OPE-10 ↔ OPE-11, dos tarifarios `.xlsx`, con sólo 13.743 tokens de entrada. Quedó a 1.997 tokens del techo, es decir, al 87,5 %.
+- **Las otras dos de más de 10.000 son pequeñas en entrada:** 11.733 en NOR-11 ↔ CLI-13 (17.841 de entrada) y 10.340 en OPE-11 ↔ OPE-10 (13.743).
+- **La pareja más grande, NOR-10 ↔ CLI-12** (54.095 de entrada), nunca ha pasado de 9.932.
+- **Lo que escribe el juez no lo marca el tamaño de la entrada, sino lo que tiene que contar.** Dos tablas parecidas con muchas filas distintas escriben más que dos documentos largos.
+- **La pareja más grande posible hoy es la misma NOR-10 ↔ CLI-12** (NOR-10 está ahora en `pendiente`): 121.696 caracteres, que caben en la ventana. Ninguna pareja de hoy pasa de la ventana. Si alguna la llenara, la recta da unos 64.500 tokens de entrada (7.762 + 0,3784 × 150.000); eso es aritmética de Code, no una medición.
+- **Inferencia, no medida:** si un día una pareja de tablas pasa de 16.000 con `medium`, el corte puede pillar al modelo ya escribiendo el JSON largo de las filas. Eso es el camino (B), el silencioso, y no el (A), que es el que avisa.
