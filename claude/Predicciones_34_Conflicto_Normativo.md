@@ -9497,3 +9497,96 @@ bloque,o1,o2,texto
 **La salida varía de 4.892 a 8.040 tokens con la misma entrada.** Es el razonamiento cambiando de una pasada a otra. El coste, de 0,0079 a 0,0094.
 
 **El juez entero es el 40 % del análisis.** El verificador (Haiku 4.5, 13 peticiones en 9 pasadas) cuesta lo mismo que el juez entero: 0,0136 frente a 0,0136.
+
+## SALIDA DE SQL_CHG_05 (ejecutada por el director el 04/12/2026, reloj de la base 17:04 Madrid), literal
+
+Pegada a Code primero.
+
+```
+bloque,o1,o2,texto
+0 · titular,0,0,organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos
+0 · titular,1,0,"P-C3 (Fable, recorrido de 2 o menos tras colapsar): ACIERTA · PREDICCIÓN DEL ARQUITECTO (recorrido de 2 o 3): ACIERTA · contradicciones por pasada tras colapsar: de 3 a 5, recorrido 2 (antes de colapsar: 4)"
+0 · titular,2,0,"EL VOTO «≥2 DE 3» (simulado, sin construir nada) · recuento de contradicciones publicado por terna: 4 en 70 (83 %) · 5 en 14 (17 %) · de 84 ternas · PREDICCIÓN DEL ARQUITECTO (4 en ~83 %, 5 en ~17 %): ACIERTA"
+0 · titular,3,0,"P-C1 (Fable: A, B y C en todas las ternas; cada sitio del borde en menos del 10 %): ACIERTA · A en 84 de 84 · B en 84 de 84 · C en 84 de 84 · borde: trozos 39 ↔ 20 (en 2 de 9) pasa en 7 (8 %) · trozos 42 ↔ 4 (en 2 de 9) pasa en 7 (8 %)"
+0 · titular,4,0,"P-C2 (Fable: la curva de solapamientos no se aplana, hay sitios nuevos en las tres últimas pasadas): FALLA · sitios nuevos en las pasadas 7 a 9: 0 · en total 12 sitios distintos en 9 pasadas"
+0 · titular,5,0,"LA LATENCIA (sin medir hasta hoy): el juez de la pareja tarda de 19.4 a 30.6 s (mediana 23.2 s) · el análisis entero, de 28.5 a 39.1 s (mediana 31.1 s) · esperar a la primera llamada para leer la caché añadiría, como mucho, lo que tarda una del juez"
+1 · por sitio,0,0,"CÓMO SE LEE: el sitio es la identidad (b) de SQL_CHG_03, un proxy: el par de trozos donde caen las dos citas. Colapsar deja cada sitio UNA vez por pasada; la precedencia quita el solapamiento de un sitio que esa misma pasada publica como contradicción. ⚠️ Las dos caras de A (la responsabilidad y la retirada del autoclave) son DOS sitios: colapsar no las junta."
+1 · por sitio,1,0,pasada 1 · contradicciones 4 → 4 · solapamientos (puntos) 2 → por sitio 2 → con la precedencia 2
+1 · por sitio,2,0,pasada 2 · contradicciones 5 → 5 · solapamientos (puntos) 3 → por sitio 3 → con la precedencia 2
+1 · por sitio,3,0,pasada 3 · contradicciones 4 → 4 · solapamientos (puntos) 5 → por sitio 4 → con la precedencia 4
+1 · por sitio,4,0,pasada 4 · contradicciones 5 → 5 · solapamientos (puntos) 3 → por sitio 3 → con la precedencia 2
+1 · por sitio,5,0,pasada 5 · contradicciones 4 → 4 · solapamientos (puntos) 3 → por sitio 3 → con la precedencia 3
+1 · por sitio,6,0,pasada 6 · contradicciones 3 → 3 · solapamientos (puntos) 5 → por sitio 5 → con la precedencia 5
+1 · por sitio,7,0,pasada 7 · contradicciones 4 → 4 · solapamientos (puntos) 1 → por sitio 1 → con la precedencia 1
+1 · por sitio,8,0,pasada 8 · contradicciones 7 → 5 · solapamientos (puntos) 5 → por sitio 4 → con la precedencia 4
+1 · por sitio,9,0,pasada 9 · contradicciones 5 → 5 · solapamientos (puntos) 3 → por sitio 3 → con la precedencia 3
+1 · por sitio,100,0,en total · contradicciones 41 → 39 (recorrido 4 → 2) · solapamientos 30 → 28 → 26 (recorrido con la precedencia 4)
+2 · voto,0,0,"CÓMO SE LEE: cada sitio de contradicción, en cuántas pasadas sale y en cuántas de las 84 ternas pasaría «≥2 de 3». Lo que no pasa NO SE PUBLICARÍA: un hallazgo que hoy sale a veces dejaría de salir en esa terna. Lo decide el director."
+2 · voto,1,1,trozos 2 ↔ 3 · en 9 de 9 · pasa en 84 de 84 ternas (100 %) · casos: A
+2 · voto,1,2,trozos 36 ↔ 34 · en 9 de 9 · pasa en 84 de 84 ternas (100 %) · casos: B
+2 · voto,1,3,trozos 58 ↔ 51 · en 9 de 9 · pasa en 84 de 84 ternas (100 %) · casos: C
+2 · voto,1,4,trozos 2 ↔ 4 · en 8 de 9 · pasa en 84 de 84 ternas (100 %)
+2 · voto,1,5,trozos 39 ↔ 20 · en 2 de 9 · pasa en 7 de 84 ternas (8 %)
+2 · voto,1,6,trozos 42 ↔ 4 · en 2 de 9 · pasa en 7 de 84 ternas (8 %)
+2 · voto,2,0,"lo que el voto tira, por terna: sitios de contradicción vistos en alguna de sus pasadas que no pasan · 0 en 20 ternas · 1 en 44 ternas · 2 en 20 ternas"
+2 · voto,3,0,"los solapamientos con el mismo voto (por sitio, tras la precedencia), recuento por terna: 0 en 5 ternas · 1 en 29 ternas · 2 en 40 ternas · 3 en 3 ternas · 4 en 7 ternas"
+3 · curva,1,0,"antes de la precedencia, en el orden real · sitios acumulados por pasada: 1 → 2 (+2) · 2 → 3 (+1) · 3 → 6 (+3) · 4 → 7 (+1) · 5 → 10 (+3) · 6 → 13 (+3) · 7 → 13 (+0) · 8 → 13 (+0) · 9 → 13 (+0)"
+3 · curva,2,0,"después de la precedencia, en el orden real · sitios acumulados por pasada: 1 → 2 (+2) · 2 → 2 (+0) · 3 → 5 (+3) · 4 → 6 (+1) · 5 → 9 (+3) · 6 → 12 (+3) · 7 → 12 (+0) · 8 → 12 (+0) · 9 → 12 (+0)"
+3 · curva,3,0,"después de la precedencia, la ESPERADA sobre todos los órdenes (exacta): 1 → 2.9 · 2 → 5.0 · 3 → 6.6 · 4 → 8.0 · 5 → 9.1 · 6 → 10.0 · 7 → 10.8 · 8 → 11.4 · 9 → 12.0"
+3 · curva,4,1,trozos 50 ↔ 19 · en 6 de 9 · aparece por primera vez en la pasada 1
+3 · curva,4,2,trozos 30 ↔ 35 · en 4 de 9 · aparece por primera vez en la pasada 3
+3 · curva,4,3,trozos 31 ↔ 35 · en 3 de 9 · aparece por primera vez en la pasada 1
+3 · curva,4,4,trozos 43 ↔ 17 · en 2 de 9 · aparece por primera vez en la pasada 3
+3 · curva,4,5,trozos 44 ↔ 18 · en 2 de 9 · aparece por primera vez en la pasada 3
+3 · curva,4,6,trozos 46 ↔ 20 · en 2 de 9 · aparece por primera vez en la pasada 5
+3 · curva,4,7,trozos 64 ↔ 36 · en 2 de 9 · aparece por primera vez en la pasada 4
+3 · curva,4,8,trozos 39 ↔ 20 · en 1 de 9 · aparece por primera vez en la pasada 6
+3 · curva,4,9,trozos 54 ↔ 50 · en 1 de 9 · aparece por primera vez en la pasada 5
+3 · curva,4,10,trozos 56 ↔ 50 · en 1 de 9 · aparece por primera vez en la pasada 6
+3 · curva,4,11,trozos 58 ↔ 20 · en 1 de 9 · aparece por primera vez en la pasada 6
+3 · curva,4,12,trozos 58 ↔ 50 · en 1 de 9 · aparece por primera vez en la pasada 5
+4 · latencia,1,0,pasada 1 · juez de la pareja 20.9 s en 1 petición · análisis entero 30.4 s · el juez de la pareja es el 69 % del tramo
+4 · latencia,2,0,pasada 2 · juez de la pareja 30.6 s en 1 petición · análisis entero 39.1 s · el juez de la pareja es el 78 % del tramo
+4 · latencia,3,0,pasada 3 · juez de la pareja 25.4 s en 1 petición · análisis entero 33.6 s · el juez de la pareja es el 76 % del tramo
+4 · latencia,4,0,pasada 4 · juez de la pareja 21.6 s en 1 petición · análisis entero 29.7 s · el juez de la pareja es el 73 % del tramo
+4 · latencia,5,0,pasada 5 · juez de la pareja 22.9 s en 1 petición · análisis entero 31.1 s · el juez de la pareja es el 74 % del tramo
+4 · latencia,6,0,pasada 6 · juez de la pareja 26.7 s en 1 petición · análisis entero 35.2 s · el juez de la pareja es el 76 % del tramo
+4 · latencia,7,0,pasada 7 · juez de la pareja 19.4 s en 1 petición · análisis entero 28.5 s · el juez de la pareja es el 68 % del tramo
+4 · latencia,8,0,pasada 8 · juez de la pareja 24.0 s en 1 petición · análisis entero 33.0 s · el juez de la pareja es el 73 % del tramo
+4 · latencia,9,0,pasada 9 · juez de la pareja 23.2 s en 1 petición · análisis entero 31.1 s · el juez de la pareja es el 75 % del tramo
+5 · controles,1,0,reloj de la base: 04/12/2026 17:04 Madrid · NO APLICA
+5 · controles,2,0,documentos CLI-12 en la organización: 1 (tiene que ser uno) · OK
+5 · controles,3,0,pasadas leídas: 9 · esperadas: 9 · OK
+5 · controles,4,0,ternas: 84 (todas las de 3 pasadas distintas de 9) · NO APLICA
+5 · controles,5,0,trozos en la generación activa · del analizado: 67 · del candidato: 55 · OK
+5 · controles,6,0,pasadas sin peticiones del juez con la pareja en el registro: 0 · con peticiones fuera del detalle: 0 · OK
+```
+
+**Lectura de Code.**
+
+**Cuadra con SQL_CHG_03, archivada arriba:**
+- **Contradicciones:** los mismos 6 sitios. Publicados 9 + 10 + 9 + 9 + 2 + 2 = 41. Sitios por pasada 9 + 9 + 9 + 8 + 2 + 2 = 39. Los dos que colapsan son B (10 publicados en 9 pasadas) y la retirada del autoclave (9 en 8), los dos en la pasada 8, que pasa de 7 a 5.
+- **Solapamientos:** 13 sitios y 30 publicados, como en SQL_CHG_03. Colapsar quita 2, las publicaciones repetidas de «trozos 44 ↔ 18» (4 publicados en 2 pasadas). La precedencia quita otros 2: el sitio de B, «trozos 36 ↔ 34», que salía como solapamiento en las pasadas 2 y 4, cuando esas mismas pasadas lo publicaban como contradicción. Por eso la curva pasa de 13 sitios a 12.
+- **«trozos 39 ↔ 20» sale de las dos maneras**, como contradicción en 2 pasadas y como solapamiento en 1. La precedencia no quita el solapamiento porque cae en otra pasada, la 6.
+- **La esperada, a mano:** en 1 pasada es la suma de m/9 = 26/9 = 2,9; en 9 pasadas es 12. Las dos coinciden con la salida.
+- **El voto, a mano:**
+  - Un sitio que sale en 2 de 9 pasadas pasa en las 7 ternas que contienen sus dos pasadas.
+  - El de 8 de 9 pasa en las 84: le falta una sola pasada, así que cualquier terna conserva al menos dos.
+  - Salen 70 y 14, así que los dos sitios del borde caen en pares de pasadas que **no comparten ninguna** (las pasadas con 5 contradicciones son la 2, la 4, la 8 y la 9). Es la condición que Code anotó antes de ejecutar.
+  - «Lo que el voto tira» cuadra con eso: tirar uno ocurre en 2 × 21 = 42 ternas por sitio, y tirar dos en 2 × 2 × 5 = 20.
+- **El mínimo de 3 contradicciones es la pasada 6**, la única sin la retirada del autoclave. Es la razón que dio el arquitecto en su predicción.
+
+**Las calificaciones, por las reglas escritas antes de ejecutar:**
+- **P-C3, de Fable: ACIERTA.** Tras colapsar, el recorrido de contradicciones es 2 (de 3 a 5); antes era 4.
+- **Primera predicción del arquitecto (recorrido de 2 o 3): ACIERTA.** Cuadra también su cuenta: 41 → 39 y mínimo 3.
+- **Segunda predicción del arquitecto (4 en ~83 %, 5 en ~17 %): ACIERTA, exacta.** 70 y 14 de 84.
+- **P-C1, de Fable: ACIERTA.** A, B y C pasan en las 84 ternas, y cada sitio del borde en el 8 %, por debajo del 10 %.
+- **P-C2, de Fable: FALLA por su regla.** En el orden real no aparece ningún sitio nuevo en las pasadas 7, 8 y 9; el último aparece en la 6.
+  - ⚠️ Nota de Code, que no cambia la calificación: en la esperada sobre todos los órdenes, las tres últimas pasadas traen 12,0 − 10,0 = 2,0 sitios nuevos. Cinco de los doce sitios salen en una sola pasada. La regla se escribió sobre el orden real y falla en el orden real; que la curva media no se aplana lo dice la esperada, no esta pasada.
+
+**Un solo nivel, «≥2 de 3», no da un número fijo.** Da 4 contradicciones en el 83 % de las ternas y 5 en el 17 %. El 5 lo pone un sitio del borde que sale en 2 de 9 pasadas y cae en una terna con sus dos pasadas. La retirada del autoclave sale siempre: no es A según el criterio de SQL_34_06, y es la cuarta del recuento. Los solapamientos con el mismo voto van de 0 a 4 por terna. Es el dato; la decisión es del director.
+
+**La latencia, por primera vez:**
+- El juez de la pareja tarda de 19,4 a 30,6 s y es entre el 68 % y el 78 % del análisis, que tarda de 28,5 a 39,1 s.
+- ⚠️ **Cruzada con la salida de SQL_CHG_04** (aritmética de Code, no medición nueva): la latencia del juez sigue casi exactamente a sus tokens de salida, con r = 0,993, unos 285 tokens por segundo y un fijo de unos 2,0 s. La pasada 2, la más lenta, es la de 8.040 tokens; la 7, la más rápida, la de 4.892.
+- **Lo que eso dice del experimento de `high`:** si la salida llega a los 16.000 de `max_tokens`, el juez tardaría unos 58 s y el análisis unos 67 s. Cabe en los 120 s de `maxDuration` de `app/api/analyze-v2/route.ts`. No cabría si además hubiera una segunda vuelta por JSON mal formado: 58 + 1,5 + 58 s más el resto pasa de 120.

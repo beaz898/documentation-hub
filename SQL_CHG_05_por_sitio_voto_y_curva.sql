@@ -1,7 +1,8 @@
 -- ============================================================================
 -- SQL_CHG_05 · POR SITIO: EL RECUENTO COLAPSADO, EL VOTO «≥2 DE 3» SIMULADO, LA CURVA DE SOLAPAMIENTOS Y LA LATENCIA
 --   DEL JUEZ — SÓLO LECTURA (02/12/2026)
--- ⏳ PENDIENTE DE EJECUTAR: la ejecuta el director desde GitHub. La salida va a Code primero.
+-- ✅ EJECUTADA por el director el 04/12/2026 (reloj de la base: 17:04 Madrid). La salida, literal, en
+-- claude/Predicciones_34_Conflicto_Normativo.md, «SALIDA DE SQL_CHG_05»: P-C3, P-C1 y las dos del arquitecto aciertan; P-C2 falla.
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ: las «tres cuentas gratis» de la respuesta de Fable del 02/12, sobre las MISMAS nueve pasadas de SQL_CHG_03
