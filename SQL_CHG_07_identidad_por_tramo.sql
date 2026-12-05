@@ -3,7 +3,9 @@
 -- ✅ EJECUTADA por el director el 04/12/2026 (reloj de la base: 22:00 Madrid). La salida, literal, en
 -- claude/Predicciones_34_Conflicto_Normativo.md, «SALIDA DE SQL_CHG_07»: por tramo, 8 identidades de contradicción y 16
 -- de solapamiento (6 y 13 por par de trozos); la regla no junta ningún par de sitios, sólo separa. P1 y P2, FALLAN.
--- ⏳ CON EL 40 % (director, 04/12, después de esa ejecución), PENDIENTE DE EJECUTAR. Lo anterior no cambia: el 40 % va en
+-- ✅ CON EL 40 % (director, 04/12, después de esa ejecución), EJECUTADA por el director el 05/12/2026 (reloj de la base: 10:40
+-- Madrid). La salida, literal, en el mismo archivo, «SALIDA DE SQL_CHG_07 CON EL 40 %»: 9 contradicciones y 16 solapamientos;
+-- sólo se parte C4, en dos (el par de «quien decide», 7,0 %); 0 citas con un lado de menos de 40. Lo anterior no cambia: el 40 % va en
 -- dos líneas nuevas del titular (o1 = 5 y 6). LA REGLA DEL DIRECTOR: en cada lado, solape = caracteres compartidos / la
 -- longitud de la cita MÁS CORTA; el mismo hallazgo sólo si llega al umbral (≥ 40 %, decidido antes de ver el resultado)
 -- EN LOS DOS LADOS, o si la cita exacta es igual. Se falla hacia MOSTRAR. Precisiones de Code, declaradas:
