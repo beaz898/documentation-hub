@@ -32,6 +32,16 @@
 --     por la cita, y eso no se comprueba aquí: la base compara texto con su intercalación y JavaScript por unidades
 --     UTF-16, y para algún carácter no coinciden. Con uuid, sí: la base los compara byte a byte, como el hex.
 --   · ninguna cita vacía.
+--
+-- ⚠️ SE VAN CON SU DOCUMENTO (arquitecto, 06/12, pregunta a; cambiado antes de ejecutarlo). `doc_a` y `doc_b` son
+-- claves ajenas a `documents(id)` con ON DELETE CASCADE, como `document_chunks` (`supabase-f20-…`): borrar o purgar
+-- un documento borra los descartes que lo nombran, y con ellos el texto citado. Sin esto se quedarían: ni
+-- `deleteDocument` (`lib/delete-document.ts`) ni `purgeOrganization` (`lib/purge-org.ts`) tocan `finding_dismissals`,
+-- y el texto del cliente sobreviviría a su borrado. No se pierde nada que valga: la huella lleva los dos ids
+-- (`huellaDeProsa`), así que un descarte con un documento borrado no vuelve a reconocer nada. Las filas sin citas
+-- (la huella sola, las de hoy y las tabulares) no cuelgan de nada y siguen como hoy.
+-- Y una quinta razón para que la base rechace un descarte: que uno de sus documentos ya no exista.
+--
 -- Los descartes de hoy (0 en la organización del piloto, `SQL_CHG_08`, 06/12) y los que se escriban antes del paso
 -- 5 quedan con las cuatro a NULL, y se siguen reconociendo por la huella.
 --
@@ -47,7 +57,9 @@ ALTER TABLE public.finding_dismissals
   ADD COLUMN doc_a  uuid,
   ADD COLUMN cita_a text,
   ADD COLUMN doc_b  uuid,
-  ADD COLUMN cita_b text;
+  ADD COLUMN cita_b text,
+  ADD CONSTRAINT finding_dismissals_doc_a_fkey FOREIGN KEY (doc_a) REFERENCES public.documents(id) ON DELETE CASCADE,
+  ADD CONSTRAINT finding_dismissals_doc_b_fkey FOREIGN KEY (doc_b) REFERENCES public.documents(id) ON DELETE CASCADE;
 
 ALTER TABLE public.finding_dismissals
   ADD CONSTRAINT finding_dismissals_citas_completas CHECK (
@@ -60,9 +72,4 @@ ALTER TABLE public.finding_dismissals
 
 COMMIT;
 
--- Comprobación, después de ejecutarlo (sólo lectura): tiene que dar las cuatro columnas y las cuatro restricciones.
---   SELECT column_name, data_type FROM information_schema.columns
---    WHERE table_schema = 'public' AND table_name = 'finding_dismissals' AND column_name IN ('doc_a','cita_a','doc_b','cita_b')
---    ORDER BY column_name;
---   SELECT conname FROM pg_constraint
---    WHERE conrelid = 'public.finding_dismissals'::regclass AND conname LIKE 'finding_dismissals_citas_%' ORDER BY conname;
+-- Comprobación, después de ejecutarlo: `SQL_CHG_10_comprobacion_pasos_2_y_3.sql` (sólo lectura).

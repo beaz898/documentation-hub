@@ -11,6 +11,8 @@ import { PGlite } from '@electric-sql/pglite';
 const ORG = '68bf28c3-8352-4052-8eb4-3a7e31b74b53';
 const MENOR = '00000001-0000-0000-0000-000000000000';
 const MAYOR = 'f0000000-0000-0000-0000-000000000000';
+const BORRABLE = '0000000b-0000-0000-0000-000000000000';
+const NO_EXISTE = '0000000e-0000-0000-0000-000000000000';
 const huella = (c: string) => c.repeat(64);
 
 let db: PGlite;
@@ -19,7 +21,9 @@ beforeAll(async () => {
   await db.exec(`CREATE SCHEMA auth;
     CREATE TABLE auth.users (id uuid PRIMARY KEY);
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS 'SELECT NULL::uuid';
-    CREATE TABLE public.memberships (user_id uuid, org_id uuid);`);
+    CREATE TABLE public.memberships (user_id uuid, org_id uuid);
+    CREATE TABLE public.documents (id uuid PRIMARY KEY);
+    INSERT INTO public.documents VALUES ('${MENOR}'), ('${MAYOR}'), ('${BORRABLE}');`);
   await db.exec(readFileSync('supabase-f86-finding-dismissals.sql', 'utf8'));
   await db.query(`INSERT INTO finding_dismissals (org_id, fingerprint, kind) VALUES ($1, $2, 'prosa')`, [ORG, huella('a')]);
   await db.exec(readFileSync('supabase-descartes-por-tramo.sql', 'utf8'));
@@ -84,5 +88,21 @@ describe('lo que la base rechaza, una restricción por caso', () => {
   it('ninguna cita vacía, de ningún lado', async () => {
     expect(await insertar({ ...COMPLETA, cita_a: '' }, huella('5'))).toBe('finding_dismissals_citas_no_vacias');
     expect(await insertar({ ...COMPLETA, cita_b: '' }, huella('6'))).toBe('finding_dismissals_citas_no_vacias');
+  });
+  it('los dos documentos tienen que existir', async () => {
+    expect(await insertar({ ...COMPLETA, doc_a: NO_EXISTE }, huella('7'))).toBe('finding_dismissals_doc_a_fkey');
+    expect(await insertar({ ...COMPLETA, doc_b: NO_EXISTE }, huella('8'))).toBe('finding_dismissals_doc_b_fkey');
+  });
+});
+
+describe('se van con su documento (arquitecto, 06/12, pregunta a)', () => {
+  it('borrar un documento borra los descartes con citas que lo nombran, por cualquiera de los dos lados; los demás se quedan', async () => {
+    expect(await insertar({ ...COMPLETA, doc_a: MENOR, doc_b: BORRABLE }, huella('9'))).toBeNull();   // BORRABLE en «b»
+    expect(await insertar({ ...COMPLETA, doc_a: BORRABLE, doc_b: MAYOR }, huella('0'))).toBeNull();   // BORRABLE en «a»
+    const antes = (await db.query<{ n: number }>('SELECT count(*)::int AS n FROM finding_dismissals')).rows[0].n;
+    await db.query('DELETE FROM documents WHERE id = $1', [BORRABLE]);
+    const quedan = await db.query<{ fingerprint: string }>('SELECT fingerprint FROM finding_dismissals ORDER BY fingerprint');
+    expect(quedan.rows.length).toBe(antes - 2);
+    expect(quedan.rows.map(r => r.fingerprint[0])).toEqual(['a', 'b', 'c', 'd', 'e']);   // la vieja, las sin citas y las de MENOR/MAYOR
   });
 });
