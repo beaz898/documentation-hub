@@ -105,6 +105,12 @@ describe('el catálogo', () => {
     'averia.estilo_descartado_sin_ancla',
     // 16/09: la cita que el modelo dice literal y no está en el texto.
     'averia.estilo_cita_no_encontrada',
+    // 06/12/2026: dónde está cada cita publicada (paso 2 de los descartes por tramo).
+    'ubicacion.citas_ubicadas',
+    'ubicacion.citas_fila_de_tabla',
+    'ubicacion.citas_no_encontradas',
+    'ubicacion.citas_vacias',
+    'ubicacion.citas_sin_texto',
     ]);
   });
 
@@ -114,7 +120,7 @@ describe('el catálogo', () => {
     // La lista va DUPLICADA del tipo Stage a proposito, con el mismo criterio
     // que el canario del catalogo: anadir una etapa tiene que pasar por aqui.
     // Derivarla exportando Stage la haria automatica y dejaria de avisar.
-    const etapas = ['diff.tablas', 'diff.vision', 'diff.clave', 'diff.celdas', 'diff.clasificacion', 'seleccion', 'verificador', 'juez', 'averia'];
+    const etapas = ['diff.tablas', 'diff.vision', 'diff.clave', 'diff.celdas', 'diff.clasificacion', 'seleccion', 'verificador', 'juez', 'ubicacion', 'averia'];
     for (const name of COUNTER_CATALOGUE) {
       expect(etapas.some(e => name.startsWith(`${e}.`)), `"${name}" sin apellido de etapa`).toBe(true);
     }

@@ -172,6 +172,23 @@ abierto después del contrato:
   **`sin_frases` NO lo cubría D6** —hablaba de las otras cuatro salidas—: que no
   lleve contador lo decidió el arquitecto el 13/10/2026, al revisar el commit 4;
   lo de `cita_entera` y lo de `no_aplica` lo decidió Code al escribir el commit 4, y queda declarado aquí.
+- **`ubicacion` — abierta el 06/12/2026 (paso 2 de los descartes por tramo, opción C del director).** Ninguna de
+  las que había es la publicación: `juez` cuenta la puerta, que comprueba contra lo ENTREGADO al juez; ésta busca
+  cada cita ya publicada en el texto que se analiza (el analizado) y en el `full_text` (el candidato), para guardar
+  su posición (`posicion-de-las-citas.ts`, llamada en `pipeline.ts` sobre el análisis ya montado, en el rápido y en
+  el exhaustivo). Por CITA —un lado de una contradicción, de una inconsistencia menor o de un punto de
+  solapamiento—, cada una en UNO de los cinco, y los cinco se emiten siempre, también a cero. Ausentes = no corrió:
+  el duplicado exacto del rápido sale antes, o la lectura lanzó y el análisis siguió sin posiciones.
+  | Contador | Qué cuenta |
+  |---|---|
+  | `ubicacion.citas_ubicadas` | Está en el texto; se guardan todas sus apariciones |
+  | `ubicacion.citas_fila_de_tabla` | No está en el texto y la puerta (`verifyQuote`) la reconoce como fila de tabla de ese documento: el texto guarda «Columna: valor» y el juez lee sólo los valores (`SQL_CHG_09`) |
+  | `ubicacion.citas_no_encontradas` | Ni en el texto ni como fila. En el modal, lo esperable es que el usuario editara la frase |
+  | `ubicacion.citas_vacias` | No queda nada al normalizarla; no se buscó |
+  | `ubicacion.citas_sin_texto` | No había texto: candidato sin `full_text` o sin id, o no volvió de la lectura; no se buscó |
+
+  Ninguno lleva texto del cliente. ⚠️ Un lado analizado de un Excel cuyos trozos no viajan (el modal con el texto
+  editado) no puede salir «fila»: sale «no encontrada».
 
 ### 2 — Solo recuentos de decisión.
 

@@ -38,6 +38,7 @@ import { lineaDeAgregado, lineaDeCandidato } from '@/lib/analysis/traza-diff';
 import { contadoresDeLaGlosa } from './glosa-de-cita';
 import { conRegistroDeLlamadas } from '@/lib/observability/registro-de-llamadas';
 import { lineasDeLaSegundaSeleccion, segundaSeleccion } from './segunda-seleccion';
+import { candidatosConCitas, conPosiciones } from './posicion-de-las-citas';
 
 /**
  * Carga full_text de un lote de documentos. Réplica local del patrón de
@@ -796,6 +797,10 @@ async function runCorePipeline(
   input: AnalyzePipelineInput,
   options: PipelineOptions,
   label: string,
+  /** Paso 2 de los descartes por tramo: aquí se dejan los trozos de los candidatos que ya trajo la recuperación,
+   *  para reconocer las filas de tabla al poner la posición de las citas, sin volver a leerlos. No viaja en el
+   *  análisis: no es resultado. */
+  trozosDeLosCandidatos: Map<string, StoredChunk[]>,
 ): Promise<CountedAnalysis> {
   const t0 = Date.now();
 
@@ -816,6 +821,7 @@ async function runCorePipeline(
     newDocumentChunks: input.newDocumentChunks,
   });
   console.log(`[${label}] Retrieval: ${candidates.length} candidatos (${Date.now() - t0}ms)`);
+  for (const [id, trozos] of chunksFromRetrieval) trozosDeLosCandidatos.set(id, trozos);
   // ⚠️ LAS TRES DE LA RECUPERACIÓN SALEN DE UN EMISOR, no de tres líneas a mano
   // (18/09/2026): así la propiedad «se escriben todas, también en cero» tiene una
   // prueba que la vigila —contadores-de-seleccion.test.ts— en vez de depender de
@@ -1291,11 +1297,35 @@ export async function runAnalysisPipeline(input: AnalyzePipelineInput): Promise<
   //
   // 3.1.1, paso 4 (21/10/2026): el registro por llamada al modelo se abre AQUÍ por el mismo motivo,
   // envolviendo todo el análisis, y viaja en el resultado (y por él al jsonb de analysis_results).
+  const trozos = new Map<string, StoredChunk[]>();
   const { resultado, registro } = await conRegistroDeLlamadas(() => stageFailureContext.run([], async () => {
-    const result = await runCorePipeline(input, { exhaustive: false }, 'pipeline-v2');
+    const result = await runCorePipeline(input, { exhaustive: false }, 'pipeline-v2', trozos);
     return { ...result, analysisMode: 'quick' as const };
   }));
-  return { ...resultado, llamadasAlModelo: registro };
+  return { ...(await conLaPosicionDeLasCitas(resultado, input, trozos)), llamadasAlModelo: registro };
+}
+
+/**
+ * Paso 2 de los descartes por tramo (06/12/2026): la posición de cada cita publicada (`posicion-de-las-citas.ts`),
+ * sobre el análisis YA MONTADO, en el rápido y en el exhaustivo. Nadie la lee aún. Lee el `full_text` de los
+ * candidatos citados (una consulta; un candidato que no vuelva queda `sin_texto`). Si algo lanza, el análisis sale
+ * igual sin posiciones y sin sus contadores (ausentes = no corrió): una pieza sin lector no tumba un análisis cobrado.
+ * Exportada SOLO para la batería (`posicion-de-las-citas.test.ts`); no la llama nadie más.
+ */
+export async function conLaPosicionDeLasCitas(
+  analysis: FinalAnalysis,
+  input: AnalyzePipelineInput,
+  trozosDeLosCandidatos: Map<string, StoredChunk[]>,
+): Promise<FinalAnalysis> {
+  try {
+    const textos = await fetchFallbackFullTexts(input.supabase, candidatosConCitas(analysis));
+    const candidatos = new Map([...textos].map(([id, texto]) => [id, { texto, trozos: trozosDeLosCandidatos.get(id) ?? [] }]));
+    const r = conPosiciones(analysis, { texto: input.newDocumentText, trozos: input.newDocumentChunks ?? [] }, candidatos);
+    return { ...r.analysis, pipelineCounters: mergeCounters(analysis.pipelineCounters, r.contadores) };
+  } catch (e) {
+    console.error('[pipeline] posición de las citas: falló, el análisis sale sin ella:', e instanceof Error ? e.message : e);
+    return analysis;
+  }
 }
 
 // ============================================================
@@ -1308,11 +1338,12 @@ export async function runExhaustiveAnalysisPipeline(input: ExhaustivePipelineInp
   // función aparte solo para no indentar noventa líneas.
   // 3.1.1, paso 4 (21/10/2026): y el registro por llamada, igual que en el rápido; envuelve también
   // el estilo, que corre en paralelo dentro de runExhaustivePipelineInner.
-  const { resultado, registro } = await conRegistroDeLlamadas(() => stageFailureContext.run([], () => runExhaustivePipelineInner(input)));
-  return { ...resultado, llamadasAlModelo: registro };
+  const trozos = new Map<string, StoredChunk[]>();
+  const { resultado, registro } = await conRegistroDeLlamadas(() => stageFailureContext.run([], () => runExhaustivePipelineInner(input, trozos)));
+  return { ...(await conLaPosicionDeLasCitas(resultado, input, trozos)), llamadasAlModelo: registro };
 }
 
-async function runExhaustivePipelineInner(input: ExhaustivePipelineInput): Promise<FinalAnalysis> {
+async function runExhaustivePipelineInner(input: ExhaustivePipelineInput, trozos: Map<string, StoredChunk[]>): Promise<FinalAnalysis> {
   const t0 = Date.now();
   console.log(`[pipeline-exhaustive] Iniciando análisis exhaustivo de "${input.newDocumentName}" con ${input.sampleTexts.length} fragmentos`);
 
@@ -1334,7 +1365,7 @@ async function runExhaustivePipelineInner(input: ExhaustivePipelineInput): Promi
   // funde al final con `conContadoresDelEstilo`, que lo EXIGE — volver a
   // quedarse con la lista no compila.
   const [pipelineResult, estilo] = await Promise.all([
-    runCorePipeline(input, { exhaustive: true }, 'pipeline-exhaustive'),
+    runCorePipeline(input, { exhaustive: true }, 'pipeline-exhaustive', trozos),
     // B.237: si el modelo no contestó, aquí no hay problemas que sumar — y el
     // fallo YA viaja: `analyzeStyle` lo registra en `stageFailures` (este
     // pipeline sí abre ese contexto), el análisis sale marcado como incompleto

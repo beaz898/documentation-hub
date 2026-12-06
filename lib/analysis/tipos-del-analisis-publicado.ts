@@ -12,6 +12,7 @@ import type { Termometro } from './termometro';
 import type { CoberturaDeCandidatos } from './cobertura-de-candidatos';
 import type { RegistroDeLlamadas } from '@/lib/observability/registro-de-llamadas';
 import type { ConflictoNormativo } from './conflicto-normativo';
+import type { PosicionDelHallazgo } from './posicion-de-las-citas';
 
 /** Nivel de confianza de una contradicción detectada. */
 export type DiscrepancyConfidence = 'alta' | 'posible';
@@ -24,6 +25,9 @@ export interface PuntoDeSolapamiento {
   citaNuevo: string;
   /** La cita del otro documento. */
   citaExistente: string;
+  /** Paso 2 de los descartes por tramo (06/12/2026): dónde está cada cita. SIN LECTOR todavía; ausente en lo
+   *  guardado antes. Ver `posicion-de-las-citas.ts`. */
+  posicion?: PosicionDelHallazgo;
 }
 
 /** Etapas que cayeron a su fallback por fallo del LLM (F-71). Una entrada por
@@ -190,6 +194,9 @@ export interface FinalAnalysis {
      * la memoria, no el hallazgo. Se cuenta en `diff.clasificacion.pre_indexado`.
      */
     huella?: string;
+    /** Paso 2 de los descartes por tramo (06/12/2026): dónde está cada cita. SIN LECTOR todavía; ausente en lo
+     *  guardado antes. Ver `posicion-de-las-citas.ts`. */
+    posicion?: PosicionDelHallazgo;
   }>;
   /** Diferencias de enfoque o matiz confirmadas como no estrictamente incompatibles (solo modo exhaustivo). */
   minorInconsistencies?: Array<{
@@ -202,6 +209,8 @@ export interface FinalAnalysis {
      *  CERRADA en pipeline.ts, que es la puerta por la que murieron los campos
      *  de F-69, F-70 y F-71. */
     existingDocumentId?: string;
+    /** Paso 2 de los descartes por tramo: se pone DESPUÉS de esa lista cerrada (`conPosiciones`), no la cruza. */
+    posicion?: PosicionDelHallazgo;
   }>;
   /**
    * F-88 paso 2 — LA ESTRUCTURA AGRUPADA del diff de tablas, una por pareja.

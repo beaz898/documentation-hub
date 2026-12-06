@@ -42,6 +42,7 @@ type Stage =
   | 'seleccion'
   | 'verificador'
   | 'juez'
+  | 'ubicacion'
   | 'averia';
 
 /**
@@ -289,6 +290,16 @@ export const COUNTER_CATALOGUE = [
   // un problema que puede ser bueno y estar mal citado, y esa decisión es del
   // director. Lo que no valía era que pasara en silencio.
   'averia.estilo_cita_no_encontrada',
+  // ubicacion — ESTRENA LA ETAPA el 06/12/2026 (paso 2 de los descartes por tramo, opción C del director): dónde
+  // está cada cita publicada en el texto que se analiza. Por CITA (un lado de una contradicción, de una inconsistencia
+  // menor o de un punto de solapamiento), y cada una en UN contador. Los emite `posicion-de-las-citas.ts`, también a
+  // cero; ausentes = no corrió (el duplicado exacto del rápido sale antes, o el paso lanzó y el análisis siguió sin
+  // posiciones). El exhaustivo los deja a cero en su duplicado exacto: corrió sobre un análisis sin hallazgos.
+  'ubicacion.citas_ubicadas',
+  'ubicacion.citas_fila_de_tabla',
+  'ubicacion.citas_no_encontradas',
+  'ubicacion.citas_vacias',
+  'ubicacion.citas_sin_texto',
 ] as const satisfies readonly `${Stage}.${string}`[];
 
 export type CounterName = (typeof COUNTER_CATALOGUE)[number];
