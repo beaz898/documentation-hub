@@ -1,6 +1,8 @@
 -- ============================================================================
 -- SQL_CHG_09 · ¿ESTÁN LAS CITAS PUBLICADAS EN EL full_text DE SU DOCUMENTO? — SÓLO LECTURA (06/12/2026)
--- ⏳ PENDIENTE DE EJECUTAR.
+-- ✅ EJECUTADA (director; salida recibida por Code el 06/12/2026, 22:50). Salida literal y lectura en
+-- claude/Predicciones_34_Conflicto_Normativo.md, «SALIDA DE SQL_CHG_09»: A, 142 de 142 en full_text; B, 160 de 2.272
+-- fuera, las 160 filas de Excel pintadas sin el nombre de la columna.
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ: el paso 2 del plan de los descartes por tramo (guardar dónde está cada cita publicada) espera a esta medida
