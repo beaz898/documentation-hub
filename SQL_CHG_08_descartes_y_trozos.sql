@@ -5,6 +5,11 @@
 -- base). Literal, en claude/Predicciones_34_Conflicto_Normativo.md, «SALIDA DE SQL_CHG_08»: 0 descartes en la organización;
 -- trozos de prosa, 141 de 288 literales en full_text y 196 con los espacios colapsados, y 5 documentos con alguno que no
 -- está. Lo explica el título que `subdivideSection` (lib/chunking.ts:464-474) pega delante de cada pedazo; reproducido en local.
+-- ⏳ CAMBIADA DESPUÉS DE ESA EJECUCIÓN (director, 06/12): las listas por documento se agrupan POR ID y no por nombre, y
+-- cada nombre lleva los 8 primeros caracteres de su id. CLI-01 está subido dos veces (SQL_CHG_01, 02/12: c4aef699 y
+-- afade06c, 8 trozos cada uno), y su «2 de 16» era «1 de 8» dos veces. Esta versión, PENDIENTE DE EJECUTAR: se vuelve
+-- a ejecutar justo antes del paso 6 (director, 06/12), y si los descartes siguen en cero, el paso 4 y la lectura por
+-- fecha salen del plan.
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ: el paso 0 del plan de los descartes por tramo, aprobado por el director el 05/12 («no cambian nada de lo que
@@ -123,11 +128,11 @@ no_recuperados_por_dia AS (
   WHERE d.kind = 'prosa' AND NOT EXISTS (SELECT 1 FROM recuperados r WHERE r.fingerprint = d.fingerprint)
   GROUP BY 1
 ),
-recuperados_por_documento AS (
-  SELECT coalesce(nr.name, '(documento borrado ' || r.rev || ')') AS revisado,
-         coalesce(nc.name, '(documento borrado ' || r.corpus || ')') AS del_corpus, count(*) AS n
+recuperados_por_documento AS (   -- POR ID, no por nombre: dos documentos pueden llamarse igual (CLI-01 está dos veces)
+  SELECT coalesce(nr.name, '(documento borrado)') || ' · ' || left(r.rev, 8) AS revisado,
+         coalesce(nc.name, '(documento borrado)') || ' · ' || left(r.corpus, 8) AS del_corpus, count(*) AS n
   FROM recuperados r LEFT JOIN nombre nr ON nr.id = r.rev LEFT JOIN nombre nc ON nc.id = r.corpus
-  GROUP BY 1, 2
+  GROUP BY r.rev, r.corpus, nr.name, nc.name
 ),
 
 -- ── 2 · LOS TROZOS DENTRO DE full_text ──
@@ -150,13 +155,13 @@ por_tipo AS (
          count(*) FILTER (WHERE NOT t.hay_texto) AS sin_texto
   FROM trozos t GROUP BY t.chunk_type
 ),
-docs_que_fallan AS (   -- documentos con algún trozo de prosa que no está en su texto ni con los espacios colapsados
-  SELECT t.name, count(*) AS trozos, count(*) FILTER (WHERE NOT t.literal) AS no_literal, count(*) FILTER (WHERE NOT t.colapsado) AS no_colapsado
+docs_que_fallan AS (   -- documentos con algún trozo de prosa que no está en su texto ni con los espacios colapsados; POR ID
+  SELECT t.name || ' · ' || left(t.id::text, 8) AS name, count(*) AS trozos, count(*) FILTER (WHERE NOT t.literal) AS no_literal, count(*) FILTER (WHERE NOT t.colapsado) AS no_colapsado
   FROM trozos t WHERE t.hay_texto AND t.chunk_type = 'text'
-  GROUP BY t.name HAVING count(*) FILTER (WHERE NOT t.colapsado) > 0
+  GROUP BY t.id, t.name HAVING count(*) FILTER (WHERE NOT t.colapsado) > 0
 ),
 docs_sin_texto AS (
-  SELECT d.name, (SELECT count(*) FROM public.document_chunks c WHERE c.document_id = d.id AND c.generation = d.active_generation) AS trozos
+  SELECT d.name || ' · ' || left(d.id::text, 8) AS name, (SELECT count(*) FROM public.document_chunks c WHERE c.document_id = d.id AND c.generation = d.active_generation) AS trozos
   FROM docs d WHERE d.full_text IS NULL OR d.full_text = ''
 )
 

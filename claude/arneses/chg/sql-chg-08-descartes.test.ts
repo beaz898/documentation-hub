@@ -21,6 +21,8 @@ import { huellaDeDescarte } from '@/lib/analysis/descartes';
  * colapsados (el texto lleva dos), una fila de tabla que no está, y un trozo de la generación vieja que no está y no
  * cuenta; REV_B sin full_text con dos trozos; CORPUS con uno literal y otro que no está; un documento de otra
  * organización que no cuenta.
+ * LOS NOMBRES REPETIDOS (director, 06/12: CLI-01 está subido dos veces): REV_B se llama como REV_A, y CORPUS_2 como
+ * CORPUS, con un trozo que no está. Agrupando por nombre saldría una pareja con 3 y un CLI-12 con 2 de 3; por id, dos y dos.
  */
 const USUARIO = 'a9625e93-af2a-4416-a465-5c2fa2a25bdf';
 const ORG = '68bf28c3-8352-4052-8eb4-3a7e31b74b53';
@@ -28,6 +30,7 @@ const OTRA = '99999999-9999-9999-9999-999999999999';
 const REV_A = '00000001-0000-0000-0000-000000000000';
 const CORPUS = '0000000c-0000-0000-0000-000000000000';
 const REV_B = 'f0000000-0000-0000-0000-000000000000';
+const CORPUS_2 = '0000000d-0000-0000-0000-000000000000';
 const AJENO = 'aaaaaaaa-0000-0000-0000-000000000000';
 
 const contra = (n: string, e: string) => ({ topic: 'x', newDocSays: n, existingDocSays: e, existingDocumentId: CORPUS, existingDocument: 'CLI-12' });
@@ -59,9 +62,10 @@ async function sembrar(pertenencias = 1) {
   await db.query(`INSERT INTO organizations VALUES ($1, 'Mi workspace'), ($2, 'Ajena')`, [ORG, OTRA]);
   if (pertenencias >= 1) await db.query('INSERT INTO memberships VALUES ($1, $2)', [USUARIO, ORG]);
   if (pertenencias >= 2) await db.query('INSERT INTO memberships VALUES ($1, $2)', [USUARIO, OTRA]);
-  await db.query(`INSERT INTO documents VALUES ($1,$5,'NOR-10.docx',1,'Uno.  Dos tres.'), ($2,$5,'NOR-11.docx',1,NULL),
-                  ($3,$5,'CLI-12.docx',1,'La Dirección de Calidad firma las auditorías.'), ($4,$6,'AJENO.docx',1,'')`,
-    [REV_A, REV_B, CORPUS, AJENO, ORG, OTRA]);
+  await db.query(`INSERT INTO documents VALUES ($1,$5,'NOR-10.docx',1,'Uno.  Dos tres.'), ($2,$5,'NOR-10.docx',1,NULL),
+                  ($3,$5,'CLI-12.docx',1,'La Dirección de Calidad firma las auditorías.'), ($4,$6,'AJENO.docx',1,''),
+                  ($7,$5,'CLI-12.docx',1,'otro texto')`,
+    [REV_A, REV_B, CORPUS, AJENO, ORG, OTRA, CORPUS_2]);
   const trozo = (doc: string, gen: number, i: number, tipo: string, t: string) =>
     db.query('INSERT INTO document_chunks VALUES ($1,$2,$3,$4,$5)', [doc, gen, i, tipo, t]);
   await trozo(REV_A, 1, 0, 'text', 'Uno.');
@@ -74,6 +78,7 @@ async function sembrar(pertenencias = 1) {
   await trozo(CORPUS, 1, 0, 'text', 'firma las auditorías');
   await trozo(CORPUS, 1, 1, 'text', 'ausente');
   await trozo(AJENO, 1, 0, 'text', 'no cuenta');
+  await trozo(CORPUS_2, 1, 0, 'text', 'falta');
   const an = (org: string, doc: string, a: object) =>
     db.query(`INSERT INTO analysis_results (org_id, created_at, analysis_type, document_id, document_name, analysis)
               VALUES ($1, '2026-12-02T10:00:00Z', 'quick', $2, 'x', $3)`, [org, doc, JSON.stringify(a)]);
@@ -102,22 +107,23 @@ describe('SQL_CHG_08, los descartes que hay y si los trozos están en el texto',
     await sembrar();
     const f = await leer();
     expect(de(f, '0 · titular')).toEqual([
-      'organización leída: ' + ORG + ' · «Mi workspace» · 3 documentos',
+      'organización leída: ' + ORG + ' · «Mi workspace» · 4 documentos',
       '1 · LOS DESCARTES · 6 guardados (5 de prosa, 1 tabulares, del 01/12/2026 al 03/12/2026) · de los de prosa, RECUPERABLES '
         + '(su huella la reproduce algún hallazgo publicado, y con él salen las dos citas y los dos ids): 3 · sin recuperar: 2 '
         + '(por el día en que se descartaron: 01/12/2026: 1, 03/12/2026: 1)',
       '2 · LOS TROZOS DE LA GENERACIÓN ACTIVA DENTRO DE full_text · table_row: 0 de 1 literales, 0 con los espacios colapsados · '
-        + 'text: 3 de 5 literales, 4 con los espacios colapsados (y 2 de documentos sin full_text) · documentos sin full_text: 1 · '
-        + 'documentos con algún trozo de prosa que no está ni con los espacios colapsados: 1',
+        + 'text: 3 de 6 literales, 4 con los espacios colapsados (y 2 de documentos sin full_text) · documentos sin full_text: 1 · '
+        + 'documentos con algún trozo de prosa que no está ni con los espacios colapsados: 2',
     ]);
     expect(de(f, '1 · recuperables por pareja')).toEqual([
-      'revisado «NOR-10.docx» ↔ del corpus «CLI-12.docx»: 2',
-      'revisado «NOR-11.docx» ↔ del corpus «CLI-12.docx»: 1',
+      'revisado «NOR-10.docx · 00000001» ↔ del corpus «CLI-12.docx · 0000000c»: 2',
+      'revisado «NOR-10.docx · f0000000» ↔ del corpus «CLI-12.docx · 0000000c»: 1',
     ]);
     expect(de(f, '2 · documentos con trozos que no están')).toEqual([
-      '«CLI-12.docx»: 1 de 2 trozos de prosa no están ni con los espacios colapsados (1 no están literales)',
+      '«CLI-12.docx · 0000000c»: 1 de 2 trozos de prosa no están ni con los espacios colapsados (1 no están literales)',
+      '«CLI-12.docx · 0000000d»: 1 de 1 trozos de prosa no están ni con los espacios colapsados (1 no están literales)',
     ]);
-    expect(de(f, '2 · documentos sin full_text')).toEqual(['«NOR-11.docx»: 2 trozos en la generación activa']);
+    expect(de(f, '2 · documentos sin full_text')).toEqual(['«NOR-10.docx · f0000000»: 2 trozos en la generación activa']);
   }, 60_000);
 
   it('CONTROL: la huella de la consulta es la del producto, también con un emoji y con el revisado de id mayor', async () => {

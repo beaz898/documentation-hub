@@ -9962,3 +9962,5 @@ bloque,o1,o2,texto
 - Ejemplo, NOR-10, trozo 3: empieza «# 2. Responsables ## 2.2. Personal auxiliar de esterilización El personal auxiliar…», y en `full_text` detrás de «# 2. Responsables» viene «La correcta ejecución de este protocolo…». El cuerpo del trozo sí está en el texto; lo que no está es el título pegado delante.
 - **CLI-01 NO CUADRA en local:** allí da 8 trozos de prosa y 1 fuera; la salida da 16 y 2. La versión indexada no es la del disco, o se indexó por otro camino. Sin verificar cuál.
 - Las tablas están todas (425 + 14 de 439).
+
+**Corrección del 06/12/2026, 12:00 (director, comprobada por Code):** CLI-01 está subido dos veces; `SQL_CHG_01` lo mostró el 02/12 (arriba, «1 · documentos», filas 17 y 18: `c4aef699` y `afade06c`, 8 trozos cada uno). Así que «2 de 16» es 1 de 8 dos veces, y «8 no literales», 4 + 4, que es lo que da en local. Cuadra. La consulta agrupaba por nombre; desde esta corrección agrupa por id.
