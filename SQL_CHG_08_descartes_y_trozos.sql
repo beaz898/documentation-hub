@@ -1,7 +1,10 @@
 -- ============================================================================
 -- SQL_CHG_08 · PASO 0 DEL PLAN DE DESCARTES POR TRAMO: LOS DESCARTES QUE HAY Y SI LOS TROZOS ESTÁN EN EL TEXTO — SÓLO LECTURA
 -- (05/12/2026)
--- ⏳ PENDIENTE DE EJECUTAR.
+-- ✅ EJECUTADA por el director; la salida llegó a Code el 06/12/2026 a las 12:00 (la consulta no imprime el reloj de la
+-- base). Literal, en claude/Predicciones_34_Conflicto_Normativo.md, «SALIDA DE SQL_CHG_08»: 0 descartes en la organización;
+-- trozos de prosa, 141 de 288 literales en full_text y 196 con los espacios colapsados, y 5 documentos con alguno que no
+-- está. Lo explica el título que `subdivideSection` (lib/chunking.ts:464-474) pega delante de cada pedazo; reproducido en local.
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ: el paso 0 del plan de los descartes por tramo, aprobado por el director el 05/12 («no cambian nada de lo que

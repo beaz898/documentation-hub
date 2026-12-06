@@ -9935,3 +9935,30 @@ bloque,o1,o2,texto
 
 **4 · EL MÍNIMO DE 40 CARACTERES NO DECIDE NADA HOY.** 0 de 41 citas de contradicción y 0 de 30 de solapamiento tienen un lado de menos de 40. Las más cortas miden 43 («como interlocutor único ante una inspección», C6) y 48.
 - El director lo aprobó el 05/12 («es el criterio que ya usa la puerta de citas»). Entra como latente con su ficha. La población que lo haría decidir es una cita de menos de 40 caracteres normalizados en algún lado. La de 43 se queda a 3.
+
+## SALIDA DE SQL_CHG_08 (ejecutada por el director; pegada a Code el 06/12/2026, 12:00; la consulta no imprime el reloj de la base), literal
+
+```
+bloque,o1,o2,texto
+0 · titular,0,0,organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos
+0 · titular,1,0,"1 · LOS DESCARTES · 0 guardados (0 de prosa, 0 tabulares) · de los de prosa, RECUPERABLES (su huella la reproduce algún hallazgo publicado, y con él salen las dos citas y los dos ids): 0 · sin recuperar: 0"
+0 · titular,2,0,"2 · LOS TROZOS DE LA GENERACIÓN ACTIVA DENTRO DE full_text · table_row: 425 de 425 literales, 425 con los espacios colapsados · table_summary: 14 de 14 literales, 14 con los espacios colapsados · text: 141 de 288 literales, 196 con los espacios colapsados · documentos sin full_text: 0 · documentos con algún trozo de prosa que no está ni con los espacios colapsados: 5"
+2 · documentos con trozos que no están,1,0,«CLI-01_protocolo-esterilizacion-instrumental.txt»: 2 de 16 trozos de prosa no están ni con los espacios colapsados (8 no están literales)
+2 · documentos con trozos que no están,2,0,«CLI-12_manual-calidad-clinica.docx»: 36 de 55 trozos de prosa no están ni con los espacios colapsados (36 no están literales)
+2 · documentos con trozos que no están,3,0,«CLI-13_instrucciones-clinicas-residuos.docx»: 1 de 11 trozos de prosa no están ni con los espacios colapsados (1 no están literales)
+2 · documentos con trozos que no están,4,0,«NOR-10_protocolo-esterilizacion-instrumental.docx»: 50 de 67 trozos de prosa no están ni con los espacios colapsados (50 no están literales)
+2 · documentos con trozos que no están,5,0,«NOR-11_gestion-de-residuos-sanitarios.docx»: 3 de 15 trozos de prosa no están ni con los espacios colapsados (3 no están literales)
+```
+
+**Lectura de Code.**
+
+**1 · CERO DESCARTES EN LA ORGANIZACIÓN DEL PILOTO, de ninguna especie.**
+- El cero vale: la consulta sabe contar (el arnés, con 6 descartes sembrados, da 6, y sus mutaciones dan rojo), y la organización es la buena (45 documentos).
+- Es compatible con lo archivado: los 75 descartes de B.332 (05/10) eran de la organización anterior, que se purgó el 25/10; `finding_dismissals` guarda `org_id` y la nueva no tiene ninguno.
+- **Consecuencia para el plan:** el paso 4 (reparar los descartes viejos) no tiene población hoy, y tampoco la lectura por huella hasta una fecha del paso 6. Es el caso de F-94: no hay identidad vieja que migrar. Pero el cero es de hoy: cada descarte que se guarde antes del paso 5 nace sólo con huella.
+
+**2 · LOS TROZOS QUE NO ESTÁN EN `full_text` LOS FABRICA EL TROCEADOR, A PROPÓSITO: `subdivideSection` (`lib/chunking.ts:464-474`) le antepone a cada pedazo de una sección partida por longitud el título de la sección.**
+- Reproducido en local con los ficheros de `corpus-pruebas/`, extrayendo y troceando con las funciones del producto: NOR-10 da 50 de 67, CLI-12 36 de 55, CLI-13 1 de 11 y NOR-11 3 de 15, las mismas cifras que la salida. Y no se arreglan normalizando: con `normalize()` siguen fuera los mismos.
+- Ejemplo, NOR-10, trozo 3: empieza «# 2. Responsables ## 2.2. Personal auxiliar de esterilización El personal auxiliar…», y en `full_text` detrás de «# 2. Responsables» viene «La correcta ejecución de este protocolo…». El cuerpo del trozo sí está en el texto; lo que no está es el título pegado delante.
+- **CLI-01 NO CUADRA en local:** allí da 8 trozos de prosa y 1 fuera; la salida da 16 y 2. La versión indexada no es la del disco, o se indexó por otro camino. Sin verificar cuál.
+- Las tablas están todas (425 + 14 de 439).
