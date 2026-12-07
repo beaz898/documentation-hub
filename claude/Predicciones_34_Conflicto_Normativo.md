@@ -10449,3 +10449,85 @@ bloque,o1,o2,texto
 - Reales: C1, C2, C3, C4, C5, C6, C8 y C12. Repetidas: C9 (cuenta juntas C4 y C8) y C11 (es C4; la cita sin la raya). Discutible: C7 (sale también una vez como solapamiento, S18). Probablemente no es contradicción: C10.
 - C4, C8, C9, C11 y «Autorización de excepciones» (sólo en las editadas) son trozos de un mismo conflicto: los tres poderes que NOR-10 da al Director Clínico y CLI-12 al Coordinador de Calidad.
 - La curva de contradicciones se aplana. La D sembrada no sale en ninguna de las 20.
+
+### LAS 16 TARJETAS DE NOR-10 CON LA MEMORIA, Y CÓMO AGRUPARLAS (07/12/2026, sólo leer y proponer)
+
+El director, en el modal de NOR-10 con la memoria (registro de Vercel de las 22:56 y 22:57), ve 16 contradicciones. Pregunta por qué la regla del 40 % no une las tarjetas que salen del mismo párrafo, y si conviene borrar lo guardado y empezar de cero. El arquitecto encargó comprobarlo y proponer cómo agrupar, sin construir. Numeración: T1–T16, en el orden de la lista copiada de la pantalla.
+
+**1. Las 16, por la regla de verdad** (`compararLado` y `esElMismo` de `regla-del-tramo.ts`, sobre las posiciones de las citas en el texto de hoy de NOR-10, CLI-12 y CLI-13; arnés de un solo uso, `herramientas/grupos16.test.ts` del scratchpad). **Confirmado lo del arquitecto**: 0 pares llegan al 40 % en los dos lados y 9 llegan en uno solo, los mismos nueve que dio él. En los nueve, un lado está al 100 % y el otro, entre 0 y 7,1 % (T2-T13, lado del candidato).
+- Por el lado del candidato: 1-16, 3-13 y 7-13.
+- Por el lado del analizado: 2-10, 2-13, 2-16, 10-13, 10-16 y 13-16.
+- Encadenados salen 10 grupos: [1, 2, 3, 7, 10, 13, 16] y nueve sueltos.
+- Las siete del grupo grande están en el **§2.1 de NOR-10**: el apartado va del carácter normalizado 1.981 al 2.853 y sus citas, del 2.021 al 2.853. En CLI-12 caen en el §3 (T10, en el §3.4).
+- Además, **la cita del analizado de T14 («figura que puede recaer en el propio Director Clínico…», §2.4) es parte de `FRASE_D`, la D sembrada de F-130.** Su candidato es el §3.5 de CLI-12 («nunca por el Director Clínico del propio centro…»). En las 20 pasadas de `SQL_CHG_11` no salió ninguna vez. No sé si la ha traído el juez en esta prueba o una pasada guardada después de las 17:17: el registro no lo dice. Y si cuenta como D según la regla de F-130 lo decide el director.
+
+**2. El registro** (las cifras las da el arquitecto; yo no tengo el registro literal). El total de tarjetas es recordados + reencontrados + nuevos, porque `memoria.recordados` cuenta sólo los que el juez NO ha vuelto a encontrar (`memoria-de-hallazgos.ts`).
+- 22:56: 13 + 2 + 1 = 16.
+- 22:57: 10 + 6 + 0 = 16; el nuevo de las 22:56 ya sale como recordado.
+- «Juez 3» y «juez 6» cuadran (2 + 1 y 6 + 0) si cada contradicción del juez cayó en un recordado distinto.
+- Los dos `quitados_*` y el `fallo` no vienen en lo que me han pasado.
+
+**3. De dónde lee la memoria.** Sólo de los rápidos guardados del documento (`analysis_results` con `document_id` el de NOR-10 y `analysis_type = 'quick'`), los 50 más recientes. No tiene tabla propia.
+- **Lo que se guarda y no se enseña:**
+  - en cada contradicción, `memoria` (`encontradaPorElJuez`, `desde`) y `posicion`;
+  - en `pipeline_counters`, los `memoria.*`.
+- **Lo recordado se vuelve a guardar en cada pasada.** Por eso `contradictions_found` de cada fila lo incluye (`lib/persist-analysis.ts:100`), y ese número es el que enseña la bandeja (`app/api/documents/review-list/route.ts:178`), con lo descartado dentro.
+- **«Empezar de cero» en NOR-10** es borrar todas sus filas de rápidos.
+  - Se perdería la población de **33 ficheros `SQL_*.sql`** que leen análisis de NOR-10, entre ellos `SQL_CHG_01` a `SQL_CHG_11`, `SQL_34_*` (F-130), `SQL_F127_*` y `SQL_F128_*`. Esas mediciones ya no se podrían repetir.
+  - La bandeja se quedaría sin el último análisis del documento.
+  - Los descartes no se pierden: van en su propia tabla.
+  - **Y no arreglaría lo que ve el director**: las tarjetas vuelven a salir en cuanto el juez las encuentre otra vez. Que el juez cite el mismo conflicto con frases distintas no es culpa de la memoria; la memoria sólo lo acumula. Con el tiempo, la lista tiende a juntar todas las variantes.
+- **Formas de probarlo sin borrar:**
+  - un corte por fecha en la lectura (`created_at >=` una constante): una línea, reversible, pero cambia el producto;
+  - un arnés con las filas exportadas, sin tocar nada.
+  - Además, con el tope de 50, lo viejo sale solo.
+
+**4. Desde cuándo se conoce cada una.**
+- Ninguna consulta escrita lee `memoria.desde`.
+- `SQL_CHG_11` da la primera pasada de C1 a C12 hasta las 17:17, en su curva. Pero, vuelta a ejecutar ahora, contaría lo recordado como publicado en cada pasada y sus cuentas saldrían infladas.
+- **El cambio mínimo:** una `SQL_CHG_12` de sólo SELECT sobre la última fila de rápido de NOR-10 que liste, por contradicción, el título, `memoria.desde` y `memoria.encontradaPorElJuez`.
+- Aviso: `desde` es la pasada más antigua, entre las 50 leídas, en que salió esa cita o «la misma» por la regla. Una variante que la regla no une no la adelanta.
+
+**PARTE 2 · Cómo agrupar (propuesta; la identidad no se toca)**
+
+a) **Criterio.**
+- Propongo el del arquitecto: van al mismo grupo si llegan al 40 % en ALGÚN lado, con el mismo candidato y la misma cita mínima de 40. Los grupos se encadenan.
+- Con las 16 da exactamente lo mismo que «el mismo apartado del analizado»: las siete del §2.1.
+- **Por qué no por apartado:**
+  - hay documentos sin títulos, y en Excel no los hay;
+  - un apartado largo juntaría conflictos sin relación.
+- **Por qué no por trozo guardado:**
+  - depende del troceado y cambia al reindexar;
+  - el texto editado del modal no tiene trozos.
+- **Riesgos:**
+  - Cadenas largas: una frase citada por muchas encadena todo. Las siete de aquí son un solo conflicto, los poderes del §2.1 contra el §3.1. Sin tope, pero con contadores (`grupos.n`, `grupos.mayor`) para verlo; si sale una cadena absurda, se acota por apartado.
+  - Texto editado: las posiciones se calculan sobre el texto de ahora, y un lado que no se ubica deja la tarjeta suelta.
+  - Filas de tabla: fuera, porque ya tienen su `groupId` (F-88).
+
+b) **Dónde.**
+- **En el servidor**, porque las posiciones están allí: una pieza pura, `lib/analysis/grupos-de-hallazgos.ts`, que usa `compararLado` sin recalcular la regla. Se llama en `route.ts` después de la memoria, y lleva pruebas con estas 16: un grupo de siete y nueve sueltos.
+- **El campo, propio y opaco.** No reutilizo `groupId` sin censo: responde a la misma pregunta («qué se enseña junto»), pero hoy sus lectores dan por hecho que son filas de tabla.
+- **La pantalla** sólo lo pinta: la lista del modal (`components/improvement/`) y la cifra de la bandeja.
+- El exhaustivo, no en la primera fase.
+
+c) **Botones.**
+- La identidad sigue siendo por punto, así que «No es error», «Restaurar» y «Solventar» siguen por punto, como hoy.
+- Se añade «No es error» al grupo, que escribe un descarte por cada punto con la misma tabla y la misma identidad. «Restaurar» sigue por punto, sin cambios.
+- Un grupo está activo mientras le quede algún punto sin descartar.
+
+d) **Cifras.**
+- **Bandeja:** hoy enseña `contradictions_found`, con lo descartado y lo recordado dentro. Propuesta: «N problemas · M puntos», donde N son los grupos con algún punto activo. Se calcula en `review-list` desde el jsonb, sin columna nueva ni SQL. No he comprobado si hoy la bandeja resta los descartes.
+- **Modal:** la misma cifra encima de la lista.
+- **Resumen y recomendación:** el arreglo ya propuesto (pasar a REVISAR y añadir una frase fija) contaría grupos: «Siguen N problemas (M puntos) encontrados en análisis anteriores», sólo con los grupos en los que el juez no ha encontrado ningún punto en esta pasada.
+
+e) **Tamaño y fases.**
+- **F1, servidor:** la pieza pura, el campo, los contadores y las pruebas. No cambia nada de lo que se ve. Un commit de backend.
+- **F2, pantalla:** el modal agrupa, con una cabecera por grupo y sus puntos debajo, y la bandeja enseña «N · M». Un commit de frontend.
+- **F3:** «No es error» al grupo.
+- La recomendación va aparte y se decide después de la prueba, como quedó dicho.
+
+**Preguntas para el director:**
+1. ¿Agrupar por «comparten frase en algún lado» (la recomendada) o por apartado?
+2. ¿Qué número enseña la bandeja: problemas, puntos o los dos?
+3. ¿«No es error» al grupo entero (F3), o sólo por punto?
+4. ¿Empezar de cero en NOR-10? Recomiendo no borrar: no arregla lo que se ve y deja sin población 33 consultas. Si se quiere, mejor un corte por fecha.
