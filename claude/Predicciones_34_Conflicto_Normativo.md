@@ -10249,3 +10249,22 @@ Starting Container
 - **Punto (1), `tsc`:** el contenedor arranca con `npm start`, que es `tsx` (`worker/package.json`, sin script `build`). Es el registro de EJECUCIÓN: la fase de construcción no sale aquí, así que si el panel tiene un comando de construcción propio sigue sin verse. Sin verificar.
 - **Punto (2), `ANALYSIS_JUDGE_MODEL` en Railway:** este registro no lo imprime. Sin verificar.
 - **El fallo es de Code, y se dice:** este exhaustivo se pulsó porque Code lo pidió el 07/12 («lanza también un exhaustivo») sin recordar que la puerta del exhaustivo de este pendiente pide mirar antes esas tres cosas. Coste: 30 créditos, 10 devueltos. No forma parte de ninguna tanda, y el solapamiento que publicó no se usa en ninguna medición.
+
+**SEGUNDA EJECUCIÓN DE SQL_CHG_10, tras un rápido** (director; pegada a Code el 07/12/2026, 09:23). Los bloques 0, 1 y 2 salen idénticos a la primera ejecución, de arriba. El bloque 3, literal:
+
+```
+3 · el paso 2 en producción,1,0,"el más reciente · 07/12/2026 09:23 (Madrid) · rápido · «NOR-10_protocolo-esterilizacion-instrumental.docx» · hallazgos con citas: 7, con posición: 7 · lados: 14 · suma de los contadores: 14 · CORRE: los cinco contadores están y cuadran con lo guardado"
+3 · el paso 2 en producción,1,1,"   ubicacion.citas_ubicadas: 14 · lados guardados en «ubicada»: 14"
+3 · el paso 2 en producción,1,2,"   ubicacion.citas_fila_de_tabla: 0 · lados guardados en «fila_de_tabla»: 0"
+3 · el paso 2 en producción,1,3,"   ubicacion.citas_no_encontradas: 0 · lados guardados en «no_encontrada»: 0"
+3 · el paso 2 en producción,1,4,"   ubicacion.citas_vacias: 0 · lados guardados en «cita_vacia»: 0"
+3 · el paso 2 en producción,1,5,"   ubicacion.citas_sin_texto: 0 · lados guardados en «sin_texto»: 0"
+3 · el paso 2 en producción,2,0,"el exhaustivo más reciente (el worker) · 07/12/2026 08:35 (Madrid) · exhaustivo · «NOR-10_protocolo-esterilizacion-instrumental.docx» · hallazgos con citas: 1, con posición: 1 · lados: 2 · suma de los contadores: 2 · CORRE: los cinco contadores están y cuadran con lo guardado"
+3 · el paso 2 en producción,2,1,"   ubicacion.citas_ubicadas: 2 · lados guardados en «ubicada»: 2"
+3 · el paso 2 en producción,2,2,"   ubicacion.citas_fila_de_tabla: 0 · lados guardados en «fila_de_tabla»: 0"
+3 · el paso 2 en producción,2,3,"   ubicacion.citas_no_encontradas: 0 · lados guardados en «no_encontrada»: 0"
+3 · el paso 2 en producción,2,4,"   ubicacion.citas_vacias: 0 · lados guardados en «cita_vacia»: 0"
+3 · el paso 2 en producción,2,5,"   ubicacion.citas_sin_texto: 0 · lados guardados en «sin_texto»: 0"
+```
+
+**Lectura de Code.** El paso 2 CORRE también en el rápido (Vercel): 7 hallazgos con citas, los 7 con posición, y los 14 lados «ubicada», con los contadores cuadrados con lo guardado. Queda visto en los dos caminos. Sigue sin control positivo en producción el cero de los otros cuatro estados: NOR-10 es prosa, y ninguna de sus citas tenía por qué caer fuera de su texto.
