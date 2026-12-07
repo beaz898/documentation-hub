@@ -1,6 +1,8 @@
 -- ============================================================================
 -- SQL_CHG_10 · COMPROBACIÓN DE LOS PASOS 2 Y 3 DE LOS DESCARTES POR TRAMO — SÓLO LECTURA (06/12/2026)
--- ⏳ PENDIENTE DE EJECUTAR.
+-- ✅ EJECUTADA (director; salida recibida por Code el 07/12/2026, 08:48). Salida literal y lectura en
+-- claude/Predicciones_34_Conflicto_Normativo.md, «SALIDA DE SQL_CHG_10»: columnas y reglas, todas; el paso 2 CORRE en
+-- el exhaustivo del 07/12 08:35 (el worker); el rápido no salió, porque el más reciente era ese exhaustivo.
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ (arquitecto, 06/12): un solo resultado que diga

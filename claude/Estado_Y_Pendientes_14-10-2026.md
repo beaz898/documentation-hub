@@ -751,6 +751,10 @@ a ojo. El procedimiento, el coste y la consulta se plantean ANTES de pedírselo 
       con cambios fuera de worker/. Cero exhaustivos desde el 20/09 (SQL_34_11, 03/11), así que no hay nada producido con
       código viejo; el riesgo es enteramente hacia delante. Si alguien va a pulsar «Exhaustivo», esto se mira ANTES. Y se
       mantienen los otros dos disparadores: el próximo commit que toque worker/ o su grafo, y el 10/11.»
+      - ✅ **MEDIA RESPUESTA (07/12/2026, `SQL_CHG_10`): RAILWAY SÍ REDESPLIEGA CON CAMBIOS FUERA DE `worker/`.** El push
+        `ac06978f..6827c3b5` no tocó ningún fichero de `worker/`, y el exhaustivo del 07/12 08:35 lleva los contadores
+        `ubicacion.*`, que sólo produce ese push y que sólo puede haber escrito el worker. **Sigue abierto si el despliegue
+        pasa por `tsc`.** Salida y lectura en `Predicciones_34_Conflicto_Normativo.md`, «SALIDA DE SQL_CHG_10».
       - ⚠️ **LA PUERTA DEL EXHAUSTIVO LLEVA AHORA TRES COSAS QUE SE MIRAN DE UNA VEZ** (arquitecto, 05/11/2026, tras sacar el
         director el exhaustivo del alcance: «el exhaustivo es el rápido aplicado a más parejas»; `Predicciones_34_…`, el principio
         del 05/11): (1) el `tsc` del despliegue del worker, este pendiente; (2) **`ANALYSIS_JUDGE_MODEL` en Railway**, que no está

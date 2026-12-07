@@ -10139,3 +10139,44 @@ bloque,o1,o2,texto
 - Los valores raros de OPE-15 (999, 480, 111, «Dra. Nuria Vela») están en el fichero local: son la siembra, no un error de la consulta.
 
 **3 · CONSECUENCIA PARA EL PASO 2:** no sale cero, así que, con la decisión del director del 06/12, el paso 2 no se escribe hasta que el director elija entre las opciones.
+
+## SALIDA DE SQL_CHG_10 (ejecutada por el director tras el push de 6827c3b5 y la ejecución de `supabase-descartes-por-tramo.sql`; pegada a Code el 07/12/2026, 08:48), literal
+
+```
+bloque,o1,o2,texto
+0 · titular,0,0,organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos
+1 · columnas de finding_dismissals,1,0,doc_a · está · uuid · admite NULL · OK
+1 · columnas de finding_dismissals,2,0,cita_a · está · text · admite NULL · OK
+1 · columnas de finding_dismissals,3,0,doc_b · está · uuid · admite NULL · OK
+1 · columnas de finding_dismissals,4,0,cita_b · está · text · admite NULL · OK
+2 · reglas de finding_dismissals,1,0,finding_dismissals_citas_completas · está · CHECK ((((doc_a IS NULL) AND (cita_a IS NULL) AND (doc_b IS NULL) AND (cita_b IS NULL)) OR ((doc_a IS NOT NULL) AND (cita_a IS NOT NULL) AND (doc_b IS NOT NULL) AND (cita_b IS NOT NULL))))
+2 · reglas de finding_dismissals,2,0,finding_dismissals_citas_solo_en_prosa · está · CHECK (((doc_a IS NULL) OR (kind = 'prosa'::text)))
+2 · reglas de finding_dismissals,3,0,finding_dismissals_citas_en_orden_canonico · está · CHECK (((doc_a IS NULL) OR (doc_a <= doc_b)))
+2 · reglas de finding_dismissals,4,0,finding_dismissals_citas_no_vacias · está · CHECK (((doc_a IS NULL) OR ((cita_a <> ''::text) AND (cita_b <> ''::text))))
+2 · reglas de finding_dismissals,5,0,finding_dismissals_doc_a_fkey · está · FOREIGN KEY (doc_a) REFERENCES documents(id) ON DELETE CASCADE
+2 · reglas de finding_dismissals,6,0,finding_dismissals_doc_b_fkey · está · FOREIGN KEY (doc_b) REFERENCES documents(id) ON DELETE CASCADE
+3 · el paso 2 en producción,1,0,"el más reciente · 07/12/2026 08:35 (Madrid) · exhaustivo · «NOR-10_protocolo-esterilizacion-instrumental.docx» · hallazgos con citas: 1, con posición: 1 · lados: 2 · suma de los contadores: 2 · CORRE: los cinco contadores están y cuadran con lo guardado"
+3 · el paso 2 en producción,1,1,"   ubicacion.citas_ubicadas: 2 · lados guardados en «ubicada»: 2"
+3 · el paso 2 en producción,1,2,"   ubicacion.citas_fila_de_tabla: 0 · lados guardados en «fila_de_tabla»: 0"
+3 · el paso 2 en producción,1,3,"   ubicacion.citas_no_encontradas: 0 · lados guardados en «no_encontrada»: 0"
+3 · el paso 2 en producción,1,4,"   ubicacion.citas_vacias: 0 · lados guardados en «cita_vacia»: 0"
+3 · el paso 2 en producción,1,5,"   ubicacion.citas_sin_texto: 0 · lados guardados en «sin_texto»: 0"
+3 · el paso 2 en producción,2,0,"el exhaustivo más reciente (el worker) · 07/12/2026 08:35 (Madrid) · exhaustivo · «NOR-10_protocolo-esterilizacion-instrumental.docx» · hallazgos con citas: 1, con posición: 1 · lados: 2 · suma de los contadores: 2 · CORRE: los cinco contadores están y cuadran con lo guardado"
+3 · el paso 2 en producción,2,1,"   ubicacion.citas_ubicadas: 2 · lados guardados en «ubicada»: 2"
+3 · el paso 2 en producción,2,2,"   ubicacion.citas_fila_de_tabla: 0 · lados guardados en «fila_de_tabla»: 0"
+3 · el paso 2 en producción,2,3,"   ubicacion.citas_no_encontradas: 0 · lados guardados en «no_encontrada»: 0"
+3 · el paso 2 en producción,2,4,"   ubicacion.citas_vacias: 0 · lados guardados en «cita_vacia»: 0"
+3 · el paso 2 en producción,2,5,"   ubicacion.citas_sin_texto: 0 · lados guardados en «sin_texto»: 0"
+```
+
+**Lectura de Code.**
+
+**1 · EL PASO 3 ESTÁ EJECUTADO:** las cuatro columnas con su tipo, y las seis reglas con la definición que escribe el fichero, las dos claves ajenas con su `ON DELETE CASCADE`.
+
+**2 · EL PASO 2 CORRE EN EL EXHAUSTIVO, Y CON ELLO SE SABE QUE RAILWAY REDESPLIEGA CON UN PUSH QUE NO TOCA `worker/`.**
+- `runExhaustiveAnalysisPipeline` sólo la llama el worker (`worker/src/index.ts:141`; ningún otro llamador fuera de las pruebas), y los contadores `ubicacion.*` sólo los produce el código de este push. El push (`ac06978f..6827c3b5`) no toca ningún fichero de `worker/` (`git diff --name-only`, 0).
+- Lo que sigue sin saberse del pendiente de Railway: si su despliegue pasa por `tsc`.
+
+**3 · LO QUE ESTA SALIDA NO PRUEBA.**
+- **El rápido:** las dos líneas son el mismo análisis, porque el más reciente de la organización era ese exhaustivo. Que el paso 2 corre en el rápido (`runAnalysisPipeline`, en Vercel) no está visto en producción.
+- **Los cuatro estados que no son «ubicada»:** salen a cero con un solo hallazgo y dos lados, así que su cero no tiene control positivo en producción; lo tiene sólo en el arnés y en la prueba local de las 139 filas.

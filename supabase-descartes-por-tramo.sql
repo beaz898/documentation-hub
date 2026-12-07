@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════════
 -- PASO 3 DE LOS DESCARTES POR TRAMO — LAS CITAS Y LOS DOCUMENTOS DE CADA DESCARTE
 --
--- ⏳ ESTADO: PENDIENTE DE EJECUTAR. Escrito el 06/12/2026 (director: «Deja ESCRITO, sin ejecutar, el SQL que añade a
--- `finding_dismissals` lo que necesite el descarte por tramo. Lo ejecuta el director desde GitHub»). Pasa a
--- EJECUTADO sólo cuando el director lo confirme.
+-- ✅ ESTADO: EJECUTADO (director; lo confirma la salida de SQL_CHG_10, recibida por Code el 07/12/2026, 08:48: las
+-- cuatro columnas y las seis reglas están). Escrito el 06/12/2026 (director: «Deja ESCRITO, sin ejecutar, el SQL que
+-- añade a `finding_dismissals` lo que necesite el descarte por tramo. Lo ejecuta el director desde GitHub»).
 -- ════════════════════════════════════════════════════════════════════════════
 --
 -- QUÉ AÑADE. Cuatro columnas, todas NULL por defecto: los ids de los dos documentos del hallazgo descartado y la
