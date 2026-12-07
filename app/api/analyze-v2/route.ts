@@ -25,7 +25,7 @@ import { getDocumentChunks, getActiveGeneration, toStoredChunks } from '@/lib/re
 import type { StoredChunk } from '@/lib/read-chunks';
 import { documentoPropietario as documentoPropietarioVerificado } from '@/lib/analysis/propietario';
 import { resolverDocumentoDeLosDescartes, sujetosDelAnalisis, unicoExcluido } from '@/lib/analysis/sujetos';
-import { puedeUsarLaEstructura } from '@/lib/analysis/estructura-del-modal';
+import { estructuraDeLaBandeja, puedeUsarLaEstructura } from '@/lib/analysis/estructura-del-modal';
 import { resolverOrigenDelFichero } from '@/lib/subida/referencia';
 import { secretoDeFirma } from '@/lib/analysis/secreto';
 import { pickSampledTexts } from '@/lib/analysis/muestras';
@@ -435,28 +435,19 @@ export async function POST(req: NextRequest) {
     // que no puede pasar es el falso «sí», y ése exige colisión de hash.
     if (!storedChunks && documentoConEstructura) {
       const activeGeneration = await getActiveGeneration(supabase, { orgId, documentId: documentoConEstructura });
-      const fetchedChunks = await getDocumentChunks(supabase, {
-        orgId,
-        documentId: documentoConEstructura,
-        generation: activeGeneration,
+      // 07/12/2026 (deuda del 06/12): el texto del editor se compara con el `full_text` del documento, no con los
+      // trozos unidos, que no lo reconstruyen en los documentos con secciones partidas (`estructuraDeLaBandeja`).
+      const estructura = await estructuraDeLaBandeja(text, {
+        trozos: () => getDocumentChunks(supabase, { orgId, documentId: documentoConEstructura, generation: activeGeneration }),
+        textoGuardado: async () => (await leerTextosActuales(supabase, orgId, [documentoConEstructura])).get(documentoConEstructura) ?? null,
       });
-      // ⚠️ SE UNEN CON `joinSegments`, NO CON '\n', y no es cosmético: la guarda
-      // compara por `generateContentHash(stripSegmentationMarkers(...))`, y ese
-      // `strip` solo sabe quitar el separador de segmentación. Con un '\n' entre
-      // trozos, el texto reconstruido NUNCA coincide con el del documento y la
-      // guarda diría «editado» SIEMPRE — el rescate quedaría muerto y su registro
-      // (`usada=false`) se leería como «el usuario editó», que es la mentira más
-      // cómoda de todas. Medido antes de subirlo: con '\n' da false; con
-      // `joinSegments`, true.
-      const textoDeLosChunks = joinSegments(fetchedChunks.map(c => ({ type: 'text', text: c.text })));
-      const mismoTexto = fetchedChunks.length > 0 && puedeUsarLaEstructura(text, textoDeLosChunks);
-      if (mismoTexto) {
-        storedChunkTexts = fetchedChunks.map(c => c.text);
-        storedChunks = fetchedChunks;
+      if (estructura.trozos) {
+        storedChunkTexts = estructura.trozos.map(c => c.text);
+        storedChunks = estructura.trozos;
       }
       console.log(
         `[analyze-v2] estructura de la bandeja | doc=${documentoConEstructura} | gen=${activeGeneration} | ` +
-        `chunks=${fetchedChunks.length} | usada=${mismoTexto}`,
+        `chunks=${estructura.trozos?.length ?? 0} | usada=${estructura.trozos !== null} | motivo=${estructura.motivo}`,
       );
     }
 

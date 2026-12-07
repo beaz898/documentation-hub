@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { puedeUsarLaEstructura } from './estructura-del-modal';
+import { estructuraDeLaBandeja, puedeUsarLaEstructura } from './estructura-del-modal';
+import type { StoredChunk } from '../read-chunks';
 
 /**
  * B.175 — la estructura del original solo vale si el texto no cambió.
@@ -93,5 +94,66 @@ describe('la estructura rescatada de los chunks SÍ pasa la guarda', () => {
     const rejuntado = joinSegments(chunks.map(c => ({ type: 'text' as const, text: c.text })));
 
     expect(puedeUsarLaEstructura(joinSegments(segs), rejuntado)).toBe(true);
+  });
+});
+
+/**
+ * LA DEUDA DEL 06/12, CERRADA (director, 07/12/2026): en un documento con secciones partidas los trozos unidos NO
+ * reconstruyen el texto (título delante de cada pedazo, solapes), y la guarda vieja decía «editado» sin que nadie
+ * editara. NOR-10 es uno de los cinco de SQL_CHG_08. La guarda nueva compara con el texto guardado del documento.
+ */
+describe('estructuraDeLaBandeja — el texto sin editar usa los trozos guardados', () => {
+  const cargar = async () => {
+    const { extractSegments, chunkSegments, joinSegments, stripSegmentationMarkers } = await import('../chunking');
+    const { toStoredChunks } = await import('../read-chunks');
+    const { readFileSync } = await import('node:fs');
+    const nombre = 'NOR-10_protocolo-esterilizacion-instrumental.docx';
+    const segs = await extractSegments(readFileSync(`corpus-pruebas/${nombre}`), nombre);
+    const trozos = toStoredChunks(chunkSegments(segs, 'id', nombre, 'org'));
+    // Lo que la indexación guarda en `full_text` (ingest: stripSegmentationMarkers del texto unido).
+    const guardado = stripSegmentationMarkers(joinSegments(segs));
+    const rejuntado = joinSegments(trozos.map(c => ({ type: 'text' as const, text: c.text })));
+    return { trozos, guardado, rejuntado };
+  };
+  const leyendo = (trozos: StoredChunk[], guardado: string | null) =>
+    ({ trozos: async () => trozos, textoGuardado: async () => guardado });
+
+  it('el caso decisivo: en NOR-10 la guarda vieja (trozos unidos) decía «editado»; la nueva dice «sin editar»', async () => {
+    const { trozos, guardado, rejuntado } = await cargar();
+    expect(puedeUsarLaEstructura(guardado, rejuntado)).toBe(false);
+    const r = await estructuraDeLaBandeja(guardado, leyendo(trozos, guardado));
+    expect(r.motivo).toBe('usada');
+    // Los MISMOS trozos que lee la bandeja, sin tocar: la petición del juez es la misma.
+    expect(r.trozos).toBe(trozos);
+  });
+
+  it('abrir y no tocar (saltos de línea reescritos) no es editar', async () => {
+    const { trozos, guardado } = await cargar();
+    expect((await estructuraDeLaBandeja(guardado.split('\n').join('\r\n'), leyendo(trozos, guardado))).motivo).toBe('usada');
+  });
+
+  it('una frase corregida es editar: sin trozos guardados', async () => {
+    const { trozos, guardado } = await cargar();
+    const editado = guardado.replace('Director Clínico', 'Coordinador de Calidad');
+    expect(editado).not.toBe(guardado);
+    expect(await estructuraDeLaBandeja(editado, leyendo(trozos, guardado))).toEqual({ trozos: null, motivo: 'editado' });
+  });
+
+  it('sin trozos o sin texto guardado: no se usa nada, con su motivo', async () => {
+    const { trozos, guardado } = await cargar();
+    expect(await estructuraDeLaBandeja(guardado, leyendo([], guardado))).toEqual({ trozos: null, motivo: 'sin_trozos' });
+    expect(await estructuraDeLaBandeja(guardado, leyendo(trozos, null))).toEqual({ trozos: null, motivo: 'sin_texto_guardado' });
+    expect(await estructuraDeLaBandeja(guardado, leyendo(trozos, ''))).toEqual({ trozos: null, motivo: 'sin_texto_guardado' });
+  });
+});
+
+describe('el cableado en analyze-v2 (se lee el código)', () => {
+  it('la guarda del modal de la bandeja es la nueva, contra el texto guardado, y ya no los trozos unidos', async () => {
+    const { readFileSync } = await import('node:fs');
+    const ruta = readFileSync('app/api/analyze-v2/route.ts', 'utf8');
+    expect(ruta).toContain('const estructura = await estructuraDeLaBandeja(text, {');
+    expect(ruta).toContain('(await leerTextosActuales(supabase, orgId, [documentoConEstructura])).get(documentoConEstructura) ?? null');
+    expect(ruta).toContain('storedChunks = estructura.trozos;');
+    expect(ruta).not.toContain('textoDeLosChunks');
   });
 });
