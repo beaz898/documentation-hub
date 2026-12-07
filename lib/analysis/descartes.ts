@@ -167,27 +167,7 @@ export async function registrarDescartes(
   return { ok: true, insertadas: unicas.length };
 }
 
-/**
- * Deshace un descarte. El usuario puede desmarcar «No es error», y si eso no
- * borrase la fila el sistema seguiría ocultándole el hallazgo para siempre —
- * que es el mismo fallo que F-67 persigue, con el signo cambiado.
- */
-export async function borrarDescarte(
-  supabase: SupabaseClient,
-  params: { orgId: string; huella: string },
-): Promise<{ ok: boolean; error?: string }> {
-  const { error } = await supabase
-    .from(TABLA)
-    .delete()
-    .eq('org_id', params.orgId)
-    .eq('fingerprint', params.huella);
-
-  if (error) {
-    console.error(`[descartes] no se pudo borrar: ${error.message}`);
-    return { ok: false, error: error.message };
-  }
-  return { ok: true };
-}
+// Deshacer un descarte vive en `deshacer-descartes.ts` desde el 07/12/2026: borra TODOS los que reconocen el hallazgo.
 
 // ── EL MARCADO, que es lo que ve el usuario al volver ──────────────────────
 
@@ -203,6 +183,9 @@ export interface DiscrepanciaMarcable {
   /** F-88 paso 2: la huella tabular, YA CALCULADA por la emisión del diff.
    *  Ausente en el camino pre-indexado, y ahí no hay memoria posible. */
   huella?: string;
+  /** Las huellas de TODOS los descartes guardados que lo reconocen, por la huella o por tramo (07/12/2026). Viajan
+   *  en la respuesta para que «restaurar» pueda borrarlos todos: si quedara uno, volvería tachado. */
+  descartesQueLoReconocen?: string[];
 }
 
 /**
@@ -265,7 +248,7 @@ export function marcarDescartadas<T extends DiscrepanciaMarcable>(
 
   return discrepancias.map(d => {
     const identidad = identidadDeDescarte(d, params.documentoEnRevision);
-    if (identidad && params.descartes.has(identidad)) return { ...d, dismissed: true };
+    if (identidad && params.descartes.has(identidad)) return { ...d, dismissed: true, descartesQueLoReconocen: [identidad] };
     return d;
   });
 }

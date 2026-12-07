@@ -118,8 +118,12 @@ export interface MarcadoPorTramo<T> { lista: T[]; reconocidos: ReconocidoPorTram
  * Marca `dismissed: true` en los hallazgos que la huella no reconoció y algún descarte reconoce por tramo. MARCA, NO
  * FILTRA, como `marcarDescartadas`. Por hallazgo con algún descarte de su par: reconocido (el de mejor porcentaje en su
  * lado más bajo), por debajo (se pudo comparar con alguno y ninguno llega) o sin comprobar (con ninguno se pudo).
+ *
+ * Y A CADA HALLAZGO TACHADO —por la huella o aquí— le añade en `descartesQueLoReconocen` las huellas de TODOS los
+ * descartes que lo reconocen por tramo, no sólo el mejor (director, 07/12/2026): «restaurar» los borra todos, y si
+ * quedara uno, volvería tachado. Los ya tachados por la huella no se cuentan en nada: sólo se les añaden huellas.
  */
-export function marcarPorTramo<T extends HallazgoComparable & { dismissed?: boolean }>(
+export function marcarPorTramo<T extends HallazgoComparable & { dismissed?: boolean; descartesQueLoReconocen?: string[] }>(
   lista: T[],
   params: { documentoEnRevision: string | null | undefined; descartes: readonly DescarteConCitas[]; textos: ReadonlyMap<string, TextoActual> },
 ): MarcadoPorTramo<T> {
@@ -127,8 +131,8 @@ export function marcarPorTramo<T extends HallazgoComparable & { dismissed?: bool
   let porDebajo = 0;
   let sinComprobar = 0;
   const marcada = lista.map((h, indice) => {
-    if (h.dismissed) return h;
     let mejor: ReconocidoPorTramo | null = null;
+    const todas: string[] = [];
     let comparables = 0;
     let comparados = 0;
     for (const d of params.descartes) {
@@ -137,12 +141,16 @@ export function marcarPorTramo<T extends HallazgoComparable & { dismissed?: bool
       comparables += 1;
       if (c.resultado === 'sin_comprobar') continue;
       comparados += 1;
+      if (c.resultado !== 'mismo') continue;
+      todas.push(d.huella);
       const peor = Math.min(c.porcentajes.nuevo, c.porcentajes.existente);
-      if (c.resultado === 'mismo' && (!mejor || peor > Math.min(mejor.porcentajes.nuevo, mejor.porcentajes.existente))) {
+      if (!mejor || peor > Math.min(mejor.porcentajes.nuevo, mejor.porcentajes.existente)) {
         mejor = { indice, huellaDelDescarte: d.huella, porcentajes: c.porcentajes };
       }
     }
-    if (mejor) { reconocidos.push(mejor); return { ...h, dismissed: true }; }
+    const conLasHuellas = () => ({ ...h, dismissed: true, descartesQueLoReconocen: [...new Set([...(h.descartesQueLoReconocen ?? []), ...todas])] });
+    if (h.dismissed) return todas.length > 0 ? conLasHuellas() : h;
+    if (mejor) { reconocidos.push(mejor); return conLasHuellas(); }
     if (comparados > 0) porDebajo += 1;
     else if (comparables > 0) sinComprobar += 1;
     return h;

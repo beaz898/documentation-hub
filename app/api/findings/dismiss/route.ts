@@ -3,7 +3,8 @@ import { createServiceClient } from '@/lib/supabase';
 import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { resolverOrg } from '@/lib/org';
 import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
-import { huellaSolicitada, registrarDescartes, borrarDescarte } from '@/lib/analysis/descartes';
+import { huellaSolicitada, registrarDescartes } from '@/lib/analysis/descartes';
+import { borrarDescartes, huellasADeshacer, huellasQueBorrar } from '@/lib/analysis/deshacer-descartes';
 import { lineaDeLosDescartes, registrarDescartesDeProsa } from '@/lib/analysis/guardar-descartes';
 
 /**
@@ -30,7 +31,7 @@ import { lineaDeLosDescartes, registrarDescartesDeProsa } from '@/lib/analysis/g
  *   En las dos, el cliente NUNCA manda el texto de una fila de tabla.
  *
  * Body: { documentId, tipo?, huella?, existingDocumentId?, newDocSays?,
- *         existingDocSays?, dismissed }
+ *         existingDocSays?, dismissed, descartesQueLoReconocen? }
  *   `dismissed: false` DESHACE el descarte. El usuario puede cambiar de
  *   opinión, y si desmarcar no borrase, el sistema le ocultaría el hallazgo
  *   para siempre — el fallo de F-67 con el signo cambiado.
@@ -98,8 +99,14 @@ export async function POST(req: NextRequest) {
     }
     const huella = solicitada.huella;
 
+    // DESHACER BORRA TODOS LOS QUE LO RECONOCEN (07/12/2026, `deshacer-descartes.ts`): la huella de siempre y las
+    // que el hallazgo trajo en `descartesQueLoReconocen`; si quedara una, volvería tachado. Sin ellas, como hoy.
     if (dismissed === false) {
-      const res = await borrarDescarte(supabase, { orgId: org.orgId, huella });
+      const pedidas = huellasADeshacer(body.descartesQueLoReconocen);
+      if (!pedidas.ok) return NextResponse.json({ error: pedidas.error }, { status: 400 });
+      const huellas = huellasQueBorrar(huella, pedidas.huellas);
+      const res = await borrarDescartes(supabase, { orgId: org.orgId, huellas });
+      console.log(`[findings/dismiss] deshacer | pedidas=${huellas.length} | borradas=${res.ok ? res.borrados : `error ${res.codigo}`}`);
       if (!res.ok) return NextResponse.json({ error: 'No se pudo deshacer el descarte' }, { status: 500 });
       return NextResponse.json({ success: true, dismissed: false });
     }

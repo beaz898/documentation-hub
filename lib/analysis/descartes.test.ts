@@ -164,6 +164,7 @@ describe('marcarDescartadas — lo que el usuario ve al volver', () => {
     existingDocSays: string;
     existingDocumentId?: string;
     dismissed?: boolean;
+    descartesQueLoReconocen?: string[];
   }
 
   const lista: Guardada[] = [
@@ -176,6 +177,12 @@ describe('marcarDescartadas — lo que el usuario ve al volver', () => {
 
     expect(r[0].dismissed).toBe(true);
     expect(r[1].dismissed).toBeUndefined();
+  });
+
+  it('la marcada lleva la huella del descarte que la reconoce, para poder deshacerlo (07/12/2026)', () => {
+    const r = marcarDescartadas(lista, { documentoEnRevision: DOC_NUEVO, descartes: new Set([huella]) });
+    expect(r[0].descartesQueLoReconocen).toEqual([huella]);
+    expect(r[1]).toBe(lista[1]);
   });
 
   /**

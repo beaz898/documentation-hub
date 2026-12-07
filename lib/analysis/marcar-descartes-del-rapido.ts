@@ -55,8 +55,10 @@ export async function marcarLasDelRapido<T extends Marcable>(
   };
   const tras = { discrepancies: porLaHuella(listas.discrepancies), minorInconsistencies: porLaHuella(listas.minorInconsistencies) };
 
-  const pendientes = [...(tras.discrepancies ?? []), ...(tras.minorInconsistencies ?? [])].filter(h => !h.dismissed);
-  const ids = documentosAComparar(pendientes, documentoEnRevision, descartes.conCitas);
+  // TODOS, también los ya tachados por la huella: a ésos el tramo no los cuenta, pero les añade las huellas de los
+  // otros descartes que los reconocen, para que «restaurar» los borre todos.
+  const todos = [...(tras.discrepancies ?? []), ...(tras.minorInconsistencies ?? [])];
+  const ids = documentosAComparar(todos, documentoEnRevision, descartes.conCitas);
   const textos = new Map<string, TextoActual>();
   if (ids.length > 0) {
     const propio = params.analizado && ids.includes(params.analizado.id) ? params.analizado : null;

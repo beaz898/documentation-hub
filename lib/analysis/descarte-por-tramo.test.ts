@@ -132,7 +132,8 @@ describe('marcarPorTramo', () => {
 
   it('marca con el descarte de mejor porcentaje en su lado más bajo, y no toca nada más del hallazgo', () => {
     const r = marcarPorTramo([H], { documentoEnRevision: N, descartes: [debajo, llega, mejor], textos });
-    expect(r.lista).toEqual([{ ...H, dismissed: true }]);
+    // El rastro lleva el mejor; el hallazgo, TODOS los que lo reconocen (para que «restaurar» los borre todos).
+    expect(r.lista).toEqual([{ ...H, dismissed: true, descartesQueLoReconocen: ['2'.repeat(64), '3'.repeat(64)] }]);
     expect(r.reconocidos).toEqual([{ indice: 0, huellaDelDescarte: '3'.repeat(64), porcentajes: { nuevo: 1, existente: 1 } }]);
     expect([r.porDebajo, r.sinComprobar]).toEqual([0, 0]);
   });
@@ -145,9 +146,25 @@ describe('marcarPorTramo', () => {
     expect([r.reconocidos.length, r.porDebajo, r.sinComprobar]).toEqual([0, 1, 1]);
   });
 
-  it('el ya reconocido por la huella no se vuelve a mirar', () => {
-    const r = marcarPorTramo([{ ...H, dismissed: true }], { documentoEnRevision: N, descartes: [llega], textos });
+  it('el ya reconocido por la huella no se cuenta, pero gana las huellas de los otros que lo reconocen', () => {
+    const yaTachado = { ...H, dismissed: true, descartesQueLoReconocen: ['a'.repeat(64)] };
+    const r = marcarPorTramo([yaTachado], { documentoEnRevision: N, descartes: [debajo, llega, mejor], textos });
     expect([r.reconocidos.length, r.porDebajo, r.sinComprobar]).toEqual([0, 0, 0]);
+    expect(r.lista[0].descartesQueLoReconocen).toEqual(['a'.repeat(64), '2'.repeat(64), '3'.repeat(64)]);
+    expect(r.lista[0].dismissed).toBe(true);
+  });
+
+  it('el ya tachado sin ningún otro que lo reconozca sale tal cual', () => {
+    const yaTachado = { ...H, dismissed: true, descartesQueLoReconocen: ['a'.repeat(64)] };
+    const r = marcarPorTramo([yaTachado], { documentoEnRevision: N, descartes: [debajo], textos });
+    expect(r.lista[0]).toBe(yaTachado);
+    expect([r.porDebajo, r.sinComprobar]).toEqual([0, 0]);
+  });
+
+  it('las huellas no se repiten', () => {
+    const yaTachado = { ...H, dismissed: true, descartesQueLoReconocen: ['2'.repeat(64)] };
+    const r = marcarPorTramo([yaTachado], { documentoEnRevision: N, descartes: [llega], textos });
+    expect(r.lista[0].descartesQueLoReconocen).toEqual(['2'.repeat(64)]);
   });
 
   it('documentosAComparar: los dos documentos de los hallazgos con algún descarte de su par, y nada más', () => {
@@ -170,12 +187,25 @@ describe('marcarLasDelRapido', () => {
       documentoEnRevision: N, descartes: { huellas: new Set([porHuella]), conCitas: [llega] }, leerTextos: leer, analizado: { id: N, texto: TN },
     });
     expect(r.discrepancies!.map(h => h.dismissed)).toEqual([true, true]);
+    expect(r.discrepancies!.map(h => h.descartesQueLoReconocen)).toEqual([['2'.repeat(64)], [porHuella]]);
     expect(r.minorInconsistencies).toEqual([]);
     expect(pedidos).toEqual([[E]]);
     expect(r.contadores).toEqual({
       'descartes.reconocidos_por_huella': 1, 'descartes.reconocidos_por_tramo': 1, 'descartes.tramo_por_debajo': 0, 'descartes.tramo_sin_comprobar': 0,
     });
     expect(r.reconocidos).toEqual([{ indice: 0, lista: 'discrepancies', huellaDelDescarte: '2'.repeat(64), porcentajes: { nuevo: 0.4, existente: 1 } }]);
+  });
+
+  it('el tachado por la huella también gana las huellas de los descartes que lo reconocen por tramo, aunque no quede ninguno pendiente', async () => {
+    pedidos.length = 0;
+    const mismasCitas = hallazgo(TN.slice(80, 130), TE.slice(200, 300)) as Marcable;
+    const suHuella = huellaDeDescarte({ documentoEnRevision: N, coordenadas: { existingDocumentId: E, newDocSays: mismasCitas.newDocSays!, existingDocSays: mismasCitas.existingDocSays! } })!;
+    const r = await marcarLasDelRapido({ discrepancies: [mismasCitas] }, {
+      documentoEnRevision: N, descartes: { huellas: new Set([suHuella]), conCitas: [llega] }, leerTextos: leer, analizado: { id: N, texto: TN },
+    });
+    expect(pedidos).toEqual([[E]]);
+    expect(r.discrepancies![0].descartesQueLoReconocen).toEqual([suHuella, '2'.repeat(64)]);
+    expect(Object.values(r.contadores)).toEqual([1, 0, 0, 0]);
   });
 
   it('si la lectura de los textos lanza, no se tacha nada por tramo y se cuenta sin comprobar', async () => {
