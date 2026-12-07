@@ -28,7 +28,8 @@ describe('el cableado', () => {
   const botones = readFileSync('components/improvement/ReanalyzeButtons.tsx', 'utf8');
 
   it('el hook manda el cuerpo del modo, ya no un exhaustive fijo, sobre el texto del editor', () => {
-    expect(hook).toContain('...cuerpoDelModo(modo, reviewedDocumentId),');
+    expect(hook).toContain('const cuerpo = cuerpoDelModo(modo, reviewedDocumentId);');
+    expect(hook).toContain('...cuerpo,');
     expect(hook).not.toMatch(/exhaustive: true/);
     expect(hook).toContain('text: currentText,');
   });

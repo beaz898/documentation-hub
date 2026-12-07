@@ -7,38 +7,7 @@ import { describeJobPhase } from '@/hooks/chat/useJobPolling';
 import { pollJobUntilDone } from './sondeoDelTrabajo';
 import { alRestaurar } from './al-restaurar';
 import { cuerpoDelModo, type ModoDelReanalisis } from './modo-del-reanalisis';
-
-/**
- * Genera huella para una discrepancia/duplicidad descartada.
- * Combina texto del documento nuevo + nombre del documento del corpus.
- * Debe coincidir con makeDiscrepancyFingerprint en double-check.ts.
- */
-function makeDiscrepancyFingerprint(newDocSays: string, existingDocument: string): string {
-  const textNorm = newDocSays
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .replace(/[.,;:!?""''«»()[\]{}]/g, '')
-    .trim()
-    .slice(0, 80);
-  const docNorm = existingDocument.toLowerCase().trim();
-  return `${docNorm}|${textNorm}`;
-}
-
-/**
- * Marca problemas como dismissed si su huella está en la memoria de descartados.
- */
-function applyDismissedState(problems: Problem[], dismissed: Set<string>): Problem[] {
-  if (dismissed.size === 0) return problems;
-  return problems.map(p => {
-    if (p.textRef && p.relatedDoc) {
-      const fp = makeDiscrepancyFingerprint(p.textRef, p.relatedDoc);
-      if (dismissed.has(fp)) {
-        return { ...p, dismissed: true };
-      }
-    }
-    return p;
-  });
-}
+import { makeDiscrepancyFingerprint, marcarDescartes } from './descartes-de-la-sesion';
 
 export interface ReanalyzeResult {
   activeCount: number;
@@ -126,6 +95,7 @@ export function useCrossDocAnalysis(
       setReanalyzePhase('Enviando reanálisis...');
 
       try {
+        const cuerpo = cuerpoDelModo(modo, reviewedDocumentId);
         const crossRes = await fetch('/api/analyze-v2', {
           method: 'POST',
           headers: {
@@ -138,7 +108,7 @@ export function useCrossDocAnalysis(
             // 07/12/2026 (director): dos botones. El rápido, sobre este mismo texto del editor; el exhaustivo, como
             // estaba. En el rápido, `documentoDeLosDescartes` hace que se apliquen los descartes guardados del
             // documento (por la huella y por tramo); sin él no se aplicaría ninguno.
-            ...cuerpoDelModo(modo, reviewedDocumentId),
+            ...cuerpo,
             excludeFingerprints: Array.from(dismissedFingerprintsRef.current),
             // ⚠️ F-100 / B.163: esto es «a quién va a SUSTITUIR este texto», no
             // «de quién es este análisis». Se llamaba `documentId` y el servidor
@@ -217,8 +187,8 @@ export function useCrossDocAnalysis(
         // B.328: contra el texto que se acaba de analizar, que es el de este análisis.
         const newProblems = problemsFromAnalysis(analysis, currentText);
 
-        // Marcar como dismissed los que están en la memoria
-        const withDismissed = applyDismissedState(newProblems, dismissedFingerprintsRef.current);
+        // Marcar como dismissed: en el rápido de la bandeja manda el servidor; si no, la memoria de sesión.
+        const withDismissed = marcarDescartes(newProblems, { cuerpo, sesion: dismissedFingerprintsRef.current });
 
         const activeCount = withDismissed.filter(p => !p.dismissed).length;
         const dismissedCount = withDismissed.filter(p => p.dismissed).length;
