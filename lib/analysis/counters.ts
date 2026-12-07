@@ -311,6 +311,10 @@ export const COUNTER_CATALOGUE = [
   'descartes.reconocidos_por_tramo',
   'descartes.tramo_por_debajo',
   'descartes.tramo_sin_comprobar',
+  // 07/12/2026 (arquitecto): el marcado no tumba el análisis. Por ANÁLISIS, 0 o 1: el marcado entero lanzó y se
+  // marcó sólo por la huella; o no se pudo marcar nada y se enseña sin marcar (entonces no van los cuatro de arriba).
+  'descartes.fallo_solo_huella',
+  'descartes.fallo_sin_marcar',
 ] as const satisfies readonly `${Stage}.${string}`[];
 
 export type CounterName = (typeof COUNTER_CATALOGUE)[number];

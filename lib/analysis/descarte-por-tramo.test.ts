@@ -4,7 +4,9 @@ import {
   compararConDescarte, documentosAComparar, marcarPorTramo, textoActual,
   type DescarteConCitas, type HallazgoComparable, type TextoActual,
 } from './descarte-por-tramo';
-import { marcarLasDelRapido, lineaDelReconocimiento, SIN_DESCARTES, type Marcable } from './marcar-descartes-del-rapido';
+import {
+  marcarLasDelRapido, marcarSinTumbar, lineaDelReconocimiento, SIN_DESCARTES, type DescartesDeLaOrg, type Marcable,
+} from './marcar-descartes-del-rapido';
 import { posicionDeLaCita, type PosicionDelHallazgo } from './posicion-de-las-citas';
 import { prepararTexto, ubicarCita } from './ubicar-cita';
 import { generateContentHash } from './hash-check';
@@ -199,6 +201,59 @@ describe('marcarLasDelRapido', () => {
   });
 });
 
+describe('marcarSinTumbar — una pieza de marcado no tumba un análisis', () => {
+  const llega = descarte(TN.slice(80, 130), TE.slice(200, 300), '2'.repeat(64));
+  const porHuella = huellaDeDescarte({ documentoEnRevision: N, coordenadas: { existingDocumentId: E, newDocSays: 'x'.repeat(50), existingDocSays: 'y'.repeat(50) } })!;
+  const yaDescartado = { ...hallazgo(TN.slice(300, 350), TE.slice(300, 350)), newDocSays: 'x'.repeat(50), existingDocSays: 'y'.repeat(50) } as Marcable;
+  const conLosDos = async (): Promise<DescartesDeLaOrg> => ({ huellas: new Set([porHuella]), conCitas: [llega] });
+  const leerBien = async (ids: string[]) => new Map(ids.filter(i => i === E).map(i => [i, TE] as [string, string]));
+  // Un texto que no es texto hace lanzar al tramo (fuera de la lectura protegida), y no a la huella.
+  const leerRoto = async () => new Map([[E, 42 as unknown as string]]);
+  const base = { documentoEnRevision: N, analizado: { id: N, texto: TN } };
+
+  it('sin fallos: lo mismo que marcarLasDelRapido, y los dos fallo_* a cero', async () => {
+    const r = await marcarSinTumbar({ discrepancies: [H as Marcable, yaDescartado] }, { ...base, leerDescartes: conLosDos, conTramo: true, leerTextos: leerBien });
+    expect(r.discrepancies!.map(h => h.dismissed)).toEqual([true, true]);
+    expect(r.contadores['descartes.reconocidos_por_tramo']).toBe(1);
+    expect(r.contadores['descartes.fallo_solo_huella']).toBe(0);
+    expect(r.contadores['descartes.fallo_sin_marcar']).toBe(0);
+  });
+
+  it('si lanza el tramo, se marca sólo por la huella y se cuenta', async () => {
+    const r = await marcarSinTumbar({ discrepancies: [H as Marcable, yaDescartado] }, { ...base, leerDescartes: conLosDos, conTramo: true, leerTextos: leerRoto });
+    expect(r.discrepancies!.map(h => h.dismissed)).toEqual([undefined, true]);
+    expect(r.contadores).toEqual({
+      'descartes.reconocidos_por_huella': 1, 'descartes.reconocidos_por_tramo': 0, 'descartes.tramo_por_debajo': 0, 'descartes.tramo_sin_comprobar': 0,
+      'descartes.fallo_solo_huella': 1, 'descartes.fallo_sin_marcar': 0,
+    });
+  });
+
+  it('si lanza también la huella, sale sin marcar, tal cual, y se cuenta', async () => {
+    const roto = [null as unknown as Marcable, yaDescartado];
+    const r = await marcarSinTumbar({ discrepancies: roto }, { ...base, leerDescartes: conLosDos, conTramo: true, leerTextos: leerBien });
+    expect(r.discrepancies).toBe(roto);
+    expect(r.contadores).toEqual({ 'descartes.fallo_solo_huella': 0, 'descartes.fallo_sin_marcar': 1 });
+  });
+
+  it('si lanza la lectura de los descartes, sale sin marcar y se cuenta', async () => {
+    const lista = [yaDescartado];
+    const r = await marcarSinTumbar({ discrepancies: lista }, {
+      ...base, leerDescartes: async () => { throw new Error('caída'); }, conTramo: true, leerTextos: leerBien,
+    });
+    expect(r.discrepancies).toBe(lista);
+    expect(r.contadores).toEqual({ 'descartes.fallo_solo_huella': 0, 'descartes.fallo_sin_marcar': 1 });
+  });
+
+  it('sin tramo (reabrir un exhaustivo): no lee textos, marca por la huella', async () => {
+    const pedidos: string[][] = [];
+    const r = await marcarSinTumbar({ discrepancies: [H as Marcable, yaDescartado] }, {
+      documentoEnRevision: N, leerDescartes: conLosDos, conTramo: false, leerTextos: async ids => { pedidos.push(ids); return new Map(); },
+    });
+    expect(pedidos).toEqual([]);
+    expect(r.discrepancies!.map(h => h.dismissed)).toEqual([undefined, true]);
+  });
+});
+
 describe('el cableado (se lee el código: las rutas no se ejecutan en vitest)', () => {
   const rapido = readFileSync('app/api/analyze-v2/route.ts', 'utf8');
   const bandeja = readFileSync('app/api/documents/[id]/analysis/route.ts', 'utf8');
@@ -208,11 +263,21 @@ describe('el cableado (se lee el código: las rutas no se ejecutan en vitest)', 
     expect(rapido).toContain('discrepancies: marcado.discrepancies,');
     expect(rapido).toContain('minorInconsistencies: marcado.minorInconsistencies,');
     expect(rapido).toContain('analizado: documentoEnRevision ? { id: documentoEnRevision, texto: stripSegmentationMarkers(text) } : undefined,');
-    expect(rapido.indexOf('const marcado = await marcarLasDelRapido(')).toBeLessThan(rapido.indexOf('const saveResult = await saveAnalysisResult('));
+    expect(rapido.indexOf('const marcado = await marcarSinTumbar(')).toBeLessThan(rapido.indexOf('const saveResult = await saveAnalysisResult('));
+    expect(rapido).toContain('leerDescartes: () => leerDescartesConCitas(supabase, orgId),');
+    expect(rapido).toContain('conTramo: true,');
   });
 
   it('al reabrir, el tramo sólo en los rápidos; los exhaustivos, por la huella', () => {
-    expect(bandeja).toContain(`const descartes = fila.analysis_type === 'quick' ? leidos : { huellas: leidos.huellas, conCitas: [] };`);
+    expect(bandeja).toContain('const marcado = await marcarSinTumbar(');
+    expect(bandeja).toContain(`conTramo: fila.analysis_type === 'quick',`);
+    expect(bandeja).toContain('leerDescartes: () => leerDescartesConCitas(supabase, orgId),');
+  });
+
+  it('ninguna ruta llama a las piezas que pueden lanzar sin la protección', () => {
+    for (const ruta of [rapido, bandeja]) {
+      expect(ruta).not.toMatch(/await (marcarLasDelRapido|leerDescartesConCitas)\(/);
+    }
   });
 
   it('el exhaustivo queda como estaba: el worker sigue leyendo sólo las huellas', () => {

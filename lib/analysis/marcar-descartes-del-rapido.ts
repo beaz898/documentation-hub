@@ -94,6 +94,64 @@ export async function marcarLasDelRapido<T extends Marcable>(
   };
 }
 
+/**
+ * LO QUE LLAMAN LAS RUTAS: UNA PIEZA DE MARCADO NO TUMBA UN ANÁLISIS (arquitecto, 07/12/2026). En `/api/analyze-v2`
+ * el marcado va antes de guardar un análisis ya cobrado, y al reabrir va antes de devolver uno guardado: si lanzara,
+ * el primero no se guardaría y el segundo no se abriría. Por eso nada de aquí sale con una excepción:
+ *   · si lanza la lectura de los descartes → sin marcar;
+ *   · si lanza el marcado entero → otra vez, sólo por la huella (como antes del paso 6);
+ *   · si lanza también eso → sin marcar.
+ * Cada salida se registra (sólo el tipo del error, nunca el mensaje: podría llevar texto del cliente) y se cuenta.
+ * Sin marcar no hay cuentas de reconocimiento que dar: entonces sólo van los dos `descartes.fallo_*`.
+ */
+export async function marcarSinTumbar<T extends Marcable>(
+  listas: { discrepancies?: T[]; minorInconsistencies?: T[] },
+  params: {
+    documentoEnRevision: string | null | undefined;
+    leerDescartes: () => Promise<DescartesDeLaOrg>;
+    /** `false` al reabrir un exhaustivo: sólo por la huella, como hoy. */
+    conTramo: boolean;
+    leerTextos: (ids: string[]) => Promise<Map<string, string>>;
+    analizado?: { id: string; texto: string };
+  },
+): Promise<DelRapidoMarcado<T>> {
+  const tipo = (e: unknown) => (e instanceof Error ? e.name : 'error');
+  const sinMarcar = (): DelRapidoMarcado<T> => ({
+    discrepancies: listas.discrepancies,
+    minorInconsistencies: listas.minorInconsistencies,
+    contadores: { 'descartes.fallo_solo_huella': 0, 'descartes.fallo_sin_marcar': 1 },
+    reconocidos: [],
+  });
+
+  let leidos: DescartesDeLaOrg;
+  try {
+    leidos = await params.leerDescartes();
+  } catch (e) {
+    console.warn(`[descartes] no se pudieron leer los descartes (${tipo(e)}): se enseña sin marcar`);
+    return sinMarcar();
+  }
+  const descartes = params.conTramo ? leidos : { huellas: leidos.huellas, conCitas: [] };
+  const { leerDescartes: _l, conTramo: _c, ...resto } = params;
+
+  try {
+    const m = await marcarLasDelRapido(listas, { ...resto, descartes });
+    return { ...m, contadores: { ...m.contadores, 'descartes.fallo_solo_huella': 0, 'descartes.fallo_sin_marcar': 0 } };
+  } catch (e) {
+    if (descartes.conCitas.length === 0) {
+      console.warn(`[descartes] el marcado falló (${tipo(e)}): se enseña sin marcar`);
+      return sinMarcar();
+    }
+    console.warn(`[descartes] el marcado falló (${tipo(e)}): se marca sólo por la huella`);
+  }
+  try {
+    const m = await marcarLasDelRapido(listas, { ...resto, descartes: { huellas: descartes.huellas, conCitas: [] } });
+    return { ...m, contadores: { ...m.contadores, 'descartes.fallo_solo_huella': 1, 'descartes.fallo_sin_marcar': 0 } };
+  } catch (e) {
+    console.warn(`[descartes] tampoco por la huella (${tipo(e)}): se enseña sin marcar`);
+    return sinMarcar();
+  }
+}
+
 /** El rastro de un reconocimiento por tramo: qué descarte y los dos porcentajes. Sin texto del cliente. */
 export function lineaDelReconocimiento(analisis: string, r: Reconocimiento): string {
   const pct = (x: number) => `${(x * 100).toFixed(1)} %`;

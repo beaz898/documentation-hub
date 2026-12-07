@@ -202,7 +202,12 @@ abierto después del contrato:
   | `descartes.tramo_por_debajo` | Tiene descartes con citas de sus dos documentos, se pudo comparar con alguno y ninguno llega |
   | `descartes.tramo_sin_comprobar` | Tiene descartes con citas de sus dos documentos y con ninguno se pudo comparar (sin posición, cita no ubicada, otro texto, o la cita del descarte no está): se enseña |
 
-  Ninguno lleva texto del cliente. Un hallazgo sin descartes de su par no cae en ninguno.
+  | `descartes.fallo_solo_huella` | Por ANÁLISIS, 0 o 1 (arquitecto, 07/12/2026): el marcado entero lanzó y se marcó sólo por la huella (`marcarSinTumbar`). Los cuatro de arriba son los de ese segundo intento |
+  | `descartes.fallo_sin_marcar` | Por ANÁLISIS, 0 o 1: no se pudieron leer los descartes, o falló también el marcado por la huella, y el análisis se guarda y se enseña sin marcar. Entonces los cuatro de arriba no van |
+
+  Ninguno lleva texto del cliente. Un hallazgo sin descartes de su par no cae en ninguno. Una lectura de los
+  descartes que devuelve error de la base (no que lanza) sigue como hoy: se registra su código y se marca con cero
+  descartes, sin contarse en `fallo_*`.
 
 ### 2 — Solo recuentos de decisión.
 

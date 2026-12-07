@@ -116,6 +116,9 @@ describe('el catálogo', () => {
     'descartes.reconocidos_por_tramo',
     'descartes.tramo_por_debajo',
     'descartes.tramo_sin_comprobar',
+    // 07/12/2026: el marcado no tumba el análisis; cuándo cayó a la huella o a nada.
+    'descartes.fallo_solo_huella',
+    'descartes.fallo_sin_marcar',
     ]);
   });
 

@@ -4,7 +4,7 @@ import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { resolverOrg } from '@/lib/org';
 import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
 import {
-  leerDescartesConCitas, leerTextosActuales, lineaDelReconocimiento, marcarLasDelRapido, type Marcable,
+  leerDescartesConCitas, leerTextosActuales, lineaDelReconocimiento, marcarSinTumbar, type Marcable,
 } from '@/lib/analysis/marcar-descartes-del-rapido';
 
 interface AnalysisRow {
@@ -188,23 +188,31 @@ async function marcarAnalisis(
   const menores = a.minorInconsistencies;
   if (!Array.isArray(discrepancias) && !Array.isArray(menores)) return analysis;
 
-  const leidos = await leerDescartesConCitas(supabase, orgId);
-  if (leidos.huellas.size === 0) return analysis;
-  const descartes = fila.analysis_type === 'quick' ? leidos : { huellas: leidos.huellas, conCitas: [] };
-
-  const marcado = await marcarLasDelRapido(
+  // NO LANZA (`marcarSinTumbar`): si el marcado falla, el análisis guardado se abre sólo por la huella o sin marcar.
+  const marcado = await marcarSinTumbar(
     {
       discrepancies: Array.isArray(discrepancias) ? (discrepancias as Marcable[]) : undefined,
       minorInconsistencies: Array.isArray(menores) ? (menores as Marcable[]) : undefined,
     },
-    { documentoEnRevision: documentId, descartes, leerTextos: ids => leerTextosActuales(supabase, orgId, ids) },
+    {
+      documentoEnRevision: documentId,
+      leerDescartes: () => leerDescartesConCitas(supabase, orgId),
+      conTramo: fila.analysis_type === 'quick',
+      leerTextos: ids => leerTextosActuales(supabase, orgId, ids),
+    },
   );
-  if (fila.analysis_type === 'quick') {
-    const c = marcado.contadores;
+  const c = marcado.contadores;
+  if (c['descartes.fallo_solo_huella'] || c['descartes.fallo_sin_marcar']) {
+    console.warn(
+      `[documents/analysis] marcado degradado | analisis=${fila.id} | solo_huella=${c['descartes.fallo_solo_huella']} | ` +
+      `sin_marcar=${c['descartes.fallo_sin_marcar']}`,
+    );
+  }
+  if (fila.analysis_type === 'quick' && Object.values(c).some(v => v)) {
     console.log(
-      `[documents/analysis] descartes | analisis=${fila.id} | por_huella=${c['descartes.reconocidos_por_huella']} | ` +
-      `por_tramo=${c['descartes.reconocidos_por_tramo']} | por_debajo=${c['descartes.tramo_por_debajo']} | ` +
-      `sin_comprobar=${c['descartes.tramo_sin_comprobar']}`,
+      `[documents/analysis] descartes | analisis=${fila.id} | por_huella=${c['descartes.reconocidos_por_huella'] ?? 0} | ` +
+      `por_tramo=${c['descartes.reconocidos_por_tramo'] ?? 0} | por_debajo=${c['descartes.tramo_por_debajo'] ?? 0} | ` +
+      `sin_comprobar=${c['descartes.tramo_sin_comprobar'] ?? 0}`,
     );
     for (const r of marcado.reconocidos) console.log(lineaDelReconocimiento(fila.id, r));
   }

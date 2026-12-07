@@ -13,7 +13,7 @@ import { reembolsoDelAnalisis } from '@/lib/reembolso-por-etapa';
 import type { UsageAccumulator } from '@/lib/observability/usage-context';
 import { checkUploadLock } from '@/lib/upload-lock';
 import { saveAnalysisResult } from '@/lib/persist-analysis';
-import { leerDescartesConCitas, leerTextosActuales, lineaDelReconocimiento, marcarLasDelRapido } from '@/lib/analysis/marcar-descartes-del-rapido';
+import { leerDescartesConCitas, leerTextosActuales, lineaDelReconocimiento, marcarSinTumbar } from '@/lib/analysis/marcar-descartes-del-rapido';
 import { mergeCounters } from '@/lib/analysis/counters';
 import { usageContext } from '@/lib/observability/usage-context';
 import { persistLLMUsage } from '@/lib/observability/record-usage';
@@ -689,15 +689,17 @@ export async function POST(req: NextRequest) {
     //
     // El analizado se compara sobre el texto que se acaba de analizar: es sobre el que se midió su `posicion`.
     // El exhaustivo no pasa por aquí: allí el descarte se aplica antes, en el double-check, y queda como estaba.
-    const descartesOrg = await leerDescartesConCitas(supabase, orgId);
-    const marcado = await marcarLasDelRapido(
+    // NO LANZA (`marcarSinTumbar`): el análisis ya está cobrado, y un fallo del marcado lo deja sólo por la huella o
+    // sin marcar, con su contador `descartes.fallo_*`, pero se guarda y se devuelve igual.
+    const marcado = await marcarSinTumbar(
       { discrepancies: analysis.discrepancies, minorInconsistencies: analysis.minorInconsistencies },
       {
         // ⚠️ LA IDENTIDAD DE UNA HUELLA ES EL DOCUMENTO EN REVISIÓN, no el excluido.
         // Colgaba de `excludeDocumentId` y funcionaba solo porque en la bandeja
         // los dos coinciden — en el chat ya no.
         documentoEnRevision,
-        descartes: descartesOrg,
+        leerDescartes: () => leerDescartesConCitas(supabase, orgId),
+        conTramo: true,
         leerTextos: ids => leerTextosActuales(supabase, orgId, ids),
         analizado: documentoEnRevision ? { id: documentoEnRevision, texto: stripSegmentationMarkers(text) } : undefined,
       },
