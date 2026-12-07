@@ -10307,3 +10307,22 @@ Y la del juez sobre esa contradicción: `[17890242] (nuevo: longitud=133, paso=n
 **La reapertura queda vista para NOR-10:** su `full_text` es el texto analizado (si no, habría salido «sin comprobar»). Sólo para NOR-10.
 
 No se escribe `SQL_CHG_11` (arquitecto, 07/12).
+
+
+---
+
+### EL RÁPIDO DEL MODAL LEE CON LA TIJERA VIEJA, Y NADIE LO COMPROBÓ ANTES DE CONSTRUIRLO (07/12/2026)
+
+**Lo que leyó el arquitecto.** Leyó el registro de Vercel de la prueba del director, entre las 14:03 y las 14:10. Code no lo recibió: el mensaje decía «arriba», pero no traía ninguna línea.
+- Los dos rápidos del modal (14:04 y 14:06) dieron `estructura de la bandeja … usada=false`, `sin newDocumentChunks — fallback_sin_chunks` y `pareja sin_fuente_comun — analizado 6000/60038, candidato 2792/55135`. Salieron 1 y 0 contradicciones.
+- El rápido de la bandeja (14:09) leyó la pareja entera y dio 5.
+- Restaurar dejó `deshacer | pedidas=2 | borradas=1`.
+
+**Lo que dice el código y cuadra con esa lectura** (Code, sin el registro delante):
+- Sin trozos del analizado, `leerLaPareja` sale `sin_fuente_comun` y lee como la tijera vieja (`lib/analysis/judge.ts`). Ahí 6.000 es `NEW_DOC_LIMIT_QUICK`, y el candidato va por relevancia con 3.000 caracteres.
+- El modal de la bandeja sólo tiene trozos si pasa la guarda de `puedeUsarLaEstructura`. Esa guarda compara el texto con los trozos unidos, y NOR-10 es uno de los cinco documentos de `SQL_CHG_08` cuyos trozos no reproducen su `full_text`: es la deuda del 06/12.
+
+**El error, de los dos lados.**
+- El arquitecto le dijo al director que el rápido del modal leería los dos documentos enteros, sin comprobarlo.
+- Code tampoco lo comprobó. Propuso el plan, lo construyó y escribió en el código que el botón azul es «el motor medido», sin abrir qué régimen de lectura le tocaba al texto del editor. El censo de los consumidores de `newDocumentChunks` era una lectura de minutos.
+- Es la regla de siempre: «una exploración que verifica el productor no ha verificado la funcionalidad».
