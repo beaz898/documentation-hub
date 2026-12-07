@@ -19,7 +19,8 @@ import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
 import { generateContentHash } from '@/lib/analysis/hash-check';
 import { checkUploadLock } from '@/lib/upload-lock';
 import { getStagedForDocument } from '@/lib/document-staged';
-import { huellaDeDescarte, registrarDescartes } from '@/lib/analysis/descartes';
+import { descarteDeProsa } from '@/lib/analysis/descartes';
+import { lineaDeLosDescartes, registrarDescartesDeProsa, type DescarteDeProsaAGuardar } from '@/lib/analysis/guardar-descartes';
 
 export const maxDuration = 300;
 
@@ -451,8 +452,12 @@ export async function POST(req: NextRequest) {
     // DESPUÉS del insert de documents y ANTES de los chunks, por el mismo
     // criterio que la línea de abajo: la fila del documento ya existe, así que
     // un fallo aquí no puede tumbar una indexación que ya funcionó. Se loguea.
+    //
+    // PASO 5 DE LOS DESCARTES POR TRAMO (07/12/2026): cada descarte se guarda con sus citas y POR SEPARADO
+    // (`guardar-descartes.ts`). Hasta hoy iban en un solo `upsert` y una fila rechazada tiraba todas; ahora la
+    // rechazada se guarda sólo con la huella y se cuenta. El registro lleva cuentas y códigos, nunca las citas.
     if (Array.isArray(dismissedFindings) && dismissedFindings.length > 0) {
-      const huellas: string[] = [];
+      const descartes: DescarteDeProsaAGuardar[] = [];
       for (const d of dismissedFindings) {
         if (!d || typeof d !== 'object') continue;
         const { origen, existingDocumentId, newDocSays, existingDocSays } = d as Record<string, unknown>;
@@ -472,18 +477,16 @@ export async function POST(req: NextRequest) {
           typeof newDocSays !== 'string' ||
           typeof existingDocSays !== 'string'
         ) continue;
-        const huella = huellaDeDescarte({
+        const descarte = descarteDeProsa({
           documentoEnRevision: documentId,
           coordenadas: { existingDocumentId, newDocSays, existingDocSays },
         });
-        if (huella) huellas.push(huella);
+        if (descarte) descartes.push(descarte);
       }
-      const res = await registrarDescartes(supabase, {
-        orgId, userId: user.id, huellas, especie: 'prosa',
-      });
+      const guardados = await registrarDescartesDeProsa(supabase, { orgId, userId: user.id, descartes });
       console.log(
         `[INDEX-TEXT] descartes | recibidos=${dismissedFindings.length} | ` +
-        `identificados=${huellas.length} | persistidos=${res.ok ? res.insertadas : 'FALLO'}`
+        `identificados=${descartes.length} | ${lineaDeLosDescartes(guardados)}`
       );
     }
 

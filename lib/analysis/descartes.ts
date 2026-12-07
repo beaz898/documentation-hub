@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { huellaDeProsa } from './huella-hallazgo';
+import { huellaDeProsa, ordenDeProsa } from './huella-hallazgo';
 
 /**
  * LOS DESCARTES DEL USUARIO, POR ORGANIZACIÓN Y PERMANENTES (F-86 paso 3).
@@ -34,7 +34,7 @@ import { huellaDeProsa } from './huella-hallazgo';
  */
 
 /** La tabla. Un solo sitio: si cambia el nombre, cambia aquí. */
-const TABLA = 'finding_dismissals';
+export const TABLA = 'finding_dismissals';
 
 /**
  * Lo que hace falta para identificar un descarte de PROSA. Son las coordenadas
@@ -77,6 +77,26 @@ export function huellaDeDescarte(params: {
     a: { id: documentoEnRevision, textoCitado: coordenadas.newDocSays },
     b: { id: coordenadas.existingDocumentId, textoCitado: coordenadas.existingDocSays },
   });
+}
+
+/**
+ * LAS CUATRO COLUMNAS DEL PASO 3 (`supabase-descartes-por-tramo.sql`): los dos documentos y la cita de cada uno, en
+ * crudo, en el orden canónico de la huella (`ordenDeProsa`: el id menor es «a»). Las escribe el paso 5 y las lee el 6.
+ */
+export interface CitasDelDescarte { doc_a: string; cita_a: string; doc_b: string; cita_b: string }
+
+/** La huella de un descarte de prosa y sus citas, o `null` cuando `huellaDeDescarte` lo es. */
+export function descarteDeProsa(params: {
+  documentoEnRevision: string | null | undefined;
+  coordenadas: CoordenadasDeProsa;
+}): { huella: string; citas: CitasDelDescarte } | null {
+  const huella = huellaDeDescarte(params);
+  if (!huella || !params.documentoEnRevision) return null;
+  const [a, b] = ordenDeProsa(
+    { id: params.documentoEnRevision, textoCitado: params.coordenadas.newDocSays },
+    { id: params.coordenadas.existingDocumentId, textoCitado: params.coordenadas.existingDocSays },
+  );
+  return { huella, citas: { doc_a: a.id, cita_a: a.textoCitado, doc_b: b.id, cita_b: b.textoCitado } };
 }
 
 /**
@@ -284,7 +304,9 @@ export function marcarDescartadas<T extends DiscrepanciaMarcable>(
  * legítimas. El tipo lo sabe el cliente sin adivinar.
  */
 export type HuellaSolicitada =
-  | { ok: true; huella: string; especie: EspecieDeHuella }
+  | { ok: true; huella: string; especie: 'tabular' }
+  // Paso 5 de los descartes por tramo (07/12/2026): la prosa lleva también sus citas, para guardarlas.
+  | { ok: true; huella: string; especie: 'prosa'; citas: CitasDelDescarte }
   | { ok: false; error: string };
 
 export function huellaSolicitada(params: {
@@ -313,10 +335,10 @@ export function huellaSolicitada(params: {
     return { ok: false, error: 'Coordenadas incompletas del hallazgo.' };
   }
 
-  const deProsa = huellaDeDescarte({
+  const deProsa = descarteDeProsa({
     documentoEnRevision,
     coordenadas: { existingDocumentId, newDocSays, existingDocSays },
   });
   if (!deProsa) return { ok: false, error: 'No se pudo identificar el hallazgo.' };
-  return { ok: true, huella: deProsa, especie: 'prosa' };
+  return { ok: true, huella: deProsa.huella, especie: 'prosa', citas: deProsa.citas };
 }

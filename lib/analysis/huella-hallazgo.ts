@@ -202,6 +202,16 @@ function ordenCanonico<T extends { id: string }>(
 // ── LA ESPECIE PROSA (F-86 paso 2) ─────────────────────────────────────────
 
 /**
+ * EL ORDEN CANÓNICO DE UN PAR DE PROSA, el de la huella: el id menor primero.
+ * Lo pregunta también quien guarda las citas de un descarte (paso 5 de los
+ * descartes por tramo, `descartes.ts`), para que `doc_a`/`doc_b` salgan en el
+ * mismo orden que la huella sin una segunda implementación.
+ */
+export function ordenDeProsa(a: LadoDeProsa, b: LadoDeProsa): [LadoDeProsa, LadoDeProsa] {
+  return ordenCanonico(a, b, x => x.textoCitado);
+}
+
+/**
  * Un lado de un hallazgo de PROSA: el documento y el texto que se citó de él.
  * Atados, por la misma razón que en la tabular — al reordenar por id hay que
  * reordenar el texto con él, y que eso sea imposible de olvidar es la propiedad
@@ -246,8 +256,7 @@ export interface LadoDeProsa {
  * Un límite conocido es mejor que cuatro defectos y un límite.
  */
 export function huellaDeProsa(params: { a: LadoDeProsa; b: LadoDeProsa }): string {
-  const { a, b } = params;
-  const [primero, segundo] = ordenCanonico(a, b, x => x.textoCitado);
+  const [primero, segundo] = ordenDeProsa(params.a, params.b);
 
   const tupla = codificar([
     primero.id, primero.textoCitado,

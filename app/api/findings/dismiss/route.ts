@@ -4,6 +4,7 @@ import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { resolverOrg } from '@/lib/org';
 import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
 import { huellaSolicitada, registrarDescartes, borrarDescarte } from '@/lib/analysis/descartes';
+import { lineaDeLosDescartes, registrarDescartesDeProsa } from '@/lib/analysis/guardar-descartes';
 
 /**
  * POST /api/findings/dismiss — LA ENTRADA DIRECTA (F-86 paso 3, F-87 P2).
@@ -101,6 +102,20 @@ export async function POST(req: NextRequest) {
       const res = await borrarDescarte(supabase, { orgId: org.orgId, huella });
       if (!res.ok) return NextResponse.json({ error: 'No se pudo deshacer el descarte' }, { status: 500 });
       return NextResponse.json({ success: true, dismissed: false });
+    }
+
+    // PASO 5 DE LOS DESCARTES POR TRAMO (07/12/2026): la prosa se guarda con sus citas, y si la base rechaza la fila
+    // con citas se guarda como hasta hoy, sólo con la huella (`guardar-descartes.ts`). El 500 queda para cuando ni
+    // eso se puede escribir. La línea de registro lleva cuentas y códigos, nunca las citas.
+    if (solicitada.especie === 'prosa') {
+      const guardados = await registrarDescartesDeProsa(supabase, {
+        orgId: org.orgId,
+        userId: user.id,
+        descartes: [{ huella, citas: solicitada.citas }],
+      });
+      console.log(`[findings/dismiss] descarte de prosa | ${lineaDeLosDescartes(guardados)}`);
+      if (guardados.fallidos > 0) return NextResponse.json({ error: 'No se pudo registrar el descarte' }, { status: 500 });
+      return NextResponse.json({ success: true, dismissed: true });
     }
 
     const res = await registrarDescartes(supabase, {
