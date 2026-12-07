@@ -83,6 +83,12 @@ export interface Problem {
   /** Si el usuario marcó este problema como "no es un error". */
   dismissed?: boolean;
   /**
+   * 07/12/2026 — LAS HUELLAS DE TODOS LOS DESCARTES GUARDADOS QUE LO RECONOCEN, por la huella o por tramo. Las pone
+   * el servidor junto a `dismissed` y aquí sólo se TRANSPORTAN: «restaurar» las devuelve y el servidor las borra
+   * todas (`deshacer-descartes.ts`). Sin ellas, un hallazgo tachado por tramo volvía tachado tras restaurarlo.
+   */
+  descartesQueLoReconocen?: string[];
+  /**
    * F-94 — LA HUELLA TABULAR DE ESTA FILA, tal como la calculó el diff.
    *
    * ⚠️ NO SE RECALCULA EN NINGÚN SITIO, y ésa es toda la decisión: la calcula
@@ -180,6 +186,7 @@ export function problemsFromAnalysis(analysis: RawAnalysis, texto?: string): Pro
           // el veredicto que el servidor ya dio sobre este hallazgo.
           relatedDocSays: d.existingDocSays,
           dismissed: d.dismissed,
+          descartesQueLoReconocen: d.descartesQueLoReconocen,
           origen: d.origen,
           groupId: d.groupId,
           confidence: d.confidence,
@@ -207,6 +214,7 @@ export function problemsFromAnalysis(analysis: RawAnalysis, texto?: string): Pro
         relatedDocId: d.existingDocumentId,
         relatedDocSays: d.existingDocSays,
         dismissed: d.dismissed,
+        descartesQueLoReconocen: d.descartesQueLoReconocen,
       });
     });
   }

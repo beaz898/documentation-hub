@@ -35,6 +35,9 @@ export interface RawAnalysis {
      *  calcula —la huella es de servidor— y en el jsonb guardado no existe:
      *  es estado del usuario, no del análisis. */
     dismissed?: boolean;
+    /** 07/12/2026: lo pone el SERVIDOR junto a `dismissed`: las huellas de todos los descartes que lo reconocen.
+     *  «Restaurar» las devuelve para borrarlos todos. Ver `Problem.descartesQueLoReconocen`. */
+    descartesQueLoReconocen?: string[];
     confidence?: 'alta' | 'posible';
     severity?: 'contradiction' | 'minor_inconsistency';
     /** F-70: presentes desde d384a315; undefined en análisis anteriores. */
@@ -52,6 +55,7 @@ export interface RawAnalysis {
     existingDocumentId?: string;
     /** F-86 paso 3: igual que en `discrepancies`. */
     dismissed?: boolean;
+    descartesQueLoReconocen?: string[];
   }>;
   /**
    * F-88 ficha A — LAS TARJETAS AGRUPADAS que emitió el servidor.

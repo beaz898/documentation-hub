@@ -5,6 +5,7 @@ import { guardadoDeJob } from '@/lib/analysis/avisos';
 import { problemsFromAnalysis, type Problem, type RawAnalysis } from './problems';
 import { describeJobPhase } from '@/hooks/chat/useJobPolling';
 import { pollJobUntilDone } from './sondeoDelTrabajo';
+import { alRestaurar } from './al-restaurar';
 
 /**
  * Genera huella para una discrepancia/duplicidad descartada.
@@ -278,6 +279,7 @@ export function useCrossDocAnalysis(
               tipo: 'tabular',
               huella,
               dismissed: isDismissing,
+              ...alRestaurar(target, isDismissing),
             }),
           }).catch(() => { /* el descarte de sesión ya está aplicado */ });
         }
@@ -308,6 +310,8 @@ export function useCrossDocAnalysis(
                 newDocSays: textRef,
                 existingDocSays: relatedDocSays,
                 dismissed: isDismissing,
+                // 07/12/2026: al restaurar, las huellas de todos los descartes que lo reconocen (`al-restaurar.ts`).
+                ...alRestaurar(target, isDismissing),
               }),
             }).catch(() => { /* el descarte de sesión ya está aplicado */ });
           }
