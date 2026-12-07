@@ -250,6 +250,8 @@
     "markNotError": "Marcar como no es un error",
     "restoreError": "Restaurar como error",
     "reanalyzeCorpus": "Reanalizar corpus",
+    "reanalyzeQuick": "Reanalizar rápido",
+    "reanalyzeQuickTitle": "Volver a analizar contradicciones y duplicados contra el corpus con el análisis rápido, sobre el texto actual",
     "reanalyzeStyleTitle": "Volver a analizar solo el estilo del texto actual",
     "reanalyzeAllTitle": "Volver a analizar contradicciones y duplicados contra el corpus",
     "fragmentNotFound": "Ese fragmento ya no se encuentra en el texto (quizá lo editaste).",

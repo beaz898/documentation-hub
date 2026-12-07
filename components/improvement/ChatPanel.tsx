@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import VoiceInput from '@/components/VoiceInput';
 import ReanalyzeButtons, { CosteDeReanalisis } from './ReanalyzeButtons';
+import type { ModoDelReanalisis } from './modo-del-reanalisis';
 import FilterMenu from './FilterMenu';
 import ProblemDetail from './ProblemDetail';
 import IncompleteAnalysisNotice from '@/components/IncompleteAnalysisNotice';
@@ -35,9 +36,11 @@ interface ChatPanelProps {
   setChatInput: (v: string) => void;
 
   onReanalyzeStyle: () => void;
-  onReanalyzeAll: () => void;
+  onReanalyzeAll: (modo: ModoDelReanalisis) => void;
   styleLoading: boolean;
   reanalyzingAll: boolean;
+  /** 07/12/2026: cuál de los dos reanálisis del corpus está en curso. */
+  modoEnCurso: ModoDelReanalisis | null;
 
   problems: Problem[];
   visibleProblems: Problem[];
@@ -72,7 +75,7 @@ interface ChatPanelProps {
 export default function ChatPanel({
   messages, sending, sendMessage, setMessages,
   currentText, onApplyText, chatInput, setChatInput,
-  onReanalyzeStyle, onReanalyzeAll, styleLoading, reanalyzingAll,
+  onReanalyzeStyle, onReanalyzeAll, styleLoading, reanalyzingAll, modoEnCurso,
   problems, visibleProblems, tableDiffs, documentName, allTypes, activeTypes, typeMeta,
   onToggleType, onSelectAllTypes, onClearTypes,
   getDocSourceBadge, onGoToProblem, onSolveOne, onSolveGroup, onDismissProblem,
@@ -242,6 +245,7 @@ export default function ChatPanel({
             onReanalyzeAll={onReanalyzeAll}
             styleLoading={styleLoading}
             reanalyzingAll={reanalyzingAll}
+            modoEnCurso={modoEnCurso}
           />
           <FilterMenu
             allTypes={allTypes}

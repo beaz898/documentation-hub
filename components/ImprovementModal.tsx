@@ -12,6 +12,7 @@ import { useIndexing } from './improvement/useIndexing';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { Problem, ProblemType, RawAnalysis } from './improvement/problems';
 import { mensajeDelReanalisisDeEstilo } from './improvement/resultado-reanalisis-estilo';
+import type { ModoDelReanalisis } from './improvement/modo-del-reanalisis';
 
 /** Returns the full paragraph (bounded by \n\n) that contains `fragment`. */
 function findParagraphContaining(text: string, fragment: string): string | null {
@@ -218,6 +219,7 @@ function ImprovementModalDesktop({
     setCrossDocProblems,
     reanalyzeAll,
     reanalyzingAll,
+    modoEnCurso,
     reanalyzePhase,
     stageFailureCount,
     noGuardado,
@@ -427,8 +429,8 @@ function ImprovementModalDesktop({
     addAssistantMessage(mensajeDelReanalisisDeEstilo(resultado, prevCount));
   }, [styleProblems.length, reanalyzeStyle, addAssistantMessage, fileName]);
 
-  const handleReanalyzeAll = useCallback(async () => {
-    const result = await reanalyzeAll(textRef.current, fileName, existingDocWithSameName?.id);
+  const handleReanalyzeAll = useCallback(async (modo: ModoDelReanalisis) => {
+    const result = await reanalyzeAll(textRef.current, fileName, existingDocWithSameName?.id, modo);
     if (!result) {
       addAssistantMessage(t('reanalyzeFailed'));
       return;
@@ -628,6 +630,7 @@ function ImprovementModalDesktop({
             onReanalyzeAll={handleReanalyzeAll}
             styleLoading={styleLoading}
             reanalyzingAll={reanalyzingAll}
+            modoEnCurso={modoEnCurso}
             problems={problems}
             visibleProblems={visibleProblems}
             allTypes={ALL_TYPES}

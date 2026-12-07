@@ -3,12 +3,15 @@
 import React from 'react';
 import { sufijoDeCoste } from '@/lib/coste-visible';
 import { useTranslations } from 'next-intl';
+import type { ModoDelReanalisis } from './modo-del-reanalisis';
 
 interface ReanalyzeButtonsProps {
   onReanalyzeStyle: () => void;
-  onReanalyzeAll: () => void;
+  /** 07/12/2026: dos reanálisis del corpus, el rápido (principal) y el exhaustivo (como estaba). */
+  onReanalyzeAll: (modo: ModoDelReanalisis) => void;
   styleLoading: boolean;
   reanalyzingAll: boolean;
+  modoEnCurso: ModoDelReanalisis | null;
 }
 
 export default function ReanalyzeButtons({
@@ -16,6 +19,7 @@ export default function ReanalyzeButtons({
   onReanalyzeAll,
   styleLoading,
   reanalyzingAll,
+  modoEnCurso,
 }: ReanalyzeButtonsProps) {
   const t = useTranslations('analysis');
   const anyLoading = styleLoading || reanalyzingAll;
@@ -44,21 +48,32 @@ export default function ReanalyzeButtons({
       >
         {styleLoading ? t('reanalyzingStyle') : t('reanalyzeStyle')}
       </button>
+      {/* EL RÁPIDO, PRINCIPAL (director, 07/12/2026): el motor medido, sobre el texto del editor, con los descartes
+          guardados aplicados por la huella y por tramo. Con el color de marca para que se lea como el primero. */}
       <button
         type="button"
-        onClick={onReanalyzeAll}
+        onClick={() => onReanalyzeAll('rapido')}
+        disabled={anyLoading}
+        style={{ ...baseStyle, background: 'var(--brand)', color: '#fff', border: '1px solid var(--brand)', fontWeight: 600 }}
+        title={t('reanalyzeQuickTitle')}
+      >
+        {modoEnCurso === 'rapido' ? t('reanalyzingAll') : t('reanalyzeQuick')}
+      </button>
+      <button
+        type="button"
+        onClick={() => onReanalyzeAll('exhaustivo')}
         disabled={anyLoading}
         style={baseStyle}
         title={t('reanalyzeAllTitle')}
       >
-        {reanalyzingAll ? t('reanalyzingAll') : t('reanalyzeCorpus')}
+        {modoEnCurso === 'exhaustivo' ? t('reanalyzingAll') : t('reanalyzeCorpus')}
       </button>
     </div>
   );
 }
 
 /**
- * EL PRECIO DE LOS DOS REANÁLISIS — segundo export del MISMO fichero, y por eso.
+ * EL PRECIO DE LOS REANÁLISIS (estilo, rápido y exhaustivo desde el 07/12/2026) — segundo export del MISMO fichero, y por eso.
  *
  * ⚠️ VIVE AQUÍ Y LO COLOCA EL PADRE, que son dos cosas distintas y las dos
  * importan. Vive aquí porque nombra a los botones de arriba y su texto sale del
@@ -89,6 +104,8 @@ export function CosteDeReanalisis() {
   return (
     <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
       {`${t('reanalyzeStyle')}: ${sufijoDeCoste('/api/analyze-style')}`}
+      {' · '}
+      {`${t('reanalyzeQuick')}: ${sufijoDeCoste('/api/analyze-v2')}`}
       {' · '}
       {`${t('reanalyzeCorpus')}: ${sufijoDeCoste('/api/analyze-v2:exhaustive')}`}
     </span>

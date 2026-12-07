@@ -6,6 +6,7 @@ import { problemsFromAnalysis, type Problem, type RawAnalysis } from './problems
 import { describeJobPhase } from '@/hooks/chat/useJobPolling';
 import { pollJobUntilDone } from './sondeoDelTrabajo';
 import { alRestaurar } from './al-restaurar';
+import { cuerpoDelModo, type ModoDelReanalisis } from './modo-del-reanalisis';
 
 /**
  * Genera huella para una discrepancia/duplicidad descartada.
@@ -93,7 +94,9 @@ export function useCrossDocAnalysis(
   const [coberturaDeCandidatos, setCobertura] = useState<RawAnalysis['coberturaDeCandidatos']>(
     () => initialAnalysis.coberturaDeCandidatos
   );
-  const [reanalyzingAll, setReanalyzingAll] = useState(false);
+  // 07/12/2026: QUÉ reanálisis está en curso, para que el botón pulsado diga «Reanalizando…». `reanalyzingAll` se deriva.
+  const [modoEnCurso, setModoEnCurso] = useState<ModoDelReanalisis | null>(null);
+  const reanalyzingAll = modoEnCurso !== null;
   const [lastError, setLastError] = useState<string | null>(null);
   const [reanalyzePhase, setReanalyzePhase] = useState<string | null>(null);
 
@@ -115,8 +118,10 @@ export function useCrossDocAnalysis(
   const coordenadasDescartadasRef = useRef<Map<string, CoordenadasDeDescarte>>(new Map());
 
   const reanalyzeAll = useCallback(
-    async (currentText: string, fileName: string, documentId?: string | null): Promise<ReanalyzeResult | null> => {
-      setReanalyzingAll(true);
+    async (
+      currentText: string, fileName: string, documentId: string | null | undefined, modo: ModoDelReanalisis,
+    ): Promise<ReanalyzeResult | null> => {
+      setModoEnCurso(modo);
       setLastError(null);
       setReanalyzePhase('Enviando reanálisis...');
 
@@ -130,7 +135,10 @@ export function useCrossDocAnalysis(
           body: JSON.stringify({
             text: currentText,
             fileName,
-            exhaustive: true,
+            // 07/12/2026 (director): dos botones. El rápido, sobre este mismo texto del editor; el exhaustivo, como
+            // estaba. En el rápido, `documentoDeLosDescartes` hace que se apliquen los descartes guardados del
+            // documento (por la huella y por tramo); sin él no se aplicaría ninguno.
+            ...cuerpoDelModo(modo, reviewedDocumentId),
             excludeFingerprints: Array.from(dismissedFingerprintsRef.current),
             // ⚠️ F-100 / B.163: esto es «a quién va a SUSTITUIR este texto», no
             // «de quién es este análisis». Se llamaba `documentId` y el servidor
@@ -188,8 +196,9 @@ export function useCrossDocAnalysis(
           // subida y no en el reanalisis, que es el fallo que esto evita.
           setNoGuardado(!guardadoDeJob(job.guardado));
         } else {
-          // Respuesta síncrona (fallback)
+          // Respuesta síncrona: el rápido (y el fallback). El aviso de NO GUARDADO, del sobre, como en el job.
           analysis = crossData?.analysis || crossData || {};
+          setNoGuardado(!guardadoDeJob(crossData?.guardado));
         }
 
         setReanalyzePhase(null);
@@ -227,10 +236,10 @@ export function useCrossDocAnalysis(
         setReanalyzePhase(null);
         return null;
       } finally {
-        setReanalyzingAll(false);
+        setModoEnCurso(null);
       }
     },
-    []
+    [reviewedDocumentId]
   );
 
   /**
@@ -331,5 +340,5 @@ export function useCrossDocAnalysis(
     [reviewedDocumentId],
   );
 
-  return { crossDocProblems, setCrossDocProblems, reanalyzeAll, reanalyzingAll, reanalyzePhase, lastError, dismissProblem, coordenadasDescartadas, stageFailureCount, noGuardado, selectionLimits, coberturaDeCandidatos };
+  return { crossDocProblems, setCrossDocProblems, reanalyzeAll, reanalyzingAll, modoEnCurso, reanalyzePhase, lastError, dismissProblem, coordenadasDescartadas, stageFailureCount, noGuardado, selectionLimits, coberturaDeCandidatos };
 }
