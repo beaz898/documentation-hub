@@ -189,6 +189,20 @@ abierto después del contrato:
 
   Ninguno lleva texto del cliente. ⚠️ Un lado analizado de un Excel cuyos trozos no viajan (el modal con el texto
   editado) no puede salir «fila»: sale «no encontrada».
+- **`descartes` — abierta el 07/12/2026 (paso 6 de los descartes por tramo, director: sólo en el rápido).** Ninguna
+  de las que había mira el estado del USUARIO: ésta cuenta cómo se reconoció, al responder, cada hallazgo que el
+  usuario ya había descartado (`marcar-descartes-del-rapido.ts`, llamada en `/api/analyze-v2` antes de guardar; el
+  marcado sigue fuera del jsonb, sólo viajan las cuentas). Por HALLAZGO —contradicción o inconsistencia menor—, cada
+  uno en UNO o en ninguno, y los cuatro se emiten siempre, también a cero. Al reabrir desde la bandeja no hay dónde
+  guardarlos: van al registro, con una línea por reconocimiento por tramo (qué descarte y los dos porcentajes).
+  | Contador | Qué cuenta |
+  |---|---|
+  | `descartes.reconocidos_por_huella` | La huella de hoy lo reconoce |
+  | `descartes.reconocidos_por_tramo` | La huella no, y un descarte con citas de sus dos documentos sí, por la regla del 40 % (`descarte-por-tramo.ts`) |
+  | `descartes.tramo_por_debajo` | Tiene descartes con citas de sus dos documentos, se pudo comparar con alguno y ninguno llega |
+  | `descartes.tramo_sin_comprobar` | Tiene descartes con citas de sus dos documentos y con ninguno se pudo comparar (sin posición, cita no ubicada, otro texto, o la cita del descarte no está): se enseña |
+
+  Ninguno lleva texto del cliente. Un hallazgo sin descartes de su par no cae en ninguno.
 
 ### 2 — Solo recuentos de decisión.
 

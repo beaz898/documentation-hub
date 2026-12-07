@@ -193,7 +193,7 @@ export async function borrarDescarte(
 
 /** La forma mínima de una discrepancia para poder marcarla. Deliberadamente
  *  laxa: esto opera sobre el jsonb guardado, que puede ser de hace meses. */
-interface DiscrepanciaMarcable {
+export interface DiscrepanciaMarcable {
   newDocSays?: string;
   existingDocSays?: string;
   existingDocumentId?: string;

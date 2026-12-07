@@ -1,0 +1,223 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import {
+  compararConDescarte, documentosAComparar, marcarPorTramo, textoActual,
+  type DescarteConCitas, type HallazgoComparable, type TextoActual,
+} from './descarte-por-tramo';
+import { marcarLasDelRapido, lineaDelReconocimiento, SIN_DESCARTES, type Marcable } from './marcar-descartes-del-rapido';
+import { posicionDeLaCita, type PosicionDelHallazgo } from './posicion-de-las-citas';
+import { prepararTexto, ubicarCita } from './ubicar-cita';
+import { generateContentHash } from './hash-check';
+import { huellaDeDescarte } from './descartes';
+
+/**
+ * PASO 6 DE LOS DESCARTES POR TRAMO (07/12/2026): la regla del director sobre textos sintéticos, para que cada número
+ * (el 40 %, la cita mínima de 40, el ≥) tenga un caso que lo decide. Los textos son letras sin espacios ni signos:
+ * `normalize` los deja igual, y cada posición es la del texto.
+ */
+function letras(semilla: number, n: number): string {
+  let x = semilla;
+  let s = '';
+  for (let i = 0; i < n; i++) { x = (x * 1103515245 + 12345) % 2147483648; s += String.fromCharCode(97 + (x >> 16) % 26); }
+  return s;
+}
+const TN = letras(7, 400);   // el analizado
+const TE = letras(11, 400);  // el candidato
+const N = 'aaaaaaaa-0000-0000-0000-000000000000';
+const E = 'bbbbbbbb-0000-0000-0000-000000000000';
+const OTRO = 'cccccccc-0000-0000-0000-000000000000';
+const lado = (t: string) => ({ normalizado: prepararTexto(t), huella: generateContentHash(t), trozos: [] });
+const textos = new Map<string, TextoActual>([[N, textoActual(TN)], [E, textoActual(TE)]]);
+
+/** Un hallazgo publicado con sus dos citas y su posición, medida como la mide el paso 2. */
+function hallazgo(citaN: string, citaE: string, extra: Partial<HallazgoComparable> = {}): HallazgoComparable {
+  const posicion: PosicionDelHallazgo = { nuevo: posicionDeLaCita(lado(TN), citaN), existente: posicionDeLaCita(lado(TE), citaE) };
+  return { newDocSays: citaN, existingDocSays: citaE, existingDocumentId: E, posicion, ...extra };
+}
+/** Un descarte de N y E, con sus citas en el orden canónico (N < E). */
+const descarte = (citaN: string, citaE: string, huella = 'f'.repeat(64)): DescarteConCitas =>
+  ({ huella, doc_a: N, cita_a: citaN, doc_b: E, cita_b: citaE });
+
+const H = hallazgo(TN.slice(0, 100), TE.slice(200, 300));
+
+describe('los textos sintéticos', () => {
+  it('cada cita que se usa está una sola vez', () => {
+    for (const [t, c] of [[TN, TN.slice(80, 130)], [TN, TN.slice(81, 131)], [TE, TE.slice(200, 300)], [TN, TN.slice(0, 39)]]) {
+      const u = ubicarCita(t, c);
+      expect(u.estado === 'ubicada' && u.apariciones.length).toBe(1);
+    }
+  });
+});
+
+describe('compararConDescarte — la regla', () => {
+  it('el 40 % exacto llega (20 de 50 en un lado, el otro entero)', () => {
+    expect(compararConDescarte(H, N, descarte(TN.slice(80, 130), TE.slice(200, 300)), textos))
+      .toEqual({ resultado: 'mismo', porcentajes: { nuevo: 0.4, existente: 1 } });
+  });
+
+  it('un carácter menos no llega (19 de 50)', () => {
+    expect(compararConDescarte(H, N, descarte(TN.slice(81, 131), TE.slice(200, 300)), textos))
+      .toEqual({ resultado: 'distinto', porcentajes: { nuevo: 0.38, existente: 1 } });
+  });
+
+  it('entre el 39 y el 40 % tampoco llega (79 de 200)', () => {
+    const largo = hallazgo(TN.slice(0, 200), TE.slice(200, 300));
+    expect(compararConDescarte(largo, N, descarte(TN.slice(121, 321), TE.slice(200, 300)), textos))
+      .toEqual({ resultado: 'distinto', porcentajes: { nuevo: 0.395, existente: 1 } });
+  });
+
+  it('tiene que llegar en LOS DOS lados', () => {
+    expect(compararConDescarte(H, N, descarte(TN.slice(0, 100), TE.slice(281, 331)), textos))
+      .toEqual({ resultado: 'distinto', porcentajes: { nuevo: 1, existente: 0.38 } });
+  });
+
+  it('la cita mínima: la más corta de un lado con 39 caracteres no llega aunque comparta el 100 %; con 40, sí', () => {
+    expect(compararConDescarte(H, N, descarte(TN.slice(0, 39), TE.slice(200, 300)), textos)?.resultado).toBe('distinto');
+    expect(compararConDescarte(H, N, descarte(TN.slice(0, 40), TE.slice(200, 300)), textos)?.resultado).toBe('mismo');
+  });
+
+  it('dos citas iguales en los dos lados son el mismo, aunque sean cortas y la huella no lo vea (mayúsculas)', () => {
+    const corto = hallazgo(TN.slice(0, 20), TE.slice(0, 20));
+    const d = descarte(TN.slice(0, 20).toUpperCase(), TE.slice(0, 20));
+    expect(compararConDescarte(corto, N, d, textos)?.resultado).toBe('mismo');
+    expect(huellaDeDescarte({ documentoEnRevision: N, coordenadas: { existingDocumentId: E, newDocSays: TN.slice(0, 20), existingDocSays: TE.slice(0, 20) } }))
+      .not.toBe(huellaDeDescarte({ documentoEnRevision: N, coordenadas: { existingDocumentId: E, newDocSays: d.cita_a, existingDocSays: d.cita_b } }));
+  });
+
+  it('iguales en un solo lado y cortas no basta', () => {
+    expect(compararConDescarte(hallazgo(TN.slice(0, 20), TE.slice(0, 20)), N, descarte(TN.slice(0, 20), TE.slice(0, 21)), textos)?.resultado)
+      .toBe('distinto');
+  });
+
+  it('el descarte guardado al revés (el analizado es el id mayor) se lee por sus documentos, no por su orden', () => {
+    const alReves = { ...H, existingDocumentId: N };
+    const d: DescarteConCitas = { huella: 'f'.repeat(64), doc_a: N, cita_a: TE.slice(200, 300), doc_b: E, cita_b: TN.slice(80, 130) };
+    const t = new Map<string, TextoActual>([[E, textoActual(TN)], [N, textoActual(TE)]]);
+    expect(compararConDescarte(alReves, E, d, t)).toEqual({ resultado: 'mismo', porcentajes: { nuevo: 0.4, existente: 1 } });
+  });
+});
+
+describe('compararConDescarte — ante la duda, se enseña', () => {
+  const d = descarte(TN.slice(0, 100), TE.slice(200, 300));
+  it('el texto de hoy no es el de la posición guardada', () => {
+    const otro = new Map(textos).set(E, textoActual(TE + 'x'));
+    expect(compararConDescarte(H, N, d, otro)).toEqual({ resultado: 'sin_comprobar' });
+  });
+  it('la cita del descarte ya no está en el texto', () => {
+    expect(compararConDescarte(H, N, descarte(TN.slice(0, 100), 'zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'), textos)).toEqual({ resultado: 'sin_comprobar' });
+  });
+  it('la cita publicada no estaba ubicada (fila de tabla, no encontrada) o no tiene posición', () => {
+    const fila = { ...H, posicion: { ...H.posicion!, existente: { estado: 'fila_de_tabla' as const, huellaDelTexto: generateContentHash(TE) } } };
+    expect(compararConDescarte(fila, N, d, textos)).toEqual({ resultado: 'sin_comprobar' });
+    expect(compararConDescarte({ ...H, posicion: undefined }, N, d, textos)).toEqual({ resultado: 'sin_comprobar' });
+  });
+  it('sin el texto de un lado', () => {
+    expect(compararConDescarte(H, N, d, new Map([[N, textoActual(TN)]]))).toEqual({ resultado: 'sin_comprobar' });
+  });
+  it('no se compara: otros documentos, el mismo documento a los dos lados, lo tabular, o sin documento en revisión', () => {
+    expect(compararConDescarte(H, N, { ...d, doc_b: OTRO }, textos)).toBeNull();
+    expect(compararConDescarte(H, N, { ...d, doc_b: N }, textos)).toBeNull();
+    expect(compararConDescarte({ ...H, existingDocumentId: N }, N, { ...d, doc_a: N, doc_b: N }, textos)).toBeNull();
+    expect(compararConDescarte({ ...H, origen: 'diff_tabular' }, N, d, textos)).toBeNull();
+    expect(compararConDescarte(H, null, d, textos)).toBeNull();
+  });
+});
+
+describe('marcarPorTramo', () => {
+  const debajo = descarte(TN.slice(81, 131), TE.slice(200, 300), '1'.repeat(64));
+  const llega = descarte(TN.slice(80, 130), TE.slice(200, 300), '2'.repeat(64));
+  const mejor = descarte(TN.slice(10, 90), TE.slice(200, 300), '3'.repeat(64));
+
+  it('marca con el descarte de mejor porcentaje en su lado más bajo, y no toca nada más del hallazgo', () => {
+    const r = marcarPorTramo([H], { documentoEnRevision: N, descartes: [debajo, llega, mejor], textos });
+    expect(r.lista).toEqual([{ ...H, dismissed: true }]);
+    expect(r.reconocidos).toEqual([{ indice: 0, huellaDelDescarte: '3'.repeat(64), porcentajes: { nuevo: 1, existente: 1 } }]);
+    expect([r.porDebajo, r.sinComprobar]).toEqual([0, 0]);
+  });
+
+  it('cuenta por hallazgo: por debajo, sin comprobar, y nada si no tiene descartes de su par', () => {
+    const sinPos = { ...H, posicion: undefined };
+    const ajeno = { ...H, existingDocumentId: OTRO };
+    const r = marcarPorTramo<HallazgoComparable & { dismissed?: boolean }>([H, sinPos, ajeno], { documentoEnRevision: N, descartes: [debajo], textos });
+    expect(r.lista.map(h => h.dismissed)).toEqual([undefined, undefined, undefined]);
+    expect([r.reconocidos.length, r.porDebajo, r.sinComprobar]).toEqual([0, 1, 1]);
+  });
+
+  it('el ya reconocido por la huella no se vuelve a mirar', () => {
+    const r = marcarPorTramo([{ ...H, dismissed: true }], { documentoEnRevision: N, descartes: [llega], textos });
+    expect([r.reconocidos.length, r.porDebajo, r.sinComprobar]).toEqual([0, 0, 0]);
+  });
+
+  it('documentosAComparar: los dos documentos de los hallazgos con algún descarte de su par, y nada más', () => {
+    expect(documentosAComparar([H, { ...H, existingDocumentId: OTRO }], N, [llega]).sort()).toEqual([N, E]);
+    expect(documentosAComparar([{ ...H, existingDocumentId: OTRO }], N, [llega])).toEqual([]);
+    expect(documentosAComparar([H], null, [llega])).toEqual([]);
+  });
+});
+
+describe('marcarLasDelRapido', () => {
+  const llega = descarte(TN.slice(80, 130), TE.slice(200, 300), '2'.repeat(64));
+  const porHuella = huellaDeDescarte({ documentoEnRevision: N, coordenadas: { existingDocumentId: E, newDocSays: 'x'.repeat(50), existingDocSays: 'y'.repeat(50) } })!;
+  const yaDescartado = { ...hallazgo(TN.slice(300, 350), TE.slice(300, 350)), newDocSays: 'x'.repeat(50), existingDocSays: 'y'.repeat(50) } as Marcable;
+  const pedidos: string[][] = [];
+  const leer = async (ids: string[]) => { pedidos.push(ids); return new Map(ids.filter(i => i === E).map(i => [i, TE] as [string, string])); };
+
+  it('la huella primero, después el tramo con el texto recién analizado (no se relee) y el candidato leído; los cuatro contadores', async () => {
+    pedidos.length = 0;
+    const r = await marcarLasDelRapido({ discrepancies: [H as Marcable, yaDescartado], minorInconsistencies: [] }, {
+      documentoEnRevision: N, descartes: { huellas: new Set([porHuella]), conCitas: [llega] }, leerTextos: leer, analizado: { id: N, texto: TN },
+    });
+    expect(r.discrepancies!.map(h => h.dismissed)).toEqual([true, true]);
+    expect(r.minorInconsistencies).toEqual([]);
+    expect(pedidos).toEqual([[E]]);
+    expect(r.contadores).toEqual({
+      'descartes.reconocidos_por_huella': 1, 'descartes.reconocidos_por_tramo': 1, 'descartes.tramo_por_debajo': 0, 'descartes.tramo_sin_comprobar': 0,
+    });
+    expect(r.reconocidos).toEqual([{ indice: 0, lista: 'discrepancies', huellaDelDescarte: '2'.repeat(64), porcentajes: { nuevo: 0.4, existente: 1 } }]);
+  });
+
+  it('si la lectura de los textos lanza, no se tacha nada por tramo y se cuenta sin comprobar', async () => {
+    const r = await marcarLasDelRapido({ discrepancies: [H as Marcable] }, {
+      documentoEnRevision: N, descartes: { huellas: new Set(['2'.repeat(64)]), conCitas: [llega] },
+      leerTextos: async () => { throw new Error('caída'); }, analizado: { id: N, texto: TN },
+    });
+    expect(r.discrepancies![0].dismissed).toBeUndefined();
+    expect(r.contadores['descartes.tramo_sin_comprobar']).toBe(1);
+  });
+
+  it('sin descartes con citas (o al reabrir un exhaustivo) no se lee ningún texto, y los contadores salen a cero', async () => {
+    pedidos.length = 0;
+    const r = await marcarLasDelRapido({ discrepancies: [H as Marcable] }, { documentoEnRevision: N, descartes: SIN_DESCARTES, leerTextos: leer });
+    expect(pedidos).toEqual([]);
+    expect(r.discrepancies).toEqual([H]);
+    expect(Object.values(r.contadores)).toEqual([0, 0, 0, 0]);
+  });
+
+  it('el rastro: qué descarte y los dos porcentajes, sin texto', () => {
+    expect(lineaDelReconocimiento('id-1', { indice: 2, lista: 'minorInconsistencies', huellaDelDescarte: 'ab', porcentajes: { nuevo: 0.4, existente: 1 } }))
+      .toBe('[descartes] reconocido por tramo | analisis=id-1 | minorInconsistencies[2] | descarte=ab | nuevo=40.0 % | existente=100.0 %');
+  });
+});
+
+describe('el cableado (se lee el código: las rutas no se ejecutan en vitest)', () => {
+  const rapido = readFileSync('app/api/analyze-v2/route.ts', 'utf8');
+  const bandeja = readFileSync('app/api/documents/[id]/analysis/route.ts', 'utf8');
+
+  it('analyze-v2 guarda el análisis SIN marcar, con los contadores, y responde con las listas marcadas', () => {
+    expect(rapido).toContain('analysis: { ...analysis, pipelineCounters: mergeCounters(analysis.pipelineCounters, marcado.contadores) },');
+    expect(rapido).toContain('discrepancies: marcado.discrepancies,');
+    expect(rapido).toContain('minorInconsistencies: marcado.minorInconsistencies,');
+    expect(rapido).toContain('analizado: documentoEnRevision ? { id: documentoEnRevision, texto: stripSegmentationMarkers(text) } : undefined,');
+    expect(rapido.indexOf('const marcado = await marcarLasDelRapido(')).toBeLessThan(rapido.indexOf('const saveResult = await saveAnalysisResult('));
+  });
+
+  it('al reabrir, el tramo sólo en los rápidos; los exhaustivos, por la huella', () => {
+    expect(bandeja).toContain(`const descartes = fila.analysis_type === 'quick' ? leidos : { huellas: leidos.huellas, conCitas: [] };`);
+  });
+
+  it('el exhaustivo queda como estaba: el worker sigue leyendo sólo las huellas', () => {
+    const worker = readFileSync('worker/src/index.ts', 'utf8');
+    expect(worker).toContain(`import { leerDescartes } from '../../lib/analysis/descartes';`);
+    expect(worker).not.toMatch(/marcar-descartes-del-rapido|descarte-por-tramo/);
+  });
+});

@@ -3,7 +3,9 @@ import { createServiceClient } from '@/lib/supabase';
 import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { resolverOrg } from '@/lib/org';
 import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
-import { leerDescartes, marcarDescartadas } from '@/lib/analysis/descartes';
+import {
+  leerDescartesConCitas, leerTextosActuales, lineaDelReconocimiento, marcarLasDelRapido, type Marcable,
+} from '@/lib/analysis/marcar-descartes-del-rapido';
 
 interface AnalysisRow {
   id: string;
@@ -131,7 +133,7 @@ export async function GET(
   // del documento en revisión (`doc.id`), que es la mitad de la identidad que
   // `huellaDeProsa` exige. Por eso «marcar, recargar y seguir marcado» se
   // demuestra por la bandeja.
-  const analysisMarcado = await marcarAnalisis(supabase, org.orgId, doc.id, result.analysis);
+  const analysisMarcado = await marcarAnalisis(supabase, org.orgId, doc.id, result);
 
   return NextResponse.json({
     documentId: doc.id,
@@ -164,13 +166,21 @@ export async function GET(
  * NO MUTA el jsonb guardado: marca una COPIA de camino al cliente. El descarte
  * es estado del usuario, no del análisis, y escribirlo dentro de
  * `analysis_results.analysis` mezclaría las dos cosas para siempre.
+ *
+ * PASO 6 DE LOS DESCARTES POR TRAMO (07/12/2026): en un análisis RÁPIDO se
+ * reconoce además por tramo (`marcar-descartes-del-rapido.ts`), con el texto de
+ * hoy de los dos documentos (`full_text`): si no es el de la posición guardada,
+ * se enseña. En uno exhaustivo, sólo por la huella, como hasta hoy. Aquí no hay
+ * fila donde guardar los contadores ni el rastro: van al registro, sin texto
+ * del cliente.
  */
 async function marcarAnalisis(
   supabase: ReturnType<typeof createServiceClient>,
   orgId: string,
   documentId: string,
-  analysis: unknown,
+  fila: Pick<AnalysisRow, 'id' | 'analysis' | 'analysis_type'>,
 ): Promise<unknown> {
+  const analysis = fila.analysis;
   if (!analysis || typeof analysis !== 'object') return analysis ?? null;
 
   const a = analysis as Record<string, unknown>;
@@ -178,20 +188,30 @@ async function marcarAnalisis(
   const menores = a.minorInconsistencies;
   if (!Array.isArray(discrepancias) && !Array.isArray(menores)) return analysis;
 
-  const descartes = await leerDescartes(supabase, orgId);
-  if (descartes.size === 0) return analysis;
+  const leidos = await leerDescartesConCitas(supabase, orgId);
+  if (leidos.huellas.size === 0) return analysis;
+  const descartes = fila.analysis_type === 'quick' ? leidos : { huellas: leidos.huellas, conCitas: [] };
 
-  const marcar = (lista: unknown) =>
-    Array.isArray(lista)
-      ? marcarDescartadas(lista as Array<Record<string, unknown>>, {
-          documentoEnRevision: documentId,
-          descartes,
-        })
-      : lista;
+  const marcado = await marcarLasDelRapido(
+    {
+      discrepancies: Array.isArray(discrepancias) ? (discrepancias as Marcable[]) : undefined,
+      minorInconsistencies: Array.isArray(menores) ? (menores as Marcable[]) : undefined,
+    },
+    { documentoEnRevision: documentId, descartes, leerTextos: ids => leerTextosActuales(supabase, orgId, ids) },
+  );
+  if (fila.analysis_type === 'quick') {
+    const c = marcado.contadores;
+    console.log(
+      `[documents/analysis] descartes | analisis=${fila.id} | por_huella=${c['descartes.reconocidos_por_huella']} | ` +
+      `por_tramo=${c['descartes.reconocidos_por_tramo']} | por_debajo=${c['descartes.tramo_por_debajo']} | ` +
+      `sin_comprobar=${c['descartes.tramo_sin_comprobar']}`,
+    );
+    for (const r of marcado.reconocidos) console.log(lineaDelReconocimiento(fila.id, r));
+  }
 
   return {
     ...a,
-    ...(Array.isArray(discrepancias) ? { discrepancies: marcar(discrepancias) } : {}),
-    ...(Array.isArray(menores) ? { minorInconsistencies: marcar(menores) } : {}),
+    ...(Array.isArray(discrepancias) ? { discrepancies: marcado.discrepancies } : {}),
+    ...(Array.isArray(menores) ? { minorInconsistencies: marcado.minorInconsistencies } : {}),
   };
 }

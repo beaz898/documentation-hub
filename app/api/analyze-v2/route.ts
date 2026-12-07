@@ -13,7 +13,8 @@ import { reembolsoDelAnalisis } from '@/lib/reembolso-por-etapa';
 import type { UsageAccumulator } from '@/lib/observability/usage-context';
 import { checkUploadLock } from '@/lib/upload-lock';
 import { saveAnalysisResult } from '@/lib/persist-analysis';
-import { leerDescartes, marcarDescartadas } from '@/lib/analysis/descartes';
+import { leerDescartesConCitas, leerTextosActuales, lineaDelReconocimiento, marcarLasDelRapido } from '@/lib/analysis/marcar-descartes-del-rapido';
+import { mergeCounters } from '@/lib/analysis/counters';
 import { usageContext } from '@/lib/observability/usage-context';
 import { persistLLMUsage } from '@/lib/observability/record-usage';
 import { generateContentHash } from '@/lib/analysis/hash-check';
@@ -679,11 +680,34 @@ export async function POST(req: NextRequest) {
       userQuery: `${fileName} (rápido)`,
     });
 
+    // ── LOS DESCARTES, POR LA HUELLA Y POR TRAMO (F-86 paso 3; paso 6 de los descartes por tramo, 07/12/2026) ──
+    //
+    // SE DECIDEN AQUÍ, ANTES DE GUARDAR, sólo para que sus CUENTAS (los contadores `descartes.*`) vayan a
+    // `pipeline_counters`. El marcado NO entra en el jsonb: se guarda `analysis` tal cual salió del pipeline, y las
+    // listas marcadas viajan sólo en la respuesta (abajo). El descarte es estado del USUARIO; escribirlo dentro de
+    // `analysis_results.analysis` mezclaría las dos cosas para siempre.
+    //
+    // El analizado se compara sobre el texto que se acaba de analizar: es sobre el que se midió su `posicion`.
+    // El exhaustivo no pasa por aquí: allí el descarte se aplica antes, en el double-check, y queda como estaba.
+    const descartesOrg = await leerDescartesConCitas(supabase, orgId);
+    const marcado = await marcarLasDelRapido(
+      { discrepancies: analysis.discrepancies, minorInconsistencies: analysis.minorInconsistencies },
+      {
+        // ⚠️ LA IDENTIDAD DE UNA HUELLA ES EL DOCUMENTO EN REVISIÓN, no el excluido.
+        // Colgaba de `excludeDocumentId` y funcionaba solo porque en la bandeja
+        // los dos coinciden — en el chat ya no.
+        documentoEnRevision,
+        descartes: descartesOrg,
+        leerTextos: ids => leerTextosActuales(supabase, orgId, ids),
+        analizado: documentoEnRevision ? { id: documentoEnRevision, texto: stripSegmentationMarkers(text) } : undefined,
+      },
+    );
+
     const saveResult = await saveAnalysisResult(supabase, {
       orgId,
       userId,
       documentName: fileName,
-      analysis,
+      analysis: { ...analysis, pipelineCounters: mergeCounters(analysis.pipelineCounters, marcado.contadores) },
       analysisType: 'quick',
       documentId: documentoPropietario,
       // F-101: el propietario PRIMARIO. En el camino del chat el documento no
@@ -771,25 +795,12 @@ export async function POST(req: NextRequest) {
 
     // ── LA LECTURA EN EL MODO RÁPIDO (F-86 paso 3) ────────────────────
     //
-    // MARCA, NO FILTRA, y va DESPUÉS de saveAnalysisResult a propósito: lo que
-    // se persiste en el jsonb es EL ANÁLISIS, y el descarte es estado del
-    // USUARIO. Escribirlo dentro de `analysis_results.analysis` mezclaría las
-    // dos cosas para siempre — y un reanálisis futuro no podría distinguir lo
-    // que el sistema encontró de lo que una persona decidió sobre ello.
-    //
-    // El exhaustivo no pasa por aquí: allí el descarte se aplica antes, en el
-    // double-check, saltándose a Sonnet — que es lo que ya hacía con los de
-    // sesión y lo que este commit se comprometió a no cambiar.
-    const descartesOrg = await leerDescartes(supabase, orgId);
-    const marcarSalida = <T extends { newDocSays?: string; existingDocSays?: string; existingDocumentId?: string }>(
-      lista: T[] | undefined,
-    ): T[] | undefined =>
-      lista && lista.length > 0
-        // ⚠️ LA IDENTIDAD DE UNA HUELLA ES EL DOCUMENTO EN REVISIÓN, no el excluido.
-        // Colgaba de `excludeDocumentId` y funcionaba solo porque en la bandeja
-        // los dos coinciden — en el chat ya no.
-        ? marcarDescartadas(lista, { documentoEnRevision, descartes: descartesOrg })
-        : lista;
+    // MARCA, NO FILTRA: las listas marcadas se decidieron antes de guardar
+    // (`marcado`, arriba) y sólo viajan en la respuesta. El rastro de cada
+    // reconocimiento por tramo va aquí, con el id de la fila ya guardada: qué
+    // descarte y los dos porcentajes, sin texto del cliente.
+    const analisisGuardado = saveResult.ok ? saveResult.id : 'sin_guardar';
+    for (const r of marcado.reconocidos) console.log(lineaDelReconocimiento(analisisGuardado, r));
 
     return NextResponse.json({
       success: true,
@@ -814,8 +825,8 @@ export async function POST(req: NextRequest) {
         duplicateOf: analysis.duplicateOf,
         duplicateConfidence: analysis.duplicateConfidence,
         overlaps: analysis.overlaps,
-        discrepancies: marcarSalida(analysis.discrepancies),
-        minorInconsistencies: marcarSalida(analysis.minorInconsistencies),
+        discrepancies: marcado.discrepancies,
+        minorInconsistencies: marcado.minorInconsistencies,
         // F-88 paso 2: la estructura agrupada del diff. ENTRA EN ESTA LISTA
         // CERRADA a la vez que nace, que es lo que F-71 documentó no haber
         // hecho con stageFailures — aquel se añadió a FinalAnalysis y al jsonb

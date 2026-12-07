@@ -43,6 +43,7 @@ type Stage =
   | 'verificador'
   | 'juez'
   | 'ubicacion'
+  | 'descartes'
   | 'averia';
 
 /**
@@ -300,6 +301,16 @@ export const COUNTER_CATALOGUE = [
   'ubicacion.citas_no_encontradas',
   'ubicacion.citas_vacias',
   'ubicacion.citas_sin_texto',
+  // descartes — ESTRENA LA ETAPA el 07/12/2026 (paso 6 de los descartes por tramo, sólo en el rápido): cómo se
+  // reconoció cada hallazgo que el usuario ya había descartado. Por HALLAZGO (contradicción o inconsistencia menor),
+  // cada uno en UNO o en ninguno: por la huella; por tramo; o, con algún descarte con citas de sus dos documentos,
+  // por debajo (se comparó y ninguno llega) o sin comprobar (con ninguno se pudo: se enseña). Los emite
+  // `marcar-descartes-del-rapido.ts` en `/api/analyze-v2`, también a cero; al reabrir desde la bandeja no hay dónde
+  // guardarlos y van al registro.
+  'descartes.reconocidos_por_huella',
+  'descartes.reconocidos_por_tramo',
+  'descartes.tramo_por_debajo',
+  'descartes.tramo_sin_comprobar',
 ] as const satisfies readonly `${Stage}.${string}`[];
 
 export type CounterName = (typeof COUNTER_CATALOGUE)[number];
