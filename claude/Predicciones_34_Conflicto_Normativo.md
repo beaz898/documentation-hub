@@ -10268,3 +10268,42 @@ Starting Container
 ```
 
 **Lectura de Code.** El paso 2 CORRE también en el rápido (Vercel): 7 hallazgos con citas, los 7 con posición, y los 14 lados «ubicada», con los contadores cuadrados con lo guardado. Queda visto en los dos caminos. Sigue sin control positivo en producción el cero de los otros cuatro estados: NOR-10 es prosa, y ninguna de sus citas tenía por qué caer fuera de su texto.
+
+
+---
+
+### PRUEBA DEL DIRECTOR EN PRODUCCIÓN DE LOS PASOS 5 Y 6 (07/12/2026, tras el push de `7ad1aed3`)
+
+El director marcó «No es error» en la contradicción «Quién decide retirar de servicio un autoclave que no supere un
+control biológico» de NOR-10 ↔ CLI-12 y lanzó un rápido de NOR-10. En pantalla salió tachada en la zona de
+descartados, y las demás normales. El registro de Vercel lo pegó a Code; estas son sus líneas de los descartes,
+literales:
+
+```
+12:08:12.35 /api/findings/dismiss
+[findings/dismiss] descarte de prosa | con_citas=1 | solo_huella_por_rechazo=0 | sin_citas=0 | fallidos=0 | rechazos=-
+12:09:09.22 /api/analyze-v2
+[descartes] reconocido por tramo | analisis=5714abce-67ff-4109-869f-317ec3fabb9e | discrepancies[1] | descarte=0d4ae31ec9c11f04e4323dac3d23224f3c5c51e31a3cd430947516afd961c387 | nuevo=100.0 % | existente=100.0 %
+12:09:53.24 /api/documents/d3c82d7f-5b6b-4e91-b082-aebdac0c7c94/analysis
+[descartes] reconocido por tramo | analisis=5714abce-67ff-4109-869f-317ec3fabb9e | discrepancies[1] | descarte=0d4ae31ec9c11f04e4323dac3d23224f3c5c51e31a3cd430947516afd961c387 | nuevo=100.0 % | existente=100.0 %
+12:09:53.24 /api/documents/d3c82d7f-5b6b-4e91-b082-aebdac0c7c94/analysis
+[documents/analysis] descartes | analisis=5714abce-67ff-4109-869f-317ec3fabb9e | por_huella=0 | por_tramo=1 | por_debajo=4 | sin_comprobar=0
+```
+
+Y la del juez sobre esa contradicción: `[17890242] (nuevo: longitud=133, paso=normalizada, … · existente: longitud=74, paso=literal, …)`.
+
+**Lectura de Code, archivada como la dio el arquitecto:**
+- El descarte se guardó **con sus citas**: sin caer a la huella y sin código de rechazo.
+- La del autoclave se reconoció **POR TRAMO**, al 100 % y al 100 %. **La huella no la habría reconocido** (`por_huella=0`): el juez citó el lado de NOR-10 de otra forma que en el análisis donde se descartó, y esta vez sólo se encontró normalizada.
+- `por_debajo=4` y `sin_comprobar=0`: las otras cuatro contradicciones con CLI-12 se compararon con el descarte y ninguna llega al 40 %. La de CLI-13 no tiene descartes de su pareja y no cae en ninguno.
+- **Sin fallos de marcado**: ninguna línea `el marcado falló` ni `marcado degradado`.
+
+**Lo que el registro no dice:**
+- **El título del hallazgo**: sólo da `discrepancies[1]`; que sea la del autoclave lo dice la pantalla del director.
+- **Qué cláusula decidió**: un 100 % en los dos lados cumple el 40 % y quizá también la de las citas iguales.
+- **Los contadores del rápido**: van a `pipeline_counters`, no al registro; los de arriba son los de la reapertura.
+- **El botón que lanzó el rápido**: el de reanalizar de «Mejorar con IA» manda `exhaustive: true` (`components/improvement/useCrossDocAnalysis.ts:137`).
+
+**La reapertura queda vista para NOR-10:** su `full_text` es el texto analizado (si no, habría salido «sin comprobar»). Sólo para NOR-10.
+
+No se escribe `SQL_CHG_11` (arquitecto, 07/12).
