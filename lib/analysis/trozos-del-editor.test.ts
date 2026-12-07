@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { CHUNK_SIZE, chunkSegments, extractSegments, joinSegments, stripSegmentationMarkers } from '@/lib/chunking';
 import { toStoredChunks } from '@/lib/read-chunks';
 import { buildAnalyzedDocumentText, leerLaPareja } from './judge';
-import { trozosDelTextoDelEditor } from './trozos-del-editor';
+import { trozosDelTextoDelEditor, trozosParaElRapido } from './trozos-del-editor';
+import type { StoredChunk } from '@/lib/read-chunks';
 
 /**
  * LOS TROZOS DEL TEXTO DEL EDITOR (director, 07/12/2026, paso 2 de 3). Una partición literal, sin solapes ni texto
@@ -113,5 +114,54 @@ describe('sobre NOR-10 del corpus, con una frase corregida', () => {
     expect(pareja(true).lectura.regimen).toBe('pareja_entera');
     expect(pareja(true).textoAnalizado).toBe(buildAnalyzedDocumentText(trozos, nombre));
     expect(pareja(false).lectura.regimen).toBe('sin_fuente_comun');
+  });
+});
+
+describe('trozosParaElRapido — qué trozos recibe el rápido (paso 3)', () => {
+  const trozo = (text: string): StoredChunk => ({ chunkIndex: 0, chunkType: 'text', text, sheetName: null, tableId: null, rowIndex: null, cells: null, columnOrder: null });
+  const guardados = [trozo('guardado')];
+  const delFichero = [trozo('fichero')];
+  const texto = `${letras(9, 700)}\n${letras(10, 700)}`;
+
+  it('la bandeja con trozos: los guardados, el MISMO objeto (la petición del juez no cambia ni un byte)', () => {
+    const r = trozosParaElRapido({ guardados, delFichero: null, documentoEnRevision: 'doc', texto });
+    expect(r.trozos).toBe(guardados);
+    expect(r.fuente).toBe('guardados');
+  });
+
+  it('el modal de la bandeja sin editar (sin documento en revisión): los guardados, el mismo objeto', () => {
+    expect(trozosParaElRapido({ guardados, delFichero: null, documentoEnRevision: null, texto }).trozos).toBe(guardados);
+  });
+
+  it('la subida o el modal del chat sin editar: los del fichero, el mismo objeto', () => {
+    const r = trozosParaElRapido({ guardados: null, delFichero, documentoEnRevision: null, texto });
+    expect(r.trozos).toBe(delFichero);
+    expect(r.fuente).toBe('fichero');
+  });
+
+  it('la bandeja sin trozos: ninguno, como hoy (no se trocea el texto)', () => {
+    expect(trozosParaElRapido({ guardados: null, delFichero: null, documentoEnRevision: 'doc', texto })).toEqual({ trozos: undefined, fuente: 'ninguna' });
+  });
+
+  it('el modal con el texto editado: los del editor', () => {
+    const r = trozosParaElRapido({ guardados: null, delFichero: null, documentoEnRevision: null, texto });
+    expect(r.fuente).toBe('editor');
+    expect(r.trozos).toEqual(trozosDelTextoDelEditor(texto));
+    expect(trozosParaElRapido({ guardados: null, delFichero: null, documentoEnRevision: null, texto: '  ' })).toEqual({ trozos: undefined, fuente: 'ninguna' });
+  });
+});
+
+describe('el cableado en analyze-v2 (se lee el código)', () => {
+  const ruta = readFileSync('app/api/analyze-v2/route.ts', 'utf8');
+
+  it('el rápido recibe los trozos de trozosParaElRapido, con el texto que se analiza', () => {
+    expect(ruta).toContain('guardados: storedChunks, delFichero: newDocChunks, documentoEnRevision, texto: stripSegmentationMarkers(text),');
+    expect(ruta).toContain('newDocumentChunks: delAnalizado.trozos,');
+    expect(ruta).not.toContain('newDocumentChunks: storedChunks ?? newDocChunks ?? undefined,');
+  });
+
+  it('el exhaustivo, como está: su trabajo sigue llevando los guardados o los del fichero, y se decide antes', () => {
+    expect(ruta).toContain('new_document_chunks: JSON.stringify(storedChunks ?? newDocChunks ?? null),');
+    expect(ruta.indexOf('new_document_chunks:')).toBeLessThan(ruta.indexOf('const delAnalizado = trozosParaElRapido('));
   });
 });

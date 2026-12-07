@@ -20,6 +20,31 @@ import type { StoredChunk } from '@/lib/read-chunks';
  * mismo que con los trozos guardados) y se corta en el último salto de línea de la segunda mitad; si no hay, en el
  * último fin de frase; si no, en el último espacio; si no, a los 1.200. Lo que queda y no pasa de 1.200, entero.
  */
+export type FuenteDeLosTrozos = 'guardados' | 'fichero' | 'editor' | 'ninguna';
+
+/**
+ * QUÉ TROZOS DEL ANALIZADO RECIBE EL RÁPIDO (paso 3 de 3). El exhaustivo no pasa por aquí: su trabajo lleva sus
+ * trozos aparte, como siempre.
+ *   · Los GUARDADOS si los hay (la bandeja, y el modal de la bandeja sin editar), tal cual: el mismo objeto, así que
+ *     la petición del juez de la bandeja no cambia ni un byte.
+ *   · Si no, los del FICHERO (la subida, y el modal del chat sin editar), tal cual.
+ *   · Si no, y es la bandeja (`documentoEnRevision`): NINGUNO, como hoy. Un documento de la bandeja sin trozos (los
+ *     indexados antes de que se guardaran) sigue leyéndose como hasta ahora; cambiarlo no es de este paso.
+ *   · Si no, los del EDITOR (el modal con el texto editado): la partición de arriba.
+ */
+export function trozosParaElRapido(a: {
+  guardados: StoredChunk[] | null;
+  delFichero: StoredChunk[] | null;
+  documentoEnRevision: string | null;
+  texto: string;
+}): { trozos: StoredChunk[] | undefined; fuente: FuenteDeLosTrozos } {
+  if (a.guardados) return { trozos: a.guardados, fuente: 'guardados' };
+  if (a.delFichero) return { trozos: a.delFichero, fuente: 'fichero' };
+  if (a.documentoEnRevision) return { trozos: undefined, fuente: 'ninguna' };
+  const delEditor = trozosDelTextoDelEditor(a.texto);
+  return delEditor.length > 0 ? { trozos: delEditor, fuente: 'editor' } : { trozos: undefined, fuente: 'ninguna' };
+}
+
 export function trozosDelTextoDelEditor(texto: string): StoredChunk[] {
   const tramos: string[] = [];
   let desde = 0;

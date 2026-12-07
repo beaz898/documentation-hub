@@ -26,6 +26,7 @@ import type { StoredChunk } from '@/lib/read-chunks';
 import { documentoPropietario as documentoPropietarioVerificado } from '@/lib/analysis/propietario';
 import { resolverDocumentoDeLosDescartes, sujetosDelAnalisis, unicoExcluido } from '@/lib/analysis/sujetos';
 import { estructuraDeLaBandeja, puedeUsarLaEstructura } from '@/lib/analysis/estructura-del-modal';
+import { trozosParaElRapido } from '@/lib/analysis/trozos-del-editor';
 import { resolverOrigenDelFichero } from '@/lib/subida/referencia';
 import { secretoDeFirma } from '@/lib/analysis/secreto';
 import { pickSampledTexts } from '@/lib/analysis/muestras';
@@ -596,6 +597,12 @@ export async function POST(req: NextRequest) {
 
     // Desde aquí puede haber llamadas al modelo: si algo lanza, decide el
     // acumulador (ver `reembolsoDelAnalisis`).
+    // 07/12/2026: con el texto editado del modal no hay trozos guardados ni del fichero; sin trozos el juez no lee la
+    // pareja entera. Se trocea el texto del editor en el momento (`trozosParaElRapido`); la bandeja, igual que hoy.
+    const delAnalizado = trozosParaElRapido({
+      guardados: storedChunks, delFichero: newDocChunks, documentoEnRevision, texto: stripSegmentationMarkers(text),
+    });
+    console.log(`[analyze-v2] trozos del analizado | fuente=${delAnalizado.fuente} | n=${delAnalizado.trozos?.length ?? 0}`);
     analisisIniciado = true;
     const analysis = await usageContext.run(llmAcc, () =>
       runAnalysisPipeline({
@@ -606,7 +613,7 @@ export async function POST(req: NextRequest) {
         excludeDocumentId,
         batchDocumentIds,
         supabase,
-        newDocumentChunks: storedChunks ?? newDocChunks ?? undefined,
+        newDocumentChunks: delAnalizado.trozos,
       })
     );
     void persistLLMUsage({
