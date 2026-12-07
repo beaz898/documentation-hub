@@ -10180,3 +10180,72 @@ bloque,o1,o2,texto
 **3 · LO QUE ESTA SALIDA NO PRUEBA.**
 - **El rápido:** las dos líneas son el mismo análisis, porque el más reciente de la organización era ese exhaustivo. Que el paso 2 corre en el rápido (`runAnalysisPipeline`, en Vercel) no está visto en producción.
 - **Los cuatro estados que no son «ubicada»:** salen a cero con un solo hallazgo y dos lados, así que su cero no tiene control positivo en producción; lo tiene sólo en el arnés y en la prueba local de las 139 filas.
+
+**El registro del worker de ese exhaustivo** (pegado por el director a Code el 07/12/2026, ~09:15; es el de ejecución, no el de construcción), literal:
+
+```
+> tsx --tsconfig tsconfig.json src/index.ts
+npm warn config production Use `--omit=dev` instead.
+> doclity-worker@1.0.0 start
+Starting Container
+[worker] Doclity Analysis Worker iniciado
+[worker] Polling cada 10s, max 8 jobs simultáneos (analysis + conv)
+[worker] Purga de orgs expiradas cada 6h
+[trigger] Servidor HTTP en puerto 8080 — POST /trigger/agent activo
+[worker] Procesando job 89685b9d-a704-46e2-a5c7-07cf6e11c43a: "NOR-10_protocolo-esterilizacion-instrumental.docx" (org: 68bf28c3-8352-4052-8eb4-3a7e31b74b53)
+[worker] Job 89685b9d-a704-46e2-a5c7-07cf6e11c43a: 0 ids de tanda (exhaustivo)
+[worker] Job 89685b9d-a704-46e2-a5c7-07cf6e11c43a: 0 descartes permanentes de la org
+[pipeline-exhaustive] Iniciando análisis exhaustivo de "NOR-10_protocolo-esterilizacion-instrumental.docx" con 67 fragmentos
+[pipeline-exhaustive] Hash check: sin duplicado exacto (48ms)
+[EMBED] Processing batch 1/4 (20 chunks)
+[EMBED] Processing batch 2/4 (20 chunks)
+[EMBED] Processing batch 3/4 (20 chunks)
+[EMBED] Processing batch 4/4 (7 chunks)
+[retrieval] presupuesto por candidato: 3000 chars, tope 25 piezas (modo exhaustivo)
+[retrieval] "CLI-12_manual-calidad-clinica.docx": 53 fragmentos únicos — 0=0.938, 45=0.909, 5=0.908, 53=0.902, 11=0.902, 49=0.897, 52=0.893, 14=0.893, 15=0.891, 35=0.889, 17=0.889, 24=0.888, 26=0.887, 20=0.886, 36=0.885, 34=0.884, 1=0.884, 3=0.883, 6=0.883, 50=0.882, 21=0.881, 39=0.880, 18=0.878, 37=0.877, 16=0.877, 38=0.876, 41=0.876, 19=0.875, 4=0.875, 44=0.875, 10=0.874, 9=0.873, 23=0.872, 40=0.872, 13=0.871, 25=0.871, 22=0.871, 54=0.870, 43=0.869, 51=0.869, 42=0.868, 2=0.868, 27=0.861, 29=0.861, 47=0.858, 28=0.858, 7=0.852, 46=0.846, 8=0.845, 48=0.840, 31=0.839, 32=0.839, 30=0.830
+[retrieval] "CLI-12_manual-calidad-clinica.docx" unidades: 3 dentro, 50 fuera (tabla 0/0, prosa 3/53), 2626/3000 caracteres (tabla 0, prosa 2626)
+[retrieval] "CLI-13_instrucciones-clinicas-residuos.docx": 11 fragmentos únicos — 0=0.914, 1=0.908, 8=0.896, 6=0.896, 3=0.886, 7=0.874, 5=0.874, 10=0.870, 9=0.870, 4=0.854, 2=0.837
+[retrieval] "CLI-13_instrucciones-clinicas-residuos.docx" unidades: 3 dentro, 8 fuera (tabla 0/0, prosa 3/11), 2359/3000 caracteres (tabla 0, prosa 2359)
+[retrieval] "OPE-10_tarifario-tratamientos-2026.xlsx": 4 fragmentos únicos — 9=0.873, 11=0.872, 6=0.870, 14=0.844
+[retrieval] "OPE-10_tarifario-tratamientos-2026.xlsx" pertenencia: 0 cruces, orden por score
+[retrieval] "OPE-10_tarifario-tratamientos-2026.xlsx" tabla "Tarifas": nivel 2 (resumen + 4/60 filas, 0 por pertenencia, 1114 chars)
+[retrieval] "OPE-10_tarifario-tratamientos-2026.xlsx" unidades: 1 dentro, 0 fuera (tabla 1/1, prosa 0/0), 1114/3000 caracteres (tabla 1114, prosa 0)
+[retrieval] "OPE-15_tarifario-mutua-2026.xlsx": 2 fragmentos únicos — 33=0.873, 14=0.869
+[retrieval] "OPE-15_tarifario-mutua-2026.xlsx" pertenencia: 0 cruces, orden por score
+[retrieval] "OPE-15_tarifario-mutua-2026.xlsx" tabla "Tarifas mutua": nivel 2 (resumen + 2/30 filas, 0 por pertenencia, 656 chars)
+[retrieval] "OPE-15_tarifario-mutua-2026.xlsx" unidades: 1 dentro, 0 fuera (tabla 1/1, prosa 0/0), 656/3000 caracteres (tabla 656, prosa 0)
+[retrieval] "OPE-11_tarifario-tratamientos-seguros.xlsx": 2 fragmentos únicos — 14=0.872, 8=0.870
+[retrieval] "OPE-11_tarifario-tratamientos-seguros.xlsx" pertenencia: 0 cruces, orden por score
+[retrieval] "OPE-11_tarifario-tratamientos-seguros.xlsx" tabla "Tarifas concertadas": nivel 2 (resumen + 2/60 filas, 0 por pertenencia, 678 chars)
+[retrieval] "OPE-11_tarifario-tratamientos-seguros.xlsx" unidades: 1 dentro, 0 fuera (tabla 1/1, prosa 0/0), 678/3000 caracteres (tabla 678, prosa 0)
+[retrieval] "CLI-20_protocolo-urgencias-dentales.txt": 4 fragmentos únicos — 3=0.858, 7=0.855, 2=0.839, 1=0.837
+[retrieval] "CLI-20_protocolo-urgencias-dentales.txt" unidades: 4 dentro, 0 fuera (tabla 0/0, prosa 4/4), 2101/3000 caracteres (tabla 0, prosa 2101)
+[pipeline-exhaustive] Retrieval: 6 candidatos (8935ms)
+[style-check] "NOR-10_protocolo-esterilizacion-instrumental.docx": 8 problemas de estilo (de 8 devueltos · 0 por tipo · 0 sin ancla) (11797ms)
+[pipeline-exhaustive] Rerank: 2 seleccionados (3023ms)
+[pipeline-exhaustive] Chunks para verificación: 2/2 documentos con chunks (0 por full_text de respaldo)
+[pipeline-exhaustive] Contexto de fragmentos: 6/6 resueltos
+[segunda-seleccion] no aplica (interruptor apagado, exhaustivo o el analizado sin trozos): el juez lee el bloque de la recuperación
+[judge] "CLI-12_manual-calidad-clinica.docx": 3 fragmentos (text: 3, table_summary: 0, table_row: 0)
+[judge] "CLI-13_instrucciones-clinicas-residuos.docx": 3 fragmentos (text: 3, table_summary: 0, table_row: 0)
+[judge] RAW analizado="NOR-10_protocolo-esterilizacion-instrumental.docx" candidato="CLI-13_instrucciones-clinicas-residuos.docx": overlap=0%, 0 contradicciones, 0 solapamientos
+[judge] RAW analizado="NOR-10_protocolo-esterilizacion-instrumental.docx" candidato="CLI-12_manual-calidad-clinica.docx": overlap=8%, 0 contradicciones, 1 solapamientos
+[judge] Solapamiento verificado en "CLI-12_manual-calidad-clinica.docx" [b4cfdc1e] (nuevo: longitud=209, paso=literal, pajar=entregado_texto (0 filas visibles) · existente: longitud=86, paso=literal, pajar=entregado_piezas (3 trozos))
+[pipeline-exhaustive] Judge: 2 juicios emitidos (8165ms)
+[pipeline-exhaustive] Diff de tablas — TOTAL: 0 discrepancia(s) emitida(s) sobre 0 pareja(s) en 0 candidato(s)
+[pipeline-exhaustive] Verificador: 0 hallazgos → 0 confirmados (0 por estructura, 0 por juicio), 0 descartados, 0 reclasificados (1ms)
+[pipeline-exhaustive] Synthesize (2027ms). Total: 22439ms
+[pipeline-exhaustive] Candidatas al double-check: 0 (solo del nucleo)
+[pipeline-exhaustive] Frontera del double-check: 0 por estructura NO se envian a Sonnet, 0 por juicio si
+[pipeline-exhaustive] Completo en 22489ms — 8 problemas de estilo, 0 contradicciones, 0 inconsistencias menores
+[pipeline-exhaustive] estimatedCost: light (0 contradicciones, candidatesOverLimit=no)
+[worker] Job 89685b9d-a704-46e2-a5c7-07cf6e11c43a completado en 22659ms — 0 discrepancias, 8 estilo
+[worker] Job 89685b9d-a704-46e2-a5c7-07cf6e11c43a: precio variable — coste light, devueltos 10 créditos (plan business_plus, credits_extra ahora: 15)
+```
+
+**Lectura de Code del registro.**
+- **Cuadra con `SQL_CHG_10`:** un solo hallazgo, un solapamiento con CLI-12, y sus dos citas pasan la puerta por el paso literal; son los dos lados «ubicada». El paso 2 no imprime nada cuando va bien (sólo escribe en el registro si lanza, `pipeline.ts`, `conLaPosicionDeLasCitas`), así que su ausencia aquí es lo esperado.
+- **La puerta del exhaustivo, punto (3):** el presupuesto efectivo del candidato en Railway es **3.000** (`resolveExhaustiveBudget`, `retrieval.ts`): `ANALYSIS_EXHAUSTIVE_BUDGET_CHARS` no está puesta, o vale exactamente 3000; con un valor inválido habría salido un aviso, y no sale.
+- **Punto (1), `tsc`:** el contenedor arranca con `npm start`, que es `tsx` (`worker/package.json`, sin script `build`). Es el registro de EJECUCIÓN: la fase de construcción no sale aquí, así que si el panel tiene un comando de construcción propio sigue sin verse. Sin verificar.
+- **Punto (2), `ANALYSIS_JUDGE_MODEL` en Railway:** este registro no lo imprime. Sin verificar.
+- **El fallo es de Code, y se dice:** este exhaustivo se pulsó porque Code lo pidió el 07/12 («lanza también un exhaustivo») sin recordar que la puerta del exhaustivo de este pendiente pide mirar antes esas tres cosas. Coste: 30 créditos, 10 devueltos. No forma parte de ninguna tanda, y el solapamiento que publicó no se usa en ninguna medición.

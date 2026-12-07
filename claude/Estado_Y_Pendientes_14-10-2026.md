@@ -755,6 +755,9 @@ a ojo. El procedimiento, el coste y la consulta se plantean ANTES de pedírselo 
         `ac06978f..6827c3b5` no tocó ningún fichero de `worker/`, y el exhaustivo del 07/12 08:35 lleva los contadores
         `ubicacion.*`, que sólo produce ese push y que sólo puede haber escrito el worker. **Sigue abierto si el despliegue
         pasa por `tsc`.** Salida y lectura en `Predicciones_34_Conflicto_Normativo.md`, «SALIDA DE SQL_CHG_10».
+        Con el registro del worker de ese exhaustivo (archivado al lado): **(3) el presupuesto efectivo es 3.000**; (1) arranca
+        con `tsx` y la fase de construcción no sale en ese registro, sin verificar; (2) el modelo del juez no sale, sin
+        verificar. ⚠️ Ese exhaustivo lo pidió Code sin mirar antes esta puerta (20 créditos netos; fuera de toda tanda).
       - ⚠️ **LA PUERTA DEL EXHAUSTIVO LLEVA AHORA TRES COSAS QUE SE MIRAN DE UNA VEZ** (arquitecto, 05/11/2026, tras sacar el
         director el exhaustivo del alcance: «el exhaustivo es el rápido aplicado a más parejas»; `Predicciones_34_…`, el principio
         del 05/11): (1) el `tsc` del despliegue del worker, este pendiente; (2) **`ANALYSIS_JUDGE_MODEL` en Railway**, que no está
