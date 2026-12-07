@@ -95,6 +95,35 @@ export interface ReferenciasDelAnalisis {
    * editor, y con el texto editado los chunks describen el original.
    */
   documentoConEstructura?: unknown;
+  /**
+   * ⚠️ «LOS DESCARTES GUARDADOS DE ESTE TEXTO SON LOS DE ESE DOCUMENTO» — el rápido del modal (director, 07/12/2026).
+   * Lo resuelve `resolverDocumentoDeLosDescartes`, abajo, y SÓLO decide el marcado: con qué documento se calcula la
+   * huella de cada hallazgo y sobre qué id se busca el analizado en el tramo.
+   *
+   * ⚠️ POR QUÉ NO SE REUSA `documentoEnRevision`, que daría el marcado gratis: ese campo lee los chunks guardados (los
+   * del original, no los del texto editado), sella `analyzed_content_hash` y dispara el swap. Un reanálisis del
+   * modal no debe hacer nada de eso. Y POR QUÉ NO `documentoPropietario`: contesta «¿de quién es el resultado?»;
+   * usarlo para «¿de quién son los descartes?» sería F-100 P2 otra vez.
+   */
+  documentoDeLosDescartes?: unknown;
+}
+
+/**
+ * DE QUÉ DOCUMENTO SON LOS DESCARTES QUE SE APLICAN A ESTE ANÁLISIS. El documento en revisión, si lo hay (la bandeja:
+ * como hasta hoy). Si no, el pedido, pero SÓLO si es el propietario ya comprobado en la organización (B.198): así no
+ * hace falta otra consulta, y un id ajeno no entra. Si el pedido no se acepta, nada: el análisis se enseña sin
+ * marcar por los descartes guardados (ante la duda, se enseña), y la ruta lo registra.
+ */
+export function resolverDocumentoDeLosDescartes(p: {
+  enRevision: string | null;
+  pedido: unknown;
+  propietarioComprobado: string | null;
+}): { documento: string | null; pedidoRechazado: boolean } {
+  if (p.enRevision) return { documento: p.enRevision, pedidoRechazado: false };
+  const pedido = referencia(p.pedido);
+  if (pedido === null) return { documento: null, pedidoRechazado: false };
+  if (pedido === p.propietarioComprobado) return { documento: pedido, pedidoRechazado: false };
+  return { documento: null, pedidoRechazado: true };
 }
 
 export interface SujetosDelAnalisis {

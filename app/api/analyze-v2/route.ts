@@ -24,7 +24,7 @@ import { checkAndAcquireAnalysisLock, releaseAnalysisLock, analysisLockMessage }
 import { getDocumentChunks, getActiveGeneration, toStoredChunks } from '@/lib/read-chunks';
 import type { StoredChunk } from '@/lib/read-chunks';
 import { documentoPropietario as documentoPropietarioVerificado } from '@/lib/analysis/propietario';
-import { sujetosDelAnalisis, unicoExcluido } from '@/lib/analysis/sujetos';
+import { resolverDocumentoDeLosDescartes, sujetosDelAnalisis, unicoExcluido } from '@/lib/analysis/sujetos';
 import { puedeUsarLaEstructura } from '@/lib/analysis/estructura-del-modal';
 import { resolverOrigenDelFichero } from '@/lib/subida/referencia';
 import { secretoDeFirma } from '@/lib/analysis/secreto';
@@ -184,6 +184,11 @@ export async function POST(req: NextRequest) {
     /** B.177: de qué documento se pueden reusar los chunks tipados. SOLO eso:
      *  no sella el hash, no promociona versión, no excluye a nadie. */
     const documentoConEstructura = sujetos.documentoConEstructura;
+    /** 07/12/2026: de qué documento son los descartes guardados que se aplican. SÓLO el marcado (`sujetos.ts`). */
+    const descartesDe = resolverDocumentoDeLosDescartes({
+      enRevision: documentoEnRevision, pedido: body.documentoDeLosDescartes, propietarioComprobado: documentoPropietario,
+    });
+    if (descartesDe.pedidoRechazado) console.warn('[analyze-v2] documentoDeLosDescartes no es el propietario comprobado: sin marcar por descartes guardados');
 
     // Auto-exclusión derivada del endpoint (no del caller): un documento que YA
     // existe en el corpus NUNCA se compara consigo mismo.
@@ -694,14 +699,13 @@ export async function POST(req: NextRequest) {
     const marcado = await marcarSinTumbar(
       { discrepancies: analysis.discrepancies, minorInconsistencies: analysis.minorInconsistencies },
       {
-        // ⚠️ LA IDENTIDAD DE UNA HUELLA ES EL DOCUMENTO EN REVISIÓN, no el excluido.
-        // Colgaba de `excludeDocumentId` y funcionaba solo porque en la bandeja
-        // los dos coinciden — en el chat ya no.
-        documentoEnRevision,
+        // ⚠️ LA IDENTIDAD DE UNA HUELLA ES EL DOCUMENTO DE LOS DESCARTES: el en revisión en la bandeja, el pedido y
+        // comprobado en el rápido del modal (07/12/2026). Nunca el excluido: en el chat no coinciden.
+        documentoEnRevision: descartesDe.documento,
         leerDescartes: () => leerDescartesConCitas(supabase, orgId),
         conTramo: true,
         leerTextos: ids => leerTextosActuales(supabase, orgId, ids),
-        analizado: documentoEnRevision ? { id: documentoEnRevision, texto: stripSegmentationMarkers(text) } : undefined,
+        analizado: descartesDe.documento ? { id: descartesDe.documento, texto: stripSegmentationMarkers(text) } : undefined,
       },
     );
 

@@ -292,7 +292,8 @@ describe('el cableado (se lee el código: las rutas no se ejecutan en vitest)', 
     expect(rapido).toContain('analysis: { ...analysis, pipelineCounters: mergeCounters(analysis.pipelineCounters, marcado.contadores) },');
     expect(rapido).toContain('discrepancies: marcado.discrepancies,');
     expect(rapido).toContain('minorInconsistencies: marcado.minorInconsistencies,');
-    expect(rapido).toContain('analizado: documentoEnRevision ? { id: documentoEnRevision, texto: stripSegmentationMarkers(text) } : undefined,');
+    // Desde el 07/12 (paso 4), el documento de los descartes (`documento-de-los-descartes.test.ts`).
+    expect(rapido).toContain('analizado: descartesDe.documento ? { id: descartesDe.documento, texto: stripSegmentationMarkers(text) } : undefined,');
     expect(rapido.indexOf('const marcado = await marcarSinTumbar(')).toBeLessThan(rapido.indexOf('const saveResult = await saveAnalysisResult('));
     expect(rapido).toContain('leerDescartes: () => leerDescartesConCitas(supabase, orgId),');
     expect(rapido).toContain('conTramo: true,');
