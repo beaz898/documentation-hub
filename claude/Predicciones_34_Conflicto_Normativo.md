@@ -10326,3 +10326,21 @@ No se escribe `SQL_CHG_11` (arquitecto, 07/12).
 - El arquitecto le dijo al director que el rápido del modal leería los dos documentos enteros, sin comprobarlo.
 - Code tampoco lo comprobó. Propuso el plan, lo construyó y escribió en el código que el botón azul es «el motor medido», sin abrir qué régimen de lectura le tocaba al texto del editor. El censo de los consumidores de `newDocumentChunks` era una lectura de minutos.
 - Es la regla de siempre: «una exploración que verifica el productor no ha verificado la funcionalidad».
+
+### «RESTAURAR» EN EL MODAL: EL CABO SUELTO, CERRADO (07/12/2026)
+
+**Primera prueba (16:15-16:29, después del push de `62a2f2ff`).** Ocho rápidos desde el modal de NOR-10 sin guardar, siete de ellos sobre texto editado.
+- Los tres pasos funcionaron: sin editar dio `motivo=usada`; editado dio `fuente=editor` y `pareja_entera`; el descarte se reconoció por tramo en otro corte de la misma frase.
+- Tras «Restaurar» (16:25:13, `deshacer | pedidas=2 | borradas=1`), el servidor devolvió la del autoclave como activa a las 16:25, 16:26 y 16:28. El director recordó que en el modal abierto no volvió a aparecer.
+- Code encontró en el código una causa posible: la memoria de sesión del modal. «Restaurar» borra la huella de sesión de la cita que se restaura (134 caracteres), y la del descarte original (83) podía quedarse. Cuál de las cuatro citas de 134 posibles fue no consta en el registro.
+- Se arregló en `7f29b5b0`: en el rápido de la bandeja manda el `dismissed` del servidor (`marcarDescartes`).
+
+**Segunda prueba (17:09-17:17, después del push de `608c19c9`).** Cinco rápidos sin editar, todos con `motivo=usada`, `fuente=guardados` y `pareja_entera` 66801 + 55135.
+- «No es error» a las 17:10:12, reconocido por tramo al 100 %/100 % en los rápidos 1 y 2.
+- «Restaurar» a las 17:11:32 (`pedidas=2 | borradas=1`).
+- En los rápidos 3, 4 y 5 la del autoclave sale confirmada y sin reconocimiento, con un id distinto cada vez: [72caea95], [eab3d41b] y [1a4f0154].
+- El director copió la pantalla después del rápido 5: cinco contradicciones, ninguna descartada, y la del autoclave ACTIVA en la segunda tarjeta, con el título «Quién decide la retirada de servicio de un autoclave que no supera un control biológico».
+
+**El cierre.** El director lo confirmó: la del autoclave estaba activa y no la reconoció porque **el título cambia en cada pasada**. En los registros de las dos pruebas se lee «Retirada de servicio de un autoclave…», «Decisión de retirar del servicio un autoclave…», «Autoridad para retirar…» y «Quién decide la retirada…». «Restaurar» funciona también en pantalla.
+- **Lo que queda sin saber:** si en la primera prueba la memoria de sesión llegó a tachar algo. El arreglo de `7f29b5b0` se queda igual, porque su criterio no depende de eso: en el rápido manda el servidor.
+- **La lección:** «no la veo» describía la búsqueda, no la pantalla. La copia literal de la pantalla lo cerró, y ninguna lectura del código podía cerrarlo.
