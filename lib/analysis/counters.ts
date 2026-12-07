@@ -44,6 +44,7 @@ type Stage =
   | 'juez'
   | 'ubicacion'
   | 'descartes'
+  | 'memoria'
   | 'averia';
 
 /**
@@ -315,6 +316,18 @@ export const COUNTER_CATALOGUE = [
   // marcó sólo por la huella; o no se pudo marcar nada y se enseña sin marcar (entonces no van los cuatro de arriba).
   'descartes.fallo_solo_huella',
   'descartes.fallo_sin_marcar',
+  // memoria — ESTRENA LA ETAPA el 07/12/2026 (la memoria del rápido, `memoria-de-hallazgos.ts`, sólo en
+  // `/api/analyze-v2` con documento): qué pasó con las contradicciones de pasadas anteriores del documento. Por
+  // HALLAZGO, cada uno en UNO; los cinco se emiten siempre, también a cero; ausentes = no corrió (sin documento, o
+  // un duplicado). `quitados_*` cuentan citas exactas distintas: antes de la memoria, un mismo hallazgo
+  // guardado con varias citas puede contar más de una vez.
+  'memoria.recordados',
+  'memoria.reencontrados',
+  'memoria.nuevos',
+  'memoria.quitados_por_frase',
+  'memoria.quitados_sin_candidato',
+  // Por ANÁLISIS, 0 o 1: la memoria falló y el análisis salió sin ella (entonces no van los cinco de arriba).
+  'memoria.fallo',
 ] as const satisfies readonly `${Stage}.${string}`[];
 
 export type CounterName = (typeof COUNTER_CATALOGUE)[number];

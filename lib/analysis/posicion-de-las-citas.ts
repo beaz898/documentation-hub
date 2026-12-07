@@ -44,9 +44,10 @@ export interface PosicionDelHallazgo { nuevo: PosicionDeLaCita; existente: Posic
 /** El texto de un lado y sus trozos (para reconocer las filas de tabla). */
 export interface TextoDeUnLado { texto: string; trozos: StoredChunk[] }
 
-interface LadoPreparado { normalizado: TextoNormalizado; huella: string; trozos: StoredChunk[] }
+export interface LadoPreparado { normalizado: TextoNormalizado; huella: string; trozos: StoredChunk[] }
 
-const preparar = (l: TextoDeUnLado): LadoPreparado =>
+/** Exportada el 07/12/2026 para la memoria del rápido (`memoria-de-hallazgos.ts`): la misma posición, no otra. */
+export const preparar = (l: TextoDeUnLado): LadoPreparado =>
   ({ normalizado: prepararTexto(l.texto), huella: generateContentHash(l.texto), trozos: l.trozos });
 
 export function posicionDeLaCita(lado: LadoPreparado | null, cita: string): PosicionDeLaCita {

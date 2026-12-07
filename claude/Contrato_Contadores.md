@@ -208,6 +208,22 @@ abierto después del contrato:
   Ninguno lleva texto del cliente. Un hallazgo sin descartes de su par no cae en ninguno. Una lectura de los
   descartes que devuelve error de la base (no que lanza) sigue como hoy: se registra su código y se marca con cero
   descartes, sin contarse en `fallo_*`.
+- **`memoria` — abierta el 07/12/2026 (la memoria del rápido, director: fases 1 y 2, sólo backend).** Qué pasó con
+  las contradicciones de las pasadas anteriores del documento (`memoria-de-hallazgos.ts`, llamada en `/api/analyze-v2`
+  después del pipeline y antes de marcar los descartes y de guardar). Sólo con documento (la bandeja y el modal de la
+  bandeja): en la subida del chat, o con un duplicado, no corre y no van. Los cinco primeros se emiten siempre,
+  también a cero.
+  | Contador | Qué cuenta |
+  |---|---|
+  | `memoria.recordados` | Hallazgo de una pasada anterior que el juez no ha vuelto a encontrar y sigue: sus dos citas están en los dos textos de ahora |
+  | `memoria.reencontrados` | Hallazgo recordado que el juez ha vuelto a encontrar (regla del 40 % en los dos lados): se enseña el recordado tal cual |
+  | `memoria.nuevos` | Contradicción de esta pasada que no es ninguna recordada |
+  | `memoria.quitados_por_frase` | Recordado que se quita porque alguna de sus dos citas ya no está en su texto (la frase cambió). El contador que pidió el director (decisión 4) |
+  | `memoria.quitados_sin_candidato` | Recordado que se quita porque su candidato no tiene texto hoy: borrado, sin `full_text` o fuera del corpus |
+  | `memoria.fallo` | Por ANÁLISIS, 0 o 1: la lectura o la decisión fallaron y el análisis salió sin memoria. Con 1 no van los cinco de arriba |
+
+  Ninguno lleva texto del cliente. ⚠️ Los dos `quitados_*` cuentan citas exactas distintas, no hallazgos: antes de la
+  memoria, un mismo hallazgo guardado con varias citas puede contar más de una vez.
 
 ### 2 — Solo recuentos de decisión.
 

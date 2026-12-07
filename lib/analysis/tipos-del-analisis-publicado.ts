@@ -30,6 +30,9 @@ export interface PuntoDeSolapamiento {
   posicion?: PosicionDelHallazgo;
 }
 
+/** 07/12/2026: la marca interna de la memoria del rápido. `desde`, en ISO: la fecha más antigua en que se conoce. */
+export interface MarcaDeMemoria { encontradaPorElJuez: boolean; desde: string }
+
 /** Etapas que cayeron a su fallback por fallo del LLM (F-71). Una entrada por
  *  caída, no por etapa: si el juicio cae 3 veces, hay 3 entradas. */
 export interface StageFailure {
@@ -197,6 +200,10 @@ export interface FinalAnalysis {
     /** Paso 2 de los descartes por tramo (06/12/2026): dónde está cada cita. SIN LECTOR todavía; ausente en lo
      *  guardado antes. Ver `posicion-de-las-citas.ts`. */
     posicion?: PosicionDelHallazgo;
+    /** 07/12/2026, la memoria del rápido (`memoria-de-hallazgos.ts`): MARCA INTERNA, no se enseña. Si el juez la
+     *  encontró en esta pasada o viene de la memoria, y desde cuándo se conoce. Ausente en lo guardado antes, y en las
+     *  pasadas sin documento (la subida del chat). */
+    memoria?: MarcaDeMemoria;
   }>;
   /** Diferencias de enfoque o matiz confirmadas como no estrictamente incompatibles (solo modo exhaustivo). */
   minorInconsistencies?: Array<{

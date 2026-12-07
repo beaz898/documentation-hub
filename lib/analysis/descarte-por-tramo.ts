@@ -1,8 +1,8 @@
 import type { TextoNormalizado } from './coincidencia-de-cita';
 import type { CitasDelDescarte } from './descartes';
 import { generateContentHash } from './hash-check';
-import { normalize } from './normalize';
 import type { PosicionDeLaCita, PosicionDelHallazgo } from './posicion-de-las-citas';
+import { compararLado, esElMismo, type LadoComparado } from './regla-del-tramo';
 import { prepararTexto, ubicarCita } from './ubicar-cita';
 
 /**
@@ -23,8 +23,8 @@ import { prepararTexto, ubicarCita } from './ubicar-cita';
  * no está «ubicada» (fila de tabla, no encontrada…), el texto de hoy no es el de la posición guardada (otra huella
  * del texto), o la cita del descarte no se encuentra en ese texto. Las citas del descarte se buscan cada vez.
  */
-export const UMBRAL_DEL_TRAMO = 0.4;
-export const CITA_MINIMA_DEL_TRAMO = 40;
+// 07/12/2026: la regla del 40 % vive en `regla-del-tramo.ts`, la pieza común con la memoria del rápido.
+export { UMBRAL_DEL_TRAMO, CITA_MINIMA_DEL_TRAMO } from './regla-del-tramo';
 
 export interface DescarteConCitas extends CitasDelDescarte { huella: string }
 
@@ -46,22 +46,16 @@ export type Comparacion =
   | { resultado: 'mismo' | 'distinto'; porcentajes: Porcentajes }
   | { resultado: 'sin_comprobar' };
 
-type Lado = { estado: 'comparado'; porcentaje: number; igual: boolean; corta: number } | { estado: 'sin_comprobar' };
+type Lado = ({ estado: 'comparado' } & LadoComparado) | { estado: 'sin_comprobar' };
 
-function compararLado(posicion: PosicionDeLaCita | undefined, citaHallazgo: string, citaDescarte: string, texto: TextoActual | undefined): Lado {
+function compararLadoConDescarte(posicion: PosicionDeLaCita | undefined, citaHallazgo: string, citaDescarte: string, texto: TextoActual | undefined): Lado {
   if (posicion?.estado !== 'ubicada' || !texto || texto.huella !== posicion.huellaDelTexto) return { estado: 'sin_comprobar' };
   const delDescarte = ubicarCita(texto.normalizado, citaDescarte);
   if (delDescarte.estado !== 'ubicada') return { estado: 'sin_comprobar' };
-  const h = normalize(citaHallazgo);
-  const d = normalize(citaDescarte);
-  const corta = Math.min(h.length, d.length);
-  let compartidos = 0;
-  for (const a of posicion.apariciones) {
-    for (const b of delDescarte.apariciones) {
-      compartidos = Math.max(compartidos, Math.min(a.normalizado.fin, b.normalizado.fin) - Math.max(a.normalizado.inicio, b.normalizado.inicio));
-    }
-  }
-  return { estado: 'comparado', porcentaje: corta > 0 ? compartidos / corta : 0, igual: h === d, corta };
+  return {
+    estado: 'comparado',
+    ...compararLado({ apariciones: posicion.apariciones, cita: citaHallazgo }, { apariciones: delDescarte.apariciones, cita: citaDescarte }),
+  };
 }
 
 /** Las citas del descarte puestas en los lados del hallazgo, o `null` si no son los mismos dos documentos. */
@@ -83,14 +77,10 @@ export function compararConDescarte(
   if (!documentoEnRevision || !h.existingDocumentId || !h.newDocSays || !h.existingDocSays) return null;
   const citas = citasPorLado(d, documentoEnRevision, h.existingDocumentId);
   if (!citas) return null;
-  const n = compararLado(h.posicion?.nuevo, h.newDocSays, citas.nuevo, textos.get(documentoEnRevision));
-  const e = compararLado(h.posicion?.existente, h.existingDocSays, citas.existente, textos.get(h.existingDocumentId));
+  const n = compararLadoConDescarte(h.posicion?.nuevo, h.newDocSays, citas.nuevo, textos.get(documentoEnRevision));
+  const e = compararLadoConDescarte(h.posicion?.existente, h.existingDocSays, citas.existente, textos.get(h.existingDocumentId));
   if (n.estado !== 'comparado' || e.estado !== 'comparado') return { resultado: 'sin_comprobar' };
-  const porcentajes = { nuevo: n.porcentaje, existente: e.porcentaje };
-  if (n.igual && e.igual) return { resultado: 'mismo', porcentajes };
-  if (n.corta < CITA_MINIMA_DEL_TRAMO || e.corta < CITA_MINIMA_DEL_TRAMO) return { resultado: 'distinto', porcentajes };
-  const llega = n.porcentaje >= UMBRAL_DEL_TRAMO && e.porcentaje >= UMBRAL_DEL_TRAMO;
-  return { resultado: llega ? 'mismo' : 'distinto', porcentajes };
+  return { resultado: esElMismo(n, e) ? 'mismo' : 'distinto', porcentajes: { nuevo: n.porcentaje, existente: e.porcentaje } };
 }
 
 /** Los ids cuyo texto hace falta para comparar: los dos documentos de cada hallazgo con algún descarte de su par. */

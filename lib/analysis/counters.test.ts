@@ -119,6 +119,13 @@ describe('el catálogo', () => {
     // 07/12/2026: el marcado no tumba el análisis; cuándo cayó a la huella o a nada.
     'descartes.fallo_solo_huella',
     'descartes.fallo_sin_marcar',
+    // 07/12/2026: la memoria del rápido.
+    'memoria.recordados',
+    'memoria.reencontrados',
+    'memoria.nuevos',
+    'memoria.quitados_por_frase',
+    'memoria.quitados_sin_candidato',
+    'memoria.fallo',
     ]);
   });
 
@@ -128,7 +135,7 @@ describe('el catálogo', () => {
     // La lista va DUPLICADA del tipo Stage a proposito, con el mismo criterio
     // que el canario del catalogo: anadir una etapa tiene que pasar por aqui.
     // Derivarla exportando Stage la haria automatica y dejaria de avisar.
-    const etapas = ['diff.tablas', 'diff.vision', 'diff.clave', 'diff.celdas', 'diff.clasificacion', 'seleccion', 'verificador', 'juez', 'ubicacion', 'descartes', 'averia'];
+    const etapas = ['diff.tablas', 'diff.vision', 'diff.clave', 'diff.celdas', 'diff.clasificacion', 'seleccion', 'verificador', 'juez', 'ubicacion', 'descartes', 'memoria', 'averia'];
     for (const name of COUNTER_CATALOGUE) {
       expect(etapas.some(e => name.startsWith(`${e}.`)), `"${name}" sin apellido de etapa`).toBe(true);
     }
