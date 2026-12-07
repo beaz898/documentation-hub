@@ -1,6 +1,8 @@
 -- ============================================================================
 -- SQL_CHG_11 · QUÉ HALLAZGOS VARÍAN ENTRE PASADAS DE NOR-10, AGRUPADOS POR IDENTIDAD AL 40 % — SÓLO LECTURA (07/12/2026)
--- ⏳ PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
+-- ✅ EJECUTADA por el director el 07/12/2026 (reloj de la base: 18:22 Madrid); salida recibida por Code ese día, todos los
+-- controles en OK: 20 pasadas sin editar y 7 editadas; 12 identidades de contradicción y 19 de solapamiento. La salida
+-- literal no está archivada todavía. Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ (arquitecto y director, 07/12): qué son los hallazgos que cambian de una pasada a otra y si tienen sentido.
 -- Es el E5 de F-130 (la curva de acumulación), que esperaba un criterio de «el mismo hallazgo»: es el de SQL_CHG_07.
