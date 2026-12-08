@@ -45,6 +45,7 @@ type Stage =
   | 'ubicacion'
   | 'descartes'
   | 'memoria'
+  | 'grupos'
   | 'averia';
 
 /**
@@ -328,6 +329,8 @@ export const COUNTER_CATALOGUE = [
   'memoria.quitados_sin_candidato',
   // Por ANÁLISIS, 0 o 1: la memoria falló y el análisis salió sin ella (entonces no van los cinco de arriba).
   'memoria.fallo',
+  // grupos — 08/12/2026 (`grupos-de-hallazgos.ts`, sólo el rápido). Ver su contrato en claude/Contrato_Contadores.md.
+  'grupos.sueltas_sin_comparar', 'grupos.ids_heredados', 'grupos.fallo',
 ] as const satisfies readonly `${Stage}.${string}`[];
 
 export type CounterName = (typeof COUNTER_CATALOGUE)[number];

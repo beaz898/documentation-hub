@@ -34,9 +34,19 @@ export function compararLado(
   return { porcentaje: corta > 0 ? compartidos / corta : 0, igual: na === nb, corta };
 }
 
+/** Una cita, sola, ¿mide al menos la cita mínima? Por debajo, ningún lado suyo puede llegar (los grupos la dejan sola). */
+export function alcanzaLaCitaMinima(cita: string): boolean {
+  return normalize(cita).length >= CITA_MINIMA_DEL_TRAMO;
+}
+
+/** Un lado llega: las dos citas miden al menos la cita mínima y comparten el 40 % de la más corta. Lo usan la
+ *  identidad (los dos lados) y los grupos (`grupos-de-hallazgos.ts`, alguno de los dos). */
+export function llegaElLado(l: LadoComparado): boolean {
+  return l.corta >= CITA_MINIMA_DEL_TRAMO && l.porcentaje >= UMBRAL_DEL_TRAMO;
+}
+
 /** Los dos lados comparados: ¿es el mismo hallazgo? */
 export function esElMismo(nuevo: LadoComparado, existente: LadoComparado): boolean {
   if (nuevo.igual && existente.igual) return true;
-  if (nuevo.corta < CITA_MINIMA_DEL_TRAMO || existente.corta < CITA_MINIMA_DEL_TRAMO) return false;
-  return nuevo.porcentaje >= UMBRAL_DEL_TRAMO && existente.porcentaje >= UMBRAL_DEL_TRAMO;
+  return llegaElLado(nuevo) && llegaElLado(existente);
 }

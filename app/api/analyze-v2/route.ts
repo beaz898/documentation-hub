@@ -15,6 +15,7 @@ import { checkUploadLock } from '@/lib/upload-lock';
 import { saveAnalysisResult } from '@/lib/persist-analysis';
 import { leerDescartesConCitas, leerTextosActuales, lineaDelReconocimiento, marcarSinTumbar } from '@/lib/analysis/marcar-descartes-del-rapido';
 import { leerCandidatosDelCorpus, leerMemoria, recordarSinTumbar } from '@/lib/analysis/memoria-de-hallazgos';
+import { agruparSinTumbar } from '@/lib/analysis/grupos-de-hallazgos';
 import { mergeCounters } from '@/lib/analysis/counters';
 import { usageContext } from '@/lib/observability/usage-context';
 import { persistLLMUsage } from '@/lib/observability/record-usage';
@@ -630,12 +631,17 @@ export async function POST(req: NextRequest) {
     // de calidad, los descartes, el guardado y la respuesta), que ven ya lo recordado. Comprueba contra el texto que se
     // acaba de analizar. Su documento es el PROPIETARIO: las pasadas se leen de la misma columna en que se guarda esta
     // (`document_id`, abajo). No es el de los descartes, que decide sólo el marcado. NO LANZA.
-    const analysis = await recordarSinTumbar(delPipeline, {
+    const recordado = await recordarSinTumbar(delPipeline, {
       documento: documentoPropietario,
       leerMemoria: doc => leerMemoria(supabase, orgId, doc),
       leerCandidatos: ids => leerCandidatosDelCorpus(supabase, orgId, ids),
       analizado: stripSegmentationMarkers(text),
       ahora: new Date().toISOString(),
+    });
+    // Los grupos de prosa (08/12/2026, `grupos-de-hallazgos.ts`): con todo lo recordado y antes de guardar. NO LANZA.
+    const analysis = await agruparSinTumbar(recordado, {
+      analizado: stripSegmentationMarkers(text),
+      leerCandidatos: ids => leerCandidatosDelCorpus(supabase, orgId, ids),
     });
 
     // F-71: si alguna etapa cayó a su fallback, el análisis está incompleto y

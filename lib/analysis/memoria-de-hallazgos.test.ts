@@ -231,7 +231,7 @@ describe('el cableado (se lee el código)', () => {
   const pos = (s: string) => { const i = ruta.indexOf(s); expect(i, s).toBeGreaterThan(-1); return i; };
 
   it('después del pipeline y antes del portero, de los descartes y del guardado; con el propietario, el mismo con que se guarda', () => {
-    const memoria = pos('const analysis = await recordarSinTumbar(delPipeline, {');
+    const memoria = pos('const recordado = await recordarSinTumbar(delPipeline, {');
     expect(pos('const delPipeline = await usageContext.run(llmAcc, () =>')).toBeLessThan(memoria);
     for (const despues of ['const hasCorpusIssues =', 'const marcado = await marcarSinTumbar(', 'const saveResult = await saveAnalysisResult(']) {
       expect(pos(despues)).toBeGreaterThan(memoria);
@@ -255,7 +255,7 @@ describe('el cableado (se lee el código)', () => {
 
 describe('la regla del 40 %, en un solo sitio', () => {
   it('los dos que la usan la importan de regla-del-tramo.ts y no la escriben', () => {
-    for (const f of ['lib/analysis/descarte-por-tramo.ts', 'lib/analysis/memoria-de-hallazgos.ts']) {
+    for (const f of ['lib/analysis/descarte-por-tramo.ts', 'lib/analysis/memoria-de-hallazgos.ts', 'lib/analysis/grupos-de-hallazgos.ts']) {
       const src = readFileSync(f, 'utf8');
       expect(src, f).toContain("from './regla-del-tramo'");
       expect(src, f).not.toMatch(/0\.4\b|>= UMBRAL_DEL_TRAMO|< CITA_MINIMA_DEL_TRAMO/);

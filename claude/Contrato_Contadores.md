@@ -224,6 +224,18 @@ abierto después del contrato:
 
   Ninguno lleva texto del cliente. ⚠️ Los dos `quitados_*` cuentan citas exactas distintas, no hallazgos: antes de la
   memoria, un mismo hallazgo guardado con varias citas puede contar más de una vez.
+- **`grupos` — abierta el 08/12/2026 (los grupos de prosa, fase 1, director: sólo el servidor, sin cambio visible).**
+  Cómo se agruparon las contradicciones de prosa que se van a devolver (`grupos-de-hallazgos.ts`, llamada en
+  `/api/analyze-v2` después de la memoria y antes del portero, del marcado y del guardado). Sólo el rápido, con o sin
+  documento. Las filas de tabla no cuentan. Los dos primeros se emiten siempre, también a cero.
+  | Contador | Qué cuenta |
+  |---|---|
+  | `grupos.sueltas_sin_comparar` | Tarjeta que va sola porque no se puede comparar: alguna de sus dos citas no está en el texto de ahora, mide menos de la cita mínima normalizada, o su candidato no tiene texto hoy |
+  | `grupos.ids_heredados` | Grupo que conserva el id que su tarjeta más antigua traía de una pasada anterior |
+  | `grupos.fallo` | Por ANÁLISIS, 0 o 1: la lectura de los candidatos o la decisión fallaron y cada tarjeta fue sola. Con 1 no van los dos de arriba |
+
+  Ninguno lleva texto del cliente. Cuántas tarjetas, cuántos grupos y el mayor van sólo al registro (`[grupos]`): se
+  deducen de lo guardado (el campo `grupo` de cada contradicción), así que no se duplican aquí.
 
 ### 2 — Solo recuentos de decisión.
 

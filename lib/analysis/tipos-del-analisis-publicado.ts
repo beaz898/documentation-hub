@@ -33,6 +33,9 @@ export interface PuntoDeSolapamiento {
 /** 07/12/2026: la marca interna de la memoria del rápido. `desde`, en ISO: la fecha más antigua en que se conoce. */
 export interface MarcaDeMemoria { encontradaPorElJuez: boolean; desde: string }
 
+/** 08/12/2026: el grupo de una contradicción de prosa (`grupos-de-hallazgos.ts`). Ensambla, no identifica. */
+export interface GrupoDeProsa { id: string; titulo: string }
+
 /** Etapas que cayeron a su fallback por fallo del LLM (F-71). Una entrada por
  *  caída, no por etapa: si el juicio cae 3 veces, hay 3 entradas. */
 export interface StageFailure {
@@ -204,6 +207,9 @@ export interface FinalAnalysis {
      *  encontró en esta pasada o viene de la memoria, y desde cuándo se conoce. Ausente en lo guardado antes, y en las
      *  pasadas sin documento (la subida del chat). */
     memoria?: MarcaDeMemoria;
+    /** 08/12/2026, fase 1 de los grupos: qué tarjetas se enseñan juntas. Campo propio, no `groupId` (ése junta filas
+     *  de tabla en UNA emisión; éste cruza pasadas). Ausente en las filas de tabla y en lo guardado antes. */
+    grupo?: GrupoDeProsa;
   }>;
   /** Diferencias de enfoque o matiz confirmadas como no estrictamente incompatibles (solo modo exhaustivo). */
   minorInconsistencies?: Array<{
