@@ -10531,3 +10531,29 @@ e) **Tamaño y fases.**
 2. ¿Qué número enseña la bandeja: problemas, puntos o los dos?
 3. ¿«No es error» al grupo entero (F3), o sólo por punto?
 4. ¿Empezar de cero en NOR-10? Recomiendo no borrar: no arregla lo que se ve y deja sin población 33 consultas. Si se quiere, mejor un corte por fecha.
+
+## LOS GRUPOS EN PRODUCCIÓN: CUATRO RÁPIDOS DE NOR-10 (08/12/2026, 13:58-14:05, tras el push de 673c00ee)
+
+Pegado a Code a las 14:12 (`date`): el registro de Vercel de las cuatro pasadas y la lectura del arquitecto. **Las tres copias de la lista del modal que el mensaje anuncia NO venían en lo pegado**; lo que aquí se dice de la lista sale de la lectura del arquitecto o del código, y se marca. El registro llegó cortado por arriba: empieza en la línea `[memoria]` de la pasada 4, y **la línea `[grupos]` de la pasada 4 no está**.
+
+**Las líneas, literales** (hora de Vercel):
+
+| Pasada | Hora | Texto | `[memoria]` recordados / reencontrados / nuevos / quitados_por_frase / quitados_sin_candidato | `[grupos]` tarjetas / grupos / mayor / sueltas_sin_comparar / ids_heredados |
+|---|---|---|---|---|
+| 1 | 13:58:20-13:59:01 | `motivo=usada`, `fuente=guardados`, n=67 | 12 / 4 / 0 / 0 / 0 | 16 / 10 / 7 / 0 / 0 |
+| 2 | 13:59:33-14:00:07 | `motivo=usada`, `fuente=guardados`, n=67 | 11 / 5 / 0 / 0 / 0 | 16 / 10 / 7 / 0 / 10 |
+| 3 | 14:03:35-14:04:22 | `motivo=editado`, `fuente=editor`, n=60 (10.2: «semanalmente» → «mensualmente», sin guardar) | 10 / 5 / 1 / 5 / 0 | 16 / 10 / 7 / 1 / 9 |
+| 4 | 14:04:54-14:05:37 | `motivo=usada`, `fuente=guardados`, n=67 | 12 / 4 / 0 / 1 / 0 | **no está en lo pegado** |
+
+Lo que el juez confirmó en cada pasada (hash y título, del registro): 1, CLI-12 `af4b4f4e`, `00b751fd`, `1a4f0154`, `45bf5ba4`, y CLI-13 nada; 2, CLI-12 `e063423c`, `00b751fd`, `b34dab15`, `235bec37`, y CLI-13 `02ae7acc`; 3, CLI-12 `6a4dc2c2` («Periodicidad y día del control biológico mensual del autocla…», citas de 55 y 35 caracteres), `e48598e0`, `26b85e54`, `a7ef6a82`, `235bec37`, y CLI-13 `e3b57281`; 4, CLI-12 `e48598e0`, `00b751fd`, `1a4f0154`, `235bec37` (con `4a32b434` descartada por la puerta, cita no verificable), y CLI-13 nada. Entre `[memoria]` y `[grupos]`: 0,52 s, 0,45 s y 0,28 s.
+
+**La lectura del arquitecto, y lo que dice Code:**
+- **Pasadas 1 y 2:** confirmado, con las líneas de arriba. La fase 1 queda vista en producción: 10 grupos, uno de siete, y en la segunda los 10 ids heredados.
+- **Pasada 3:** confirmado el total (10 + 5 + 1 = 16) y la suelta (la nueva: su cita del candidato mide 35 en bruto, menos de 40 normalizada). **Corrección al «5»:** no son cinco copias guardadas. `recordar` junta primero las copias con la MISMA cita exacta (`porClave`, `memoria-de-hallazgos.ts:85-95`) y cuenta los quitados después, sobre esas claves (`:97-103`). Son **cinco redacciones distintas de citas** que ya no están en el texto editado. Que sean todas de una sola tarjeta lo dice la cuenta: lo recordado que queda son 10 + 5 = 15, y antes se veían 16. El código no imprime de qué tarjeta es cada clave. Es la fila de la deuda «los quitados cuentan citas exactas». La nueva es `6a4dc2c2` por el título y por ser la única de 35. El registro no nombra cuál de las seis es la nueva, así que eso es una lectura, no una línea.
+- **Pasada 4:** confirmado `[memoria]` (12 + 4 = 16; la quitada es la de la pasada 3, cuya cita con «mensualmente» ya no está en el texto guardado), y que `00b751fd` la encuentra el juez y se reconoce como recordada. **`[grupos]` de esta pasada: no cuadra con lo pegado.** El arquitecto da `sueltas_sin_comparar=0 | ids_heredados=10`, y esa línea no está; la que más se le parece es la de la pasada 2. Lo esperado por el código es eso mismo: `00b751fd` iba sola en la pasada 2 (en la 3 hay 9 heredados de 10 sin ella), trae su `grupo.id` de esa fila guardada y nadie lo ha tomado. Pero es una predicción hasta que se vea la línea.
+
+**Por qué la que vuelve sale al final** (lectura del código; la lista no venía en lo pegado). `recordar` enseña lo recordado en el orden en que aparece al leer las pasadas guardadas de la más reciente a la más antigua (`:85-95`, `:119-121`). La más reciente era la 3, y en ella `00b751fd` no estaba: su cita ya no se ubicaba. Así que su primera aparición es la de la pasada 2, detrás de todo lo de la 3. Es lo que dice la cabecera («el orden de lo recordado es el de la pasada más reciente»), pero contradice «la tarjeta estable … y sitio en la lista»: una tarjeta que falta en una pasada pierde su sitio. Arreglo pequeño, sin hacer: colocar cada recordada según la pasada más reciente QUE LA CONTIENE, entre sus vecinas de entonces, en vez de detrás. Son unas diez líneas en `recordar`, con su prueba. Decide el director, y con la fase 2 puede dar igual, si el modal ordena por grupo.
+
+**Si el usuario descartara la nueva de 35:** se reconocería por la huella, o por tramo sólo si vuelve con las dos citas iguales tras normalizar (`esElMismo`, `regla-del-tramo.ts:50`). El 40 % no la alcanza nunca, porque la cita corta mide menos de 40 (`llegaElLado`, `:45`): si el juez la redacta distinta, vuelve.
+
+**¿Está en la deuda que el registro imprime citas descartadas y títulos?** No. La cita sale en `judge.ts:513` (también en `:461` y `:499`), y los títulos, en las líneas `RAW` y del verificador. Ninguna fila de `Estado_Y_Pendientes_14-10-2026.md` lo recoge (búsqueda del 08/12, 14:12).
