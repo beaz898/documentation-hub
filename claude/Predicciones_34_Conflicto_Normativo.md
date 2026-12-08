@@ -10640,7 +10640,7 @@ Fuera de esta fase: «No es error» al grupo (fase 4), y el resumen y la recomen
 - Tras 2a, nada en pantalla. En Vercel, la línea `[grupos]` de siempre y el tiempo de `review-list`.
 - Tras 2b, en un rápido de NOR-10:
   - el modal y la bandeja dicen el mismo «N problemas» (10 si ningún grupo está descartado entero);
-  - el grupo de siete enseña cada frase del §2.1 una vez, con las de CLI-12 y CLI-13 debajo;
+  - el grupo de siete enseña cada frase del §2.1 una vez, con las de CLI-12 debajo (*corregido por el arquitecto el 08/12: un grupo es siempre de UN documento candidato; aquí decía «CLI-12 y CLI-13»*);
   - los problemas salen en el orden del documento;
   - descartar un punto lo tacha dentro de su grupo, y descartar todos los puntos de un grupo baja la cifra en uno en el modal y en la bandeja.
 
