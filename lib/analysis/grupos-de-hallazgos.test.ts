@@ -3,6 +3,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { extractSegments, joinSegments, stripSegmentationMarkers } from '@/lib/chunking';
 import { agrupar, agruparSinTumbar, solas } from './grupos-de-hallazgos';
 import { recordar } from './memoria-de-hallazgos';
+import { normalize } from './normalize';
+import { prepararTexto } from './ubicar-cita';
 import type { FinalAnalysis } from './tipos-del-analisis-publicado';
 
 /**
@@ -129,6 +131,56 @@ describe('quién se compara con quién', () => {
   });
 });
 
+describe('fase 2a: el sitio y la frase', () => {
+  /** El sitio medido aparte: dónde empieza la cita en el texto normalizado de NOR-10. */
+  const sitioDe = (cita: string) => prepararTexto(NOR).texto.indexOf(normalize(cita));
+  const porTopic = (d: Contradiccion[]) => new Map(d.map(x => [x.topic, x.grupo]));
+
+  it('sitio: el menor de las citas del analizado del grupo, el mismo en todas sus tarjetas, en cualquier orden de la lista', () => {
+    for (const lista of [LAS_16, [...LAS_16].reverse()]) {
+      const r = correr(lista);
+      const porGrupo = new Map<string, Contradiccion[]>();
+      for (const d of r.discrepancies) porGrupo.set(d.grupo!.id, [...(porGrupo.get(d.grupo!.id) ?? []), d]);
+      for (const g of porGrupo.values()) {
+        const esperado = Math.min(...g.map(d => sitioDe(d.newDocSays)));
+        expect(esperado).toBeGreaterThanOrEqual(0);
+        for (const d of g) expect(d.grupo!.sitio).toBe(esperado);
+      }
+    }
+  });
+
+  it('frase: el grupo de siete tiene cuatro; las cuatro del autoclave comparten una; 1 y 16, que llegan por el candidato, no', () => {
+    const r = correr(LAS_16);
+    const f = (n: number) => r.discrepancies[n - 1].grupo!.frase;
+    expect([f(10), f(13), f(16)]).toEqual([f(2), f(2), f(2)]);
+    expect(new Set(SIETE.map(f)).size).toBe(4);
+    expect(f(1)).not.toBe(f(16));
+    for (const [n] of NUEVE) expect(f(n)).toBe(0);
+  });
+
+  it('las frases se numeran por su sitio en el documento, no por el orden de la lista', () => {
+    const r = correr([...LAS_16].reverse());
+    const f = (n: number) => porTopic(r.discrepancies).get(`T${n}`)!.frase;
+    const enElDocumento = [1, 2, 3, 7].sort((x, y) => sitioDe(LAS_16[x - 1].newDocSays) - sitioDe(LAS_16[y - 1].newDocSays));
+    expect(enElDocumento.map(f)).toEqual([0, 1, 2, 3]);
+    const lugar = (d: Contradiccion[]) => new Map(d.map(x => [x.topic, [x.grupo!.sitio, x.grupo!.frase]]));
+    expect(lugar(r.discrepancies)).toEqual(lugar(correr(LAS_16).discrepancies));
+  });
+
+  it('una cita que aparece dos veces en el analizado: el sitio es el de la primera aparición', () => {
+    const frase = 'esta frase aparece dos veces en el documento analizado, al principio y al final';
+    const analizado = `${frase}. ${'relleno sin importancia. '.repeat(20)}${frase}.`;
+    const r = agrupar({ discrepancias: [t(17, C12, frase, RESPONSABLE_CLI)], analizado, candidatos: new Map(), nuevoId });
+    expect(r.discrepancies[0].grupo!.sitio).toBe(0);
+  });
+
+  it('sin la cita del analizado en el texto, sin sitio; con ella, aunque el candidato no tenga texto, con sitio', () => {
+    const editada = t(17, C12, 'una frase del analizado que el usuario ha cambiado y que ya no está en el protocolo', RESPONSABLE_CLI);
+    expect(correr([editada]).discrepancies[0].grupo).toEqual({ id: expect.any(String), titulo: 'T17', frase: 0 });
+    expect(correr([LAS_16[1]], new Map()).discrepancies[0].grupo).toEqual({ id: expect.any(String), titulo: 'T2', sitio: sitioDe(AUTOCLAVE), frase: 0 });
+  });
+});
+
 describe('el id y el título no cambian entre pasadas mientras siga la tarjeta más antigua', () => {
   const con = (d: Contradiccion, desde: string): Contradiccion => ({ ...d, memoria: { encontradaPorElJuez: false, desde } });
 
@@ -186,7 +238,7 @@ describe('no tumba, y el registro sólo lleva números', () => {
     const fila = { ...LAS_16[0], origen: 'diff_tabular' as const };
     const r = solas([{ ...LAS_16[0], grupo: { id: 'a', titulo: 'x' } }, { ...LAS_16[1], grupo: { id: 'a', titulo: 'x' } }, fila], () => 'nuevo');
     expect(r.map(d => d.grupo?.id)).toEqual(['a', 'nuevo', undefined]);
-    expect(r[0].grupo!.titulo).toBe('T1');
+    expect(r[0].grupo).toEqual({ id: 'a', titulo: 'T1', frase: 0 });
   });
 });
 

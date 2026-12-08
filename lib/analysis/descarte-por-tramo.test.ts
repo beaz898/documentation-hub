@@ -225,6 +225,21 @@ describe('marcarLasDelRapido', () => {
     expect(Object.values(r.contadores)).toEqual([0, 0, 0, 0]);
   });
 
+  it('el grupo (fase 2a de los grupos) sobrevive al marcado: tachada por la huella, por tramo y sin tachar', async () => {
+    const g = (k: number) => ({ id: `g${k}`, titulo: `T${k}`, sitio: k * 10, frase: k - 1 });
+    const libre = hallazgo(TN.slice(300, 350), TE.slice(0, 50)) as Marcable;
+    const lista = [{ ...H, grupo: g(1) }, { ...yaDescartado, grupo: g(2) }, { ...libre, grupo: g(3) }] as unknown as Marcable[];
+    const r = await marcarLasDelRapido({ discrepancies: lista }, {
+      documentoEnRevision: N, descartes: { huellas: new Set([porHuella]), conCitas: [llega] }, leerTextos: leer, analizado: { id: N, texto: TN },
+    });
+    expect(r.discrepancies!.map(h => h.dismissed)).toEqual([true, true, undefined]);
+    expect(r.discrepancies!.map(h => (h as { grupo?: unknown }).grupo)).toEqual([g(1), g(2), g(3)]);
+    const s = await marcarSinTumbar({ discrepancies: lista }, {
+      documentoEnRevision: N, leerDescartes: async () => { throw new Error('caída'); }, conTramo: true, leerTextos: leer,
+    });
+    expect(s.discrepancies!.map(h => (h as { grupo?: unknown }).grupo)).toEqual([g(1), g(2), g(3)]);
+  });
+
   it('el rastro: qué descarte y los dos porcentajes, sin texto', () => {
     expect(lineaDelReconocimiento('id-1', { indice: 2, lista: 'minorInconsistencies', huellaDelDescarte: 'ab', porcentajes: { nuevo: 0.4, existente: 1 } }))
       .toBe('[descartes] reconocido por tramo | analisis=id-1 | minorInconsistencies[2] | descarte=ab | nuevo=40.0 % | existente=100.0 %');

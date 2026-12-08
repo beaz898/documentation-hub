@@ -25,6 +25,12 @@ import type { FinalAnalysis, GrupoDeProsa } from './tipos-del-analisis-publicado
  * (`memoria-de-hallazgos.ts`, la tarjeta estable). El id es el `grupo.id` que ella trae de la pasada anterior
  * (`grupos.ids_heredados`); si no trae ninguno, o ya lo ha tomado un grupo más antiguo (un grupo que se partió), se
  * crea uno nuevo, opaco: no se deriva del contenido, para no fabricar una segunda identidad.
+ *
+ * FASE 2a (director, 08/12/2026): EL SITIO Y LA FRASE, para que la pantalla ordene y junte sin medir nada. `sitio` es
+ * dónde empieza el grupo en el texto analizado (el primer carácter normalizado de la primera aparición de sus citas del
+ * analizado), UNA sola medida: la de aquí, sobre el mismo texto con el que se agrupa. Sin cita del analizado ubicada,
+ * sin sitio. `frase` junta dentro del grupo los puntos que llegan al 40 % por el lado del analizado (encadenados): la
+ * pantalla enseña esa frase una vez. Se numeran 0, 1… por su sitio.
  */
 type Contradiccion = FinalAnalysis['discrepancies'][number];
 
@@ -49,6 +55,7 @@ export function agrupar(a: {
 
   const prosa: number[] = [];
   const comparables: Comparable[] = [];
+  const sitioDe = new Map<number, number>();
   let sinComparar = 0;
   a.discrepancias.forEach((d, i) => {
     if (d.origen === 'diff_tabular') return;
@@ -56,23 +63,28 @@ export function agrupar(a: {
     const lado = d.existingDocumentId ? delCandidato(d.existingDocumentId) : null;
     const largas = alcanzaLaCitaMinima(d.newDocSays ?? '') && alcanzaLaCitaMinima(d.existingDocSays ?? '');
     const pn = posicionDeLaCita(analizado, d.newDocSays ?? '');
+    if (ubicada(pn)) sitioDe.set(i, Math.min(...pn.apariciones.map(x => x.normalizado.inicio)));
     const pe = posicionDeLaCita(lado, d.existingDocSays ?? '');
     if (!lado || !largas || !ubicada(pn) || !ubicada(pe)) { sinComparar += 1; return; }
     comparables.push({ i, candidato: d.existingDocumentId!, n: pn.apariciones, e: pe.apariciones });
   });
 
-  // Encadenar: cada par que llega en algún lado une sus dos grupos.
+  // Encadenar: cada par que llega en algún lado une sus dos grupos; si llega por el del analizado, también sus frases.
   const raiz = new Map<number, number>(prosa.map(i => [i, i]));
   const buscar = (x: number): number => { const r = raiz.get(x)!; return r === x ? x : buscar(r); };
+  const raizDeFrase = new Map<number, number>(prosa.map(i => [i, i]));
+  const buscarFrase = (x: number): number => { const r = raizDeFrase.get(x)!; return r === x ? x : buscarFrase(r); };
   for (let p = 0; p < comparables.length; p++) {
     for (let q = p + 1; q < comparables.length; q++) {
       const x = comparables[p], y = comparables[q];
       if (x.candidato !== y.candidato) continue;
       const dx = a.discrepancias[x.i], dy = a.discrepancias[y.i];
-      if (llegaElLado(compararLado({ apariciones: x.n, cita: dx.newDocSays }, { apariciones: y.n, cita: dy.newDocSays }))
+      const porElAnalizado = llegaElLado(compararLado({ apariciones: x.n, cita: dx.newDocSays }, { apariciones: y.n, cita: dy.newDocSays }));
+      if (porElAnalizado
         || llegaElLado(compararLado({ apariciones: x.e, cita: dx.existingDocSays }, { apariciones: y.e, cita: dy.existingDocSays }))) {
         raiz.set(buscar(y.i), buscar(x.i));
       }
+      if (porElAnalizado) raizDeFrase.set(buscarFrase(y.i), buscarFrase(x.i));
     }
   }
   const miembros = new Map<number, number[]>();
@@ -85,6 +97,8 @@ export function agrupar(a: {
     const x = antigua(g), y = antigua(h);
     return desde(x) < desde(y) ? -1 : desde(x) > desde(y) ? 1 : x - y;
   });
+  // El sitio de un conjunto de tarjetas: el menor de los suyos (Infinity si ninguna está ubicada en el analizado).
+  const sitio = (g: number[]) => g.reduce((m, i) => Math.min(m, sitioDe.get(i) ?? Infinity), Infinity);
   const usados = new Set<string>();
   const grupoDe = new Map<number, GrupoDeProsa>();
   let heredados = 0;
@@ -94,7 +108,14 @@ export function agrupar(a: {
     const id = previo && !usados.has(previo) ? previo : a.nuevoId();
     if (id === previo) heredados += 1;
     usados.add(id);
-    for (const i of g) grupoDe.set(i, { id, titulo: vieja.topic });
+    const frases = new Map<number, number[]>();
+    for (const i of g) frases.set(buscarFrase(i), [...(frases.get(buscarFrase(i)) ?? []), i]);
+    // Dos frases distintas no empiezan en el mismo carácter (llegarían al 40 %), y un grupo de varias está ubicado entero.
+    const enOrden = [...frases.values()].sort((f, h) => sitio(f) - sitio(h));
+    const delGrupo = sitio(g);
+    enOrden.forEach((f, frase) => {
+      for (const i of f) grupoDe.set(i, { id, titulo: vieja.topic, ...(delGrupo < Infinity ? { sitio: delGrupo } : {}), frase });
+    });
   }
 
   return {
@@ -114,7 +135,7 @@ export function solas(discrepancias: Contradiccion[], nuevoId: () => string): Co
     const previo = d.grupo?.id;
     const id = previo && !usados.has(previo) ? previo : nuevoId();
     usados.add(id);
-    return { ...d, grupo: { id, titulo: d.topic } };
+    return { ...d, grupo: { id, titulo: d.topic, frase: 0 } };
   });
 }
 

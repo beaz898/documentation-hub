@@ -5,6 +5,8 @@ import { createServiceClient } from '@/lib/supabase';
 import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { resolverOrg } from '@/lib/org';
 import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
+import { leerDescartesConCitas, leerTextosActuales } from '@/lib/analysis/marcar-descartes-del-rapido';
+import { problemasDeLaBandeja } from '@/lib/analysis/problemas-de-la-bandeja';
 
 /**
  * GET /api/documents/review-list
@@ -37,12 +39,13 @@ interface AnalysisSummaryRow {
   style_problems_found: number;
   recommendation: 'INDEXAR' | 'REVISAR' | 'NO_INDEXAR' | null;
   created_at: string;
+  analysis_type: string | null;
 }
 
 const ANALYSIS_SUMMARY_COLUMNS =
   'org_id, document_id, document_name, analysis, contradictions_found, contradictions_confirmed, ' +
   'minor_inconsistencies_found, duplicates_found, overlaps_found, ' +
-  'style_problems_found, recommendation, created_at';
+  'style_problems_found, recommendation, created_at, analysis_type';
 
 export async function GET(req: NextRequest) {
   const user = await getAuthenticatedUserHybrid(req);
@@ -168,6 +171,18 @@ export async function GET(req: NextRequest) {
     (analyses ?? []) as unknown as (AnalysisSummaryRow & FilaDeAnalisis)[],
   );
 
+  // 08/12/2026, fase 2a de los grupos: la cifra de problemas, con los descartes marcados al leer. No tumba la bandeja.
+  const aMarcar = documents.flatMap((doc) => {
+    const b = bloquesDeLaFila(doc.id as string, analisisPorDocumento, stagedPtrById.get(doc.id) ?? null, stagedAnalysisById);
+    return [b.propio, b.staged].filter((f): f is AnalysisSummaryRow => !!f)
+      .map((fila) => ({ fila, documento: doc.id as string, analysis: fila.analysis, tipo: fila.analysis_type }));
+  });
+  const problemas = await problemasDeLaBandeja(aMarcar, {
+    leerDescartes: () => leerDescartesConCitas(supabase, orgId),
+    leerTextos: (ids) => leerTextosActuales(supabase, orgId, ids),
+  });
+  const problemasDe = new Map(aMarcar.map((x) => [x.fila, problemas.get(x) ?? null]));
+
   // Construye el bloque de contadores desde una fila de analisis (mismo shape para
   // el analisis normal y para el apuntado por el staged).
   const buildAnalysisBlock = (a: AnalysisSummaryRow) => ({
@@ -181,6 +196,9 @@ export async function GET(req: NextRequest) {
       duplicates: a.duplicates_found,
       overlaps: a.overlaps_found,
       styleProblems: a.style_problems_found,
+      // Problemas de contradicción sin descartar (`cuenta-de-problemas.ts`); null sin el análisis. La fila aún no lo pinta.
+      problems: problemasDe.get(a)?.problemas ?? null,
+      problemsMarked: problemasDe.get(a)?.marcado ?? false,
     },
   });
 
