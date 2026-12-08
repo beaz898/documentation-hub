@@ -10543,7 +10543,7 @@ Pegado a Code a las 14:12 (`date`): el registro de Vercel de las cuatro pasadas 
 | 1 | 13:58:20-13:59:01 | `motivo=usada`, `fuente=guardados`, n=67 | 12 / 4 / 0 / 0 / 0 | 16 / 10 / 7 / 0 / 0 |
 | 2 | 13:59:33-14:00:07 | `motivo=usada`, `fuente=guardados`, n=67 | 11 / 5 / 0 / 0 / 0 | 16 / 10 / 7 / 0 / 10 |
 | 3 | 14:03:35-14:04:22 | `motivo=editado`, `fuente=editor`, n=60 (10.2: «semanalmente» → «mensualmente», sin guardar) | 10 / 5 / 1 / 5 / 0 | 16 / 10 / 7 / 1 / 9 |
-| 4 | 14:04:54-14:05:37 | `motivo=usada`, `fuente=guardados`, n=67 | 12 / 4 / 0 / 1 / 0 | **no está en lo pegado** |
+| 4 | 14:04:54-14:05:37 | `motivo=usada`, `fuente=guardados`, n=67 | 12 / 4 / 0 / 1 / 0 | 16 / 10 / 7 / 0 / 10 (14:05:38.03; ver la adenda) |
 
 Lo que el juez confirmó en cada pasada (hash y título, del registro): 1, CLI-12 `af4b4f4e`, `00b751fd`, `1a4f0154`, `45bf5ba4`, y CLI-13 nada; 2, CLI-12 `e063423c`, `00b751fd`, `b34dab15`, `235bec37`, y CLI-13 `02ae7acc`; 3, CLI-12 `6a4dc2c2` («Periodicidad y día del control biológico mensual del autocla…», citas de 55 y 35 caracteres), `e48598e0`, `26b85e54`, `a7ef6a82`, `235bec37`, y CLI-13 `e3b57281`; 4, CLI-12 `e48598e0`, `00b751fd`, `1a4f0154`, `235bec37` (con `4a32b434` descartada por la puerta, cita no verificable), y CLI-13 nada. Entre `[memoria]` y `[grupos]`: 0,52 s, 0,45 s y 0,28 s.
 
@@ -10557,3 +10557,12 @@ Lo que el juez confirmó en cada pasada (hash y título, del registro): 1, CLI-1
 **Si el usuario descartara la nueva de 35:** se reconocería por la huella, o por tramo sólo si vuelve con las dos citas iguales tras normalizar (`esElMismo`, `regla-del-tramo.ts:50`). El 40 % no la alcanza nunca, porque la cita corta mide menos de 40 (`llegaElLado`, `:45`): si el juez la redacta distinta, vuelve.
 
 **¿Está en la deuda que el registro imprime citas descartadas y títulos?** No. La cita sale en `judge.ts:513` (también en `:461` y `:499`), y los títulos, en las líneas `RAW` y del verificador. Ninguna fila de `Estado_Y_Pendientes_14-10-2026.md` lo recoge (búsqueda del 08/12, 14:12).
+
+**Adenda, 08/12/2026, 20:18 (`date`).** El arquitecto pasa la línea que faltaba, sacada de la copia del registro que le dio el director (Code no ha visto esa copia, sólo la transcripción del arquitecto):
+
+```
+Dec 08 14:05:38.03 · /api/analyze-v2
+[grupos] tarjetas=16 | grupos=10 | mayor=7 | sueltas_sin_comparar=0 | ids_heredados=10
+```
+
+Es la que predecía el código: la que vuelve hereda el id de grupo de la pasada 2, y con eso quedan heredados los 10. **Las dos listas del modal (tras la 3 y tras la 4) tampoco venían esta vez en lo pegado.** «La nueva sale la última en la 3» y «la que vuelve sale la última en la 4» siguen siendo lectura del arquitecto, que el código explica: en la 3, lo nuevo va detrás de lo recordado; en la 4, por el orden de la pasada más reciente. Code no lo ha visto en una lista. El arquitecto acepta la corrección al «5». Para él quedan vistas en producción la fase 1 de los grupos y la corrección de una frase con la memoria. Tres filas nuevas en la deuda: el registro con texto del cliente, la cita de menos de 40 y el sitio de la tarjeta que vuelve.
