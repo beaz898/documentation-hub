@@ -10566,3 +10566,86 @@ Dec 08 14:05:38.03 · /api/analyze-v2
 ```
 
 Es la que predecía el código: la que vuelve hereda el id de grupo de la pasada 2, y con eso quedan heredados los 10. **Las dos listas del modal (tras la 3 y tras la 4) tampoco venían esta vez en lo pegado.** «La nueva sale la última en la 3» y «la que vuelve sale la última en la 4» siguen siendo lectura del arquitecto, que el código explica: en la 3, lo nuevo va detrás de lo recordado; en la 4, por el orden de la pasada más reciente. Code no lo ha visto en una lista. El arquitecto acepta la corrección al «5». Para él quedan vistas en producción la fase 1 de los grupos y la corrección de una frase con la memoria. Tres filas nuevas en la deuda: el registro con texto del cliente, la cita de menos de 40 y el sitio de la tarjeta que vuelve.
+
+## PLAN DE LA FASE 2 DE LOS GRUPOS (Code, 08/12/2026, 20:29; sólo leído y propuesto, sin construir)
+
+Decisiones del director de las 20:25:
+1. Sólo «N problemas», en el modal y en la bandeja, y la bandeja deja de contar lo descartado entero.
+2. Cada frase del analizado aparece una vez, con debajo las frases del otro documento con las que choca.
+3. Los botones siguen por punto.
+4. Orden por sitio en el documento.
+5. El aspecto de hoy.
+
+Fuera de esta fase: «No es error» al grupo (fase 4), y el resumen y la recomendación (fase 3).
+
+**a) Servidor, antes de la pantalla.**
+- **Que `grupo` llegue a la pantalla.**
+  - El marcado copia la tarjeta entera, al responder y al reabrir (`[id]/analysis`, que lee el jsonb guardado, donde está `grupo`).
+  - Falta la prueba: un test puro de `marcarLasDelRapido` (sus lecturas van inyectadas) con una tarjeta que lleve `grupo`.
+- **El sitio en el documento.** Cada cita publicada lleva `posicion` desde el 06/12, pero hay dos medidas:
+  - la del pipeline, sobre `newDocumentText`;
+  - la de memoria y grupos, sobre `stripSegmentationMarkers(text)`.
+  
+  No he comprobado si son el mismo texto. Propuesta: que `grupos-de-hallazgos.ts`, que ya ubica cada cita sobre `analizado`, guarde `grupo.sitio` (el primer carácter normalizado de su primera cita), una sola medida.
+  - Con el texto editado, el sitio es el de ese texto, que es el que enseña la pantalla.
+  - Una cita no ubicada no tiene sitio: va al final, en el orden de hoy.
+- **La frase compartida.** Dentro del grupo, los puntos se juntan por el lado del analizado al 40 % (`llegaElLado`, encadenado), y la pieza guarda `grupo.frase`.
+  - Como «tu frase» se enseña la cita más larga de esa frase: es literal y ya pasó la puerta.
+  - La alternativa es el tramo del documento que las cubre todas: es más fiel, pero es texto que no ha comprobado nadie y crece al encadenar.
+- **La bandeja.** Hoy pinta `contradictions_found` (`persist-analysis.ts:100`): todo el jsonb, con las descartadas, las recordadas, las filas de tabla y las «posible». Tres opciones:
+  1. Calcularlo al leer la bandeja con el marcado del reabrir (`marcarSinTumbar`). Sin SQL y con un solo criterio. Coste, sin medir: los descartes de la organización una vez, y el `full_text` de cada documento y de sus candidatos.
+  2. Una columna guardada al analizar y rehecha al descartar. Necesita SQL, y un descarte en A también toca el análisis de B (huella de los dos sentidos), que se queda viejo.
+  3. Sólo por huella. Es un segundo criterio: modal y bandeja darían cifras distintas.
+  
+  Recomiendo la 1, midiendo el tiempo de `review-list` antes y después.
+
+**b) Qué es un problema.** Confirmo la propuesta del arquitecto: un grupo con al menos un punto sin descartar. Se cuenta el grupo, no el punto. Una tarjeta sin `grupo` (guardada antes, o del exhaustivo) es un grupo de uno. Las «posible» no cuentan: hoy la bandeja las cuenta y el modal no.
+
+**c) Qué cuentan las cifras, hoy y después.**
+- Hoy, la cabecera del modal (`problems.length`, `ImprovementModal.tsx:560`) y el saludo del chat (`:302`) cuentan todo junto: contradicciones (también las descartadas y las filas de tabla), menores, solapamientos, duplicado y estilo.
+- Hoy, la bandeja cuenta cada tipo por separado (`ReviewDocumentRow.tsx:44-48`).
+- Después, propuesta: «N problemas» son los grupos de prosa activos más las filas de tabla activas, cada fila como uno, porque hoy son cajas sueltas. Solapamientos, menores y estilo siguen en su sección y con su cuenta, sin agrupar.
+
+**d) La pantalla.**
+- Se tocan:
+  - `problems.ts` y `analisis-crudo.ts`, para transportar `grupo`;
+  - `ChatPanel.tsx`, que ya tiene 716 líneas: sólo la llamada;
+  - `ImprovementModal.tsx`, `ReviewDocumentRow.tsx` y `review-list/route.ts`.
+- Se crean:
+  - `components/improvement/grupos-de-problemas.ts`, pura y con tests: agrupar, ordenar y contar;
+  - `ContradiccionesPorGrupo.tsx`, calcado de `SolapamientosPorDocumento.tsx`, que ya pinta una cabecera plegable con una tarjeta por punto y los mismos estilos.
+- Un problema de un punto se ve como la tarjeta de hoy, sin cabecera.
+- Uno de varios: recomiendo que entre abierto.
+
+**e) Los botones por punto.** No cambian `descartes-de-la-sesion.ts`, `al-restaurar.ts` ni `descartesQueLoReconocen`: trabajan por `Problem.id`. Los ids `disc-i` salen del orden del servidor y no se tocan al reordenar. Cambia dónde va lo descartado:
+- hoy sale a «Descartados (n)» de su tipo;
+- en un grupo con algo activo, el punto descartado se queda en su sitio, tachado;
+- un grupo con todo descartado va tachado a esa sección.
+
+**f) Guardados sin grupo y subida del chat.** Una tarjeta sin grupo es un problema de uno, ordenado por su `posicion` si la trae, y al final si no. En la subida del chat los grupos sí corren (`agruparSinTumbar` no pide documento): un candidato de fuera del corpus deja su tarjeta sola. El exhaustivo no agrupa, así que cada tarjeta va sola.
+
+**g) El arreglo de la tarjeta que vuelve sobra.** Lo recordado siempre está ubicado (la memoria quita lo que no se ubica), así que siempre tiene sitio. Su fila de deuda se cierra cuando entre la fase 2.
+
+**h) Commits.**
+- **2a, servidor:**
+  - `sitio` y `frase` en `grupos-de-hallazgos.ts`;
+  - el test de que `grupo` sobrevive al marcado;
+  - la cuenta de la bandeja en una pieza de `lib/`, con sólo la llamada en `review-list`.
+- **2b, pantalla:** primero la pieza pura con sus tests, después el componente, y al final ChatPanel, el modal y la fila de la bandeja.
+- Build verde entre medias, y ningún fichero nuevo por encima de 400 líneas.
+- Con tests: agrupar, frase, sitio, orden, cuenta y transporte.
+- Sólo en producción: el aspecto, el tiempo de la bandeja y el marcado sobre los descartes reales.
+
+**i) Qué verá el director.**
+- Tras 2a, nada en pantalla. En Vercel, la línea `[grupos]` de siempre y el tiempo de `review-list`.
+- Tras 2b, en un rápido de NOR-10:
+  - el modal y la bandeja dicen el mismo «N problemas» (10 si ningún grupo está descartado entero);
+  - el grupo de siete enseña cada frase del §2.1 una vez, con las de CLI-12 y CLI-13 debajo;
+  - los problemas salen en el orden del documento;
+  - descartar un punto lo tacha dentro de su grupo, y descartar todos los puntos de un grupo baja la cifra en uno en el modal y en la bandeja.
+
+**Preguntas para el director:**
+1. ¿«N problemas» cuenta sólo las contradicciones (con las filas de tabla) o también solapamientos, menores y estilo? Recomiendo sólo las contradicciones.
+2. ¿«Tu frase» es la cita más larga (recomendado) o el tramo que las cubre todas?
+3. ¿Un problema de varios puntos entra abierto (recomendado) o cerrado?
+4. ¿La bandeja calcula la cifra al leer (1, recomendado), la guarda en una columna (2) o la cuenta sólo por huella (3)?
