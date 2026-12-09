@@ -36,12 +36,25 @@ const SOURCE_LABELS: Record<string, string> = {
   onedrive: 'OneDrive',
 };
 
+/**
+ * Fase 2b de los grupos (director, 09/12/2026): la cifra de contradicciones es la del servidor por problema y sin lo
+ * descartado (`counts.problems`, `cuenta-de-problemas.ts`). Si no viene —servidor anterior, o análisis sin detalle—,
+ * la de siempre (`contradictions_found`, que lo cuenta todo).
+ */
+const contradiccionesDe = (c: ReviewAnalysisSummary['counts']): number => c.problems ?? c.contradictions;
+
+function textoDeContradicciones(c: ReviewAnalysisSummary['counts']): string | null {
+  const n = contradiccionesDe(c);
+  return n > 0 ? `${n} contradiccion${n === 1 ? '' : 'es'}` : null;
+}
+
 function buildCountsSummary(doc: ReviewDocument): string | null {
   const a = doc.lastAnalysis;
   if (!a) return null;
   const parts: string[] = [];
   const c = a.counts;
-  if (c.contradictions > 0) parts.push(`${c.contradictions} contradiccion${c.contradictions === 1 ? '' : 'es'}`);
+  const contradicciones = textoDeContradicciones(c);
+  if (contradicciones) parts.push(contradicciones);
   if (c.duplicates > 0) parts.push(`${c.duplicates} duplicado${c.duplicates === 1 ? '' : 's'}`);
   if (c.overlaps > 0) parts.push(`${c.overlaps} solapamiento${c.overlaps === 1 ? '' : 's'}`);
   if (c.minorInconsistencies > 0) parts.push(`${c.minorInconsistencies} menor${c.minorInconsistencies === 1 ? '' : 'es'}`);
@@ -55,7 +68,8 @@ function buildCountsSummary(doc: ReviewDocument): string | null {
 function buildStagedCorpusSummary(a: ReviewAnalysisSummary): string {
   const c = a.counts;
   const parts: string[] = [];
-  if (c.contradictions > 0) parts.push(`${c.contradictions} contradiccion${c.contradictions === 1 ? '' : 'es'}`);
+  const contradicciones = textoDeContradicciones(c);
+  if (contradicciones) parts.push(contradicciones);
   if (c.duplicates > 0) parts.push(`${c.duplicates} duplicado${c.duplicates === 1 ? '' : 's'}`);
   if (c.overlaps > 0) parts.push(`${c.overlaps} solapamiento${c.overlaps === 1 ? '' : 's'}`);
   return parts.length > 0 ? parts.join(' · ') : 'hallazgos en el corpus';

@@ -12,6 +12,7 @@ import { useIndexing } from './improvement/useIndexing';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { Problem, ProblemType, RawAnalysis } from './improvement/problems';
 import { mensajeDelReanalisisDeEstilo } from './improvement/resultado-reanalisis-estilo';
+import { problemasDelModal, resumenDelSaludo, textoDelSaludo } from './improvement/grupos-de-problemas';
 import type { ModoDelReanalisis } from './improvement/modo-del-reanalisis';
 
 /** Returns the full paragraph (bounded by \n\n) that contains `fragment`. */
@@ -99,6 +100,11 @@ const TYPE_META: Record<ProblemType, { label: string; color: string; bg: string;
 };
 
 const ALL_TYPES: ProblemType[] = ['contradiccion', 'inconsistencia_menor', 'duplicidad', 'ortografia', 'ambiguedad', 'sugerencia'];
+/** El nombre de cada sección en `analysis.*`, el mismo que pinta ChatPanel en su cabecera. */
+const SECCION: Record<ProblemType, string> = {
+  contradiccion: 'contradictions', inconsistencia_menor: 'inconsistencies', duplicidad: 'duplicates',
+  ortografia: 'spelling', ambiguedad: 'ambiguities', sugerencia: 'suggestions',
+};
 
 function buildProblemsSummary(problems: Problem[]): string {
   if (problems.length === 0) return '(ningún problema detectado)';
@@ -289,18 +295,10 @@ function ImprovementModalDesktop({
   const didWelcomeRef = useRef(false);
   useEffect(() => {
     if (didWelcomeRef.current) return;
-    const allInitial = [...crossDocProblems, ...styleProblems];
-    if (allInitial.length === 0) {
-      didWelcomeRef.current = true;
-      return;
-    }
     didWelcomeRef.current = true;
-    const summary = allInitial
-      .map((p, i) => `${i + 1}. [${TYPE_META[p.type].label}] ${p.title}`)
-      .join('\n');
-    addAssistantMessage(
-      `He detectado ${allInitial.length} problema${allInitial.length !== 1 ? 's' : ''} en el documento:\n\n${summary}\n\n¿Por dónde quieres empezar? Puedo proponer correcciones concretas, explicarte cualquier punto, borrar fragmentos o reescribir partes a tu gusto.`
-    );
+    // Fase 2b (director, 09/12): el mismo número que arriba, por problema; lo demás, con su cuenta (`grupos-de-problemas.ts`).
+    const saludo = textoDelSaludo(resumenDelSaludo([...crossDocProblems, ...styleProblems], ALL_TYPES), t, tipo => ta(SECCION[tipo]));
+    if (saludo) addAssistantMessage(saludo);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -557,7 +555,7 @@ function ImprovementModalDesktop({
               {t('titleWithFile', { fileName })}
             </p>
             <p style={{ fontSize: 12, color: 'var(--text-secondary)', margin: '2px 0 0' }}>
-              {t('problemsDetected', { count: problems.length })}
+              {t('problemsDetected', { count: problemasDelModal(problems) })}
             </p>
           </div>
           <button

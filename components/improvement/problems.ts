@@ -1,6 +1,7 @@
 // Shared types and helpers for problem detection in ImprovementModal.
 
 import type { ComparedValue, PuntoDeSolapamiento } from '@/lib/analysis/types';
+import type { GrupoDeProsa } from '@/lib/analysis/tipos-del-analisis-publicado';
 import { findTolerant } from '@/lib/texto/localizar-cita';
 
 export type { ComparedValue };
@@ -78,6 +79,9 @@ export interface Problem {
    * la huella, que sí es estable.
    */
   groupId?: string;
+  /** 09/12/2026, fase 2b: el grupo de prosa que puso el servidor (`grupos-de-hallazgos.ts`). Sólo para pintar:
+   *  lo junta y lo ordena `grupos-de-problemas.ts`. Ausente en lo guardado antes de los grupos y en el exhaustivo. */
+  grupo?: GrupoDeProsa;
   /** Nivel de confianza de la contradicción (solo para type 'contradiccion'). */
   confidence?: 'alta' | 'posible';
   /** Si el usuario marcó este problema como "no es un error". */
@@ -189,6 +193,7 @@ export function problemsFromAnalysis(analysis: RawAnalysis, texto?: string): Pro
           descartesQueLoReconocen: d.descartesQueLoReconocen,
           origen: d.origen,
           groupId: d.groupId,
+          grupo: d.grupo,
           confidence: d.confidence,
           // F-70: solo para pintar. `description` (arriba) queda intacta, y con
           // ella lo que leen los tres prompts de ImprovementModal.

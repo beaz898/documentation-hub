@@ -6,7 +6,10 @@ import VoiceInput from '@/components/VoiceInput';
 import ReanalyzeButtons, { CosteDeReanalisis } from './ReanalyzeButtons';
 import type { ModoDelReanalisis } from './modo-del-reanalisis';
 import FilterMenu from './FilterMenu';
-import ProblemDetail from './ProblemDetail';
+import TarjetaDeProblema from './TarjetaDeProblema';
+import Descartados, { FilaDescartada } from './Descartados';
+import ContradiccionesPorGrupo from './ContradiccionesPorGrupo';
+import { cuentaDeLaSeccion } from './grupos-de-problemas';
 import IncompleteAnalysisNotice from '@/components/IncompleteAnalysisNotice';
 import UnsavedAnalysisNotice from '@/components/UnsavedAnalysisNotice';
 import AvisoDeCobertura from '@/components/AvisoDeCobertura';
@@ -17,7 +20,6 @@ import WritingVariantsBlock from './WritingVariantsBlock';
 import SolapamientosPorDocumento from './SolapamientosPorDocumento';
 import { contarSinCorrespondencia, contarVariantes, hayRanuraDeCobertura, hayRanuraDeIdenticas, hayRanuraDeVariantes, lineasDeIdenticas, ordenDeGrupos } from './table-coverage';
 import type { ProblemType, Problem } from './problems';
-import { mostrarAccionesDeFila, ofreceSalto } from './problems';
 import type { GrupoDeTablas } from '@/lib/analysis/types';
 import type { ChatMessage } from './useImprovementChat';
 import { applyReplacement } from './useImprovementChat';
@@ -396,6 +398,11 @@ export default function ChatPanel({
             const items = groupedProblems.find(g => g.type === type)!.items;
             const meta = typeMeta[type];
             const isCollapsed = collapsedGroups.has(type);
+            const dismissedKey = `dismissed-${type}` as ProblemType;
+            // Las contradicciones se cuentan por problema (fase 2b, `grupos-de-problemas.ts`); lo demás, como siempre.
+            const cuenta = type === 'contradiccion'
+              ? cuentaDeLaSeccion(items.map(({ p }) => p))
+              : { activos: items.filter(({ p }) => !p.dismissed).length, total: items.length };
             return (
               <div key={type} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 {/* Group header: collapsible + solve button */}
@@ -425,7 +432,7 @@ export default function ChatPanel({
                     fontSize: 11, fontWeight: 700, color: meta.color,
                     textTransform: 'uppercase', letterSpacing: 0.4, flex: 1,
                   }}>
-                    {groupLabels[type]} ({items.filter(({ p }) => !p.dismissed).length}{items.some(({ p }) => p.dismissed) ? `/${items.length}` : ''})
+                    {groupLabels[type]} ({cuenta.activos}{cuenta.total !== cuenta.activos ? `/${cuenta.total}` : ''})
                   </span>
                   <button
                     onClick={(e) => {
@@ -461,126 +468,39 @@ export default function ChatPanel({
                     );
                   }
 
-                  return activeItems.map(({ p }) => {
-                    const srcBadge = getDocSourceBadge(p.relatedDoc);
-                    const isClickable = ofreceSalto(p);
+                  // Fase 2b: por problema, con sus propios «Descartados» (`ContradiccionesPorGrupo.tsx`).
+                  if (type === 'contradiccion') {
                     return (
-                      <div
-                        key={p.id}
-                        onClick={isClickable ? () => onGoToProblem(p) : undefined}
-                        title={isClickable ? t('goToFragment') : undefined}
-                        style={{
-                          padding: '8px 10px', borderRadius: 7,
-                          background: meta.bg, borderLeft: `3px solid ${meta.color}`,
-                          cursor: isClickable ? 'pointer' : 'default',
-                          transition: 'background 0.12s',
-                        }}
-                        onMouseEnter={e => { if (isClickable) e.currentTarget.style.background = meta.border; }}
-                        onMouseLeave={e => { if (isClickable) e.currentTarget.style.background = meta.bg; }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3, flexWrap: 'wrap' }}>
-                          <span style={{ fontSize: 9, fontWeight: 600, textTransform: 'uppercase', color: meta.color, letterSpacing: 0.3 }}>
-                            {typeLabels[type]}
-                          </span>
-                          {srcBadge && (
-                            <span style={{
-                              fontSize: 8, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.3,
-                              padding: '1px 5px', borderRadius: 3,
-                              background: `${srcBadge.color}1a`, color: srcBadge.color,
-                              border: `0.5px solid ${srcBadge.color}66`,
-                            }}>{srcBadge.label}</span>
-                          )}
-                          <span style={{ fontSize: 11, fontWeight: 500, color: 'var(--text-primary)', flex: 1, minWidth: 0 }}>{p.title}</span>
-                          {/* F-88 P2: ver la nota del bloque compacto. */}
-                          {mostrarAccionesDeFila(p) && (
-                            <>
-                          <button
-                            onClick={(e) => { e.stopPropagation(); onDismissProblem(p); }}
-                            title={t('markNotError')}
-                            style={{
-                              fontSize: 10, padding: '2px 6px', borderRadius: 4,
-                              border: '0.5px solid var(--text-muted)', background: 'transparent', color: 'var(--text-muted)',
-                              cursor: 'pointer', fontWeight: 500, flexShrink: 0,
-                            }}
-                          >{t('dismiss')}</button>
-                          <button
-                            onClick={(e) => { e.stopPropagation(); onSolveOne(p); }}
-                            disabled={sending}
-                            title={t('solve')}
-                            style={{
-                              fontSize: 10, padding: '2px 6px', borderRadius: 4,
-                              border: `0.5px solid ${meta.color}`, background: 'transparent', color: meta.color,
-                              cursor: sending ? 'not-allowed' : 'pointer',
-                              fontWeight: 600, flexShrink: 0, opacity: sending ? 0.5 : 1,
-                            }}
-                          >{t('solve')}</button>
-                            </>
-                          )}
-                        </div>
-                        <ProblemDetail p={p} />
-                      </div>
+                      <ContradiccionesPorGrupo
+                        items={items.map(({ p }) => p)} meta={meta} typeLabel={typeLabels[type]} sending={sending}
+                        subgruposInvertidos={subgruposInvertidos} toggleSubGroup={toggleSubGroup}
+                        descartadosAbiertos={!collapsedGroups.has(dismissedKey)} alternarDescartados={() => toggleGroupCollapse(dismissedKey)}
+                        getDocSourceBadge={getDocSourceBadge} onGoToProblem={onGoToProblem}
+                        onSolveOne={onSolveOne} onDismissProblem={onDismissProblem}
+                      />
                     );
-                  });
+                  }
+
+                  return activeItems.map(({ p }) => (
+                    <TarjetaDeProblema
+                      key={p.id} p={p} meta={meta} typeLabel={typeLabels[type]} sending={sending}
+                      getDocSourceBadge={getDocSourceBadge} onGoToProblem={onGoToProblem}
+                      onSolveOne={onSolveOne} onDismissProblem={onDismissProblem}
+                    />
+                  ));
                 })()}
 
-                {/* Dismissed subsection */}
-                {!isCollapsed && items.some(({ p }) => p.dismissed) && (() => {
-                  const dismissedItems = items.filter(({ p }) => p.dismissed);
-                  const dismissedKey = `dismissed-${type}`;
-                  const isDismissedCollapsed = collapsedGroups.has(dismissedKey as ProblemType);
-                  return (
-                    <div style={{ marginTop: 4 }}>
-                      <div
-                        onClick={() => toggleGroupCollapse(dismissedKey as ProblemType)}
-                        style={{
-                          display: 'flex', alignItems: 'center', gap: 5, padding: '3px 0',
-                          cursor: 'pointer', userSelect: 'none',
-                        }}
-                      >
-                        <svg
-                          width="8" height="8" viewBox="0 0 24 24"
-                          fill="none" stroke="var(--text-muted)" strokeWidth="3"
-                          style={{
-                            transform: isDismissedCollapsed ? 'rotate(-90deg)' : 'rotate(0deg)',
-                            transition: 'transform 0.15s ease', flexShrink: 0,
-                          }}
-                        >
-                          <polyline points="6 9 12 15 18 9" />
-                        </svg>
-                        <span style={{ fontSize: 10, color: 'var(--text-muted)', fontWeight: 500 }}>
-                          {t('discardedCount', { count: dismissedItems.length })}
-                        </span>
-                      </div>
-                      {!isDismissedCollapsed && dismissedItems.map(({ p }) => (
-                        <div
-                          key={p.id}
-                          style={{
-                            padding: '6px 10px', borderRadius: 7, marginTop: 3,
-                            background: 'var(--bg-tertiary)', borderLeft: '3px solid var(--text-muted)',
-                            opacity: 0.6,
-                          }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                            <span style={{
-                              fontSize: 11, fontWeight: 500, flex: 1, minWidth: 0,
-                              color: 'var(--text-muted)', textDecoration: 'line-through',
-                            }}>{p.title}</span>
-                            <button
-                              onClick={(e) => { e.stopPropagation(); onDismissProblem(p); }}
-                              title={t('restoreError')}
-                              style={{
-                                fontSize: 10, padding: '2px 6px', borderRadius: 4,
-                                border: '0.5px solid #059669',
-                                background: 'rgba(5,150,105,0.08)', color: '#059669',
-                                cursor: 'pointer', fontWeight: 500, flexShrink: 0,
-                              }}
-                            >{t('restore')}</button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  );
-                })()}
+                {/* Dismissed subsection; la de las contradicciones la pinta ContradiccionesPorGrupo */}
+                {!isCollapsed && type !== 'contradiccion' && items.some(({ p }) => p.dismissed) && (
+                  <Descartados
+                    cuenta={items.filter(({ p }) => p.dismissed).length}
+                    abierto={!collapsedGroups.has(dismissedKey)} alternar={() => toggleGroupCollapse(dismissedKey)}
+                  >
+                    {items.filter(({ p }) => p.dismissed).map(({ p }) => (
+                      <FilaDescartada key={p.id} texto={p.title} p={p} onDismissProblem={onDismissProblem} />
+                    ))}
+                  </Descartados>
+                )}
               </div>
             );
           })}

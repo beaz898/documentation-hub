@@ -17,6 +17,11 @@ export interface ReviewAnalysisSummary {
     duplicates: number;
     overlaps: number;
     styleProblems: number;
+    /** Fase 2a/2b de los grupos: las contradicciones por problema y sin lo descartado (`cuenta-de-problemas.ts`).
+     *  `null` sin el análisis; ausente si el servidor es anterior. */
+    problems?: number | null;
+    /** `false` si la cifra salió sin descontar descartes (el marcado falló en el servidor). */
+    problemsMarked?: boolean;
   };
 }
 

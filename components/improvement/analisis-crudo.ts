@@ -5,6 +5,7 @@
 
 import type { ComparedValue, GrupoDeTablas, PuntoDeSolapamiento } from '@/lib/analysis/types';
 import type { CoberturaDeCandidatos } from '@/lib/analysis/cobertura-de-candidatos';
+import type { GrupoDeProsa } from '@/lib/analysis/tipos-del-analisis-publicado';
 
 export interface RawAnalysis {
   isDuplicate?: boolean;
@@ -30,6 +31,8 @@ export interface RawAnalysis {
     origen?: 'diff_tabular';
     /** F-88 ficha A: ver `Problem.groupId`. */
     groupId?: string;
+    /** 09/12/2026, fase 2b: ver `Problem.grupo`. */
+    grupo?: GrupoDeProsa;
     /** F-86 paso 3: lo pone el SERVIDOR al releer un análisis guardado, cuando
      *  su huella está entre los descartes de la organización. El cliente no lo
      *  calcula —la huella es de servidor— y en el jsonb guardado no existe:
