@@ -2,8 +2,11 @@
 -- supabase-seguridad-funciones.sql — las funciones de public: search_path fijo,
 -- y las que sólo llama el servidor, sólo para service_role
 -- ----------------------------------------------------------------------------
--- ⚠️ ESTADO: PENDIENTE DE EJECUTAR. Pasa a EJECUTADO sólo cuando el director lo
--- confirme, en un commit posterior.
+-- ESTADO: EJECUTADO por el director el 09/12/2026. Salida leída por Code: las
+-- nueve con search_path=public, pg_temp; las cinco que no son de trigger con
+-- anon=false · authenticated=false · service_role=true; las cuatro de trigger
+-- con sus permisos de antes. La comprobación de antes dio exactamente estas
+-- nueve funciones en public (ninguna más); la de después lo confirma.
 --
 -- POR QUÉ (Security Advisor de Supabase, 09/12/2026, tras cerrar los errores):
 -- avisos function_search_path_mutable en las nueve funciones de abajo. Y,
