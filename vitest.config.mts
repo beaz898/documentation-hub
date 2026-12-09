@@ -157,13 +157,16 @@ export default defineConfig({
      */
     projects: [
       { extends: true, test: { name: 'suite', exclude: [...configDefaults.exclude, 'claude/arneses/**'] } },
-      { extends: true, test: { name: 'censos', include: ['claude/arneses/pglite-fuera-del-producto.test.ts'] } },
+      {
+        extends: true,
+        test: { name: 'censos', include: ['claude/arneses/pglite-fuera-del-producto.test.ts', 'claude/arneses/sql-rls-y-to.test.ts'] },
+      },
       {
         extends: true,
         test: {
           name: 'arneses',
           include: ['claude/arneses/**/*.test.ts'],
-          exclude: [...configDefaults.exclude, 'claude/arneses/pglite-fuera-del-producto.test.ts'],
+          exclude: [...configDefaults.exclude, 'claude/arneses/pglite-fuera-del-producto.test.ts', 'claude/arneses/sql-rls-y-to.test.ts'],
         },
       },
     ],
