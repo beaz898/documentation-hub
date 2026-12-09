@@ -10688,3 +10688,30 @@ Fuera de esta fase: «No es error» al grupo (fase 4), y el resumen y la recomen
 5. Deshacer el descarte en el modal, cerrar y recargar. Debe volver a 10, con `con_textos=0`.
 
 La predicción de la cifra (9 tras descartar «Definición de trazabilidad», 10 tras deshacer) sale de leer `cuenta-de-problemas.ts` y la regla del plan («problema = grupo con algún punto sin descartar»). No se ha visto en producción, y la prueba es para eso.
+
+## LA CIFRA DE LA BANDEJA CON UN DESCARTE HECHO, EN PRODUCCIÓN (09/12/2026, 19:31-19:34; Code, sólo leído)
+
+**Lo que vio el director** en la fila de NOR-10: 10 al cerrar el modal sin recargar; 9 al recargar; 10 tras restaurar la tarjeta y recargar.
+
+**Lo que dice el registro de Vercel** (pegado por el director; leído por Code). El encargo decía «hacia las 19:15»; las líneas son de 19:31 a 19:34.
+
+| Hora | Qué | Línea |
+|---|---|---|
+| 19:31:46 | bandeja, sin descartes | `analisis=2 marcados=2 con_textos=0 consultas_de_texto=0 caracteres=0 tramo_sin_comprobar=0 degradados=0 ms=349` |
+| 19:33:32 | descarte de prosa | `con_citas=1 solo_huella_por_rechazo=0 sin_citas=0 fallidos=0` |
+| 19:33:36 | recarga de `/settings/review` | (aviso de `viewport`, de siempre) |
+| 19:33:40 | bandeja, con el descarte | `analisis=2 marcados=2 con_textos=1 consultas_de_texto=1 caracteres=110835 tramo_sin_comprobar=0 degradados=0 ms=807` |
+| 19:34:29 | reabrir el análisis | `por_huella=1 por_tramo=0 por_debajo=14 sin_comprobar=0` |
+| 19:34:40 | deshacer | `pedidas=1 borradas=1` |
+| 19:34:51 | bandeja, tras deshacer | `analisis=2 marcados=2 con_textos=0 consultas_de_texto=0 caracteres=0 tramo_sin_comprobar=0 degradados=0 ms=361` |
+
+**1. Con el descarte hecho:** `con_textos=1`, `consultas_de_texto=1`, `caracteres=110835`, `degradados=0`, `ms=807`.
+- Cuadra lo que predijo Code: `con_textos=1`, `consultas_de_texto=1`, `caracteres` mayor que 0, `degradados=0`, y la cifra 10 → 9 → 10.
+- **No cuadra el rango del arquitecto (115.000-121.000): 110.835 queda 4.165 por debajo del suelo.** `caracteres` es la suma de `full_text.length` de los dos documentos de la pareja, cada uno una vez (`problemas-de-la-bandeja.ts:57-67`; los ids, `documentosAComparar`, `descarte-por-tramo.ts:87-102`; el texto, `leerTextosActuales`, `marcar-descartes-del-rapido.ts:183-192`). Con los 66.801 de NOR-10 (F-119), el otro lado mediría 44.034, y CLI-12 son 55.135 (F-120, F-123). Dos explicaciones, y **el registro no separa entre ellas** porque no dice qué documentos leyó:
+  - el otro lado de «Definición de trazabilidad» no es CLI-12. La sección anterior lo daba por CLI-12 sin haberlo comprobado;
+  - es CLI-12, y el `full_text` de uno de los dos ya no mide lo que medía en septiembre y octubre.
+  - Lo cierra el director: el modal dice con qué documento compara esa tarjeta. Si dice CLI-12, hace falta `length(full_text)` de los dos.
+- El descarte cuesta en la bandeja unos 450 ms más (807 frente a 349 y 361), por la lectura de los dos textos.
+- Tras deshacer, la bandeja vuelve a no leer ningún texto: la condición del arquitecto se cumple en producción.
+
+**2. Al cerrar el modal, la bandeja NO vuelve a pedir `review-list`: confirmado.** Entre el descarte (19:33:32) y la recarga (19:33:36) no hay ninguna petición, y la fila dijo 10. Es lo de la sección anterior: se arreglaría en `app/(authenticated)/settings/review/page.tsx:537` (una línea; `refetch` vacía la selección, `hooks/review/useReviewList.ts:83-86`, y no perderla son pocas líneas más en el hook; `page.tsx` tiene 546 líneas). En ejecución, una petición más por cierre: 349-361 ms sin descartes con citas y 807 ms con uno. Sin construir.
