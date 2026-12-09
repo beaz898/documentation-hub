@@ -9,6 +9,20 @@
 -- por eso NO se repiten como CREATE INDEX más abajo.
 --
 -- Las referencias a auth.users(...) asumen el schema 'auth' de Supabase.
+--
+-- ⚠️ ACTUALIZADO EL 09/12/2026 con el cierre de seguridad de ese día, para que
+-- diga lo que hay en la base (claude/Incidente_Seguridad_09-12-2026.md):
+--   · RLS en feedback y llm_rate_limit_windows, sin políticas;
+--   · try_acquire_rate_limit y adjust_rate_limit_window, sólo service_role;
+--   · las políticas de drive_connections y de insertar en usage_logs, TO
+--     service_role;
+--   · fuera las cinco que decidían la organización por user_metadata
+--     (documents ×3, analysis_results, chat_queries);
+--   · las tres políticas de Storage del bucket `documents`, que no estaban
+--     en el repo, al final.
+-- supabase-seguridad-funciones.sql cambia además el search_path de las nueve
+-- funciones y los permisos de tres; su cabecera dice si se ha ejecutado, y
+-- este fichero no lo refleja hasta entonces.
 -- ============================================================================
 
 -- ============================================================================
@@ -210,6 +224,19 @@ BEGIN
     v_out + p_est_output;
 END;
 $function$;
+
+-- Las dos del limitador, sólo para el servidor (09/12/2026,
+-- supabase-rls-feedback-y-ventanas.sql): sin esto, anon y authenticated las
+-- podían llamar por /rest/v1/rpc. Las llama lib/llm/rate-limiter.ts con
+-- createServiceClient().
+REVOKE EXECUTE ON FUNCTION public.try_acquire_rate_limit(timestamp with time zone, integer, integer, integer, integer, integer)
+  FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.adjust_rate_limit_window(timestamp with time zone, integer, integer, integer)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.try_acquire_rate_limit(timestamp with time zone, integer, integer, integer, integer, integer)
+  TO service_role;
+GRANT EXECUTE ON FUNCTION public.adjust_rate_limit_window(timestamp with time zone, integer, integer, integer)
+  TO service_role;
 
 
 -- ============================================================================
@@ -641,6 +668,10 @@ ALTER TABLE public.invitations         ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.memberships         ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.organizations       ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.usage_logs          ENABLE ROW LEVEL SECURITY;
+-- Las dos que no lo tenían hasta el 09/12/2026 (supabase-rls-feedback-y-ventanas.sql).
+-- Sin políticas: sólo las toca el servidor, con service role.
+ALTER TABLE public.feedback               ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.llm_rate_limit_windows ENABLE ROW LEVEL SECURITY;
 
 -- ----------------------------------------------------------------------------
 -- Políticas — agent_conversations
@@ -700,12 +731,12 @@ CREATE POLICY "Users can view their org jobs" ON public.analysis_jobs
   );
 
 -- ----------------------------------------------------------------------------
--- Políticas — analysis_results (org_id TEXT; vía JWT user_metadata)
+-- Políticas — analysis_results: NINGUNA desde el 09/12/2026
 -- ----------------------------------------------------------------------------
-CREATE POLICY "Users can view org analysis_results" ON public.analysis_results
-  FOR SELECT USING (
-    org_id = (SELECT COALESCE(((auth.jwt() -> 'user_metadata'::text) ->> 'org_id'::text), (auth.uid())::text))
-  );
+-- La que había («Users can view org analysis_results») decidía la organización
+-- por user_metadata.org_id, que el propio usuario puede cambiar. Se quitó sin
+-- sustituto (supabase-seguridad-cierre-politicas.sql, con la definición vieja
+-- en su cabecera): RLS activado y sin políticas, sólo servidor.
 
 -- ----------------------------------------------------------------------------
 -- Políticas — billing_events
@@ -716,12 +747,10 @@ CREATE POLICY "Users can view own org billing events" ON public.billing_events
   );
 
 -- ----------------------------------------------------------------------------
--- Políticas — chat_queries (org_id TEXT; vía JWT user_metadata)
+-- Políticas — chat_queries: NINGUNA desde el 09/12/2026
 -- ----------------------------------------------------------------------------
-CREATE POLICY "Users can view org chat_queries" ON public.chat_queries
-  FOR SELECT USING (
-    org_id = (SELECT COALESCE(((auth.jwt() -> 'user_metadata'::text) ->> 'org_id'::text), (auth.uid())::text))
-  );
+-- Mismo caso que analysis_results: «Users can view org chat_queries» miraba
+-- user_metadata.org_id y se quitó sin sustituto. Sólo servidor.
 
 -- ----------------------------------------------------------------------------
 -- Políticas — credit_purchases
@@ -732,29 +761,19 @@ CREATE POLICY "Users can view own org credit purchases" ON public.credit_purchas
   );
 
 -- ----------------------------------------------------------------------------
--- Políticas — documents (org_id TEXT; vía JWT user_metadata)
+-- Políticas — documents: NINGUNA desde el 09/12/2026
 -- ----------------------------------------------------------------------------
-CREATE POLICY "Users can delete org documents" ON public.documents
-  FOR DELETE USING (
-    org_id = (SELECT COALESCE(
-      ((auth.jwt() -> 'user_metadata'::text) ->> 'org_id'::text),
-      (auth.uid())::text
-    ))
-  );
-CREATE POLICY "Users can insert org documents" ON public.documents
-  FOR INSERT WITH CHECK (
-    org_id = (SELECT COALESCE(((auth.jwt() -> 'user_metadata'::text) ->> 'org_id'::text), (auth.uid())::text))
-  );
-CREATE POLICY "Users can view org documents" ON public.documents
-  FOR SELECT USING (
-    org_id = (SELECT COALESCE(((auth.jwt() -> 'user_metadata'::text) ->> 'org_id'::text), (auth.uid())::text))
-  );
+-- Las tres que había («Users can delete/insert/view org documents») miraban
+-- user_metadata.org_id y se quitaron sin sustituto. Sólo servidor.
 
 -- ----------------------------------------------------------------------------
 -- Políticas — drive_connections (gestionada por service role)
 -- ----------------------------------------------------------------------------
+-- TO service_role desde el 09/12/2026: sin `TO` valía también para anon, y
+-- cualquiera con la clave anónima leía y escribía las conexiones (los tokens
+-- van cifrados, lib/crypto.ts).
 CREATE POLICY "Service can manage drive connections" ON public.drive_connections
-  FOR ALL USING (true);
+  FOR ALL TO service_role USING (true);
 
 -- ----------------------------------------------------------------------------
 -- Políticas — invitations
@@ -783,10 +802,33 @@ CREATE POLICY "Users can view own org" ON public.organizations
 -- ----------------------------------------------------------------------------
 -- Políticas — usage_logs
 -- ----------------------------------------------------------------------------
+-- TO service_role desde el 09/12/2026: sin `TO`, anon podía insertar filas, y
+-- usage_logs es lo que cuenta el limitador por usuario.
 CREATE POLICY "Service role can insert usage logs" ON public.usage_logs
-  FOR INSERT WITH CHECK (true);
+  FOR INSERT TO service_role WITH CHECK (true);
 CREATE POLICY "Users can view own usage logs" ON public.usage_logs
   FOR SELECT USING (auth.uid() = user_id);
+
+-- ============================================================================
+-- STORAGE — bucket `documents` (privado: public = false)
+-- ============================================================================
+-- Estas políticas NO estaban en el repo hasta el 09/12/2026: se crearon desde
+-- el panel. Se leyeron de la base ese día. Eran para `public` y sólo miraban
+-- el bucket; quedaron así tras supabase-seguridad-storage-con-sesion.sql y
+-- supabase-seguridad-storage-carpeta-propia.sql: cada usuario con sesión, sólo
+-- su carpeta (las rutas son `${userId}/…`, lib/subida/referencia.ts). El
+-- servidor va con service role y no las necesita. Los nombres «Service can …»
+-- engañan, y está en la deuda.
+-- El bucket se creó desde el panel; no se reproduce aquí.
+CREATE POLICY "Service can read documents" ON storage.objects
+  FOR SELECT TO authenticated
+  USING (bucket_id = 'documents' AND (storage.foldername(name))[1] = auth.uid()::text);
+CREATE POLICY "Service can delete documents" ON storage.objects
+  FOR DELETE TO authenticated
+  USING (bucket_id = 'documents' AND (storage.foldername(name))[1] = auth.uid()::text);
+CREATE POLICY "Users can upload documents" ON storage.objects
+  FOR INSERT TO authenticated
+  WITH CHECK (bucket_id = 'documents' AND (storage.foldername(name))[1] = auth.uid()::text);
 
 -- ============================================================================
 -- FIN

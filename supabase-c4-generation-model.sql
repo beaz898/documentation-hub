@@ -23,6 +23,9 @@ CREATE TABLE IF NOT EXISTS public.document_staged (
 
 -- RLS permisiva, igual que document_tombstones: el aislamiento por org lo hace el
 -- código de la API con .eq('org_id', orgId), no la policy.
+-- ⚠️ TO service_role desde el 09/12/2026 (supabase-seguridad-cierre-politicas.sql):
+-- sin `TO`, la política valía para todos los roles, también anon, y cualquiera
+-- con la clave anónima leía y escribía la tabla.
 ALTER TABLE public.document_staged ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Service can manage document staged" ON public.document_staged
-  FOR ALL USING (true);
+  FOR ALL TO service_role USING (true);

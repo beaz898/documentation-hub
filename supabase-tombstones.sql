@@ -32,5 +32,8 @@ CREATE INDEX document_tombstones_lookup
 
 ALTER TABLE public.document_tombstones ENABLE ROW LEVEL SECURITY;
 
+-- ⚠️ TO service_role desde el 09/12/2026 (supabase-seguridad-cierre-politicas.sql):
+-- sin `TO`, la política valía para todos los roles, también anon, y cualquiera
+-- con la clave anónima leía y escribía la tabla.
 CREATE POLICY "Service can manage document tombstones" ON public.document_tombstones
-  FOR ALL USING (true);
+  FOR ALL TO service_role USING (true);
