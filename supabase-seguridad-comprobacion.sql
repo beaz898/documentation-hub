@@ -37,6 +37,18 @@
 --           Añadido el 09/12, antes de la política por carpeta propia: un
 --           objeto en la carpeta de otro es uno que quien lo subió deja de
 --           poder borrar desde el navegador.
+--   drive_total       cuántas conexiones de Drive hay, y cuántos documentos
+--           vienen de cada proveedor (recuentos).
+--   drive_conexion    por conexión, numerada por fecha de creación y SIN
+--           organización, cuenta ni token: proveedor; si cada token tiene la
+--           forma cifrada de lib/crypto.ts (iv:authTag:texto, en hex), está en
+--           claro o vacío; si la carpeta guardada es la raíz; y las fechas:
+--           creada, updated_at (si la columna existe; el repo no la tiene),
+--           última sincronización y caducidad del acceso (cada renovación la
+--           mueve a una hora después). Añadido el 09/12: la tabla estuvo
+--           abierta para leer y escribir sin sesión. Ninguna de estas fechas
+--           cambia por fuerza si alguien escribió en la fila sin pasar por la
+--           aplicación.
 --
 -- Probado en PGlite (scratchpad, 09/12) con roles anon, authenticated y
 -- service_role, antes y después de los dos arreglos.
@@ -182,6 +194,37 @@ filas AS (
     FROM storage.objects o
   ) r
   GROUP BY r.bucket_id
+
+  UNION ALL
+  -- Drive: cuántas conexiones y cuántos documentos de cada proveedor (recuentos)
+  SELECT 94, 'drive_total', 'conexiones', (SELECT count(*) FROM public.drive_connections)::text
+  UNION ALL
+  SELECT 94, 'drive_total', 'documentos ' || p.source, count(d.id)::text
+  FROM (VALUES ('google_drive'), ('onedrive')) AS p(source)
+  LEFT JOIN public.documents d ON d.source = p.source
+  GROUP BY p.source
+
+  UNION ALL
+  -- Drive: por conexión, sin organización, cuenta ni token. La forma cifrada es la que
+  -- reconoce decrypt() en lib/crypto.ts: tres partes en hexadecimal separadas por «:».
+  SELECT 95, 'drive_conexion', format('conexion %s', k.n),
+         format('proveedor=%s · access_token=%s · refresh_token=%s · carpeta_raiz=%s · creada=%s · updated_at=%s · ultima_sync=%s · acceso_caduca=%s',
+                k.provider, k.access, k.refresh, k.raiz, k.creada, k.actualizada, k.sync, k.caduca)
+  FROM (
+    SELECT row_number() OVER (ORDER BY c.created_at, c.id) AS n,
+           c.provider,
+           CASE WHEN coalesce(c.access_token, '') = '' THEN 'vacio'
+                WHEN c.access_token ~* '^[0-9a-f]+:[0-9a-f]+:[0-9a-f]+$' THEN 'cifrado' ELSE 'EN_CLARO' END AS access,
+           CASE WHEN coalesce(c.refresh_token, '') = '' THEN 'vacio'
+                WHEN c.refresh_token ~* '^[0-9a-f]+:[0-9a-f]+:[0-9a-f]+$' THEN 'cifrado' ELSE 'EN_CLARO' END AS refresh,
+           (c.folder_id = 'root')::text AS raiz,
+           coalesce(to_char(c.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI "UTC"'), '-') AS creada,
+           coalesce(to_char((to_jsonb(c) ->> 'updated_at')::timestamptz AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI "UTC"'),
+                    'sin columna o vacía') AS actualizada,
+           coalesce(to_char(c.last_synced_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI "UTC"'), '-') AS sync,
+           coalesce(to_char(c.token_expires_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI "UTC"'), '-') AS caduca
+    FROM public.drive_connections c
+  ) k
 )
 SELECT comprobacion, objeto, valor
 FROM filas
