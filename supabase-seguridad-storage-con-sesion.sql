@@ -2,8 +2,11 @@
 -- supabase-seguridad-storage-con-sesion.sql — el bucket `documents`, al menos
 -- con sesión
 -- ----------------------------------------------------------------------------
--- ⚠️ ESTADO: PENDIENTE DE EJECUTAR. Pasa a EJECUTADO sólo cuando el director lo
--- confirme, en un commit posterior.
+-- ESTADO: EJECUTADO por el director el 09/12/2026, desde el editor SQL (no hizo
+-- falta el panel). Salida leída por Code: las tres políticas con
+-- {authenticated} y la misma condición. La comprobación de antes dio el bucket
+-- `documents` privado (public=false), 8 objetos, los 8 bajo la carpeta de un
+-- usuario miembro; la de después, las tres con {authenticated} y lo demás igual.
 --
 -- POR QUÉ (comprobación del 09/12/2026, 15:30): las tres políticas del bucket
 -- `documents` en storage.objects son para `public` —es decir, también para
