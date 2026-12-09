@@ -10649,3 +10649,42 @@ Fuera de esta fase: «No es error» al grupo (fase 4), y el resumen y la recomen
 2. ¿«Tu frase» es la cita más larga (recomendado) o el tramo que las cubre todas?
 3. ¿Un problema de varios puntos entra abierto (recomendado) o cerrado?
 4. ¿La bandeja calcula la cifra al leer (1, recomendado), la guarda en una columna (2) o la cuenta sólo por huella (3)?
+
+## LA 2B EN PRODUCCIÓN (09/12/2026, 18:04-18:17) Y LA CIFRA DE LA BANDEJA QUE NO SE VUELVE A PEDIR (Code, sólo leído)
+
+**Lo que dice el registro de Vercel** (leído por el arquitecto y por Code):
+- **18:04**, un rápido de NOR-10: `[grupos] tarjetas=16 | grupos=10 | mayor=7`. El grupo de siete sale con su propia cabecera; el director lo confirmó con una captura al arquitecto.
+- **18:15:21**, descarte de prosa `con_citas=1` (un punto del grupo de siete). **18:15:49**, deshacer `pedidas=1 borradas=1`.
+- **18:16:04**, descarte de prosa `con_citas=1` («Definición de trazabilidad»).
+- **18:16:37**, `[documents/analysis] por_huella=1 | por_tramo=0 | por_debajo=14 | sin_comprobar=0`. Al reabrir, la huella reconoce el descarte, y las otras 14 se comparan por tramo y ninguna llega.
+- **18:17:01**, deshacer `pedidas=1 borradas=1`.
+- El director confirma que NOR-10 queda con 10 y sin descartes.
+
+**Lo que NO está en el registro:** ninguna petición a `review-list` entre las 18:04 y las 18:17. La última línea `[bandeja]` es de las 17:59 (`analisis=2 | marcados=2 | con_textos=0`), sin ningún descarte hecho. **Nadie ha visto todavía calcular en producción la cifra de la bandeja con un descarte hecho.**
+
+**1. Al cerrar «Mejorar con IA», la bandeja NO vuelve a pedir `review-list`.**
+- `onClose` sólo cierra el modal: `onClose={() => setImproveTarget(null)}` (`app/(authenticated)/settings/review/page.tsx:537`). Vuelve a pedir la lista sólo `onIndexed` (`:538-541`, tras indexar la versión corregida) y las acciones de la bandeja (`:154`, `:174`, `:200`, `:223`, `:266`, `:276`).
+- El botón de recargar (`:313`) sólo aparece si la lista dio error.
+- Cerrar el modal del análisis (`closeReviewModal`, `:135-139`) tampoco la pide.
+- **Así que, tras descartar o deshacer en el modal y cerrarlo, la fila enseña la cifra vieja hasta que se recarga la página.**
+
+**Cuánto costaría que se actualizara al cerrar:**
+- **Código:** una línea en `page.tsx:537`, que `onClose` llame también a `refetch()`, como ya hace `onIndexed`. Sólo frontend, en su commit.
+  - ⚠️ `refetch` vacía la selección de documentos (`hooks/review/useReviewList.ts:83-86`). Quien tuviera marcados documentos para un exhaustivo los perdería al cerrar el modal. Para no perderla, el hook tendría que dar también una recarga que no la toque: pocas líneas en `useReviewList.ts`.
+  - `page.tsx` ya tiene 546 líneas, por encima de las 400.
+- **En ejecución:** una petición `review-list` más por cada cierre. Medida a las 17:59 sin descartes: 160 ms.
+  - Con descartes con citas, lee además los textos completos de las parejas que los tienen, cada uno una vez por bandeja (`lib/analysis/problemas-de-la-bandeja.ts`).
+  - Y arrastra la deuda ya apuntada: descarga el jsonb de todos los análisis guardados de cada documento.
+
+**2. La prueba mínima para verlo** (sin crédito: no se analiza nada):
+1. Abrir la bandeja (`/settings/review`) recargando la página. NOR-10 debe decir 10. La línea `[bandeja]` debe salir con `con_textos=0`, como a las 17:59, si ningún otro documento de la bandeja tiene descartes con citas.
+2. Abrir el análisis de NOR-10 → «Mejorar con IA» → en «Definición de trazabilidad», pulsar «No es error». Es un problema de una sola tarjeta: un punto del grupo de siete NO bajaría la cifra, porque un problema cuenta mientras le quede algún punto sin descartar.
+3. Cerrar el modal. **La fila seguirá diciendo 10**: es lo del punto 1.
+4. **Recargar la página.** La fila debe decir **9**, y la línea debe ser:
+   `[bandeja] problemas | analisis=<n> | marcados=<m> | con_textos=1 | consultas_de_texto=1 | caracteres=<mayor que 0> | tramo_sin_comprobar=0 | degradados=0 | ms=…`
+   - `con_textos=1` es la prueba de que la bandeja vio el descarte con citas: lee los textos de NOR-10 y CLI-12 para el tramo (`documentosAComparar`, `lib/analysis/descarte-por-tramo.ts:87-102`).
+   - `degradados=0` dice que la cifra sale descontada y no sin descontar.
+   - `<n>` y `<m>` son los documentos de la bandeja con análisis; a las 17:59 eran 2 y 2.
+5. Deshacer el descarte en el modal, cerrar y recargar. Debe volver a 10, con `con_textos=0`.
+
+La predicción de la cifra (9 tras descartar «Definición de trazabilidad», 10 tras deshacer) sale de leer `cuenta-de-problemas.ts` y la regla del plan («problema = grupo con algún punto sin descartar»). No se ha visto en producción, y la prueba es para eso.
