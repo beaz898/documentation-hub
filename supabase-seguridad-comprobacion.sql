@@ -25,6 +25,12 @@
 --   otra_tabla_sin_rls     cualquier otra tabla de public sin RLS.
 --   otra_politica_abierta  cualquier otra política de public con USING o
 --           WITH CHECK = true para public, anon o authenticated.
+--   storage       RLS de storage.objects.
+--   bucket        cada bucket: si es público y cuántos objetos tiene.
+--   bucket_rutas  por bucket, de qué es la primera carpeta de cada ruta: un
+--           usuario miembro, un usuario sin membresía, una organización u otra
+--           cosa (recuentos; ningún nombre de fichero). Añadido el 09/12 tras
+--           ver las políticas de Storage abiertas a public.
 --
 -- Probado en PGlite (scratchpad, 09/12) con roles anon, authenticated y
 -- service_role, antes y después de los dos arreglos.
@@ -120,6 +126,37 @@ filas AS (
     AND (p.qual = 'true' OR p.with_check = 'true')
     AND p.roles && ARRAY['public', 'anon', 'authenticated']::name[]
     AND p.tablename NOT IN (SELECT tabla FROM vigiladas)
+
+  UNION ALL
+  -- Storage: RLS de storage.objects
+  SELECT 90, 'storage', 'storage.objects', format('rls=%s', c.relrowsecurity::text)
+  FROM pg_class c
+  WHERE c.relnamespace = 'storage'::regnamespace AND c.relname = 'objects'
+
+  UNION ALL
+  -- Storage: cada bucket, si es público y cuántos objetos tiene (sin nombres de fichero)
+  SELECT 91, 'bucket', b.id,
+         format('public=%s · objetos=%s', b.public::text,
+                (SELECT count(*) FROM storage.objects o WHERE o.bucket_id = b.id))
+  FROM storage.buckets b
+
+  UNION ALL
+  -- Storage: de qué es la primera carpeta de cada ruta, por bucket (recuentos, sin nombres)
+  SELECT 92, 'bucket_rutas', r.bucket_id,
+         format('usuario_miembro=%s · usuario_sin_membresia=%s · organizacion=%s · otra=%s',
+                count(*) FILTER (WHERE r.clase = 'miembro'), count(*) FILTER (WHERE r.clase = 'usuario'),
+                count(*) FILTER (WHERE r.clase = 'org'), count(*) FILTER (WHERE r.clase = 'otra'))
+  FROM (
+    SELECT o.bucket_id,
+           CASE
+             WHEN EXISTS (SELECT 1 FROM public.memberships m WHERE m.user_id::text = split_part(o.name, '/', 1)) THEN 'miembro'
+             WHEN EXISTS (SELECT 1 FROM auth.users u WHERE u.id::text = split_part(o.name, '/', 1)) THEN 'usuario'
+             WHEN EXISTS (SELECT 1 FROM public.organizations g WHERE g.id::text = split_part(o.name, '/', 1)) THEN 'org'
+             ELSE 'otra'
+           END AS clase
+    FROM storage.objects o
+  ) r
+  GROUP BY r.bucket_id
 )
 SELECT comprobacion, objeto, valor
 FROM filas
