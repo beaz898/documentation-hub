@@ -31,6 +31,12 @@
 --           usuario miembro, un usuario sin membresía, una organización u otra
 --           cosa (recuentos; ningún nombre de fichero). Añadido el 09/12 tras
 --           ver las políticas de Storage abiertas a public.
+--   bucket_propietario  por bucket, si la primera carpeta de la ruta es el
+--           propietario del objeto (quien lo subió, según Storage), otro, o el
+--           objeto no tiene propietario (recuentos; ningún nombre de fichero).
+--           Añadido el 09/12, antes de la política por carpeta propia: un
+--           objeto en la carpeta de otro es uno que quien lo subió deja de
+--           poder borrar desde el navegador.
 --
 -- Probado en PGlite (scratchpad, 09/12) con roles anon, authenticated y
 -- service_role, antes y después de los dos arreglos.
@@ -152,6 +158,25 @@ filas AS (
              WHEN EXISTS (SELECT 1 FROM public.memberships m WHERE m.user_id::text = split_part(o.name, '/', 1)) THEN 'miembro'
              WHEN EXISTS (SELECT 1 FROM auth.users u WHERE u.id::text = split_part(o.name, '/', 1)) THEN 'usuario'
              WHEN EXISTS (SELECT 1 FROM public.organizations g WHERE g.id::text = split_part(o.name, '/', 1)) THEN 'org'
+             ELSE 'otra'
+           END AS clase
+    FROM storage.objects o
+  ) r
+  GROUP BY r.bucket_id
+
+  UNION ALL
+  -- Storage: si la primera carpeta es el propietario del objeto (recuentos, sin nombres).
+  -- El propietario se lee de owner_id o, si no está, de owner, por to_jsonb: así no
+  -- falla aunque la versión de Storage del proyecto no tenga una de las dos columnas.
+  SELECT 93, 'bucket_propietario', r.bucket_id,
+         format('carpeta_del_propietario=%s · carpeta_de_otro=%s · sin_propietario=%s',
+                count(*) FILTER (WHERE r.clase = 'propia'), count(*) FILTER (WHERE r.clase = 'otra'),
+                count(*) FILTER (WHERE r.clase = 'sin'))
+  FROM (
+    SELECT o.bucket_id,
+           CASE
+             WHEN coalesce(to_jsonb(o) ->> 'owner_id', to_jsonb(o) ->> 'owner') IS NULL THEN 'sin'
+             WHEN coalesce(to_jsonb(o) ->> 'owner_id', to_jsonb(o) ->> 'owner') = split_part(o.name, '/', 1) THEN 'propia'
              ELSE 'otra'
            END AS clase
     FROM storage.objects o
