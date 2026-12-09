@@ -22,6 +22,11 @@
 --           authenticated (S select, I insert, U update, D delete; «-» nada).
 --   funcion las dos funciones del limitador: SECURITY DEFINER sí o no, y quién
 --           puede ejecutarlas (PUBLIC, anon, authenticated, service_role).
+--   funcion_public  TODAS las funciones de public que no son de una
+--           extensión: si es de trigger, SECURITY DEFINER sí o no, si tiene
+--           el search_path fijado, y si anon, authenticated y service_role
+--           pueden ejecutarla. Sólo nombres y permisos. Añadido el 09/12 tras
+--           los avisos function_search_path_mutable del Advisor.
 --   otra_tabla_sin_rls     cualquier otra tabla de public sin RLS.
 --   otra_politica_abierta  cualquier otra política de public con USING o
 --           WITH CHECK = true para public, anon o authenticated.
@@ -125,6 +130,20 @@ filas AS (
   FROM pg_proc f
   WHERE f.pronamespace = 'public'::regnamespace
     AND f.proname IN ('try_acquire_rate_limit', 'adjust_rate_limit_window')
+
+  UNION ALL
+  -- Todas las funciones de public que no son de una extensión: sólo nombres y permisos
+  SELECT 61, 'funcion_public', format('%s(%s)', f.proname, pg_get_function_identity_arguments(f.oid)),
+         format('trigger=%s · security_definer=%s · search_path_fijo=%s · anon=%s · authenticated=%s · service_role=%s',
+                (f.prorettype = 'trigger'::regtype)::text,
+                f.prosecdef::text,
+                EXISTS (SELECT 1 FROM unnest(coalesce(f.proconfig, '{}'::text[])) c WHERE c LIKE 'search_path=%')::text,
+                has_function_privilege('anon', f.oid, 'EXECUTE')::text,
+                has_function_privilege('authenticated', f.oid, 'EXECUTE')::text,
+                has_function_privilege('service_role', f.oid, 'EXECUTE')::text)
+  FROM pg_proc f
+  WHERE f.pronamespace = 'public'::regnamespace
+    AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = f.oid AND d.deptype = 'e')
 
   UNION ALL
   -- Cualquier otra tabla de public sin RLS
