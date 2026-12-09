@@ -2,8 +2,10 @@
 -- supabase-rls-feedback-y-ventanas.sql — RLS en las dos tablas que no lo tenían
 -- y las dos funciones del limitador, sólo para el servidor
 -- ----------------------------------------------------------------------------
--- ⚠️ ESTADO: PENDIENTE DE EJECUTAR. Pasa a EJECUTADO sólo cuando el director lo
--- confirme, en un commit posterior.
+-- ESTADO: EJECUTADO por el director el 09/12/2026, tras la comprobación de las
+-- 15:30. Salida leída por Code: feedback y llm_rate_limit_windows con
+-- rls=true · politicas=0; las dos funciones con anon=false · authenticated=false
+-- · service_role=true. La comprobación de después lo confirma (public=false).
 --
 -- POR QUÉ (Security Advisor de Supabase, 09/12/2026, rls_disabled_in_public):
 -- `public.feedback` y `public.llm_rate_limit_windows` no tienen RLS. Sin RLS,

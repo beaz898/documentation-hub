@@ -2,8 +2,11 @@
 -- supabase-seguridad-cierre-politicas.sql — las políticas abiertas, sólo para el
 -- servidor; las de user_metadata, fuera
 -- ----------------------------------------------------------------------------
--- ⚠️ ESTADO: PENDIENTE DE EJECUTAR. Pasa a EJECUTADO sólo cuando el director lo
--- confirme, en un commit posterior.
+-- ESTADO: EJECUTADO por el director el 09/12/2026, tras la parte A. Salida leída
+-- por Code: las nueve filas esperadas (las cuatro «Service can manage …» y la de
+-- insertar en usage_logs con {service_role}; documents, analysis_results y
+-- chat_queries con rls=true y sin políticas). La comprobación de después lo
+-- confirma: ya no hay ninguna política con user_metadata.
 --
 -- DECISIONES (arquitecto, 09/12/2026; el director puede cambiarlas):
 --   1. Las cinco políticas con USING (true) o WITH CHECK (true) que no dicen a
