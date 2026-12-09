@@ -2,8 +2,12 @@
 -- supabase-seguridad-storage-carpeta-propia.sql — el bucket `documents`, cada
 -- usuario sólo en su carpeta
 -- ----------------------------------------------------------------------------
--- ⚠️ ESTADO: PENDIENTE DE EJECUTAR. Pasa a EJECUTADO sólo cuando el director lo
--- confirme, en un commit posterior.
+-- ESTADO: EJECUTADO por el director el 09/12/2026. Lo que lo acredita es la
+-- comprobación de después, leída por Code (la salida de este fichero no se
+-- pegó): las tres políticas con {authenticated} y la condición
+-- ((bucket_id = 'documents'::text) AND ((storage.foldername(name))[1] =
+-- (auth.uid())::text)). La de antes dio 8 objetos, los 8 en la carpeta de su
+-- propietario.
 --
 -- POR QUÉ (arquitecto, 09/12/2026): tras supabase-seguridad-storage-con-sesion.sql
 -- las tres políticas del bucket `documents` son para `authenticated`, pero sólo
