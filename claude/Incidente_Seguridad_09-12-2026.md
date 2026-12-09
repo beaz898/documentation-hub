@@ -46,7 +46,12 @@ Todos los SQL se ejecutaron desde el editor SQL de Supabase. En los cambios, un 
 9. **Prueba en la aplicación.** El director subió desde el chat una copia de CLI-20 con otro nombre. Salió la ventana que la daba por idéntica a CLI-20; pulsó «Descartar» y no se añadió al corpus.
 10. **Comprobación de las 17:17**, posterior a la prueba. `objetos=8`: el navegador pudo borrar su temporal con la política nueva.
 
-Las horas de los pasos 2 a 9 no se registraron.
+11. **Funciones** (`supabase-seguridad-funciones.sql`), tras los avisos `function_search_path_mutable`.
+    - La comprobación de antes dio exactamente las nueve funciones del repo en `public`, con `consume_credits`, `transfer_owner` y `append_step_to_message` ejecutables por `anon` y `authenticated`.
+    - El fichero fijó `search_path = public, pg_temp` en las nueve y dejó esas tres solo para `service_role`. Salida: las nueve filas esperadas.
+    - La comprobación de después lo confirma.
+
+Las horas de los pasos 2 a 9 y 11 no se registraron.
 
 ## 4. Decisiones
 
@@ -56,7 +61,7 @@ Las horas de los pasos 2 a 9 no se registraron.
 
 ## 5. Lo que queda abierto
 
-**Pendiente de ejecutar:** `supabase-seguridad-funciones.sql`, por los avisos `function_search_path_mutable` del Advisor. Fija el `search_path` de las nueve funciones y deja `consume_credits`, `transfer_owner` y `append_step_to_message` sólo para `service_role`.
+**Sin confirmar:** que, tras el paso 11, el Advisor ya no dé los avisos de `search_path`, y que una pregunta en el chat siga descontando su crédito.
 
 **Sin mirar todavía:** si alguien usó estas aperturas. Los registros de Supabase sólo cubren los días que guarda el plan, y las aperturas venían de antes.
 
@@ -78,6 +83,6 @@ Las horas de los pasos 2 a 9 no se registraron.
 | `supabase-seguridad-cierre-politicas.sql` | cierre de la parte B | EJECUTADO |
 | `supabase-seguridad-storage-con-sesion.sql` | Storage, sólo con sesión | EJECUTADO |
 | `supabase-seguridad-storage-carpeta-propia.sql` | Storage, cada usuario su carpeta | EJECUTADO |
-| `supabase-seguridad-funciones.sql` | funciones: search_path y permisos | PENDIENTE DE EJECUTAR |
+| `supabase-seguridad-funciones.sql` | funciones: search_path y permisos | EJECUTADO |
 
-`supabase-setup.sql` y los ficheros de `document_chunks`, `document_staged` y `document_tombstones` dicen, desde el 09/12, lo que hay en la base. La guarda `claude/arneses/sql-rls-y-to.test.ts` falla si un SQL del repo crea una tabla de `public` sin activar RLS, o una política sin `TO` fuera de la lista de las 21 que había ese día.
+`supabase-setup.sql`, `supabase-transfer-owner-rpc.sql` y los ficheros de `document_chunks`, `document_staged` y `document_tombstones` dicen, desde el 09/12, lo que hay en la base. La guarda `claude/arneses/sql-rls-y-to.test.ts` falla si un SQL del repo crea una tabla de `public` sin activar RLS, o una política sin `TO` fuera de la lista de las 21 que había ese día.

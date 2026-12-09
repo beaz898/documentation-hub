@@ -79,3 +79,12 @@ BEGIN
   RETURN jsonb_build_object('success', true);
 END;
 $function$;
+
+-- ⚠️ Sólo para el servidor desde el 09/12/2026 (supabase-seguridad-funciones.sql).
+-- La función no comprueba quién llama: se fía de p_current_owner_user, y la
+-- comprobación de que quien llama es el owner la hace la ruta
+-- (app/api/team/transfer-owner/route.ts). Abierta a anon y authenticated, se podía
+-- llamar por /rest/v1/rpc saltándose esa ruta.
+ALTER FUNCTION public.transfer_owner(uuid, uuid, uuid) SET search_path = public, pg_temp;
+REVOKE EXECUTE ON FUNCTION public.transfer_owner(uuid, uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.transfer_owner(uuid, uuid, uuid) TO service_role;

@@ -20,9 +20,9 @@
 --     (documents ×3, analysis_results, chat_queries);
 --   · las tres políticas de Storage del bucket `documents`, que no estaban
 --     en el repo, al final.
--- supabase-seguridad-funciones.sql cambia además el search_path de las nueve
--- funciones y los permisos de tres; su cabecera dice si se ha ejecutado, y
--- este fichero no lo refleja hasta entonces.
+--   · las nueve funciones con search_path fijo, y consume_credits,
+--     transfer_owner y append_step_to_message sólo para service_role
+--     (supabase-seguridad-funciones.sql), justo después de las funciones.
 -- ============================================================================
 
 -- ============================================================================
@@ -237,6 +237,24 @@ GRANT EXECUTE ON FUNCTION public.try_acquire_rate_limit(timestamp with time zone
   TO service_role;
 GRANT EXECUTE ON FUNCTION public.adjust_rate_limit_window(timestamp with time zone, integer, integer, integer)
   TO service_role;
+
+-- Las nueve, con search_path fijo (aviso function_search_path_mutable del
+-- Advisor), y las otras tres que sólo llama el servidor, sólo para service_role
+-- (09/12/2026, supabase-seguridad-funciones.sql). Las cuatro de trigger
+-- conservan sus permisos: fuera de un trigger no se pueden llamar.
+ALTER FUNCTION public.consume_credits(uuid, integer) SET search_path = public, pg_temp;
+ALTER FUNCTION public.append_step_to_message(uuid, jsonb) SET search_path = public, pg_temp;
+ALTER FUNCTION public.try_acquire_rate_limit(timestamp with time zone, integer, integer, integer, integer, integer) SET search_path = public, pg_temp;
+ALTER FUNCTION public.adjust_rate_limit_window(timestamp with time zone, integer, integer, integer) SET search_path = public, pg_temp;
+ALTER FUNCTION public.set_updated_at() SET search_path = public, pg_temp;
+ALTER FUNCTION public.update_updated_at() SET search_path = public, pg_temp;
+ALTER FUNCTION public.update_agent_tasks_updated_at() SET search_path = public, pg_temp;
+ALTER FUNCTION public.propagate_last_message_at() SET search_path = public, pg_temp;
+REVOKE EXECUTE ON FUNCTION public.consume_credits(uuid, integer) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.append_step_to_message(uuid, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.consume_credits(uuid, integer) TO service_role;
+GRANT EXECUTE ON FUNCTION public.append_step_to_message(uuid, jsonb) TO service_role;
+-- transfer_owner vive en supabase-transfer-owner-rpc.sql, y lo suyo va allí.
 
 
 -- ============================================================================
