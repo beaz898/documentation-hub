@@ -61,13 +61,17 @@ Las horas de los pasos 2 a 9 y 11 no se registraron.
 
 ## 5. Lo que queda abierto
 
-**Sin confirmar:** que, tras el paso 11, el Advisor ya no dé los avisos de `search_path`, y que una pregunta en el chat siga descontando su crédito.
+**Después del paso 11:**
+- El Advisor ya solo da el aviso de contraseñas filtradas.
+- En los registros de Vercel de 17:50 a 18:05, dos preguntas en el chat y un análisis rápido de NOR-10 terminan bien, y no aparece ninguna línea `[credits] RPC error`.
+- Como el cobro deja pasar si falla, lo que acredita que `consume_credits` sigue funcionando desde el servidor es la ausencia de esa línea, no que la aplicación respondiera.
 
 **Sin mirar todavía:** si alguien usó estas aperturas. Los registros de Supabase sólo cubren los días que guarda el plan, y las aperturas venían de antes.
 
 **A la deuda** (`claude/Estado_Y_Pendientes_14-10-2026.md`):
 - los nombres de las políticas del bucket;
 - el limitador deja pasar si falla;
+- el cobro de créditos deja pasar si falla;
 - OneDrive;
 - los privilegios de tabla de `anon`;
 - la protección de contraseñas filtradas;
