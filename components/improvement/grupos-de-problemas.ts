@@ -112,6 +112,11 @@ type Traductor = (clave: string, valores?: Record<string, string | number>) => s
  */
 export function textoDelSaludo(r: ResumenDelSaludo, t: Traductor, etiqueta: (tipo: ProblemType) => string): string | null {
   if (r.problemas.length === 0 && r.otros.length === 0) return null;
+  return [...partesDelResumen(r, t, etiqueta), t('welcomeClose')].join('\n\n');
+}
+
+/** Lo que dicen igual el saludo y el mensaje del reanálisis: la cabecera, una línea por problema y lo demás. */
+function partesDelResumen(r: ResumenDelSaludo, t: Traductor, etiqueta: (tipo: ProblemType) => string): string[] {
   const partes = [r.problemas.length > 0 ? t('welcomeContradictions', { count: r.problemas.length }) : t('welcomeNoContradictions')];
   if (r.problemas.length > 0) {
     partes.push(r.problemas.map((p, i) => t('welcomeProblemLine', { index: i + 1, title: p.titulo, points: p.puntos })).join('\n'));
@@ -119,6 +124,41 @@ export function textoDelSaludo(r: ResumenDelSaludo, t: Traductor, etiqueta: (tip
   if (r.otros.length > 0) {
     partes.push(t('welcomeOthers', { list: r.otros.map(o => `${etiqueta(o.tipo)} (${o.cuenta})`).join(' · ') }));
   }
-  partes.push(t('welcomeClose'));
-  return partes.join('\n\n');
+  return partes;
+}
+
+const contradicciones = (problems: readonly Problem[]) => cuentaDeLaSeccion(problems.filter(p => p.type === 'contradiccion'));
+
+/**
+ * Lo descartado, como lo cuentan los «Descartados (n)» de las secciones (arquitecto, 09/12): en Contradicciones, los
+ * problemas con todo descartado; en las demás, las tarjetas.
+ */
+export function descartadosDeLasSecciones(problems: readonly Problem[]): number {
+  const c = contradicciones(problems);
+  return c.total - c.activos + problems.filter(p => p.type !== 'contradiccion' && p.dismissed).length;
+}
+
+/** El «Todos (n)» del filtro: la suma de los totales de las secciones, Contradicciones por problema. */
+export function totalDelFiltro(problems: readonly Problem[]): number {
+  return contradicciones(problems).total + problems.filter(p => p.type !== 'contradiccion').length;
+}
+
+/**
+ * El mensaje del chat tras «Reanalizar» (arquitecto, 09/12): el mismo número que arriba y la misma enumeración que el
+ * saludo, sobre los problemas del reanálisis; `estiloPendiente`, los de estilo que no se han vuelto a mirar.
+ */
+export function textoDelReanalisis(
+  problems: readonly Problem[], tipos: readonly ProblemType[], estiloPendiente: number,
+  t: Traductor, etiqueta: (tipo: ProblemType) => string,
+): string {
+  const partes = [
+    'He reanalizado contradicciones y duplicados contra el corpus.',
+    `📋 ${partesDelResumen(resumenDelSaludo(problems, tipos), t, etiqueta).join('\n\n')}`,
+  ];
+  const descartados = descartadosDeLasSecciones(problems);
+  if (descartados > 0) partes.push(`🚫 ${descartados} descartado${descartados !== 1 ? 's' : ''} anteriormente.`);
+  if (estiloPendiente > 0) {
+    partes.push(`\n💡 ${estiloPendiente} problema${estiloPendiente !== 1 ? 's' : ''} de estilo pendiente${estiloPendiente !== 1 ? 's' : ''}. Usa "Reanalizar estilo" para actualizarlos.`);
+  }
+  return partes.join('\n');
 }

@@ -12,7 +12,7 @@ import { useIndexing } from './improvement/useIndexing';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import type { Problem, ProblemType, RawAnalysis } from './improvement/problems';
 import { mensajeDelReanalisisDeEstilo } from './improvement/resultado-reanalisis-estilo';
-import { problemasDelModal, resumenDelSaludo, textoDelSaludo } from './improvement/grupos-de-problemas';
+import { problemasDelModal, resumenDelSaludo, textoDelReanalisis, textoDelSaludo } from './improvement/grupos-de-problemas';
 import type { ModoDelReanalisis } from './improvement/modo-del-reanalisis';
 
 /** Returns the full paragraph (bounded by \n\n) that contains `fragment`. */
@@ -434,16 +434,8 @@ function ImprovementModalDesktop({
       return;
     }
 
-    const parts: string[] = ['He reanalizado contradicciones y duplicados contra el corpus.'];
-    parts.push(`📋 ${result.activeCount} problema${result.activeCount !== 1 ? 's' : ''} activo${result.activeCount !== 1 ? 's' : ''}.`);
-    if (result.dismissedCount > 0) {
-      parts.push(`🚫 ${result.dismissedCount} descartado${result.dismissedCount !== 1 ? 's' : ''} anteriormente.`);
-    }
-    if (styleProblems.length > 0) {
-      parts.push(`\n💡 ${styleProblems.length} problema${styleProblems.length !== 1 ? 's' : ''} de estilo pendiente${styleProblems.length !== 1 ? 's' : ''}. Usa "Reanalizar estilo" para actualizarlos.`);
-    }
-    addAssistantMessage(parts.join('\n'));
-  }, [reanalyzeAll, fileName, existingDocWithSameName?.id, styleProblems.length, addAssistantMessage, t]);
+    addAssistantMessage(textoDelReanalisis(result.problems, ALL_TYPES, styleProblems.length, t, tipo => ta(SECCION[tipo])));
+  }, [reanalyzeAll, fileName, existingDocWithSameName?.id, styleProblems.length, addAssistantMessage, t, ta]);
 
   const {
     indexing,

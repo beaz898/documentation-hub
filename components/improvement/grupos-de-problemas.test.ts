@@ -2,9 +2,13 @@
  * Fase 2b de los grupos (09/12/2026): cómo se juntan, se ordenan y se cuentan los problemas de contradicción en la
  * pantalla. Sintético; la cuenta es la de `contarProblemas`, y aquí se prueba que la pantalla le pregunta a ella.
  */
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { problemsFromAnalysis, type Problem } from './problems';
-import { cuentaDeLaSeccion, problemasDeContradiccion, problemasDelModal, resumenDelSaludo, textoDelSaludo } from './grupos-de-problemas';
+import {
+  cuentaDeLaSeccion, descartadosDeLasSecciones, problemasDeContradiccion, problemasDelModal, resumenDelSaludo,
+  textoDelReanalisis, textoDelSaludo, totalDelFiltro,
+} from './grupos-de-problemas';
 
 let n = 0;
 const c = (x: Partial<Problem> = {}): Problem => {
@@ -159,6 +163,57 @@ describe('el texto del saludo', () => {
     expect(textoDelSaludo({ problemas: [{ titulo: 'X', puntos: 1 }], otros: [] }, t, etiqueta))
       .toBe('welcomeContradictions{"count":1}\n\nwelcomeProblemLine{"index":1,"title":"X","points":1}\n\nwelcomeClose');
     expect(textoDelSaludo({ problemas: [], otros: [] }, t, etiqueta)).toBeNull();
+  });
+});
+
+describe('el mensaje tras «Reanalizar» y el filtro: los mismos números que la pantalla (arquitecto, 09/12)', () => {
+  const t = (k: string, v?: Record<string, string | number>) => (v ? `${k}${JSON.stringify(v)}` : k);
+  const etiqueta = (tipo: string) => `<${tipo}>`;
+  const TIPOS = ['contradiccion', 'inconsistencia_menor', 'duplicidad', 'ortografia'] as const;
+  // 3 problemas de contradicción (uno, el grupo a, con un punto descartado) y uno con todo descartado; 6 tarjetas.
+  const problems = (): Problem[] => [
+    c({ grupo: g('a', 50, 0, 'Autoclave') }), c({ grupo: g('a', 50, 1, 'Autoclave'), dismissed: true }), c({ grupo: g('a', 50, 2, 'Autoclave') }),
+    c({ title: 'Suelta' }),
+    c({ grupo: g('b', 10, 0, 'Director') }),
+    c({ grupo: g('d', 1, 0, 'Todo descartado'), dismissed: true }),
+    c({ type: 'duplicidad' }), c({ type: 'duplicidad', dismissed: true }), c({ type: 'inconsistencia_menor' }),
+  ];
+
+  it('dice el número de arriba y enumera como el saludo, sin el cierre; los descartados, como las secciones', () => {
+    const ps = problems();
+    expect(problemasDelModal(ps)).toBe(3);
+    expect(textoDelReanalisis(ps, TIPOS, 0, t, etiqueta)).toBe([
+      'He reanalizado contradicciones y duplicados contra el corpus.',
+      `📋 ${[
+        'welcomeContradictions{"count":3}',
+        ['Director', 'Autoclave', 'Suelta'].map((x, i) => `welcomeProblemLine{"index":${i + 1},"title":"${x}","points":${x === 'Autoclave' ? 3 : 1}}`).join('\n'),
+        'welcomeOthers{"list":"<inconsistencia_menor> (1) · <duplicidad> (1)"}',
+      ].join('\n\n')}`,
+      '🚫 2 descartados anteriormente.',
+    ].join('\n'));
+  });
+
+  it('sin contradicciones lo dice; sin descartes no hay línea; el estilo pendiente, como hoy', () => {
+    expect(textoDelReanalisis([c({ type: 'duplicidad' })], TIPOS, 1, t, etiqueta)).toBe([
+      'He reanalizado contradicciones y duplicados contra el corpus.',
+      '📋 welcomeNoContradictions\n\nwelcomeOthers{"list":"<duplicidad> (1)"}',
+      '\n💡 1 problema de estilo pendiente. Usa "Reanalizar estilo" para actualizarlos.',
+    ].join('\n'));
+    expect(textoDelReanalisis([c({ dismissed: true })], TIPOS, 2, t, etiqueta).split('\n').slice(2))
+      .toEqual(['🚫 1 descartado anteriormente.', '', '💡 2 problemas de estilo pendientes. Usa "Reanalizar estilo" para actualizarlos.']);
+  });
+
+  it('descartados: problemas con todo descartado en Contradicciones, tarjetas en las demás', () => {
+    expect(descartadosDeLasSecciones(problems())).toBe(2);
+  });
+
+  it('«Todos (n)»: la suma de los totales de las secciones, Contradicciones por problema', () => {
+    expect(totalDelFiltro(problems())).toBe(7);
+  });
+
+  it('la pantalla les pregunta a ellas (el cableado no lo ve el compilador si se vuelve a contar a mano)', () => {
+    expect(readFileSync('components/ImprovementModal.tsx', 'utf8')).toContain('addAssistantMessage(textoDelReanalisis(result.problems, ALL_TYPES,');
+    expect(readFileSync('components/improvement/ChatPanel.tsx', 'utf8')).toContain('totalCount={totalDelFiltro(problems)}');
   });
 });
 

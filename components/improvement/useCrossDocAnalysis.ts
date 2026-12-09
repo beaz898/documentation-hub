@@ -10,9 +10,8 @@ import { cuerpoDelModo, type ModoDelReanalisis } from './modo-del-reanalisis';
 import { makeDiscrepancyFingerprint, marcarDescartes } from './descartes-de-la-sesion';
 
 export interface ReanalyzeResult {
-  activeCount: number;
-  dismissedCount: number;
-  totalCount: number;
+  /** Los problemas del reanálisis, ya marcados: el mensaje del chat los cuenta como el modal (`textoDelReanalisis`). */
+  problems: Problem[];
 }
 
 /**
@@ -190,15 +189,12 @@ export function useCrossDocAnalysis(
         // Marcar como dismissed: en el rápido de la bandeja manda el servidor; si no, la memoria de sesión.
         const withDismissed = marcarDescartes(newProblems, { cuerpo, sesion: dismissedFingerprintsRef.current });
 
-        const activeCount = withDismissed.filter(p => !p.dismissed).length;
-        const dismissedCount = withDismissed.filter(p => p.dismissed).length;
-
         setStageFailureCount(analysis.stageFailures?.length ?? 0);
         setSelectionLimits(analysis.selectionLimits);
         setCobertura(analysis.coberturaDeCandidatos);
         setCrossDocProblems(withDismissed);
 
-        return { activeCount, dismissedCount, totalCount: withDismissed.length };
+        return { problems: withDismissed };
       } catch (err) {
         console.warn('[useCrossDocAnalysis] reanalyzeAll failed', err);
         const message = err instanceof Error ? err.message : 'Error desconocido';

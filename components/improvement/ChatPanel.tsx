@@ -9,7 +9,7 @@ import FilterMenu from './FilterMenu';
 import TarjetaDeProblema from './TarjetaDeProblema';
 import Descartados, { FilaDescartada } from './Descartados';
 import ContradiccionesPorGrupo from './ContradiccionesPorGrupo';
-import { cuentaDeLaSeccion } from './grupos-de-problemas';
+import { cuentaDeLaSeccion, totalDelFiltro } from './grupos-de-problemas';
 import IncompleteAnalysisNotice from '@/components/IncompleteAnalysisNotice';
 import UnsavedAnalysisNotice from '@/components/UnsavedAnalysisNotice';
 import AvisoDeCobertura from '@/components/AvisoDeCobertura';
@@ -256,7 +256,7 @@ export default function ChatPanel({
             onSelectAll={onSelectAllTypes}
             onClear={onClearTypes}
             labels={filterLabels}
-            totalCount={problems.length}
+            totalCount={totalDelFiltro(problems)}
           />
         </div>
         <CosteDeReanalisis />
