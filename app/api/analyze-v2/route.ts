@@ -16,6 +16,7 @@ import { saveAnalysisResult } from '@/lib/persist-analysis';
 import { leerDescartesConCitas, leerTextosActuales, lineaDelReconocimiento, marcarSinTumbar } from '@/lib/analysis/marcar-descartes-del-rapido';
 import { leerCandidatosDelCorpus, leerMemoria, recordarSinTumbar } from '@/lib/analysis/memoria-de-hallazgos';
 import { agruparSinTumbar } from '@/lib/analysis/grupos-de-hallazgos';
+import { conLoRecordado, lineaDeLoRecordado } from '@/lib/analysis/resumen-con-lo-recordado';
 import { mergeCounters } from '@/lib/analysis/counters';
 import { usageContext } from '@/lib/observability/usage-context';
 import { persistLLMUsage } from '@/lib/observability/record-usage';
@@ -825,6 +826,12 @@ export async function POST(req: NextRequest) {
     // descarte y los dos porcentajes, sin texto del cliente.
     const analisisGuardado = saveResult.ok ? saveResult.id : 'sin_guardar';
     for (const r of marcado.reconocidos) console.log(lineaDelReconocimiento(analisisGuardado, r));
+    // Fase 3 (10/12/2026): el resumen y la recomendación con lo recordado, sobre las listas YA MARCADAS y sólo en la
+    // respuesta; lo guardado se queda como lo escribió la síntesis (`resumen-con-lo-recordado.ts`).
+    const resumen = conLoRecordado({
+      summary: analysis.summary, recommendation: analysis.recommendation, discrepancies: marcado.discrepancies,
+    });
+    console.log(lineaDeLoRecordado('analyze-v2', analisisGuardado, resumen));
 
     return NextResponse.json({
       success: true,
@@ -857,8 +864,8 @@ export async function POST(req: NextRequest) {
         // pero no aquí, y el aviso solo aparecía por la bandeja.
         tableDiffs: analysis.tableDiffs,
         newInformation: analysis.newInformation,
-        recommendation: analysis.recommendation,
-        summary: analysis.summary,
+        recommendation: resumen.analysis.recommendation,
+        summary: resumen.analysis.summary,
         analysisMode: analysis.analysisMode,
         styleProblems: analysis.styleProblems,
         discardedFindings: analysis.discardedFindings,

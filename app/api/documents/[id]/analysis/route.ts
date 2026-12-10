@@ -6,6 +6,7 @@ import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
 import {
   leerDescartesConCitas, leerTextosActuales, lineaDelReconocimiento, marcarSinTumbar, type Marcable,
 } from '@/lib/analysis/marcar-descartes-del-rapido';
+import { conLoRecordado, lineaDeLoRecordado } from '@/lib/analysis/resumen-con-lo-recordado';
 
 interface AnalysisRow {
   id: string;
@@ -133,7 +134,10 @@ export async function GET(
   // del documento en revisión (`doc.id`), que es la mitad de la identidad que
   // `huellaDeProsa` exige. Por eso «marcar, recargar y seguir marcado» se
   // demuestra por la bandeja.
-  const analysisMarcado = await marcarAnalisis(supabase, org.orgId, doc.id, result);
+  // Fase 3 (10/12/2026): el resumen y la recomendación con lo recordado, sobre el análisis YA MARCADO; no se guarda.
+  const resumen = conLoRecordado(await marcarAnalisis(supabase, org.orgId, doc.id, result));
+  console.log(lineaDeLoRecordado('documents/analysis', result.id, resumen));
+  const analysisMarcado = resumen.analysis;
 
   return NextResponse.json({
     documentId: doc.id,
