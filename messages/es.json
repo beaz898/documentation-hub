@@ -234,7 +234,7 @@
     "recommendationRevisar": "Se detectaron diferencias que podrían causar respuestas contradictorias. Verifica qué versión es correcta.",
     "recommendationIndexar": "El documento aporta valor y puede añadirse al corpus con confianza.",
     "duplicateSimilarTo": "Similar a \"{doc}\" ({confidence}% confianza)",
-    "quickContradictionsDesc": "Se han detectado al menos {count} posibles contradicciones con otros documentos del corpus. Estas contradicciones no han sido verificadas con doble comprobación.",
+    "quickContradictionsDesc": "{count, plural, one {Se ha detectado # problema de contradicción con otros documentos del corpus. No se ha verificado con doble comprobación.} other {Se han detectado # problemas de contradicción con otros documentos del corpus. No se han verificado con doble comprobación.}}",
     "quickExhaustivePrompt": "Ejecuta el análisis exhaustivo para verificarlas todas con doble comprobación.",
     "labelNew": "Nuevo",
     "labelExisting": "Existente ({doc})",

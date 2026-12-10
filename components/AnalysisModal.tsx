@@ -4,6 +4,7 @@ import { useState, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import UploadActions from './AnalysisModal/UploadActions';
 import ReviewActions from './AnalysisModal/ReviewActions';
+import ContradiccionesDeLaVentana, { type ContradiccionDeLaVentana } from './AnalysisModal/ContradiccionesDeLaVentana';
 import IncompleteAnalysisNotice from './IncompleteAnalysisNotice';
 import UnsavedAnalysisNotice from './UnsavedAnalysisNotice';
 import { avisosDelAnalisis } from '@/lib/analysis/avisos';
@@ -38,14 +39,7 @@ interface AnalysisResult {
   duplicateOf?: string;
   duplicateConfidence?: number;
   overlaps?: Array<{ existingDocument: string; description: string; severity: string }>;
-  discrepancies?: Array<{
-    topic: string;
-    newDocSays: string;
-    existingDocSays: string;
-    existingDocument: string;
-    confidence?: 'alta' | 'posible';
-    severity?: 'contradiction' | 'minor_inconsistency';
-  }>;
+  discrepancies?: ContradiccionDeLaVentana[];
   minorInconsistencies?: Array<{
     topic: string;
     newDocSays: string;
@@ -261,42 +255,8 @@ export default function AnalysisModal({ fileName, analysis, guardado, onConfirm,
               </CollapsibleSection>
             )}
 
-            {analysis.discrepancies && analysis.discrepancies.length > 0 && (
-              <CollapsibleSection
-                title={t('contradictions')}
-                count={isExhaustive ? analysis.discrepancies.filter(d => d.confidence !== 'posible').length : analysis.discrepancies.length}
-                color="var(--danger)"
-                defaultOpen={false}
-              >
-                {!isExhaustive ? (
-                  <div style={{
-                    padding: '10px 14px', borderRadius: 10,
-                    background: 'var(--danger-light)', border: '0.5px solid var(--danger)',
-                  }}>
-                    <p style={{ fontSize: 12, color: 'var(--danger-text)', lineHeight: 1.5, margin: 0 }}>
-                      {t('quickContradictionsDesc', { count: analysis.discrepancies.length })}
-                    </p>
-                    <p style={{ fontSize: 12, color: 'var(--danger-text)', lineHeight: 1.5, margin: '6px 0 0 0' }}>
-                      {t('quickExhaustivePrompt')}
-                    </p>
-                  </div>
-                ) : (
-                  analysis.discrepancies.filter(d => d.confidence !== 'posible').map((d, i) => (
-                    <div key={i} style={{
-                      padding: '8px 12px', borderRadius: 8, marginBottom: 6,
-                      background: 'var(--danger-light)', border: '0.5px solid var(--danger)',
-                    }}>
-                      <p style={{ fontSize: 12, fontWeight: 500, color: 'var(--danger-text)', margin: '0 0 4px 0' }}>{d.topic}</p>
-                      <p style={{ fontSize: 11, color: 'var(--danger-text)' }}>
-                        {t('labelNew')}: &quot;{d.newDocSays}&quot;
-                      </p>
-                      <p style={{ fontSize: 11, color: 'var(--danger-text)' }}>
-                        {t('labelExisting', { doc: d.existingDocument })}: &quot;{d.existingDocSays}&quot;
-                      </p>
-                    </div>
-                  ))
-                )}
-              </CollapsibleSection>
+            {analysis.discrepancies && (
+              <ContradiccionesDeLaVentana discrepancias={analysis.discrepancies} isExhaustive={isExhaustive} />
             )}
 
             {isExhaustive && analysis.minorInconsistencies && analysis.minorInconsistencies.length > 0 && (

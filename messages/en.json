@@ -234,7 +234,7 @@
     "recommendationRevisar": "Differences were detected that could cause contradictory answers. Verify which version is correct.",
     "recommendationIndexar": "The document adds value and can be confidently added to the corpus.",
     "duplicateSimilarTo": "Similar to \"{doc}\" ({confidence}% confidence)",
-    "quickContradictionsDesc": "At least {count} possible contradictions with other corpus documents were detected. These have not been verified with double-checking.",
+    "quickContradictionsDesc": "{count, plural, one {# contradiction problem with other corpus documents was detected. It has not been verified with double-checking.} other {# contradiction problems with other corpus documents were detected. They have not been verified with double-checking.}}",
     "quickExhaustivePrompt": "Run the deep analysis to verify all of them with double-checking.",
     "labelNew": "New",
     "labelExisting": "Existing ({doc})",
