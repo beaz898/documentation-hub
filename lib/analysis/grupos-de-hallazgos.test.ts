@@ -4,6 +4,7 @@ import { extractSegments, joinSegments, stripSegmentationMarkers } from '@/lib/c
 import { agrupar, agruparSinTumbar, solas } from './grupos-de-hallazgos';
 import { recordar } from './memoria-de-hallazgos';
 import { normalize } from './normalize';
+import { llegaElLado, llegaElLadoDelGrupo } from './regla-del-tramo';
 import { prepararTexto } from './ubicar-cita';
 import type { FinalAnalysis } from './tipos-del-analisis-publicado';
 
@@ -93,17 +94,6 @@ describe('quién se compara con quién', () => {
     expect(g).toContainEqual([9, 17]);
   });
 
-  it('una cita corta deja la tarjeta sola aunque la otra frase sea la del grupo', () => {
-    const r = correr([LAS_16[1], t(17, C12, AUTOCLAVE, 'quien decide, con criterio técnico')]);
-    expect(particion(r.discrepancies)).toEqual([[2], [17]]);
-    expect(r.contadores['grupos.sueltas_sin_comparar']).toBe(1);
-  });
-
-  it('la cita mínima se mide normalizada: 40 en bruto y 39 sin los dos puntos, sola', () => {
-    const r = correr([LAS_16[1], t(17, C12, AUTOCLAVE, 'la experiencia y seguridad del paciente:')]);
-    expect(particion(r.discrepancies)).toEqual([[2], [17]]);
-  });
-
   it('la frase del analizado que ya no está (texto editado) deja la tarjeta sola aunque el candidato sea el del grupo', () => {
     const r = correr([LAS_16[0], t(17, C12, 'una frase del analizado que el usuario ha cambiado y que ya no está en el protocolo', RESPONSABLE_CLI)]);
     expect(particion(r.discrepancies)).toEqual([[1], [17]]);
@@ -128,6 +118,81 @@ describe('quién se compara con quién', () => {
     expect(r.discrepancies[1]).toEqual(fila);
     expect(particion(r.discrepancies)).toEqual([[1, 16]]);
     expect(r.tarjetas).toBe(2);
+  });
+});
+
+describe('las citas cortas en los grupos (director, 10/12/2026, opción B): 20 a 39, enteras dentro de la otra', () => {
+  // T2: el autoclave (largo) ↔ «quien decide, con criterio técnico y sin necesidad… control biológico» (largo).
+  const DECIDE = LAS_16[1].existingDocSays;
+  const ESTERILIDAD = LAS_16[4].newDocSays;   // una frase del analizado sin relación con T2
+  const CONTROL = LAS_16[3].newDocSays;       // otra, también sin relación
+  const CORTA_DECIDE = 'quien decide, con criterio técnico';
+  const CORTA_AUTOCLAVE = 'retirar del servicio un autoclave';
+  /** El prefijo de DECIDE que mide `n` caracteres normalizados. */
+  const prefijo = (n: number) => {
+    for (let k = 1; k <= DECIDE.length; k++) if (normalize(DECIDE.slice(0, k)).length === n && !/\s$/.test(DECIDE.slice(0, k))) return DECIDE.slice(0, k);
+    throw new Error(`sin prefijo de ${n}`);
+  };
+
+  it('los casos miden lo que dicen: cortas de 20 a 39, y los bordes en 19 y 20', () => {
+    for (const c of [CORTA_DECIDE, CORTA_AUTOCLAVE]) expect(normalize(c).length).toBeGreaterThanOrEqual(20);
+    for (const c of [CORTA_DECIDE, CORTA_AUTOCLAVE]) expect(normalize(c).length).toBeLessThan(40);
+    expect([normalize(prefijo(19)).length, normalize(prefijo(20)).length]).toEqual([19, 20]);
+    expect(normalize(AUTOCLAVE)).toContain(normalize(CORTA_AUTOCLAVE));
+    expect(normalize(DECIDE).startsWith(normalize(CORTA_DECIDE))).toBe(true);
+  });
+
+  it('CORTA DENTRO DE LARGA, en los dos lados: une, y por el analizado comparte la frase de la larga', () => {
+    const r = correr([LAS_16[1], t(17, C12, CORTA_AUTOCLAVE, CORTA_DECIDE)]);
+    expect(particion(r.discrepancies)).toEqual([[2, 17]]);
+    expect(r.contadores['grupos.sueltas_sin_comparar']).toBe(0);
+    expect(r.discrepancies[1].grupo?.frase).toBe(r.discrepancies[0].grupo?.frase);
+  });
+
+  it('UN LADO CORTO CONTENIDO Y EL OTRO SIN RELACIÓN: une (basta un lado, como con las largas), y la frase no es la misma', () => {
+    const r = correr([LAS_16[1], t(17, C12, ESTERILIDAD, CORTA_DECIDE)]);
+    expect(particion(r.discrepancies)).toEqual([[2, 17]]);
+    expect(r.discrepancies[1].grupo?.frase).not.toBe(r.discrepancies[0].grupo?.frase);
+  });
+
+  it('CORTA IGUAL A CORTA: une', () => {
+    const r = correr([t(17, C12, ESTERILIDAD, CORTA_DECIDE), t(18, C12, CONTROL, CORTA_DECIDE)]);
+    expect(particion(r.discrepancies)).toEqual([[17, 18]]);
+  });
+
+  it('CORTA QUE COMPARTE TEXTO PERO NO ESTÁ ENTERA DENTRO: no une (con 40 o más, el 40 % sí la uniría)', () => {
+    const texto = CANDIDATOS.get(C12)!;
+    const k = texto.indexOf(DECIDE);
+    expect(k).toBeGreaterThanOrEqual(0);
+    const a_caballo = texto.slice(k + DECIDE.length - 15, k + DECIDE.length + 15).trim();
+    expect(normalize(a_caballo).length).toBeGreaterThanOrEqual(20);
+    expect(normalize(a_caballo).length).toBeLessThan(40);
+    expect(normalize(DECIDE)).not.toContain(normalize(a_caballo));
+    const r = correr([LAS_16[1], t(17, C12, ESTERILIDAD, a_caballo)]);
+    expect(particion(r.discrepancies)).toEqual([[2], [17]]);
+    expect(r.contadores['grupos.sueltas_sin_comparar']).toBe(0);
+  });
+
+  it('EL BORDE: 20 caracteres une; 19, suelta', () => {
+    const con20 = correr([LAS_16[1], t(17, C12, ESTERILIDAD, prefijo(20))]);
+    expect(particion(con20.discrepancies)).toEqual([[2, 17]]);
+    const con19 = correr([LAS_16[1], t(17, C12, ESTERILIDAD, prefijo(19))]);
+    expect(particion(con19.discrepancies)).toEqual([[2], [17]]);
+    expect(con19.contadores['grupos.sueltas_sin_comparar']).toBe(1);
+  });
+
+  it('la regla sola, sin los grupos alrededor: entera dentro con 19 no une, con 20 sí; compartir el 99 % con 39, no', () => {
+    expect(llegaElLadoDelGrupo({ porcentaje: 1, igual: false, corta: 19 })).toBe(false);
+    expect(llegaElLadoDelGrupo({ porcentaje: 1, igual: false, corta: 20 })).toBe(true);
+    expect(llegaElLadoDelGrupo({ porcentaje: 0.99, igual: false, corta: 39 })).toBe(false);
+    expect(llegaElLadoDelGrupo({ porcentaje: 0.4, igual: false, corta: 40 })).toBe(true);
+    expect(llegaElLado({ porcentaje: 1, igual: false, corta: 39 })).toBe(false);   // la identidad, igual que antes
+  });
+
+  it('LA IDENTIDAD NO CAMBIA: la memoria no funde la corta con la larga (sigue exigiendo 40, salvo cita exacta)', () => {
+    const corta = t(17, C12, CORTA_AUTOCLAVE, CORTA_DECIDE);
+    const m = recordar({ nuevas: [], memoria: [{ creado: '2026-12-07T21:56:00.000Z', discrepancias: [LAS_16[1], corta] }], documento: DOC, analizado: NOR, candidatos: CANDIDATOS, ahora: '2026-12-08T09:00:00.000Z' });
+    expect(m.discrepancies).toHaveLength(2);
   });
 });
 

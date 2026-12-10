@@ -14,6 +14,14 @@ import type { Aparicion } from './ubicar-cita';
  */
 export const UMBRAL_DEL_TRAMO = 0.4;
 export const CITA_MINIMA_DEL_TRAMO = 40;
+/**
+ * LAS CITAS CORTAS EN LOS GRUPOS (director, 10/12/2026, opción B; NOR-11: «ubicado en la clínica de Chamberí», 33).
+ * SÓLO PARA AGRUPAR, nunca para la identidad (`esElMismo` sigue exigiendo la cita mínima de 40). Una cita de 20 a 39
+ * caracteres normalizados une su lado si está ENTERA dentro de la otra cita, en el mismo sitio del mismo documento: la
+ * misma frase recortada, no un parecido. Por debajo de 20, la tarjeta sigue suelta. El 20 es el suelo que ya usa la
+ * regla de casos de las consultas (`SQL_34_06`: cita de 20 o más).
+ */
+export const CITA_MINIMA_DE_LOS_GRUPOS = 20;
 
 export interface LadoComparado { porcentaje: number; igual: boolean; corta: number }
 
@@ -39,10 +47,21 @@ export function alcanzaLaCitaMinima(cita: string): boolean {
   return normalize(cita).length >= CITA_MINIMA_DEL_TRAMO;
 }
 
-/** Un lado llega: las dos citas miden al menos la cita mínima y comparten el 40 % de la más corta. Lo usan la
- *  identidad (los dos lados) y los grupos (`grupos-de-hallazgos.ts`, alguno de los dos). */
+/** Un lado llega: las dos citas miden al menos la cita mínima y comparten el 40 % de la más corta. Lo usa la identidad
+ *  (los dos lados); los grupos, a través de `llegaElLadoDelGrupo` (alguno de los dos). */
 export function llegaElLado(l: LadoComparado): boolean {
   return l.corta >= CITA_MINIMA_DEL_TRAMO && l.porcentaje >= UMBRAL_DEL_TRAMO;
+}
+
+/** Una cita, sola, ¿puede entrar en un grupo? (20 o más normalizados; por debajo, la tarjeta va suelta.) */
+export function alcanzaLaCitaDelGrupo(cita: string): boolean {
+  return normalize(cita).length >= CITA_MINIMA_DE_LOS_GRUPOS;
+}
+
+/** Un lado une dos tarjetas en un GRUPO: llega como en la identidad, o la más corta (20 o más) está entera dentro de la
+ *  otra. «Entera dentro» es compartir el 100 % de la corta: las apariciones miden lo que la cita normalizada. */
+export function llegaElLadoDelGrupo(l: LadoComparado): boolean {
+  return llegaElLado(l) || (l.corta >= CITA_MINIMA_DE_LOS_GRUPOS && l.porcentaje >= 1);
 }
 
 /** Los dos lados comparados: ¿es el mismo hallazgo? */
