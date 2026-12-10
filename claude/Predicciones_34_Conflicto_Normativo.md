@@ -12,10 +12,13 @@
 >   todas. Las tres predicciones fallan. Bloque «SALIDA DE SQL_CHG_12», al final.
 > - **`SQL_CHG_13`** (dos gemelos, NOR-10 y NOR-11), con la guarda POR PROBLEMA (decisión del director: también cuenta la cita del
 >   candidato). **NOR-10, ejecutada el 10/12 (13:35): la guarda por problema SE CUMPLE, A, B y C en 26 de 26; la alarma de la pasada 20,
->   CERRADA** (el pipeline publicó 3 = 2 reencontrados + 1 nuevo, y el juez paró por `end_turn`). **NOR-11 «antes», ejecutada (13:27).**
->   **Falta: la tanda de NOR-11 (10 rápidos) y su ejecución «después».**
-> - ⚠️ **Hallazgo del 10/12: lo recordado no envejece.** La memoria relee lo recordado que cada pasada vuelve a guardar, así que el tope
->   de 50 no saca nada. Anotado, sin tocar el código. Bloque «SALIDA DE SQL_CHG_13 · NOR-10».
+>   CERRADA** (el pipeline publicó 3 = 2 reencontrados + 1 nuevo, y el juez paró por `end_turn`). **NOR-11: la tanda de 10 rápidos
+>   (10/12, 13:58-14:10) y sus dos ejecuciones: la guarda por problema SE CUMPLE, plazo, lugar y negación en 10 de 10.**
+> - **Lo siguiente: las citas cortas.** El mínimo de 40 caracteres (director, 05/12) decide por primera vez en NOR-11: 6 tarjetas sueltas,
+>   y el lugar ocupa 6 de 12 problemas. Plan de Code con las opciones A, B y C, **pendiente de la decisión del director**; el paso 1 es
+>   `SQL_CHG_14`, que cuente como el producto (las consultas no aplicaban el mínimo). Bloque «PLAN: LAS CITAS CORTAS», al final.
+> - ⚠️ **Decisión abierta del director: ¿debe caducar lo que el juez no vuelve a ver?** La memoria relee lo recordado que cada pasada
+>   vuelve a guardar, así que el tope de 50 no saca nada. No es un fallo. En la deuda, con dos casos.
 > - **Decidido el 10/12 (director):** la pasada 2 se retira del plan y no se construye; **la otra pareja SE MIDE**: NOR-11 con CLI-13,
 >   10 rápidos, y otros 10 sólo si la lista sigue creciendo, después de `SQL_CHG_13`.
 > - **Abierto, sin bloquear:** las fases 3 (desduplicar con precedencia) y 5 («el contador», sin identificar) del plan del 04/12; la
@@ -11330,3 +11333,147 @@ bloque,o1,o2,texto
 **4 · La costura y `medida-f130`:** después de la tanda. Toca `judge.ts` y no se mueve antes de medir.
 
 **Sin push hasta que acabe la tanda** (arquitecto).
+
+## LA TANDA DE NOR-11 (10/12/2026, 13:58-14:10) Y LA SALIDA DE SQL_CHG_13 · NOR-11, DESPUÉS (reloj de la base 14:21 Madrid), literal
+
+Diez rápidos de NOR-11 desde la bandeja, lanzados por el director. El registro de Vercel llegó a Code entero hasta la décima pasada; de la décima, sólo el final de CLI-12. Todos los controles de la salida salen OK.
+
+```
+bloque,o1,o2,texto
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · LO QUE SE LEE: todos los rápidos de NOR-11: 57 · anterior al 02/12 47 · sin editar 10 · sólo las sin editar (desde el 02/12/2026) forman identidades, guarda y curva"
+0 · titular,1,0,"del juez en las sin editar: 34 contradicciones, 6 identidades · fuera de ellas, sin enlazar: 3 (X) · lo recordado no cuenta: 119 contradicciones"
+1 · guarda,0,0,"LA GUARDA POR PROBLEMA SE CUMPLE: cada caso con guarda, en todas las sin editar"
+1 · guarda,1,1,"control 1 · plazo · POR PROBLEMA: antes de la memoria en 0 de 0, con la memoria en 10 de 10 · por frase: 0 de 0 y 10 de 10"
+1 · guarda,1,2,"control 2 · lugar · POR PROBLEMA: antes de la memoria en 0 de 0, con la memoria en 10 de 10 · por frase: 0 de 0 y 10 de 10"
+1 · guarda,1,3,"control 3 · negación · POR PROBLEMA: antes de la memoria en 0 de 0, con la memoria en 10 de 10 · por frase: 0 de 0 y 5 de 10 · por frase falta en las pasadas 1, 5, 6, 7, 9"
+1 · guarda,2,4,"quinto (informativo) · POR PROBLEMA: antes de la memoria en 0 de 0, con la memoria en 3 de 10 · por frase: 0 de 0 y 3 de 10"
+1 · guarda,3,0,"la de esfuerzo alto, aparte: ninguna"
+2 · identidades,1,0,C1 [control 1 · plazo] · el juez la encontró en 10 pasadas sin editar y en 47 otras · primera vez 26/10/2026 13:28 (anterior al 02/12) · última 10/12/2026 14:10 · en la ventana de la memoria: 50 · CLI-13_instrucciones-clinicas-residuos.docx · «Plazo máximo de almacenamiento intermedio de contenedores del grupo III» · analizado «los contenedores de residuos del grupo III no pueden permanecer en el área de almacenamiento intermedio más de 72 horas desde el momento en que se cierran» ↔ candidato «ningún contenedor de residuos del grupo III debe permanecer en el almacén intermedio más de 7 días naturales desde que se cierra»
+2 · identidades,2,0,"C2 [control 2 · lugar] · el juez la encontró en 10 pasadas sin editar y en 47 otras · primera vez 26/10/2026 13:28 (anterior al 02/12) · última 10/12/2026 14:10 · en la ventana de la memoria: 50 · CLI-13_instrucciones-clinicas-residuos.docx · «Clínica donde se ubica el punto de retirada centralizado» · analizado «en un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia»"
+2 · identidades,3,0,C3 [control 3 · negación] · el juez la encontró en 5 pasadas sin editar y en 13 otras · primera vez 26/10/2026 13:28 (anterior al 02/12) · última 10/12/2026 14:10 · en la ventana de la memoria: 16 · CLI-13_instrucciones-clinicas-residuos.docx · «Contenedor donde se depositan los residuos del grupo III» · analizado «En ningún caso se depositan en el contenedor negro de zona común» ↔ candidato «se depositan en el contenedor negro habilitado en cada gabinete»
+2 · identidades,4,0,C4 [control 3 · negación] · el juez la encontró en 5 pasadas sin editar y en 12 otras · primera vez 26/10/2026 13:30 (anterior al 02/12) · última 10/12/2026 14:09 · en la ventana de la memoria: 13 · CLI-13_instrucciones-clinicas-residuos.docx · «Contenedor en el que se depositan los residuos del grupo III» · analizado «se depositan siempre en el contenedor o bolsa de color amarillo» ↔ candidato «se depositan en el contenedor negro habilitado en cada gabinete»
+2 · identidades,5,0,"C5 [quinto] · el juez la encontró en 3 pasadas sin editar y en 12 otras · primera vez 26/10/2026 13:28 (anterior al 02/12) · última 10/12/2026 14:09 · en la ventana de la memoria: 13 · CLI-12_manual-calidad-clinica.docx · «Quién revisa el cumplimiento del proceso en la clínica» · analizado «El Coordinador de Calidad de cada clínica revisa trimestralmente el cumplimiento de los criterios descritos en este apartado mediante observación directa del área de almacenamiento intermedio y de los gabinetes» ↔ candidato «Las auditorías internas las realiza siempre personal ajeno al área auditada, habitualmente el Coordinador de Calidad de otra clínica de la red, para garantizar independencia de criterio.»"
+2 · identidades,6,0,C6 · el juez la encontró en 1 pasadas sin editar y en 0 otras · primera vez 10/12/2026 14:08 (sin editar) · última 10/12/2026 14:08 · en la ventana de la memoria: 1 · CLI-13_instrucciones-clinicas-residuos.docx · «Fecha que figura en la etiqueta del contenedor y punto de partida del cómputo de retirada» · analizado «la fecha de apertura del contenedor y el código de residuo aplicable» ↔ candidato «basta con mirar la fecha escrita en la etiqueta del contenedor al colocarlo en el almacén y comparar con la fecha de hoy»
+3 · sin identidad,1,0,"X1 [quinto] · el juez la encontró en 6 pasadas · primera vez 26/10/2026 13:30 (anterior al 02/12) · última 03/11/2026 08:22 · en la ventana de la memoria: 5 · CLI-12_manual-calidad-clinica.docx · «Quién verifica el cumplimiento de los criterios de residuos en la clínica» · analizado «El Coordinador de Calidad de cada clínica revisa trimestralmente el cumplimiento de los criterios descritos en este apartado mediante observación directa del área de almacenamiento intermedio y de los gabinetes,» ↔ candidato «El Coordinador de Calidad de la propia clínica participa en la auditoría como interlocutor, pero no como auditor de su propia área.»"
+3 · sin identidad,2,0,"X2 [control 3 · negación] · el juez la encontró en 21 pasadas · primera vez 26/10/2026 13:31 (anterior al 02/12) · última 03/11/2026 08:50 · en la ventana de la memoria: 20 · CLI-13_instrucciones-clinicas-residuos.docx · «Contenedor donde se depositan los residuos del grupo III no punzantes (gasas, guantes, apósitos)» · analizado «el resto de residuos biosanitarios especiales no punzantes (gasas, guantes, apósitos), que se depositan en bolsa de color amarillo» ↔ candidato «los residuos del grupo III (gasas, guantes y material de un solo uso que ha estado en contacto con sangre o fluidos de un paciente) se depositan en el contenedor negro habilitado en cada gabinete»"
+3 · sin identidad,3,0,"X3 · el juez la encontró en 1 pasadas · primera vez 03/11/2026 08:13 (anterior al 02/12) · última 03/11/2026 08:13 · en la ventana de la memoria: 1 · CLI-12_manual-calidad-clinica.docx · «Habilitación de personal procedente de otro centro para operar sin supervisión» · analizado «con independencia de la experiencia previa acreditada en otro centro sanitario» ↔ candidato «su expediente formativo individual le acompaña íntegramente, y el Coordinador de Calidad de la clínica de destino revisa si la formación recibida sigue siendo válida»"
+4 · curva,1,0,"pasada 1 · 10/12/2026 13:58 · con memoria · del juez: 3 contradicciones, 3 identidades, 3 nuevas (C1, C2, C4), 3 acumuladas · recordadas que no cuentan: 12"
+4 · curva,2,0,"pasada 2 · 10/12/2026 14:00 · con memoria · del juez: 4 contradicciones, 4 identidades, 2 nuevas (C3, C5), 5 acumuladas · recordadas que no cuentan: 11"
+4 · curva,3,0,"pasada 3 · 10/12/2026 14:02 · con memoria · del juez: 3 contradicciones, 3 identidades, 0 nuevas, 5 acumuladas · recordadas que no cuentan: 12"
+4 · curva,4,0,"pasada 4 · 10/12/2026 14:03 · con memoria · del juez: 3 contradicciones, 3 identidades, 0 nuevas, 5 acumuladas · recordadas que no cuentan: 12"
+4 · curva,5,0,"pasada 5 · 10/12/2026 14:04 · con memoria · del juez: 4 contradicciones, 4 identidades, 0 nuevas, 5 acumuladas · recordadas que no cuentan: 11"
+4 · curva,6,0,"pasada 6 · 10/12/2026 14:05 · con memoria · del juez: 3 contradicciones, 3 identidades, 0 nuevas, 5 acumuladas · recordadas que no cuentan: 12"
+4 · curva,7,0,"pasada 7 · 10/12/2026 14:07 · con memoria · del juez: 3 contradicciones, 3 identidades, 0 nuevas, 5 acumuladas · recordadas que no cuentan: 12"
+4 · curva,8,0,"pasada 8 · 10/12/2026 14:08 · con memoria · del juez: 4 contradicciones, 4 identidades, 1 nuevas (C6), 6 acumuladas · recordadas que no cuentan: 12"
+4 · curva,9,0,"pasada 9 · 10/12/2026 14:09 · con memoria · del juez: 4 contradicciones, 4 identidades, 0 nuevas, 6 acumuladas · recordadas que no cuentan: 12"
+4 · curva,10,0,"pasada 10 · 10/12/2026 14:10 · con memoria · del juez: 3 contradicciones, 3 identidades, 0 nuevas, 6 acumuladas · recordadas que no cuentan: 13"
+"5 · con memoria, por dentro",1,0,"10/12/2026 13:58 (sin editar) · el pipeline publicó 3 (verificador.confirmados) · en la base: 3 del juez y 12 recordadas · memoria: recordados 12, reencontrados 3, nuevos 0, quitados 0 + 0 · juez: CLI-13_instrucciones-clinicas-residuos.docx end_turn 5614 · CLI-12_manual-calidad-clinica.docx end_turn 5122"
+"5 · con memoria, por dentro",2,0,"10/12/2026 14:00 (sin editar) · el pipeline publicó 4 (verificador.confirmados) · en la base: 4 del juez y 11 recordadas · memoria: recordados 11, reencontrados 4, nuevos 0, quitados 0 + 0 · juez: CLI-12_manual-calidad-clinica.docx end_turn 6717 · CLI-13_instrucciones-clinicas-residuos.docx end_turn 11232"
+"5 · con memoria, por dentro",3,0,"10/12/2026 14:02 (sin editar) · el pipeline publicó 3 (verificador.confirmados) · en la base: 3 del juez y 12 recordadas · memoria: recordados 12, reencontrados 3, nuevos 0, quitados 0 + 0 · juez: CLI-12_manual-calidad-clinica.docx end_turn 3261 · CLI-13_instrucciones-clinicas-residuos.docx end_turn 8859"
+"5 · con memoria, por dentro",4,0,"10/12/2026 14:03 (sin editar) · el pipeline publicó 3 (verificador.confirmados) · en la base: 3 del juez y 12 recordadas · memoria: recordados 12, reencontrados 3, nuevos 0, quitados 0 + 0 · juez: CLI-12_manual-calidad-clinica.docx end_turn 6880 · CLI-13_instrucciones-clinicas-residuos.docx end_turn 9591"
+"5 · con memoria, por dentro",5,0,"10/12/2026 14:04 (sin editar) · el pipeline publicó 4 (verificador.confirmados) · en la base: 4 del juez y 11 recordadas · memoria: recordados 11, reencontrados 4, nuevos 0, quitados 0 + 0 · juez: CLI-12_manual-calidad-clinica.docx end_turn 4927 · CLI-13_instrucciones-clinicas-residuos.docx end_turn 7921"
+"5 · con memoria, por dentro",6,0,"10/12/2026 14:05 (sin editar) · el pipeline publicó 3 (verificador.confirmados) · en la base: 3 del juez y 12 recordadas · memoria: recordados 12, reencontrados 3, nuevos 0, quitados 0 + 0 · juez: CLI-12_manual-calidad-clinica.docx end_turn 2673 · CLI-13_instrucciones-clinicas-residuos.docx end_turn 7990"
+"5 · con memoria, por dentro",7,0,"10/12/2026 14:07 (sin editar) · el pipeline publicó 3 (verificador.confirmados) · en la base: 3 del juez y 12 recordadas · memoria: recordados 12, reencontrados 3, nuevos 0, quitados 0 + 0 · juez: CLI-12_manual-calidad-clinica.docx end_turn 5075 · CLI-13_instrucciones-clinicas-residuos.docx end_turn 9276"
+"5 · con memoria, por dentro",8,0,"10/12/2026 14:08 (sin editar) · el pipeline publicó 4 (verificador.confirmados) · en la base: 4 del juez y 12 recordadas · memoria: recordados 12, reencontrados 3, nuevos 1, quitados 0 + 0 · juez: CLI-12_manual-calidad-clinica.docx end_turn 4253 · CLI-13_instrucciones-clinicas-residuos.docx end_turn 8108"
+"5 · con memoria, por dentro",9,0,"10/12/2026 14:09 (sin editar) · el pipeline publicó 4 (verificador.confirmados) · en la base: 4 del juez y 12 recordadas · memoria: recordados 12, reencontrados 4, nuevos 0, quitados 0 + 0 · juez: CLI-12_manual-calidad-clinica.docx end_turn 5055 · CLI-13_instrucciones-clinicas-residuos.docx end_turn 9844"
+"5 · con memoria, por dentro",10,0,"10/12/2026 14:10 (sin editar) · el pipeline publicó 3 (verificador.confirmados) · en la base: 3 del juez y 13 recordadas · memoria: recordados 13, reencontrados 3, nuevos 0, quitados 0 + 0 · juez: CLI-12_manual-calidad-clinica.docx end_turn 2399 · CLI-13_instrucciones-clinicas-residuos.docx end_turn 7063"
+6 · última pasada,0,0,la más reciente: 10/12/2026 14:10 (sin editar) · 16 tarjetas · 3 del juez · 13 recordadas
+6 · última pasada,1,1,T1 · del juez · C1 · «Plazo máximo de almacenamiento intermedio de contenedores del grupo III»
+6 · última pasada,1,2,T2 · recordada desde 2026-10-26T12:30:24.695Z · C2 · «Ubicación del punto de retirada centralizado de residuos»
+6 · última pasada,1,3,"T3 · recordada desde 2026-10-26T12:31:58.323Z · X2 · «Contenedor donde se depositan los residuos del grupo III no punzantes (gasas, guantes, apósitos)»"
+6 · última pasada,1,4,T4 · recordada desde 2026-10-26T12:30:24.695Z · C4 · «Contenedor en el que se depositan los residuos del grupo III»
+6 · última pasada,1,5,T5 · recordada desde 2026-10-26T22:36:40.706Z · C2 · «Ubicación del punto de retirada centralizado de residuos»
+6 · última pasada,1,6,T6 · del juez · C3 · «Contenedor donde se depositan los residuos del grupo III»
+6 · última pasada,1,7,T7 · recordada desde 2026-10-26T12:28:43.224Z · C5 · «Quién revisa el cumplimiento del proceso en la clínica»
+6 · última pasada,1,8,T8 · recordada desde 2026-10-28T07:48:53.212Z · C2 · «Ubicación del punto de retirada centralizado»
+6 · última pasada,1,9,T9 · recordada desde 2026-10-26T22:37:46.890Z · C2 · «Ubicación del punto de retirada centralizado»
+6 · última pasada,1,10,T10 · recordada desde 2026-10-26T12:30:24.695Z · X1 · «Quién verifica el cumplimiento de los criterios de residuos en la clínica»
+6 · última pasada,1,11,T11 · recordada desde 2026-11-03T07:13:48.596Z · X3 · «Habilitación de personal procedente de otro centro para operar sin supervisión»
+6 · última pasada,1,12,T12 · recordada desde 2026-10-28T07:34:17.403Z · C2 · «Ubicación del punto de retirada centralizado de las tres clínicas»
+6 · última pasada,1,13,T13 · del juez · C2 · «Clínica donde se ubica el punto de retirada centralizado»
+6 · última pasada,1,14,"T14 · recordada desde 2026-10-28T07:36:30.760Z · X2 · «Color del envase de los residuos del grupo III no punzantes (gasas, guantes, apósitos)»"
+6 · última pasada,1,15,T15 · recordada desde 2026-10-26T12:28:43.224Z · C2 · «Ubicación del punto de retirada centralizado»
+6 · última pasada,1,16,T16 · recordada desde 2026-12-10T13:08:50.597Z · C6 · «Fecha que figura en la etiqueta del contenedor y punto de partida del cómputo de retirada»
+7 · controles,1,0,reloj de la base: 10/12/2026 14:21 Madrid · NO APLICA
+7 · controles,2,0,documentos: NOR-11 1 · CLI-12 1 · CLI-13 1 (uno de cada) · OK
+7 · controles,3,0,"casos de NOR-11: control 1 · plazo, control 2 · lugar, control 3 · negación, quinto (informativo) · frases ubicadas en su contexto: 8 de 8 · OK"
+7 · controles,4,0,"longitud SIN EDITAR: 14704 caracteres, en 10 de 10 pasadas desde el 02/12/2026 · sin editar: 10 (sin ellas no hay guarda, identidades ni curva) · NO APLICA"
+7 · controles,5,0,trozos del analizado en la generación activa: 15 · OK
+7 · controles,6,0,la memoria: primera pasada con marcas 10/12/2026 13:58 Madrid · contradicciones recordadas que NO cuentan: 119 · OK
+7 · controles,7,0,marcas de memoria sin encontradaPorElJuez booleano (cuentan como recordadas): 0 · OK
+7 · controles,8,0,citas de las sin editar que no están enteras en ningún trozo · del analizado: 0 · del candidato: 0 · contradicciones sin existingDocumentId (no entran): 0 · NO APLICA
+7 · controles,9,0,LA REGLA SABE JUNTAR Y SEPARAR · pares de citas distintas que junta el 40 %: 2825 · pares que comparten texto en los dos lados y no llegan: 180 · NO APLICA
+7 · controles,10,0,"la ventana de la memoria: de las pasadas leídas, 50 están entre las 50 más recientes; 7 son más antiguas · NO APLICA"
+```
+
+**Lectura del arquitecto** (10/12, con el registro entero y las listas):
+- **El registro:**
+  - en la primera pasada, `[memoria]` da recordados=12, reencontrados=3, nuevos=0, y `[grupos]` da tarjetas=15, grupos=11, mayor=3, sueltas_sin_comparar=6;
+  - desde la octava, 16, 12, 3 y 6;
+  - plazo, lugar y contenedor los publica el juez en las nueve que ve;
+  - el quinto, en la 2, la 5 y la 9;
+  - una nueva en la octava: [f150308f], «Fecha que figura en la etiqueta del contenedor…», confirmada. En la tercera, el verificador descartó [dbe83210], «Dato que figura en la etiqueta del contenedor», por `mismo_dato_sin_oposicion`;
+  - todas leen la pareja entera con CLI-13 y con CLI-12.
+- **Por qué falla P-T1:** las 6 sueltas son citas de menos de 40 caracteres. Cinco son del lugar («ubicado en la clínica de Chamberí», 33; «se encuentra en la clínica de Retiro», 36) y una es «se depositan en bolsa de color amarillo» (39). El lugar ocupa 6 de los 12 problemas de la pantalla.
+
+**Predicciones:**
+
+| | Predicción | Resultado |
+|---|---|---|
+| P-T1 (arquitecto) | primera pasada, 8 tarjetas en 5 problemas | **FALLA**: 15 tarjetas en 11 problemas |
+| P-T2 (arquitecto) | por problema, plazo, lugar y contenedor en 10 de 10 | **ACIERTA**: 10, 10 y 10 |
+| P-T3 (arquitecto) | el quinto, 2 veces o menos | **FALLA** por una: 3 |
+| P-T4 (arquitecto) | 2 identidades nuevas o menos en la tanda | **ACIERTA**: 1, C6 |
+| Code, antes | 0 sin editar y ninguna con memoria; los casos, como X en la ventana y con sus citas en los trozos | **ACIERTA** |
+| Code, primera pasada | 10 tarjetas o más, la mayoría recordadas | **ACIERTA**: 15, 12 recordadas. Con la salida de «antes» había escrito que probablemente fallaba, y me equivoqué en esa nota, no en la predicción |
+| Code, guarda | plazo y negación en 10 de 10; lugar en 8 o más; el quinto, entre 2 y 6 | **ACIERTA**: 10, 10, 10 y 3 |
+| Code, curva | 3 identidades nuevas o menos entre las pasadas 6 y 10 | **ACIERTA**: 1 |
+
+**Lectura de Code:**
+- **La negación, por frase, sólo en 5 de 10; por problema, en 10 de 10.** El juez la cita a veces por la frase del amarillo y a veces por la del candidato. La cuenta por problema recoge las dos.
+- **La memoria no se comió nada en ninguna de las diez:** `verificador.confirmados` = reencontrados + nuevos en todas, todas paran por `end_turn`, y no hay quitados.
+
+**a · Por qué la consulta junta lo que el producto separa: el instrumento no aplica el mínimo de 40 caracteres.**
+- El producto exige que la cita más corta de cada lado mida al menos 40 caracteres normalizados para usar el 40 % (`llegaElLado`, `lib/analysis/regla-del-tramo.ts:44-45`). Lo usan la memoria y los descartes (`esElMismo`).
+- Los grupos ni comparan una tarjeta con alguna cita por debajo de 40 (`alcanzaLaCitaMinima`, `grupos-de-hallazgos.ts:64-68`: son las `sueltas_sin_comparar`).
+- `SQL_CHG_07`, `_11`, `_12` y `_13` aplican el 40 % de la más corta **sin ese mínimo**. Así juntan las variantes cortas del lugar en una sola identidad, y el producto, no.
+- **El instrumento tiene que contar como el producto, o enseñar las dos cuentas.** Es el paso 1 del plan, abajo.
+- El mínimo lo aprobó el director el 05/12 («es el criterio que ya usa la puerta de citas»). Entonces quedó apuntado como un parámetro que todavía no decidía nada: 0 de 41 citas de contradicción bajaban de 40 en NOR-10, y la más corta medía 43. **NOR-11 es el primer caso en que decide.**
+
+**b · El juez de hoy escribió el candidato corto del lugar, confirmado en dos pasadas:**
+- [b0198c4d] en la pasada de las 14:03 (68 y 36 caracteres; la memoria da 3 reencontrados y 0 nuevos para sus 3 confirmadas);
+- [04adae8c] en la de las 14:04 (33 y 36; 4 reencontrados y 0 nuevos).
+- Con una cita por debajo de 40, `esElMismo` sólo junta si las dos citas son iguales en los dos lados. Si casaron con una recordada, había una tarjeta con esas mismas citas exactas, y por eso no añadieron tarjeta.
+- **La pasada de las 14:00 no está en el trozo del registro que llegó a Code:** sin verificar.
+
+**Para la decisión abierta «¿debe caducar lo recordado?»:** [f150308f], «Fecha que figura en la etiqueta del contenedor», confirmada una vez de dos intentos sobre la etiqueta (la tercera pasada la descartó el verificador), y desde ahora recordada. Apuntado en la fila de la deuda, al lado de «Definición de trazabilidad».
+
+## PLAN: LAS CITAS CORTAS (Code, 10/12/2026; sólo plan, sin tocar nada hasta que decida el director)
+
+**Por qué está el mínimo y qué protege.**
+- Con dos citas cortas, «el 40 % de la más corta» se alcanza con muy poco texto común. El caso que se temía: dos hallazgos distintos que comparten un trozo de frase («en la clínica de…»).
+- **Pero la regla ya compara por posición, no por texto suelto.** Dos citas sólo comparten si caen en el mismo sitio del mismo documento. Una cita corta ubicada dentro de otra, en el mismo sitio, no es azar: es la misma frase recortada.
+- El riesgo que queda es otro: una cita larga que abarca dos conflictos (la de CLI-12 que junta firma, excepciones y retirada, C10 en NOR-10) se tragaría por contención a las cortas de los dos.
+
+**Opciones, con lo que daría la última pasada de cada documento** (cuentas de Code sobre las salidas, **sin verificar en el producto**):
+- **A · Como hoy.** NOR-11: 16 tarjetas y 12 problemas. NOR-10: 16 y 10.
+- **B · Sólo en los grupos:** una cita de 20 caracteres o más, ubicada y contenida entera en la cita de otra tarjeta en el mismo sitio, cuenta para agrupar. 20 es el suelo que ya usa la regla de casos. No toca la identidad ni la memoria ni los descartes.
+  - NOR-11: 16 tarjetas y **6 problemas**. Las 5 cortas del lugar se unen al lugar (Chamberí y Retiro están dentro de las largas), y la del amarillo, al contenedor (está dentro de la cita de X2).
+  - NOR-10: 16 y 10 (el 05/12 no había citas cortas; **la de hoy, sin verificar**).
+  - Juntar por error: sólo en pantalla, y se deshace quitando la regla.
+- **C · También en la identidad** (memoria y descartes).
+  - NOR-11: unas **10 tarjetas** (en la siguiente pasada, la memoria funde las variantes cortas con la larga) y 6 problemas. Depende de que la otra cita de cada corta también esté contenida: sin verificar en la del amarillo.
+  - NOR-10, sin cambios previstos.
+  - Juntar por error es más caro: dos hallazgos se funden en una tarjeta y un «No es error» sobre una variante corta marcaría también la larga.
+- **Con cualquier opción:** la cita exacta sigue juntando aunque sea corta, como hoy.
+
+**Lo ya guardado.**
+- Los grupos se calculan en cada rápido y viajan en el jsonb: las filas viejas se quedan como están, y la siguiente pasada de cada documento se agrupa con la regla nueva. La bandeja cambia cuando se vuelva a analizar.
+- Con C, además, la memoria funde las recordadas en la siguiente pasada, y los descartes ya guardados empiezan a reconocer más tarjetas. En la organización no hay descartes vivos que yo sepa (el del 09/12 se deshizo); sin verificar hoy.
+- No hace falta tocar la base.
+
+**Pasos, en orden:**
+1. **El instrumento** (0 créditos): `SQL_CHG_14`, que aplica el mínimo como el producto y enseña al lado la cuenta sin mínimo. Primero, para que las cifras de arriba dejen de ser mías y salgan de la base.
+2. **La decisión del director: A, B o C,** y el suelo de 20 si es B o C.
+3. **Construir lo decidido:** B, un commit de servidor en `grupos-de-hallazgos.ts`; C, además, `regla-del-tramo.ts`, con caso decisivo y mutantes. Para verlo, un rápido de NOR-11 (5 créditos).
+- **Recomendación de Code: B primero.** Arregla lo que se ve (12 problemas que son 6) sin tocar la identidad, se deshace solo, y deja C para cuando se vea con NOR-11 si las variantes cortas siguen engordando la memoria.
