@@ -1,6 +1,8 @@
 -- ============================================================================
 -- SQL_CHG_12 · LO QUE ENCONTRÓ EL JUEZ EN CADA PASADA DE NOR-10, SIN LO RECORDADO — SÓLO LECTURA (10/12/2026)
--- ⚠️ PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
+-- ✅ EJECUTADA por el director el 10/12/2026 (reloj de la base: 12:08 Madrid); salida pegada a Code, todos los controles en OK,
+-- y archivada literal en claude/Predicciones_34_Conflicto_Normativo.md («SALIDA DE SQL_CHG_12»). P-12a, P-12b y P-12c: FALLAN.
+-- Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
 --
 -- PARA QUÉ (arquitecto, 10/12): desde la memoria del rápido (`054e9494`, 07/12) cada rápido guarda también lo recordado,
 -- y toda cuenta por pasada sale inflada; la guarda de A, B y C se queda ciega. Esto rehace el instrumento.

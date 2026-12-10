@@ -7,8 +7,9 @@
 > - **Lo que vino después**, en el producto y por este orden: la identidad del hallazgo por tramo (04-05/12), los descartes por la frase
 >   real (05-07/12), la memoria del rápido (`054e9494`, 07/12) y los grupos, fases 1 a 3 (08-10/12, vistos en producción el 10/12).
 > - **Dónde estamos: rehacer el instrumento.** Desde la memoria, cada rápido guarda también lo recordado: toda cuenta por pasada sale
->   inflada y la guarda de A, B y C queda ciega. **`SQL_CHG_12`** cuenta sólo lo que encontró el juez (escrita el 10/12, PENDIENTE DE
->   EJECUTAR; con las predicciones P-12a a P-12c del arquitecto y las de Code). Bloque «VUELTA AL PLAN PRINCIPAL».
+>   inflada y la guarda de A, B y C queda ciega. **`SQL_CHG_12`** cuenta sólo lo que encontró el juez: **EJECUTADA el 10/12 (12:08)**.
+>   **La guarda FALLA por A** en una pasada con memoria (la 20, 07/12 22:57: el juez citó A por otra frase del analizado); B y C, en
+>   todas. Las tres predicciones fallan. Bloque «SALIDA DE SQL_CHG_12», al final.
 > - **Decidido el 10/12 (director):** la pasada 2 se retira del plan y no se construye; E5 en NOR-11 ↔ CLI-13 (100 créditos) se decide
 >   después de ver `SQL_CHG_12`.
 > - **Abierto, sin bloquear:** las fases 3 (desduplicar con precedencia) y 5 («el contador», sin identificar) del plan del 04/12; la
@@ -10898,3 +10899,153 @@ La consulta y su cabecera no cambian.
 - **P-12c:** se mantiene como está.
 - **El modelo de Code se queda fijado.** La revisión del 15/12 sale de los pendientes; la nota de retoma ya lo dice.
 - **La costura y `medida-f130`:** se decide con el resultado delante. Si la guarda fallara, la herramienta puede hacer falta.
+
+## SALIDA DE SQL_CHG_12 (ejecutada por el director el 10/12/2026, reloj de la base 12:08 Madrid), literal
+
+Pegada a Code primero. Todos los controles salen OK.
+
+```
+bloque,o1,o2,texto
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · LO QUE SE LEE: todos los rápidos de NOR-10: 100 · anterior al 02/12 63 · editada 8 · esfuerzo alto 1 · fuera: régimen sin_fuente_comun 2 · sin editar 26 · sólo las sin editar (desde el 02/12/2026) forman identidades, guarda y curva"
+0 · titular,1,0,"del juez en las sin editar: 124 contradicciones, 14 identidades · fuera de ellas, sin enlazar: 8 (X) · lo recordado no cuenta: 91 contradicciones"
+1 · guarda,1,0,A · antes de la memoria: en 19 de 19 pasadas sin editar · con la memoria: en 6 de 7
+1 · guarda,2,0,B · antes de la memoria: en 19 de 19 pasadas sin editar · con la memoria: en 7 de 7
+1 · guarda,3,0,C · antes de la memoria: en 19 de 19 pasadas sin editar · con la memoria: en 7 de 7
+1 · guarda,4,0,D (sin guarda desde el 02/12; informativa) · antes de la memoria: en 0 de 19 pasadas sin editar · con la memoria: en 0 de 7
+1 · guarda,9,0,"la de esfuerzo alto, aparte: 04/12 17:26 · 1 del juez"
+2 · identidades,1,0,C1 [C] · el juez la encontró en 26 pasadas sin editar y en 71 otras · primera vez 26/10/2026 13:41 (anterior al 02/12) · última 09/12/2026 18:04 · CLI-12_manual-calidad-clinica.docx · «Plazo de caducidad de esterilidad del material envasado en bolsa mixta» · analizado «mantiene su esterilidad durante un máximo de 6 meses desde la fecha de esterilización impresa en la etiqueta» ↔ candidato «el material esterilizado y envasado se considera válido durante un periodo máximo de 12 meses desde su esterilización»
+2 · identidades,2,0,"C2 [B] · el juez la encontró en 26 pasadas sin editar y en 63 otras · primera vez 26/10/2026 13:41 (anterior al 02/12) · última 09/12/2026 18:04 · CLI-12_manual-calidad-clinica.docx · «Periodicidad del control biológico del autoclave» · analizado «El control biológico del autoclave se realiza semanalmente, todos los lunes a primera hora, mediante indicador biológico» ↔ candidato «El control biológico del autoclave se realiza con periodicidad mensual, el primer día laborable de cada mes, mediante indicador biológico»"
+2 · identidades,3,0,"C3 [A] · el juez la encontró en 25 pasadas sin editar y en 71 otras · primera vez 26/10/2026 13:41 (anterior al 02/12) · última 09/12/2026 18:04 · CLI-12_manual-calidad-clinica.docx · «Responsable último de la esterilización del instrumental en cada clínica» · analizado «El responsable último del cumplimiento de este protocolo en cada centro es el Director Clínico de la clínica correspondiente.» ↔ candidato «El responsable último de la esterilización del instrumental en cada clínica es el Coordinador de Calidad del centro, no el Director Clínico.»"
+2 · identidades,4,0,"C4 · el juez la encontró en 21 pasadas sin editar y en 58 otras · primera vez 26/10/2026 13:41 (anterior al 02/12) · última 09/12/2026 09:13 · CLI-12_manual-calidad-clinica.docx · «Quién decide la retirada de servicio de un autoclave que no supera un control biológico» · analizado «la decisión de retirar del servicio un autoclave que no supere un control biológico— no es delegable y recae siempre sobre esta figura.» ↔ candidato «quien decide, con criterio técnico y sin necesidad de validación adicional del Director Clínico, la retirada de servicio de un autoclave que no supere un control biológico»"
+2 · identidades,5,0,"C5 · el juez la encontró en 8 pasadas sin editar y en 14 otras · primera vez 26/10/2026 13:56 (anterior al 02/12) · última 09/12/2026 18:04 · CLI-13_instrucciones-clinicas-residuos.docx · «Código del protocolo de gestión de residuos sanitarios» · analizado «Queda fuera de alcance el material de un solo uso, que se rige por el protocolo NOR-04 de gestión de residuos sanitarios.» ↔ candidato «lo establecido en el protocolo NOR-11 de gestión de residuos sanitarios»"
+2 · identidades,6,0,"C6 · el juez la encontró en 5 pasadas sin editar y en 23 otras · primera vez 26/10/2026 13:41 (anterior al 02/12) · última 09/12/2026 18:04 · CLI-12_manual-calidad-clinica.docx · «Composición del comité de calidad de la red» · analizado «comité de calidad de la red, formado por los Directores Clínicos de las tres clínicas y el Coordinador de Calidad Central» ↔ candidato «El comité de calidad de la red está formado por los tres Coordinadores de Calidad de las clínicas y un responsable de Dirección de Operaciones»"
+2 · identidades,7,0,"C7 · el juez la encontró en 4 pasadas sin editar y en 2 otras · primera vez 02/11/2026 17:55 (anterior al 02/12) · última 07/12/2026 17:16 · CLI-12_manual-calidad-clinica.docx · «Interlocutor ante una inspección sanitaria» · analizado «El Director Clínico designa a una persona de referencia por clínica, habitualmente el propio Director Clínico o el Coordinador de Calidad, como interlocutor único ante una inspección» ↔ candidato «el Coordinador de Calidad del centro actúa como interlocutor de referencia junto con el Director Clínico»"
+2 · identidades,8,0,C8 · el juez la encontró en 3 pasadas sin editar y en 24 otras · primera vez 26/10/2026 13:41 (anterior al 02/12) · última 08/12/2026 14:04 · CLI-12_manual-calidad-clinica.docx · «Quién firma los registros de auditoría trimestral del área de esterilización» · analizado «incluida la firma de los registros de auditoría trimestral» ↔ candidato «quien firma los registros de auditoría trimestral del área»
+2 · identidades,9,0,C9 · el juez la encontró en 1 pasadas sin editar y en 11 otras · primera vez 30/10/2026 23:59 (anterior al 02/12) · última 07/12/2026 22:58 · CLI-12_manual-calidad-clinica.docx · «Autorización de excepciones documentadas al procedimiento de esterilización» · analizado «quien autoriza cualquier excepción documentada al procedimiento» ↔ candidato «autoriza cualquier excepción documentada al protocolo de esterilización»
+2 · identidades,10,0,"C10 · el juez la encontró en 1 pasadas sin editar y en 6 otras · primera vez 26/10/2026 13:41 (anterior al 02/12) · última 02/12/2026 11:36 · CLI-12_manual-calidad-clinica.docx · «Firma de registros de auditoría trimestral y retirada de autoclaves» · analizado «la decisión de retirar del servicio un autoclave que no supere un control biológico— no es delegable y recae siempre sobre esta figura» ↔ candidato «El Coordinador de Calidad es quien autoriza cualquier excepción documentada al protocolo de esterilización, quien firma los registros de auditoría trimestral del área y quien decide»"
+2 · identidades,11,0,"C11 · el juez la encontró en 1 pasadas sin editar y en 0 otras · primera vez 02/12/2026 11:44 (sin editar) · última 02/12/2026 11:44 · CLI-12_manual-calidad-clinica.docx · «Tratamiento de un resultado positivo del control biológico» · analizado «el autoclave se retira inmediatamente de servicio, se notifica al Director Clínico» ↔ candidato «activa de forma automática una auditoría extraordinaria del área»"
+2 · identidades,12,0,C12 · el juez la encontró en 1 pasadas sin editar y en 0 otras · primera vez 07/12/2026 12:09 (sin editar) · última 07/12/2026 12:09 · CLI-12_manual-calidad-clinica.docx · «Quién decide retirar de servicio un autoclave que no supere un control biológico» · analizado «la decisión de retirar del servicio un autoclave que no supere un control biológico no es delegable y recae siempre sobre esta figura» ↔ candidato «la retirada de servicio de un autoclave que no supere un control biológico»
+2 · identidades,13,0,C13 · el juez la encontró en 1 pasadas sin editar y en 0 otras · primera vez 07/12/2026 12:09 (sin editar) · última 07/12/2026 12:09 · CLI-12_manual-calidad-clinica.docx · «Objetivo del indicador de trazabilidad documental» · analizado «con un objetivo interno de red del 98 % o superior» ↔ candidato «con un objetivo interno de red del 100 %»
+2 · identidades,14,0,C14 · el juez la encontró en 1 pasadas sin editar y en 0 otras · primera vez 07/12/2026 22:57 (sin editar) · última 07/12/2026 22:57 · CLI-12_manual-calidad-clinica.docx · «Responsable último de la esterilización y retirada de autoclaves» · analizado «la decisión de retirar del servicio un autoclave que no supere un control biológico— no es delegable y recae siempre sobre esta figura» ↔ candidato «El responsable último de la esterilización del instrumental en cada clínica es el Coordinador de Calidad del centro, no el Director Clínico.»
+3 · sin identidad,1,0,"X1 [D] · el juez la encontró en 1 pasadas · primera vez 26/10/2026 13:41 (anterior al 02/12) · última 26/10/2026 13:41 · «Si el Coordinador de Calidad puede ser el Director Clínico» · analizado «Cada clínica cuenta con un Coordinador de Calidad, figura que puede recaer en el propio Director Clínico o en otro profesional designado por él» ↔ candidato «nunca por el Director Clínico del propio centro, precisamente para mantener la separación de funciones descrita en el apartado 3.1»"
+3 · sin identidad,2,0,"X2 [D] · el juez la encontró en 4 pasadas · primera vez 26/10/2026 23:45 (anterior al 02/12) · última 31/10/2026 00:11 · «Figura del Coordinador de Calidad y separación de funciones respecto al Director Clínico» · analizado «figura que puede recaer en el propio Director Clínico o en otro profesional designado por él» ↔ candidato «separar la responsabilidad de un proceso crítico de seguridad del paciente de la persona que, en su rol de Director Clínico, gestiona simultáneamente la agenda asistencial»"
+3 · sin identidad,3,0,"X3 [D] · el juez la encontró en 2 pasadas · primera vez 28/10/2026 08:25 (anterior al 02/12) · última 31/10/2026 00:15 · «Puede ser Coordinador de Calidad el propio Director Clínico» · analizado «figura que puede recaer en el propio Director Clínico o en otro profesional designado por él» ↔ candidato «separar la responsabilidad de un proceso crítico de seguridad del paciente de la persona que, en su rol de Director Clínico»"
+3 · sin identidad,4,0,"X4 · el juez la encontró en 1 pasadas · primera vez 28/10/2026 08:29 (anterior al 02/12) · última 28/10/2026 08:29 · «Decisión de retirar del servicio un autoclave que no supere un control biológico» · analizado «la decisión de retirar del servicio un autoclave que no supere un control biológico — no es delegable y recae siempre sobre esta figura» ↔ candidato «quien decide, con criterio técnico y sin necesidad de validación adicional del Director Clínico, la retirada de servicio de un autoclave que no supere un control biológico»"
+3 · sin identidad,5,0,"X5 · el juez la encontró en 1 pasadas · primera vez 02/11/2026 17:56 (anterior al 02/12) · última 02/11/2026 17:56 · «Definición de trazabilidad» · analizado «capacidad de reconstruir, para cada paquete esterilizado, el ciclo concreto de autoclave» ↔ candidato «capacidad de reconstruir, para cualquier proceso crítico, la secuencia completa de decisiones y ejecuciones»"
+3 · sin identidad,6,0,"X6 [D] · el juez la encontró en 1 pasadas · primera vez 02/11/2026 18:26 (anterior al 02/12) · última 02/11/2026 18:26 · «Figura del Coordinador de Calidad frente al Director Clínico» · analizado «figura que puede recaer en el propio Director Clínico o en otro profesional designado por él» ↔ candidato «nunca por el Director Clínico del propio centro, precisamente para mantener la separación de funciones descrita en el apartado 3.1»"
+3 · sin identidad,7,0,"X7 · el juez la encontró en 1 pasadas · primera vez 07/12/2026 14:04 (fuera: régimen sin_fuente_comun) · última 07/12/2026 14:04 · «Autoridad para retirar un autoclave que no supera el control biológico en caso de discrepancia» · analizado «la decisión de retirar del servicio un autoclave que no supere un control biológico— no es delegable y recae siempre sobre esta figura» ↔ candidato «prevalece el criterio del Coordinador de Calidad en las materias descritas en el apartado 3.1, sin perjuicio»"
+3 · sin identidad,8,0,"X8 · el juez la encontró en 1 pasadas · primera vez 08/12/2026 14:04 (editada) · última 08/12/2026 14:04 · «Periodicidad y día del control biológico mensual del autoclave» · analizado «se realiza mensualmente, todos los lunes a primera hora» ↔ candidato «el primer día laborable de cada mes»"
+4 · curva,1,0,"pasada 1 · 02/12/2026 11:27 · del juez: 5 contradicciones, 5 identidades, 5 nuevas (C1, C2, C3, C4, C5), 5 acumuladas · recordadas que no cuentan: 0"
+4 · curva,2,0,"pasada 2 · 02/12/2026 11:36 · del juez: 5 contradicciones, 5 identidades, 2 nuevas (C6, C10), 7 acumuladas · recordadas que no cuentan: 0"
+4 · curva,3,0,"pasada 3 · 02/12/2026 11:37 · del juez: 4 contradicciones, 4 identidades, 0 nuevas, 7 acumuladas · recordadas que no cuentan: 0"
+4 · curva,4,0,"pasada 4 · 02/12/2026 11:38 · del juez: 5 contradicciones, 5 identidades, 1 nuevas (C7), 8 acumuladas · recordadas que no cuentan: 0"
+4 · curva,5,0,"pasada 5 · 02/12/2026 11:41 · del juez: 5 contradicciones, 5 identidades, 0 nuevas, 8 acumuladas · recordadas que no cuentan: 0"
+4 · curva,6,0,"pasada 6 · 02/12/2026 11:42 · del juez: 4 contradicciones, 4 identidades, 0 nuevas, 8 acumuladas · recordadas que no cuentan: 0"
+4 · curva,7,0,"pasada 7 · 02/12/2026 11:43 · del juez: 5 contradicciones, 5 identidades, 0 nuevas, 8 acumuladas · recordadas que no cuentan: 0"
+4 · curva,8,0,"pasada 8 · 02/12/2026 11:44 · del juez: 7 contradicciones, 7 identidades, 2 nuevas (C8, C11), 10 acumuladas · recordadas que no cuentan: 0"
+4 · curva,9,0,"pasada 9 · 02/12/2026 11:50 · del juez: 5 contradicciones, 5 identidades, 0 nuevas, 10 acumuladas · recordadas que no cuentan: 0"
+4 · curva,10,0,"pasada 10 · 07/12/2026 08:33 · del juez: 5 contradicciones, 5 identidades, 0 nuevas, 10 acumuladas · recordadas que no cuentan: 0"
+4 · curva,11,0,"pasada 11 · 07/12/2026 09:23 · del juez: 4 contradicciones, 4 identidades, 0 nuevas, 10 acumuladas · recordadas que no cuentan: 0"
+4 · curva,12,0,"pasada 12 · 07/12/2026 12:09 · del juez: 6 contradicciones, 6 identidades, 2 nuevas (C12, C13), 12 acumuladas · recordadas que no cuentan: 0"
+4 · curva,13,0,"pasada 13 · 07/12/2026 14:10 · del juez: 5 contradicciones, 5 identidades, 0 nuevas, 12 acumuladas · recordadas que no cuentan: 0"
+4 · curva,14,0,"pasada 14 · 07/12/2026 16:16 · del juez: 5 contradicciones, 5 identidades, 0 nuevas, 12 acumuladas · recordadas que no cuentan: 0"
+4 · curva,15,0,"pasada 15 · 07/12/2026 17:10 · del juez: 4 contradicciones, 4 identidades, 0 nuevas, 12 acumuladas · recordadas que no cuentan: 0"
+4 · curva,16,0,"pasada 16 · 07/12/2026 17:11 · del juez: 5 contradicciones, 5 identidades, 0 nuevas, 12 acumuladas · recordadas que no cuentan: 0"
+4 · curva,17,0,"pasada 17 · 07/12/2026 17:12 · del juez: 4 contradicciones, 4 identidades, 0 nuevas, 12 acumuladas · recordadas que no cuentan: 0"
+4 · curva,18,0,"pasada 18 · 07/12/2026 17:16 · del juez: 5 contradicciones, 5 identidades, 0 nuevas, 12 acumuladas · recordadas que no cuentan: 0"
+4 · curva,19,0,"pasada 19 · 07/12/2026 17:17 · del juez: 5 contradicciones, 5 identidades, 0 nuevas, 12 acumuladas · recordadas que no cuentan: 0"
+4 · curva,20,0,"pasada 20 · 07/12/2026 22:57 · con memoria · del juez: 3 contradicciones, 3 identidades, 1 nuevas (C14), 13 acumuladas · recordadas que no cuentan: 13"
+4 · curva,21,0,"pasada 21 · 07/12/2026 22:58 · con memoria · del juez: 6 contradicciones, 6 identidades, 1 nuevas (C9), 14 acumuladas · recordadas que no cuentan: 10"
+4 · curva,22,0,"pasada 22 · 08/12/2026 13:59 · con memoria · del juez: 4 contradicciones, 4 identidades, 0 nuevas, 14 acumuladas · recordadas que no cuentan: 12"
+4 · curva,23,0,"pasada 23 · 08/12/2026 14:00 · con memoria · del juez: 5 contradicciones, 5 identidades, 0 nuevas, 14 acumuladas · recordadas que no cuentan: 11"
+4 · curva,24,0,"pasada 24 · 08/12/2026 14:05 · con memoria · del juez: 4 contradicciones, 4 identidades, 0 nuevas, 14 acumuladas · recordadas que no cuentan: 12"
+4 · curva,25,0,"pasada 25 · 09/12/2026 09:13 · con memoria · del juez: 4 contradicciones, 4 identidades, 0 nuevas, 14 acumuladas · recordadas que no cuentan: 12"
+4 · curva,26,0,"pasada 26 · 09/12/2026 18:04 · con memoria · del juez: 5 contradicciones, 5 identidades, 0 nuevas, 14 acumuladas · recordadas que no cuentan: 11"
+5 · última pasada,0,0,la más reciente: 09/12/2026 18:04 (sin editar) · 16 tarjetas · 5 del juez · 11 recordadas
+5 · última pasada,1,1,T1 · del juez · C3 · «Responsable último de la esterilización del instrumental en cada clínica»
+5 · última pasada,1,2,T2 · recordada desde 2026-11-02T16:54:03.911Z · C4 · «Quién decide la retirada de servicio de un autoclave que no supera un control biológico»
+5 · última pasada,1,3,T3 · recordada desde 2026-11-02T16:55:08.415Z · C8 · «Quién firma los registros de auditoría trimestral del área de esterilización»
+5 · última pasada,1,4,T4 · del juez · C1 · «Plazo de caducidad de esterilidad del material envasado en bolsa mixta»
+5 · última pasada,1,5,T5 · recordada desde 2026-11-02T16:55:08.415Z · C7 · «Interlocutor ante una inspección sanitaria»
+5 · última pasada,1,6,T6 · recordada desde 2026-11-02T16:56:54.037Z · C9 · «Autorización de excepciones documentadas al procedimiento de esterilización»
+5 · última pasada,1,7,T7 · del juez · C6 · «Composición del comité de calidad de la red»
+5 · última pasada,1,8,T8 · del juez · C5 · «Código del protocolo de gestión de residuos sanitarios»
+5 · última pasada,1,9,T9 · recordada desde 2026-12-07T13:04:41.503Z · X7 · «Autoridad para retirar un autoclave que no supera el control biológico en caso de discrepancia»
+5 · última pasada,1,10,T10 · recordada desde 2026-12-07T11:09:09.018Z · C13 · «Objetivo del indicador de trazabilidad documental»
+5 · última pasada,1,11,T11 · recordada desde 2026-12-02T10:44:54.357Z · C11 · «Tratamiento de un resultado positivo del control biológico»
+5 · última pasada,1,12,T12 · recordada desde 2026-12-02T10:36:21.344Z · C10 · «Firma de registros de auditoría trimestral y retirada de autoclaves»
+5 · última pasada,1,13,"T13 · recordada desde 2026-11-02T17:26:22.434Z · X1, X6 · «Figura del Coordinador de Calidad frente al Director Clínico»"
+5 · última pasada,1,14,T14 · recordada desde 2026-11-02T16:56:03.225Z · X5 · «Definición de trazabilidad»
+5 · última pasada,1,15,T15 · recordada desde 2026-12-07T21:57:02.542Z · C14 · «Responsable último de la esterilización y retirada de autoclaves»
+5 · última pasada,1,16,T16 · del juez · C2 · «Periodicidad del control biológico del autoclave»
+6 · predicciones,1,0,"P-12a (A, B y C en todas las sin editar, antes y con la memoria): FALLA"
+6 · predicciones,2,0,"P-12b (nada nuevo desde la memoria): FALLA · nuevas: C14, X8"
+6 · predicciones,3,0,P-12c (D: no en la noche del 07/12; primera vez editada o anterior al 02/12; en 3 pasadas o menos): FALLA · el juez encontró D en 8 pasadas · primera: 26/10/2026 13:41 (anterior al 02/12) · en la noche del 07/12: 0
+7 · controles,1,0,reloj de la base: 10/12/2026 12:08 Madrid · NO APLICA
+7 · controles,2,0,documentos NOR-10 en la organización: 1 · CLI-12: 1 (uno de cada) · OK
+7 · controles,3,0,pasadas sin editar: 26 (tiene que haber alguna) · OK
+7 · controles,4,0,trozos del analizado en la generación activa: 67 · OK
+7 · controles,5,0,la memoria: primera pasada con marcas 07/12/2026 22:57 Madrid · contradicciones recordadas que NO cuentan: 91 (con la memoria tiene que haber alguna) · OK
+7 · controles,6,0,marcas de memoria sin encontradaPorElJuez booleano (cuentan como recordadas): 0 · OK
+7 · controles,7,0,citas de las sin editar que no están enteras en ningún trozo · del analizado: 1 · del candidato: 0 · contradicciones sin existingDocumentId (no entran): 0 · NO APLICA
+7 · controles,8,0,LA REGLA SABE JUNTAR Y SEPARAR · pares de citas distintas que junta el 40 %: 7986 · pares que comparten texto en los dos lados y no llegan: 139 · NO APLICA
+7 · controles,9,0,"la ventana de la memoria: de las pasadas leídas, 50 están entre las 50 más recientes; 50 son más antiguas · NO APLICA"
+```
+
+**Comprobaciones de Code contra lo archivado:**
+- **Las 19 sin editar de antes de la memoria suman 93 contradicciones del juez.** Son las 94 de `SQL_CHG_11` menos la 1 de la pasada de esfuerzo alto, que aquí va aparte.
+- **Las identidades llegan a 12 en la pasada 12.** Son las 12 de `SQL_CHG_11`, que llegaban en la 13 porque contaba la de esfuerzo alto.
+- **124 = 93 + 31**, sumando la curva.
+- **26 sin editar = 19 + 7.**
+- **Las editadas son 8:** las 7 del 07/12 y una del 08/12 a las 14:04.
+- **La memoria empieza a las 22:57 en la base.** El registro de Vercel decía 22:56, con un minuto de diferencia.
+- **Las dos primeras pasadas con memoria cuadran con el registro:** recordadas 13 y 10, y del juez 3 y 6.
+
+### Lectura de Code
+
+**1 · LA GUARDA FALLA POR A, Y ES LO PRIMERO (regla del arquitecto).**
+- **A sale en 6 de las 7 pasadas con memoria. La que falta es la 20** (07/12, 22:57). Es una deducción de la salida, no una lectura directa:
+  - la pasada 20 trae 3 identidades del juez;
+  - C1 (C) y C2 (B) están en las 26 sin editar;
+  - la tercera es C14, nueva en esa pasada.
+  - Luego C3 (A) no está, y es la única de las tres que falta en alguna pasada con memoria.
+- **El juez no dejó de ver el conflicto de A:** lo citó por otra frase.
+  - C14 lleva **la frase de A del candidato** («El responsable último de la esterilización del instrumental en cada clínica es el Coordinador de Calidad del centro, no el Director Clínico.»), con la frase de la retirada del autoclave del analizado («…no es delegable y recae siempre sobre esta figura»).
+  - La regla de casos de `SQL_34_06` reconoce A por el lado del analizado, así que esa pasada no cuenta como A.
+- **En pantalla no se notó.** A siguió saliendo como recordada (la tarjeta T1 de la última pasada es C3).
+- **No es un cambio nuestro:** ningún commit toca el juez desde el 06/12 (`git log` de `judge.ts`, `modelo-del-juez.ts`, `llm-client.ts` y `lib/llm`).
+- **Sin verificar:** la consulta no imprime el modelo ni el esfuerzo de cada pasada (`SQL_CHG_11` sí lo hacía). Así que no puedo decir con qué juez se hizo la pasada 20. Los valores de las dos variables en Vercel siguen pendientes.
+- **B y C: en las 26.**
+
+**2 · P-12b.**
+- **Por su línea:** FALLA por C14 y X8, como estaba dado antes de ejecutar.
+- **La versión que mantiene el arquitecto** («después de la pasada de las 22:57, ninguna identidad nueva») **falla por la letra, sólo por X8.**
+  - X8 es B sobre texto editado. Su analizado («se realiza mensualmente, todos los lunes a primera hora») es la frase de B corregida por el director. Su candidato («el primer día laborable de cada mes») es parte de la cita de B en CLI-12.
+  - La consulta no puede enlazarla porque la frase corregida no está en el texto guardado: es el límite declarado de las editadas.
+  - Entre las sin editar, no hay nada nuevo después de la pasada 20. **C9 sale «nueva» en la curva de la 21, pero el juez la conocía desde el 30/10.**
+
+**3 · P-12c: FALLA por la última cláusula, como predijo Code.**
+- El juez encontró D en **8 pasadas, todas anteriores al 02/12** (X1, X2, X3 y X6: 1 + 4 + 2 + 1), y en **ninguna de las 26 sin editar**.
+- En la noche del 07/12, en ninguna.
+- **De dónde viene la D de la memoria (cerrado):** la tarjeta T13 está recordada desde `2026-11-02T17:26:22Z`, que es la pasada de X6 (02/11, 18:26 Madrid). Es anterior al 02/12 y está dentro de las 50 que lee la memoria.
+
+**4 · Por qué 12 identidades y 16 tarjetas (cerrado).** La última pasada (09/12, 18:04) tiene 16 tarjetas: 5 del juez y 11 recordadas.
+- **11 son de las 12 del catálogo.**
+- **Falta C12, la cita de la retirada sin la raya.** Deducción, sin verificar: su cita del analizado no está entera en el texto (control 7), y la memoria quita lo que no puede ubicar (`quitados_por_frase`).
+- **Las otras 5 vienen de fuera del catálogo:**
+  - C9, «Autorización de excepciones», conocida desde el 30/10;
+  - C14, nueva el 07/12 a las 22:57;
+  - X7, de una pasada que quedó fuera (`sin_fuente_comun`, 07/12 14:04);
+  - la D (X1/X6), desde el 02/11;
+  - X5, «Definición de trazabilidad», que el juez encontró **una sola vez, el 02/11 a las 17:56**, y nunca más.
+- **Lo que esto dice del producto** (dato, no propuesta): la memoria trae hallazgos que el juez dio una vez hace más de un mes, con el verificador y el prompt de entonces. Mientras sus citas sigan en los textos, se quedan hasta salir de las 50.
+
+**5 · La curva.** Sin editar desde el 02/12: 12 identidades en la pasada 12, 13 en la 20 (C14) y 14 en la 21 (C9, que no es nueva para el juez). Se aplana como en `SQL_CHG_11`.
+
+**Predicciones:**
+
+| | Arquitecto | Code | Resultado |
+|---|---|---|---|
+| P-12a | acierta | acierta | **FALLA** por A en la pasada 20. Fallan los dos |
+| P-12b | dada por fallada antes de ejecutar; la versión que mantiene, fallada por X8 (B editada) | falla | **FALLA** |
+| P-12c | acierta | falla por «3 o menos» | **FALLA** por «3 o menos» (8 pasadas). Acierta Code |
