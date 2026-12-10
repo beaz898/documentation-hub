@@ -10715,3 +10715,58 @@ La predicción de la cifra (9 tras descartar «Definición de trazabilidad», 10
 - Tras deshacer, la bandeja vuelve a no leer ningún texto: la condición del arquitecto se cumple en producción.
 
 **2. Al cerrar el modal, la bandeja NO vuelve a pedir `review-list`: confirmado.** Entre el descarte (19:33:32) y la recarga (19:33:36) no hay ninguna petición, y la fila dijo 10. Es lo de la sección anterior: se arreglaría en `app/(authenticated)/settings/review/page.tsx:537` (una línea; `refetch` vacía la selección, `hooks/review/useReviewList.ts:83-86`, y no perderla son pocas líneas más en el hook; `page.tsx` tiene 546 líneas). En ejecución, una petición más por cierre: 349-361 ms sin descartes con citas y 807 ms con uno. Sin construir.
+
+**Después** (10/12): construida en `fba2b08e` y subida. Vista en producción a las 09:02 (arquitecto): descarte → `[bandeja] con_textos=1, ms=925` → fila 9; deshacer → `con_textos=0, ms=311` → fila 10. El director: funciona y tarda un poco, por la petición. Se queda así.
+
+## FASE 3: QUE LA VENTANA, EL RESUMEN Y LA RECOMENDACIÓN DIGAN LO MISMO QUE EL MODAL Y LA BANDEJA (10/12/2026; Code, sólo leído y propuesto)
+
+**a) La ventana del análisis (`components/AnalysisModal.tsx`, 522 líneas, ya por encima de 400).**
+- **Se abre desde tres sitios, con tres orígenes:**
+  - el chat, al subir (`app/(authenticated)/chat/page.tsx:224`), con la respuesta de `analyze-v2`, que llega marcada (`route.ts:717`);
+  - la bandeja, al abrir un documento (`settings/review/page.tsx:79`), con `/api/documents/[id]/analysis`, marcada (`marcarAnalisis`);
+  - la bandeja, en «Requiere decisión» (`page.tsx:113`), con `/api/analysis-results/[id]`, que **no marca**: ahí lo descartado no se sabe.
+- **Qué enseña hoy de contradicciones** (`:264-300`):
+  - en el rápido, sólo la cifra `discrepancies.length`, que cuenta todo, lo descartado y cada punto de un grupo, y el texto «al menos {count} posibles contradicciones… no verificadas»;
+  - en el exhaustivo, la cifra sin las «posible» y la lista tarjeta a tarjeta.
+  - **No lee `dismissed` en ningún sitio**: una tarjeta descartada del exhaustivo sale como si no.
+- Además pinta `summary` (`:212`) y `recommendation` (`:474-490`).
+- **El cambio:** la cifra, en los dos modos, con `contarProblemas` (ya quita las «posible» y lo descartado), y el texto del rápido en «problemas».
+  - `ContradiccionesPorGrupo` **no** se recomienda aquí: lleva los botones del modal y el tipo `Problem` del modal. El único modo que lista es el exhaustivo, que no tiene grupos, así que cada tarjeta ya es un problema.
+  - En el exhaustivo, lo descartado sale de la lista.
+  - Para no hacer crecer el fichero, el bloque de contradicciones se saca a su propio componente.
+
+**b) El resumen y la recomendación.**
+- La propuesta del 07/12 (deuda, «LA MEMORIA DEL RÁPIDO AÑADE CONTRADICCIONES…»), puesta al día con los grupos. **N** = los problemas (grupos, o tarjetas sueltas) con algún punto sin descartar y **ningún** punto con `memoria.encontradaPorElJuez` verdadero. Se cuenta con `contarProblemas` sobre esos puntos.
+- Si N > 0:
+  - la recomendación INDEXAR pasa a REVISAR (REVISAR y NO_INDEXAR no se tocan);
+  - el resumen termina con «Sigue 1 problema encontrado en análisis anteriores.» o «Siguen N problemas encontrados en análisis anteriores.»
+- **La pieza:** una función pura en `lib/analysis/` (sin importaciones de servidor), con sus pruebas, aplicada **al servir** el análisis ya marcado, no al guardarlo. Se llama desde la respuesta de `analyze-v2`, desde `/api/documents/[id]/analysis` y desde `/api/analysis-results/[id]`, que antes tiene que empezar a marcar.
+- **Por qué al servir:** el descarte es estado del usuario y el jsonb no lo guarda (`route.ts:709-711`). Guardar un resumen que dependa de él lo congelaría en el momento del análisis.
+- **Después:**
+  - la ventana dice REVISAR y la frase mientras quede un problema así;
+  - descartarlo y volver a abrir la devuelve a lo que dijo la síntesis;
+  - el modal no cambia;
+  - la bandeja no pinta la recomendación (`ReviewDocumentRow.tsx` no la lee), así que tampoco cambia.
+
+**c) Otros sitios que enseñan esto**, por censo de `recommendation`, `contradictions_found` y `.summary` en `app`, `components`, `hooks` y `lib`:
+- **La página de uso** (`app/api/usage/analytics/route.ts:52-70`, `components/usage/QualityTab.tsx`): reparto de recomendaciones y suma de `contradictions_found` desde las columnas guardadas. Cuenta puntos, no problemas, y lo descartado también.
+- **La herramienta del agente** (`lib/agent/tools/usage-stats.ts`): las mismas columnas.
+- **El chat** sólo a través de la ventana.
+- **Exportaciones:** no hay ninguna ruta.
+- Con la pieza al servir, uso y agente seguirían enseñando la recomendación de la síntesis.
+
+**d) El portero de calidad** (`hasCorpusIssues`, `route.ts:685-689`, usado en `:782`) **no se ve afectado**:
+- se calcula antes del marcado y sin leer descartes;
+- la pieza no toca lo guardado;
+- y cuando actúa hay contradicciones recordadas, así que `discrepancies.length > 0` ya lo había frenado.
+
+**e) Fases, un commit cada una:**
+- 3a, servidor: la pieza, con sus pruebas, en la respuesta del rápido y en `/api/documents/[id]/analysis`;
+- 3b, servidor: marcar en `/api/analysis-results/[id]` y aplicar la pieza;
+- 3c, pantalla: la ventana cuenta problemas, con el bloque sacado a su componente.
+
+**Preguntas para el director:**
+1. ¿La pieza al servir (recomendado) o al guardar? Al guardar, uso y agente dirían lo mismo que la ventana, pero lo descartado después no se notaría.
+2. ¿Lo descartado del exhaustivo fuera de la lista de la ventana (recomendado) o tachado?
+3. El texto del rápido. Propuesto: «Se han detectado {count} problemas con otros documentos del corpus. No se han verificado con doble comprobación.»
+4. ¿La página de uso pasa a contar problemas? Recomendado: no en esta fase; va a la deuda.
