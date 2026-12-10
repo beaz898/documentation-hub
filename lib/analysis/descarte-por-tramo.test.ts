@@ -301,7 +301,13 @@ describe('marcarSinTumbar — una pieza de marcado no tumba un análisis', () =>
 
 describe('el cableado (se lee el código: las rutas no se ejecutan en vitest)', () => {
   const rapido = readFileSync('app/api/analyze-v2/route.ts', 'utf8');
-  const bandeja = readFileSync('app/api/documents/[id]/analysis/route.ts', 'utf8');
+  // Desde el 10/12 (fase 3b) el marcado de lo guardado vive en `marcar-analisis-guardado.ts`, y lo llaman la bandeja y
+  // «Requiere decisión».
+  const bandeja = readFileSync('lib/analysis/marcar-analisis-guardado.ts', 'utf8');
+  const rutasDeLoGuardado = [
+    readFileSync('app/api/documents/[id]/analysis/route.ts', 'utf8'),
+    readFileSync('app/api/analysis-results/[id]/route.ts', 'utf8'),
+  ];
 
   it('analyze-v2 guarda el análisis SIN marcar, con los contadores, y responde con las listas marcadas', () => {
     expect(rapido).toContain('analysis: { ...analysis, pipelineCounters: mergeCounters(analysis.pipelineCounters, marcado.contadores) },');
@@ -318,10 +324,11 @@ describe('el cableado (se lee el código: las rutas no se ejecutan en vitest)', 
     expect(bandeja).toContain('const marcado = await marcarSinTumbar(');
     expect(bandeja).toContain(`conTramo: fila.analysis_type === 'quick',`);
     expect(bandeja).toContain('leerDescartes: () => leerDescartesConCitas(supabase, orgId),');
+    for (const ruta of rutasDeLoGuardado) expect(ruta).toContain('await marcarAnalisisGuardado(supabase, org.orgId, ');
   });
 
   it('ninguna ruta llama a las piezas que pueden lanzar sin la protección', () => {
-    for (const ruta of [rapido, bandeja]) {
+    for (const ruta of [rapido, bandeja, ...rutasDeLoGuardado]) {
       expect(ruta).not.toMatch(/await (marcarLasDelRapido|leerDescartesConCitas)\(/);
     }
   });

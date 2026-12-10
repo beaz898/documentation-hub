@@ -3,6 +3,8 @@ import { createServiceClient } from '@/lib/supabase';
 import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { resolverOrg } from '@/lib/org';
 import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
+import { marcarAnalisisGuardado } from '@/lib/analysis/marcar-analisis-guardado';
+import { conLoRecordado, lineaDeLoRecordado } from '@/lib/analysis/resumen-con-lo-recordado';
 
 interface AnalysisRow {
   id: string;
@@ -70,12 +72,30 @@ export async function GET(
     return NextResponse.json({ error: 'Analisis no encontrado' }, { status: 404 });
   }
 
+  // Fase 3b (10/12/2026): «Requiere decisión» marca los descartes con el mismo marcado que la bandeja
+  // (`marcarAnalisisGuardado`) y aplica el resumen con lo recordado. NO TUMBA: sin documento no hay identidad para los
+  // descartes, y si algo lanza se sirve el análisis como hasta hoy; las dos cosas, al registro.
+  let analysis: unknown = result.analysis ?? null;
+  if (!result.document_id) {
+    console.warn(`[analysis-results/id] sin marcar | analisis=${result.id} | motivo=sin_documento`);
+  } else {
+    try {
+      const resumen = conLoRecordado(
+        await marcarAnalisisGuardado(supabase, org.orgId, result.document_id, result, 'analysis-results/id'),
+      );
+      console.log(lineaDeLoRecordado('analysis-results/id', result.id, resumen));
+      analysis = resumen.analysis;
+    } catch (e) {
+      console.error(`[analysis-results/id] sin marcar | analisis=${result.id} | motivo=fallo:`, e instanceof Error ? e.message : e);
+    }
+  }
+
   return NextResponse.json({
     analysisResultId: result.id,
     documentId: result.document_id,
     documentName: result.document_name,
     analysisType: result.analysis_type,
-    analysis: result.analysis ?? null,
+    analysis,
     counts: {
       contradictions: result.contradictions_found,
       contradictionsConfirmed: result.contradictions_confirmed,
