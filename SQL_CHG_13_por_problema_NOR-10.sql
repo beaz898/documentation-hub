@@ -1,6 +1,7 @@
 -- ============================================================================
 -- SQL_CHG_13 · LO QUE ENCONTRÓ EL JUEZ, Y LA GUARDA POR PROBLEMA — SÓLO LECTURA (10/12/2026)
--- ⚠️ PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
+-- ✅ EJECUTADA por el director el 10/12/2026 (reloj de la base 13:35 Madrid); salida archivada literal en claude/Predicciones_34_
+-- Conflicto_Normativo.md («SALIDA DE SQL_CHG_13 · NOR-10»). P-13a ACIERTA. Sólo SELECT: no escribe, no borra, no cambia nada.
 -- ESTE FICHERO LEE NOR-10. Su gemelo, SQL_CHG_13_por_problema_NOR-11.sql, sólo cambia el documento y esta cabecera.
 -- PARA QUÉ: comprobar la guarda por problema en NOR-10 (punto 1a del arquitecto) y ver por dentro la pasada 20 (punto 2).
 -- PREDICCIONES, ESCRITAS ANTES DE EJECUTAR (10/12/2026):
