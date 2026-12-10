@@ -11283,7 +11283,7 @@ bloque,o1,o2,texto
 - **Y lo mismo en las ocho pasadas con memoria:** en todas, `verificador.confirmados` = reencontrados + nuevos, y todas paran por `end_turn`. En ninguna cayeron dos publicaciones del juez en la misma tarjeta recordada.
 - **Lo que quita la memoria:**
   - en la editada del 08/12 a las 14:04, 5 recordadas por la frase, cuyas citas no estaban en el texto corregido;
-  - en las tres sin editar siguientes (14:05, 09:13 y 18:04), 1 cada vez. **Deducción, sin verificar: es C12**, «la decisión… no es delegable» sin la raya, la única identidad que aquí sale con «sus citas NO están en los trozos de hoy». Sería la razón de que falte en las 16 tarjetas, como se dedujo el 10/12.
+  - en las tres sin editar siguientes (14:05, 09:13 y 18:04), 1 cada vez. **Deducción, sin verificar: es C12**, «la decisión… no es delegable» sin la raya, la única identidad que aquí sale con «sus citas NO están en los trozos de hoy». Sería la razón de que falte en las 16 tarjetas, como se dedujo el 10/12. *(**Corregido por el arquitecto el mismo 10/12, y Code está de acuerdo: encaja mejor X6**, la B sobre texto editado. Los quitados pasan de 0 a 1 justo después de la editada de las 14:04, que es la que crea X6, cuya cita es de la frase corregida y no está en el texto sin editar. C12 existe desde el 07/12 a las 12:09, y las cuatro pasadas con memoria anteriores a las 14:04 dan 0 quitados. **Queda sin verificar por qué C12 ni se recuerda ni cuenta como quitada.** Hipótesis de Code, sin verificar: la memoria ubica la cita en el texto entero con su propia normalización, la encuentra pese a la raya y la junta con C4 por el 40 %.)*
 
 **3 · LAS X, AHORA CON CIERRE:** son 6 en vez de 8.
 - Las cuatro D se juntan en dos: X1, con 2 pasadas, y X2, con 6. Siguen siendo 8 pasadas con D, todas anteriores al 02/12.
@@ -11299,3 +11299,34 @@ bloque,o1,o2,texto
 - Es un dato, no una propuesta; **anotado, sin tocar el código**.
 
 **5 · El resto,** igual que en `SQL_CHG_12`: 124 contradicciones del juez, 14 identidades, la misma curva y las mismas 16 tarjetas de la última pasada. La longitud sin editar, tomada como la más repetida: 66.801, en 26 de 37 pasadas desde el 02/12.
+
+## ANTES DE LA TANDA DE NOR-11 (10/12/2026): EL ARQUITECTO, LA PANTALLA Y LAS PREDICCIONES
+
+**1 · NOR-10, del arquitecto:** conforme; alarma cerrada; P-13a acierta.
+- **«Lo recordado no envejece» se apunta como DECISIÓN ABIERTA DEL DIRECTOR, no como fallo:** «¿debe caducar lo que el juez no vuelve a ver?». Encaja con su regla del 07/12, y se mirará con NOR-11 delante. Apuntado en `Estado_Y_Pendientes_14-10-2026.md`.
+- **El quitado de cada pasada desde las 14:04 del 08/12 es X6, no C12** (corregido en su sitio, arriba). Queda sin verificar por qué C12 ni se recuerda ni cuenta como quitada.
+
+**2 · La pantalla de NOR-11 antes de pulsar** (director, 13:42):
+- la bandeja dice «3 contradicciones · 1 solapamiento», y lo mismo la etiqueta y «Mejorar con IA»;
+- las tres son plazo, lugar y contenedor (la de gasas, guantes y apósitos), sin nada tachado;
+- el informe: «Se compararon 2 de los 8 documentos afines», REVISAR;
+- **saldo de créditos: 9.192**.
+- Cuadra con la última pasada guardada en `SQL_CHG_13` «antes» (03/11 08:50): 3 tarjetas, X1 (plazo), X2 (lugar) y X7 (contenedor, gasas).
+
+**3 · Predicciones del arquitecto para la tanda**, dichas al director a las 13:30, antes de pulsar:
+- **P-T1:** la primera pasada, 8 tarjetas en 5 problemas (plazo; lugar; contenedor con 3 puntos; el quinto con 2; habilitación), una más si el juez encuentra algo nuevo. La bandeja dirá 5.
+  - El riesgo que nombra: si CLI-12 no es uno de los comparados, las tarjetas del quinto pueden ir sueltas (`grupos.sueltas_sin_comparar`) y saldrían 6.
+  - ⚠️ **Lectura de Code, del código:** la agrupación lee el texto de cada candidato por su id, si HOY es del corpus (`agruparSinTumbar` con `leerCandidatosDelCorpus`, `grupos-de-hallazgos.ts:149-154`), lo haya comparado el juez en esa pasada o no. Las tarjetas del quinto van sueltas si CLI-12 no está en el corpus, o si una cita no se ubica o no llega a la cita mínima (`:62-68`). Y si CLI-12 no está en el corpus, la memoria tampoco las recuerda (`esElegibleParaCorpus`).
+- **P-T2:** en las 10, por problema: plazo 10, lugar 10 y contenedor 10.
+- **P-T3:** el quinto, del juez: 2 veces o menos.
+- **P-T4:** identidades nuevas en toda la tanda: 2 o menos.
+
+**Las de Code, escritas el 10/12 en la cabecera de `SQL_CHG_13_por_problema_NOR-11.sql` antes de ejecutar nada:**
+- la primera pasada, 10 tarjetas o más, la mayoría recordadas (con la ejecución de «antes», probablemente falla: unas 8 o 9);
+- plazo y negación en 10 de 10 y lugar en 8 o más;
+- el quinto, entre 2 y 6 de 10;
+- 3 identidades nuevas o menos entre las pasadas 6 y 10.
+
+**4 · La costura y `medida-f130`:** después de la tanda. Toca `judge.ts` y no se mueve antes de medir.
+
+**Sin push hasta que acabe la tanda** (arquitecto).
