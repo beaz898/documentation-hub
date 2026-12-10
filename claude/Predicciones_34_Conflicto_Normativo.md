@@ -14,7 +14,8 @@
 > - **Abierto, sin bloquear:** las fases 3 (desduplicar con precedencia) y 5 («el contador», sin identificar) del plan del 04/12; la
 >   fase 4 de los grupos («No es error» al grupo) y la igualdad entre rápido y exhaustivo, aparcadas; el tope del exhaustivo (10 o 25).
 > - **Fechas.** `app/api/admin/medida-f130/` deja de funcionar el **15/01/2027** (`CADUCA_EL`), y la costura del juez no caduca sola
->   (si se retiran, bloque del 10/12). El modelo de Code (`claude-opus-5-5`, `.claude/settings.json`) se revisa el **15/12**.
+>   (si se retiran, se decide con el resultado de `SQL_CHG_12` delante). El modelo de Code (`claude-opus-5-5`,
+>   `.claude/settings.json`) **se queda fijado**, sin revisión (arquitecto, 10/12).
 > - **El juez del producto:** `ANALYSIS_JUDGE_MODEL` valía `claude-haiku-5-5` el 13/11; el director mira el 10/12 las dos variables en
 >   Vercel (Production), y sus valores se apuntan aquí con la fecha: **pendientes**.
 > - **Deuda que no es de F-130:** el hueco de la regla 3 de `tramo-de-cita.ts`, el razonamiento del juez sin guardar
@@ -10885,3 +10886,15 @@ La predicción de la cifra (9 tras descartar «Definición de trazabilidad», 10
 - No toca ninguna cifra del producto: las tandas las hace el juez del producto. El motivo de la revisión del 15/12 («cuando se sepa si hay paso 2») ya no tiene objeto, porque la pasada 2 está retirada.
 
 **Pendiente:** los valores de `ANALYSIS_JUDGE_MODEL` y `ANALYSIS_JUDGE_EFFORT` en Production. Los mira el director, y se apuntan aquí con la fecha.
+
+### Del arquitecto, antes de ejecutar SQL_CHG_12 (10/12/2026)
+
+La consulta y su cabecera no cambian.
+- **Conforme** con la ventana, con el corte por la primera pasada con marcas y con sacar aparte la de esfuerzo alto.
+- **P-12b, precisada antes de ejecutar.** Su frase era ambigua sobre si contaba la pasada de las 22:56 del 07/12.
+  - Vale la lectura de Code: cuenta. Con `memoria.nuevos` = 1 en esa pasada, **la da por fallada antes de ejecutar**.
+  - **Lo que mantiene, y puede fallar: después de esa pasada, ninguna identidad nueva.**
+  - ⚠️ **Cómo se lee en la salida** (Code): la línea de P-12b de la consulta cuenta desde la pasada del corte incluida. La versión que se mantiene se lee en los bloques 2 y 3: ninguna identidad ni X con la primera vez **posterior** a la pasada del corte (la hora del corte la da el control 5).
+- **P-12c:** se mantiene como está.
+- **El modelo de Code se queda fijado.** La revisión del 15/12 sale de los pendientes; la nota de retoma ya lo dice.
+- **La costura y `medida-f130`:** se decide con el resultado delante. Si la guarda fallara, la herramienta puede hacer falta.
