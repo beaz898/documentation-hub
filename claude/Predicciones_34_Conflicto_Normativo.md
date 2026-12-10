@@ -1,27 +1,26 @@
 # Predicciones del 3.4 · conflicto normativo, fases 2+3
 
-> **NOTA DE RETOMA — F-130, al 02/12/2026.** Se reescribe en cada parón; la historia va abajo, por fechas, y no se toca.
-> - **Dónde estamos. ⚠️ F-130 ESTÁ CERRADO.** El caso D se cerró el 01/12 (director): la pareja en disputa es §2.4 ↔ §3.1, el veredicto
->   es «interpretable» y, por la regla del 01/11, no se marca. **El 02/12 el director decidió además que D se queda como está**: sin
->   cambio de producto y **sin guarda en ninguna dirección**. Si aparece como contradicción, el usuario la descarta con el botón. Los dos
->   bloques, al final del fichero: «EL CASO D SE CIERRA» y «D SE QUEDA COMO ESTÁ».
-> - **La guarda que sí hay: A, B y C.** Si bajan del 100 %, es regresión.
-> - **Lo que nos llevamos: la inversión, REBAJADA.** El modelo del juez, con la pregunta neutra y sin el prompt del producto, marca
->   CONFLICTO 34/42 (§3.1) y 41/42 (los tres párrafos). El producto publicó D 6/49 como contradicción. El 01/12 se anotó como **riesgo de
->   falso positivo**; el 02/12 el director acepta esa presentación porque el usuario puede descartarla. Lo escrito no se borra.
-> - **Apagado:** `d4c` (prerregistrado, nunca pulsado), `m2` (nunca escrito) y el paso 2 entero.
-> - **Abierto:** si la costura del juez se retira (su comentario dice «si M1 se rechaza»). Está en el bloque del cierre.
-> - **Fechas.** El push llegó el **02/12** con la frase del director, y Vercel salió en verde, así que la caducidad nueva está en
->   producción: la carpeta caduca el **15/01/2027** y no se renueva. El modelo de Code, fijado en `claude-opus-5-5`, se revisa el
->   **15/12**. El juez del producto: el 13/11 `ANALYSIS_JUDGE_MODEL` valía `claude-haiku-5-5`; su valor de hoy no consta.
-> - **Sigue abierto, porque no es de D:** el hueco de la regla 3 de `tramo-de-cita.ts` y que el razonamiento del juez no se guarde
->   (`lib/llm/texto-de-la-respuesta.ts`). Los dos, en `Estado_Y_Pendientes_14-10-2026.md` §5.
+> **NOTA DE RETOMA, al 10/12/2026.** Se reescribe en cada parón; la historia va abajo, por fechas, y no se toca. *(La del 02/12 decía
+> que lo siguiente era el chequeo global, con `SQL_CHG_01` y `_02` pendientes; ya están ejecutadas, igual que de la `_03` a la `_11`.)*
+> - **F-130 está cerrado** (01-02/12): D sin cambio de producto y sin guarda; **A, B y C con guarda: si bajan del 100 %, es regresión.**
+>   Bloques «EL CASO D SE CIERRA» y «D SE QUEDA COMO ESTÁ».
+> - **Lo que vino después**, en el producto y por este orden: la identidad del hallazgo por tramo (04-05/12), los descartes por la frase
+>   real (05-07/12), la memoria del rápido (`054e9494`, 07/12) y los grupos, fases 1 a 3 (08-10/12, vistos en producción el 10/12).
+> - **Dónde estamos: rehacer el instrumento.** Desde la memoria, cada rápido guarda también lo recordado: toda cuenta por pasada sale
+>   inflada y la guarda de A, B y C queda ciega. **`SQL_CHG_12`** cuenta sólo lo que encontró el juez (escrita el 10/12, PENDIENTE DE
+>   EJECUTAR; con las predicciones P-12a a P-12c del arquitecto y las de Code). Bloque «VUELTA AL PLAN PRINCIPAL».
+> - **Decidido el 10/12 (director):** la pasada 2 se retira del plan y no se construye; E5 en NOR-11 ↔ CLI-13 (100 créditos) se decide
+>   después de ver `SQL_CHG_12`.
+> - **Abierto, sin bloquear:** las fases 3 (desduplicar con precedencia) y 5 («el contador», sin identificar) del plan del 04/12; la
+>   fase 4 de los grupos («No es error» al grupo) y la igualdad entre rápido y exhaustivo, aparcadas; el tope del exhaustivo (10 o 25).
+> - **Fechas.** `app/api/admin/medida-f130/` deja de funcionar el **15/01/2027** (`CADUCA_EL`), y la costura del juez no caduca sola
+>   (si se retiran, bloque del 10/12). El modelo de Code (`claude-opus-5-5`, `.claude/settings.json`) se revisa el **15/12**.
+> - **El juez del producto:** `ANALYSIS_JUDGE_MODEL` valía `claude-haiku-5-5` el 13/11; el director mira el 10/12 las dos variables en
+>   Vercel (Production), y sus valores se apuntan aquí con la fecha: **pendientes**.
+> - **Deuda que no es de F-130:** el hueco de la regla 3 de `tramo-de-cita.ts`, el razonamiento del juez sin guardar
+>   (`lib/llm/texto-de-la-respuesta.ts`), y el exhaustivo por detrás del rápido. En `Estado_Y_Pendientes_14-10-2026.md` §5.
 > - **Defecto conocido y congelado:** el clasificador de la puerta de validez (veces 12 y 30 de Primaria N).
-> - **Pendiente de archivar:** la respuesta rápida de Fable del 12/11 a las 20:00, y la lectura de los dos ciegos si llega. Ni una ni otra
->   reabren nada por sí solas.
-> - **Lo siguiente del proyecto: el CHEQUEO GLOBAL** (arquitecto, 02/12). Sus dos primeros pasos son dos SQL de sólo lectura,
->   `SQL_CHG_01` (dónde está cada lado de cada caso, en el corpus, en la bandeja o roto, y qué casos son medibles hoy) y `SQL_CHG_02` (la consistencia entre análisis del mismo par), pendientes de
->   ejecutar. Nada se analiza de nuevo hasta ver qué dicen. F-119, fase 2, queda detrás.
+> - **Pendiente de archivar:** la respuesta rápida de Fable del 12/11 a las 20:00, y la lectura de los dos ciegos si llega. No reabren nada.
 
 *Escritas el 26/10/2026, ANTES de la tanda, por el arquitecto. Se califican una por una después, como en el 3.1.3.
 Las transcribe Code; lo de «cómo se mide» es suyo, leído en el código.*
@@ -10834,3 +10833,55 @@ La predicción de la cifra (9 tras descartar «Definición de trazabilidad», 10
 1. **Rehacer el instrumento:** `SQL_CHG_12`, de sólo lectura, con el filtro «encontrada por el juez en esa pasada»: la guarda de A, B y C y la curva por pasada, comparables con `SQL_CHG_11`. 0 créditos; una consulta con su arnés en PGlite y sus mutantes.
 2. **Decisiones sin código:** retirar la pasada 2, la costura y el modelo del 15/12, y que el director mire las dos variables en Vercel. 0 créditos; si se retira la costura, un commit de servidor.
 3. **E5 en la pareja de NOR-11 ↔ CLI-13**, si el director la quiere: 20 rápidos (100 créditos, a 5 cada uno) y la misma consulta con la pareja como parámetro.
+
+## RESPUESTA DEL ARQUITECTO Y DECISIONES DEL DIRECTOR; SQL_CHG_12 ESCRITA Y PENDIENTE DE EJECUTAR (10/12/2026)
+
+**Del arquitecto:** conforme con el orden de Code; el paso 1 va ya.
+
+**Decisiones del director (10/12):**
+- **La pasada 2 se retira del plan. No se construye.**
+- **E5 en NOR-11 ↔ CLI-13 (100 créditos):** se decide después de ver `SQL_CHG_12`. No se lanza nada.
+
+**Del arquitecto:**
+- Las fases 3 y 5 del 04/12 quedan apuntadas como abiertas y no bloquean. La 5, «el contador», tampoco la tiene escrita el arquitecto: queda **sin identificar** y no se busca más.
+- La nota de retoma de la cabecera, reescrita (10/12).
+- El tope del exhaustivo y lo de Fable sin archivar siguen apuntados, sin tocar.
+- **La caducidad de `medida-f130`**, confirmada: el bloque de arriba dice 15/01/2027, igual que `CADUCA_EL = '2027-01-15T00:00:00+01:00'` (`app/api/admin/medida-f130/medida-f130.ts:30`). La herramienta deja de responder al empezar ese día, hora de Madrid. Las notas del arquitecto decían 15/12 y ya las ha corregido.
+
+**`SQL_CHG_12_lo_que_encontro_el_juez.sql`, PENDIENTE DE EJECUTAR:**
+- **Qué cuenta:** sólo lo que encontró el juez: `memoria.encontradaPorElJuez` verdadero, o sin marca `memoria`. Lo guardado no lleva el descarte del usuario, así que un «No es error» cuenta como encontrado.
+- **La ventana, elegida por Code:** todos los rápidos de NOR-10, de cualquier fecha, porque la memoria lee los 50 más recientes y entre ellos hay pasadas anteriores al 02/12.
+  - Sólo las sin editar desde el 02/12 (los criterios de `SQL_CHG_11`) forman identidades, guarda y curva.
+  - La de esfuerzo alto, las editadas, las anteriores al 02/12 y las que quedan fuera, aparte: se enlazan con las identidades, y lo que no enlaza sale como X.
+- **El corte «antes / con la memoria»** es la primera pasada guardada con marcas, no una hora escrita.
+- **Sale:** la guarda de A, B y C (y D, informativa), una fila por identidad (primera vez y su clase, en cuántas, última vez), las X, la curva, las tarjetas de la última pasada con su identidad, las tres predicciones calculadas y los controles.
+- **Probada en PGlite:** 14 tests en `claude/arneses/chg/sql-chg-12-del-juez.test.ts`.
+  - 27 mutantes, los 27 en rojo, y el original en verde (`claude/arneses/chg/mutantes-sql-chg-12.ts`).
+  - En la primera tanda sobrevivieron seis, y cada uno señalaba un caso decisivo que faltaba: NOR-100, el 40 % en un solo lado, la cadena del cierre, un fallo sólo antes de la memoria, una X nueva tras la memoria, y D en 3 frente a 4 pasadas.
+- **La pasada 10 de `SQL_CHG_11`**, la única en que faltaron A, B y C, es la de esfuerzo alto (04/12 17:26). Comprobado en su curva archivada.
+
+**Predicciones, escritas antes de ejecutar:**
+
+| | Arquitecto | Code |
+|---|---|---|
+| P-12a | A, B y C en todas las sin editar y sin cortar, también después del 07/12 | ACIERTA |
+| P-12b | ninguna identidad nueva desde la noche del 07/12 | FALLA: a las 22:56 del 07/12 `memoria.nuevos` = 1 |
+| P-12c | D no la encontró el juez la noche del 07/12; viene de una editada o de antes del 02/12; 3 pasadas o menos | FALLA por la última cláusula: D viene de las tandas de F-130 (6 de 49) |
+
+**De paso, sólo leído:**
+
+**1. La costura del juez y `medida-f130`.**
+- **La costura** es un enchufe en la llamada al juez. Sirve para que una herramienta de medida pueda poner otra forma de preguntar (el `m1`: prosa y luego extracción) y el resto del producto siga igual.
+- **En producción se ejecuta en cada análisis, pero vacía:** nadie la rellena y llama a `callLLMJson` como siempre (`lib/analysis/judge.ts:992`). No cambia nada, ni coste ni resultado.
+- **Retirar las dos son dos commits:**
+  - primero, borrar la carpeta `app/api/admin/medida-f130/` (36 entradas, con su página de administración), que es la única que usa la costura (`cambio-m1.ts`, `producto.ts`, `producto-ruta.ts`);
+  - después, en `judge.ts`, la llamada directa en vez del enchufe, sin el tipo `ObtenerRespuestaDelJuez` ni el parámetro (`:878-879`, `:900`, `:1168-1169`, `:1239`), con las pruebas que lo vigilan (`lib/analysis/costura-del-juez.test.ts` y partes de `etiquetas-de-llamada.test.ts`).
+- **Lo que se pierde:** poder repetir las medidas de F-130 (tandas de D, claridad, pregunta cerrada, `m1`). Las salidas siguen archivadas en `claude/Medida_F130_*.json`, y el código queda en la historia de git.
+
+**2. El modelo de Code.**
+- **Lo que hay:** `claude-opus-5-5`, fijado en `.claude/settings.json` desde el 01/12.
+- **La alternativa:** quitar la línea y usar el de la cuenta, que es lo que había antes. Del 10 al 13/11, el de la cuenta también fue `claude-opus-5-5`.
+- **Para el director no cambia nada hoy.** Fijado, una actualización de la cuenta no cambia a Code a mitad de una medida; sin fijar, lo cambia sin avisar.
+- No toca ninguna cifra del producto: las tandas las hace el juez del producto. El motivo de la revisión del 15/12 («cuando se sepa si hay paso 2») ya no tiene objeto, porque la pasada 2 está retirada.
+
+**Pendiente:** los valores de `ANALYSIS_JUDGE_MODEL` y `ANALYSIS_JUDGE_EFFORT` en Production. Los mira el director, y se apuntan aquí con la fecha.
