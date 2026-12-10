@@ -14,9 +14,10 @@
 >   candidato). **NOR-10, ejecutada el 10/12 (13:35): la guarda por problema SE CUMPLE, A, B y C en 26 de 26; la alarma de la pasada 20,
 >   CERRADA** (el pipeline publicó 3 = 2 reencontrados + 1 nuevo, y el juez paró por `end_turn`). **NOR-11: la tanda de 10 rápidos
 >   (10/12, 13:58-14:10) y sus dos ejecuciones: la guarda por problema SE CUMPLE, plazo, lugar y negación en 10 de 10.**
-> - **Lo siguiente: las citas cortas.** El mínimo de 40 caracteres (director, 05/12) decide por primera vez en NOR-11: 6 tarjetas sueltas,
->   y el lugar ocupa 6 de 12 problemas. Plan de Code con las opciones A, B y C, **pendiente de la decisión del director**; el paso 1 es
->   `SQL_CHG_14`, que cuente como el producto (las consultas no aplicaban el mínimo). Bloque «PLAN: LAS CITAS CORTAS», al final.
+> - **Las citas cortas.** El mínimo de 40 caracteres (director, 05/12) decidió por primera vez en NOR-11: 6 tarjetas sueltas, y el lugar
+>   en 6 de 12 problemas. **Decisión del director (10/12): opción B, sólo en los grupos. Construida (`f35e2b3f`, sin subir); falta verla
+>   en pantalla** con un rápido de NOR-11 y otro de NOR-10 (P-B1 a P-B3). La C (memoria y descartes) la decide después de ver B, y con
+>   ella `SQL_CHG_14`. Bloques «PLAN: LAS CITAS CORTAS» y «LA OPCIÓN B», al final.
 > - ⚠️ **Decisión abierta del director: ¿debe caducar lo que el juez no vuelve a ver?** La memoria relee lo recordado que cada pasada
 >   vuelve a guardar, así que el tope de 50 no saca nada. No es un fallo. En la deuda, con dos casos.
 > - **Decidido el 10/12 (director):** la pasada 2 se retira del plan y no se construye; **la otra pareja SE MIDE**: NOR-11 con CLI-13,
@@ -11477,3 +11478,49 @@ bloque,o1,o2,texto
 2. **La decisión del director: A, B o C,** y el suelo de 20 si es B o C.
 3. **Construir lo decidido:** B, un commit de servidor en `grupos-de-hallazgos.ts`; C, además, `regla-del-tramo.ts`, con caso decisivo y mutantes. Para verlo, un rápido de NOR-11 (5 créditos).
 - **Recomendación de Code: B primero.** Arregla lo que se ve (12 problemas que son 6) sin tocar la identidad, se deshace solo, y deja C para cuando se vea con NOR-11 si las variantes cortas siguen engordando la memoria.
+
+## LA OPCIÓN B: LAS CITAS CORTAS EN LOS GRUPOS (10/12/2026)
+
+**El arquitecto, sobre la tanda:** conforme con la lectura.
+- Con la salida de «después» delante: guarda por problema 10 de 10 en los tres; negación por frase, 5 de 10; el quinto, 3; en las diez, publicado = reencontrados + nuevos, y `end_turn`.
+- La consulta da 6 identidades y 3 X, y el producto, 16 tarjetas: siete son del lugar (T2, T5, T8, T9, T12, T13 y T15, todas C2), y dos de X2 (T3 y T14).
+- **La pantalla final** (director): la bandeja, «12 contradicciones · 1 solapamiento»; «Contradicciones (12)»; «Siguen 9 problemas…»; REVISAR.
+- **Para la deuda del corte por `max_tokens`:** la salida del juez con CLI-13 llegó a 11.232 tokens en la pasada de las 14:00, en una pareja de 14.704 y 9.817 caracteres. Apuntado en su fila.
+
+**Decisión del director (10/12): la opción B, ya.** La C (memoria y descartes) la decide después de ver B en pantalla. `SQL_CHG_14` irá con el plan de la C, no ahora.
+
+**Lo construido** (`f35e2b3f`, sólo servidor, sin subir):
+- **`regla-del-tramo.ts`:** `CITA_MINIMA_DE_LOS_GRUPOS = 20`, junto al 40, y `llegaElLadoDelGrupo`.
+  - Un lado une si llega como en la identidad, o si la cita más corta, de 20 caracteres o más, está entera dentro de la otra.
+  - «Entera dentro» es compartir el 100 % de la corta. Encaja tal como lo dijo el arquitecto con cómo ubica y compara la regla: las apariciones de una cita miden exactamente lo que la cita normalizada (`ubicar-cita.ts:46-50`), así que el 100 % es contención en el mismo sitio del mismo documento, con la misma cuenta de `compararLado`.
+- **`grupos-de-hallazgos.ts`:** usa esa regla en los dos lados, y el suelo de 20 para dejar suelta una tarjeta. Sigue bastando un lado. Por el analizado, la corta comparte la frase de la larga, y la pantalla enseña la más larga (`grupos-de-problemas.ts:21`).
+- **No cambian** `llegaElLado` ni `esElMismo` (la identidad, la memoria y los descartes), con una prueba que lo fija.
+- **Pantalla, nada:** ya pinta un grupo de 7 en NOR-10.
+
+**Los casos que pidió el arquitecto, con su prueba** (`lib/analysis/grupos-de-hallazgos.test.ts`, sobre los textos reales de NOR-10 y CLI-12):
+- corta dentro de larga, en los dos lados: une, y por el analizado comparte la frase;
+- corta igual a corta: une;
+- corta que comparte texto pero no está entera dentro (30 caracteres a caballo del final de la cita larga): no une, y no va suelta;
+- 19 caracteres: suelta; 20: une;
+- un lado corto contenido y el otro sin relación: une, y no comparte frase;
+- las 16 de NOR-10: los mismos 10 grupos, mayor 7, 0 sueltas;
+- la regla sola: entera dentro con 19 no une, con 20 sí, y un 99 % con 39 no;
+- la identidad: la memoria no funde la corta con la larga.
+
+**Dos pruebas viejas sustituidas, porque fijaban justo lo que cambia:**
+- «una cita corta deja la tarjeta sola aunque la otra frase sea la del grupo»: su corta, «quien decide, con criterio técnico», está entera dentro de la de T2, así que ahora une;
+- «la cita mínima se mide normalizada: 40 en bruto y 39…»: el borde de los grupos pasa a ser 19 y 20.
+
+**Mutantes:** 10, los 10 en rojo, y el original en verde.
+- En la primera tanda sobrevivió uno: quitar el suelo de 20 de dentro de `llegaElLadoDelGrupo`. En los grupos era equivalente, porque el suelo ya se aplica antes.
+- Se añadió la prueba de la regla sola, para que el suelo de la función tenga su caso decisivo.
+
+**Comprobaciones:** tsc a cero, la suite en verde (2.476) y la build hasta «Collecting page data».
+
+**Predicciones** (un rápido de NOR-11 y uno de NOR-10 tras el push):
+
+| | Arquitecto | Code |
+|---|---|---|
+| P-B1, NOR-11 | `[grupos]` 16 \| 6 \| 7 \| 0; la bandeja, 6; una tarjeta y un grupo más si el juez saca algo nuevo | **Igual.** El lugar junta sus 7 tarjetas (las cortas de Chamberí y de Retiro están dentro de las largas), y la del amarillo (T14, 39) entra en el contenedor con T3, T4 y T6. Grupos: plazo, lugar, contenedor, quinto, habilitación y etiqueta |
+| P-B2, NOR-11 | «Siguen 3 problemas…», o 2 si esa pasada encuentra el quinto | **Igual:** sin ver quedarían quinto, habilitación y etiqueta |
+| P-B3, NOR-10 | 16 \| 10 \| 7 \| 0, como hasta ahora | **Igual,** si el juez no saca nada nuevo. NOR-10 no tenía citas por debajo de 40 en las 16 (la prueba lo fija) |
