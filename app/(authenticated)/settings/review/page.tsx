@@ -33,7 +33,7 @@ export default function ReviewPage() {
     toggleDocument,
     toggleFolder,
     toggleAll,
-    refetch,
+    refetch, recargarEnSilencio,
   } = useReviewList();
 
   const creditsRemaining = credits?.remaining ?? null;
@@ -534,7 +534,7 @@ export default function ReviewPage() {
           // F-86 paso 3: la bandeja SÍ tiene el id del documento en revisión, así
           // que sus descartes se registran en el momento. El chat no lo pasa.
           reviewedDocumentId={improveTarget.id}
-          onClose={() => setImproveTarget(null)}
+          onClose={() => { setImproveTarget(null); void recargarEnSilencio(); }}
           onIndexed={async () => {
             setImproveTarget(null);
             await refetch();

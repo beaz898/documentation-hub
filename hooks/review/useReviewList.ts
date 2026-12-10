@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { getCreditCost } from '@/lib/credits';
+import { seleccionQueSigue } from './seleccion-que-sigue';
 
 const MAX_SELECTION = 20;
 const ANALYSIS_ENDPOINT = '/api/analyze-v2';
@@ -54,9 +55,14 @@ export function useReviewList() {
   const [error, setError] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
-  const fetchList = useCallback(async () => {
-    setLoading(true);
-    setError(null);
+  // `enSilencio` (10/12/2026, al cerrar «Mejorar con IA»): sin el estado de carga, que quita la lista de la pantalla,
+  // y sin vaciar la selección (`seleccionQueSigue`). Si falla, la lista de antes se queda y sólo lo dice la consola:
+  // es la cifra que ya enseñaba la fila antes de existir esta recarga.
+  const fetchList = useCallback(async (enSilencio = false) => {
+    if (!enSilencio) {
+      setLoading(true);
+      setError(null);
+    }
     try {
       const res = await fetch('/api/documents/review-list', {
         credentials: 'include',
@@ -65,13 +71,16 @@ export function useReviewList() {
         throw new Error(`Error ${res.status}`);
       }
       const data = await res.json();
-      setDocuments(Array.isArray(data.documents) ? data.documents : []);
+      const docs: ReviewDocument[] = Array.isArray(data.documents) ? data.documents : [];
+      setDocuments(docs);
+      if (enSilencio) setSelectedIds((prev) => seleccionQueSigue(prev, docs.map((d) => d.id)));
     } catch (err) {
       console.error('[useReviewList] fetch:', err);
+      if (enSilencio) return;
       setError('No se pudo cargar la lista de documentos por revisar.');
       setDocuments([]);
     } finally {
-      setLoading(false);
+      if (!enSilencio) setLoading(false);
     }
   }, []);
 
@@ -84,6 +93,9 @@ export function useReviewList() {
     setSelectedIds(new Set());
     await fetchList();
   }, [fetchList]);
+
+  // Recarga sin tocar la seleccion ni quitar la lista (al cerrar «Mejorar con IA»).
+  const recargarEnSilencio = useCallback(() => fetchList(true), [fetchList]);
 
   // Agrupacion por carpeta (los de "/" o null van a un grupo folderPath: null).
   const groups = useMemo<ReviewFolderGroup[]>(() => {
@@ -197,5 +209,6 @@ export function useReviewList() {
     toggleFolder,
     toggleAll,
     refetch,
+    recargarEnSilencio,
   };
 }
