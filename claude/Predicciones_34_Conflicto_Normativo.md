@@ -10,15 +10,18 @@
 >   inflada y la guarda de A, B y C queda ciega. **`SQL_CHG_12`** cuenta sólo lo que encontró el juez: **EJECUTADA el 10/12 (12:08)**.
 >   **La guarda FALLA por A** en una pasada con memoria (la 20, 07/12 22:57: el juez citó A por otra frase del analizado); B y C, en
 >   todas. Las tres predicciones fallan. Bloque «SALIDA DE SQL_CHG_12», al final.
-> - **Decidido el 10/12 (director):** la pasada 2 se retira del plan y no se construye; E5 en NOR-11 ↔ CLI-13 (100 créditos) se decide
->   después de ver `SQL_CHG_12`.
+> - **Lo siguiente: `SQL_CHG_13`** (escrita el 10/12, PENDIENTE DE EJECUTAR; dos gemelos, NOR-10 y NOR-11): la guarda POR PROBLEMA
+>   (decisión del director: también cuenta la cita del candidato) y la pasada 20 por dentro. Tres ejecuciones: NOR-10, NOR-11 antes de la
+>   tanda y NOR-11 después.
+> - **Decidido el 10/12 (director):** la pasada 2 se retira del plan y no se construye; **la otra pareja SE MIDE**: NOR-11 con CLI-13,
+>   10 rápidos, y otros 10 sólo si la lista sigue creciendo, después de `SQL_CHG_13`.
 > - **Abierto, sin bloquear:** las fases 3 (desduplicar con precedencia) y 5 («el contador», sin identificar) del plan del 04/12; la
 >   fase 4 de los grupos («No es error» al grupo) y la igualdad entre rápido y exhaustivo, aparcadas; el tope del exhaustivo (10 o 25).
 > - **Fechas.** `app/api/admin/medida-f130/` deja de funcionar el **15/01/2027** (`CADUCA_EL`), y la costura del juez no caduca sola
 >   (si se retiran, se decide con el resultado de `SQL_CHG_12` delante). El modelo de Code (`claude-opus-5-5`,
 >   `.claude/settings.json`) **se queda fijado**, sin revisión (arquitecto, 10/12).
-> - **El juez del producto:** `ANALYSIS_JUDGE_MODEL` valía `claude-haiku-5-5` el 13/11; el director mira el 10/12 las dos variables en
->   Vercel (Production), y sus valores se apuntan aquí con la fecha: **pendientes**.
+> - **El juez del producto, en Vercel (Production), visto por el director el 10/12:** `ANALYSIS_JUDGE_MODEL = claude-haiku-5-5` y
+>   `ANALYSIS_JUDGE_EFFORT = medium`.
 > - **Deuda que no es de F-130:** el hueco de la regla 3 de `tramo-de-cita.ts`, el razonamiento del juez sin guardar
 >   (`lib/llm/texto-de-la-respuesta.ts`), y el exhaustivo por detrás del rápido. En `Estado_Y_Pendientes_14-10-2026.md` §5.
 > - **Defecto conocido y congelado:** el clasificador de la puerta de validez (veces 12 y 30 de Primaria N).
@@ -11049,3 +11052,66 @@ bloque,o1,o2,texto
 | P-12a | acierta | acierta | **FALLA** por A en la pasada 20. Fallan los dos |
 | P-12b | dada por fallada antes de ejecutar; la versión que mantiene, fallada por X8 (B editada) | falla | **FALLA** |
 | P-12c | acierta | falla por «3 o menos» | **FALLA** por «3 o menos» (8 pasadas). Acierta Code |
+
+## LECTURA DEL ARQUITECTO DE SQL_CHG_12, DECISIONES DEL DIRECTOR Y SQL_CHG_13 (10/12/2026)
+
+**El arquitecto:** conforme con la lectura de Code. Rehizo las cuentas con la salida y cuadran:
+- 124 es la suma de la curva;
+- las 91 recordadas son 81 de las siete sin editar con memoria y 10 de la editada del 08/12;
+- la pasada 20 es C1, C2 y C14.
+
+Sus predicciones: 0 de 3. P-12b, precisada: falla sólo por X8.
+
+**Decisiones del director (10/12):**
+- **a. La guarda se cuenta POR PROBLEMA** (concretado por el arquitecto).
+  - A, B o C cuentan en una pasada si el juez publica una contradicción cuya cita del analizado toca la frase del caso en NOR-10, o cuya cita del candidato toca la frase del caso en el otro documento.
+  - «Tocar» y «dudosa», como en `SQL_34_06`.
+  - Sin cadena: no vale llegar por otra tarjeta del grupo.
+  - La cuenta por frase exacta se sigue enseñando al lado.
+- **b. La otra pareja SE MIDE** (el director lo dejó al arquitecto): NOR-11 con CLI-13, 10 rápidos, y otros 10 sólo si la lista sigue creciendo. Después de `SQL_CHG_13`.
+- **El juez del producto en Vercel (Production), visto por el director el 10/12:** `ANALYSIS_JUDGE_MODEL = claude-haiku-5-5` y `ANALYSIS_JUDGE_EFFORT = medium`. Cuadra con lo guardado: en las 20 sin editar de `SQL_CHG_11`, 19 llevan `claude-haiku-5-5 · medium`, 1 `high` (la de esfuerzo alto) y 1 sin esfuerzo registrado. El valor de Vercel es el de hoy; el de cada pasada es el que dice su registro.
+
+**Punto 2: cerrar la alarma de la pasada 20. Lo que hay hoy: sin verificar.**
+- El registro de Vercel de esa pasada **no está archivado**: las cifras de las 22:56 (13 + 2 + 1) las dio el arquitecto, no el registro literal. Así que no puedo decir desde el archivo cuántas publicó el juez antes de la memoria ni cómo paró.
+- **Sí está en la base**, en la fila del análisis:
+  - `pipeline_counters` lleva `verificador.confirmados` (lo que publicó el pipeline, antes de la memoria; `pipeline.ts:1163`) y los `memoria.*` (`memoria-de-hallazgos.ts:162`);
+  - el registro por llamada (`analysis->'llamadasAlModelo'->'peticiones'`) lleva el `motivoDeParada` y los tokens de salida de cada petición del juez (`registro-de-llamadas.ts`, desde el 04/12).
+- **`SQL_CHG_13` lo lee en su bloque 5**, para cada pasada con memoria.
+- **La regla para leerlo:** si `verificador.confirmados` = reencontrados + nuevos, la memoria no se comió nada. Si es mayor, dos publicaciones del juez cayeron en la misma tarjeta recordada (la tarjeta estable). Eso no es perder un hallazgo, pero hay que mirar cuál.
+
+**`SQL_CHG_13`, escrita y PENDIENTE DE EJECUTAR**: `SQL_CHG_13_por_problema_NOR-10.sql` y `SQL_CHG_13_por_problema_NOR-11.sql`, en la raíz del repositorio.
+- **Es `SQL_CHG_12` con tres cambios:**
+  1. la guarda por problema al lado de la de frase, con las pasadas en que falta cada una;
+  2. dos gemelos que sólo difieren en el documento de `parametros` y en su cabecera (`claude/arneses/chg/sql-chg-13-gemelos.test.ts`). La longitud sin editar ya no se escribe a mano: es la más repetida desde la fecha (en NOR-10, 66.801);
+  3. las pasadas con memoria por dentro, y, por identidad y por X, en cuántas de las 50 que lee la memoria sale y si sus citas están hoy en los trozos.
+- **Las X se agrupan ahora con la misma regla y el mismo cierre que las identidades**, no sólo por cita exacta.
+- **Las frases de los casos:**
+  - del analizado, las de `SQL_34_06`, copiadas sin cambios;
+  - **las del candidato, y las del analizado de los tres casos de control de NOR-11, no están en `SQL_34_06`**: salen del registro de siembra tal como lo copió `SQL_CHG_01` (líneas 136-159; `SIEMBRA_corpus_ampliado.md` y `SIEMBRA_caso_control.md`), copiado sin cambios;
+  - su contexto es el trozo de la generación activa que contiene la frase. `SQL_34_06` usaba un párrafo escrito a mano.
+- **Con guarda:** A, B y C en NOR-10; plazo, lugar y negación en NOR-11. **Informativos:** D y el quinto.
+- **Probada en PGlite:** 9 tests (y 2 de los gemelos); 26 mutantes, los 26 en rojo.
+  - En la primera tanda sobrevivieron cinco. Tres porque las pruebas de NOR-11 leían el fichero de NOR-11, que el mutante no toca: ahora el arnés lee siempre el de NOR-10 y sólo cambia el documento. Uno por una sola pasada con memoria. Uno porque dos efectos se anulaban en el recuento: ahora sale también en qué pasadas falta por frase.
+  - En la segunda sobrevivió uno, la guarda contando lo recordado: la última pasada no tenía ninguna recordada.
+- **Pasa de 400 líneas (455),** como otras consultas de medida (`SQL_CHG_07`, 570).
+
+**Predicciones, escritas antes de ejecutar** (en la cabecera de cada fichero):
+- **P-13a (arquitecto):** en NOR-10, por problema, A, B y C en 26 de 26. **Code: ACIERTA** (en todas, si para entonces hay más pasadas). El riesgo: una contradicción que toque A por un lado y D por el otro sale dudosa.
+- **Code, la pasada 20 por dentro:** `verificador.confirmados` = 3, igual a 2 reencontrados + 1 nuevo, y el juez de las dos parejas paró por `end_turn`, no por `max_tokens`.
+- **Code, la tanda de NOR-11:**
+  - antes, 0 sin editar y ninguna con memoria;
+  - después, plazo y negación en 10 de 10 y lugar en 8 o más; el quinto, entre 2 y 6;
+  - la primera pasada, 10 tarjetas o más, la mayoría recordadas;
+  - 3 identidades nuevas o menos entre las pasadas 6 y 10.
+
+**Punto 4: la tanda de NOR-11, qué puede salir raro y qué copiar antes.**
+1. **La memoria no se fija en la fecha:** lee los 50 rápidos más recientes con `document_id` = NOR-11. Su primera pasada traerá todo lo que el verificador confirmó en octubre y noviembre (líneas base del caso de control, tandas del quinto) **cuyas citas sigan hoy en NOR-11 y en un candidato del corpus**. Va a enseñar muchas tarjetas que el juez de hoy no ha encontrado: la cifra de la primera pasada no es la del juez.
+2. **La consulta lee los rápidos por el nombre, y la memoria por `document_id`.** Si alguna pasada vieja se guardó sin `document_id` (las de la subida del chat), la consulta la cuenta y la memoria no. Sin verificar cuántas.
+3. **NOR-11 estaba en la bandeja** (estado `pendiente` el 02/12, `SQL_CHG_01`). Su estado de hoy no consta.
+4. **Antes de pulsar, hay que copiar de la pantalla:**
+   - la cifra de la fila de NOR-11 en la bandeja;
+   - la lista de su último análisis en «Mejorar con IA», con lo tachado si hay descartes. Un descarte baja la cifra, y la consulta no lo ve;
+   - el saldo de créditos (10 rápidos son 50).
+5. **La ejecución «antes»** dice qué hay guardado: cada X con su caso, en cuántas de las 50 sale y si sus citas siguen en los trozos.
+6. **Si el juez no lee la pareja entera,** las pasadas salen «fuera» y no hay guarda. En NOR-10 sí la leía en las 26 sin editar.
+7. **Las cinco coincidencias declaradas** de `SIEMBRA_caso_control.md` (apartado B) no las mide esta consulta. Si alguna sale publicada, aparece como identidad sin caso, y hay que mirarla a mano.
