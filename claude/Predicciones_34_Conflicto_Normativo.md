@@ -10770,3 +10770,67 @@ La predicción de la cifra (9 tras descartar «Definición de trazabilidad», 10
 2. ¿Lo descartado del exhaustivo fuera de la lista de la ventana (recomendado) o tachado?
 3. El texto del rápido. Propuesto: «Se han detectado {count} problemas con otros documentos del corpus. No se han verificado con doble comprobación.»
 4. ¿La página de uso pasa a contar problemas? Recomendado: no en esta fase; va a la deuda.
+
+**Después** (10/12, 10:15; arquitecto, visto en producción): en NOR-10 dicen 10 la bandeja, el modal, el chat y la ventana, y el resumen añade «Siguen 5 problemas encontrados en análisis anteriores.»; antes del push la ventana decía 16. Tras «No es error», 9 y `sin_ver=4`; tras restaurar, 10 y `sin_ver=5`. Las fases 1 a 3 de los grupos quedan cerradas. La fase 4 («No es error» al grupo) y la igualdad entre el rápido y el exhaustivo, aparcadas (director).
+
+## VUELTA AL PLAN PRINCIPAL: DÓNDE ESTABA EL 02/12 Y QUÉ HA CAMBIADO EL DESVÍO (10/12/2026; Code, sólo leído)
+
+**1. El plan.**
+- El 02/12 F-130 quedó cerrado: D sin cambio de producto y sin guarda; A, B y C con guarda («si bajan del 100 %, es regresión»).
+- Lo siguiente era el **chequeo global** (este fichero, «D SE QUEDA COMO ESTÁ», 02/12).
+- **Hechos:**
+  - `SQL_CHG_01` (inventario) y `SQL_CHG_02` (cuántos: la variación es del modelo), 02/12;
+  - `SQL_CHG_03` (cuáles), `_04` y `_05`, con P-C1 y P-C3 acertadas y P-C2 fallada;
+  - `effort: high`, probado y descartado por el director (04/12, `2c2af9dd`);
+  - `_06`.
+- **El 04/12 cambió el rumbo** («CAMBIO DE RUMBO»):
+  - la memoria por pareja y la votación, descartadas;
+  - la identidad por tramo, en cinco fases. Estado de cada una:
+    1. `SQL_CHG_07`: **hecha**;
+    2. conservar la posición: **hecha** (`3ae9876b`);
+    3. desduplicar con precedencia: **sin construir** (no hay «precedencia» en `lib/analysis/`);
+    4. los descartes por la frase real: **hechos** (pasos 0 a 6, 05-07/12);
+    5. el contador: **sin verificar** qué era.
+- Después vinieron la memoria (`054e9494`, 07/12, 19:02) y los grupos (08-10/12).
+- **El plan anterior de F-130** (`Estado_Y_Pendientes_14-10-2026.md`, «EL PLAN REHECHO», 31/10) tenía cinco pasos:
+  - paso 1, la línea base por hallazgo: **hecho**;
+  - paso 2, el verificador sin marca: **hecho** (en producción el 02/11, 00:43; «el paso 2 cerrado», `7fb03d1d`, 03/11);
+  - paso 3, la pasada 2: **nunca construida**;
+  - pasos 4, E5 con la pasada 2 encendida, y 5, activación: **sin hacer**.
+  - El 01/12 se apagó «el paso 2 entero» (`d4c` sin pulsar, `m2` sin escribir; bloque «EL CASO D SE CIERRA»).
+
+**2. Qué cambia el desvío.**
+- **E5 no queda cerrado.** E5 era la curva de acumulación sobre **las tres parejas con siembra, veinte pasadas cada una, antes de activar la pasada 2** (F-130 del 28/10, `:364` y `:702`).
+  - `SQL_CHG_11` es esa curva para **una pareja** (NOR-10) y **sin la pasada 2**, con criterio de identidad (el 40 % de `regla-del-tramo.ts`). Es la línea base, no la E5 del plan.
+  - **Cuáles son las tres parejas está sin verificar:** el plan dice «qué tres parejas, en el plan» (`Estado…:510`), y no las he encontrado escritas.
+- **La pasada 2 se queda sin objetivo.** Su objetivo era D, y D se cerró sin guarda. La memoria ya acumula entre pasadas lo que el juez encuentra alguna vez (T14 es `FRASE_D`). Recomiendo retirarla por escrito; la decisión es del director.
+- **Medidas que dejan de valer desde la memoria.** Cada rápido guarda también lo recordado, así que todo lo que cuente contradicciones por pasada sobre filas posteriores a `054e9494` sale inflado:
+  - la columna `contradictions_found` y lo que la lee;
+  - `SQL_CHG_02`, `_03`, `_05`, `_07` y `_11` vueltas a ejecutar;
+  - las `SQL_34_*`.
+  - **Y la guarda de A, B y C se queda ciega:** la memoria las conserva aunque el juez deje de encontrarlas.
+  - Se rehacen filtrando los puntos con `memoria.encontradaPorElJuez` verdadero o sin `memoria`, que es lo que encontró el juez en esa pasada. El dato está guardado.
+  - El exhaustivo no lleva memoria.
+
+**3. Lo que caduca.**
+- **`app/api/admin/medida-f130/`:** caduca el **15/01/2027**, no el 15/12 (`CADUCA_EL`, `medida-f130.ts:30`; ampliada el 01/12).
+  - Pasada la fecha, sus tres rutas responden 410 y no tocan nada; hay que borrarla.
+  - El motivo de la ampliación («por si hay paso 2») quedó sin efecto el 01/12.
+  - La costura del juez (`lib/analysis/judge.ts:872`) no caduca sola.
+- **El modelo de Code** (`.claude/settings.json`, `claude-opus-5-5`): se revisa el **15/12**. No pasa nada solo, y su motivo («cuando se sepa si hay paso 2») ya no tiene objeto.
+- **La memoria** lee los 50 rápidos más recientes de cada documento: lo viejo sale por número, no por fecha.
+
+**4. Abierto.**
+- Si la costura del juez se retira (¿m1 cuenta como rechazado?).
+- `ANALYSIS_JUDGE_MODEL` y `ANALYSIS_JUDGE_EFFORT` en Production: su valor de hoy no consta.
+- Retirar la pasada 2 por escrito.
+- E5 en las otras parejas: ¿se mide, y cuáles son?
+- Las fases 3 y 5 del 04/12: ¿siguen, o las cubren la memoria y los grupos?
+- El tope del exhaustivo, 10 o 25 (`CLAUDE.md`, PENDING DECISION).
+- Fable: la respuesta rápida del 12/11 a las 20:00 y la lectura de los dos ciegos, sin archivar; no reabren nada.
+- Deuda: el hueco de la regla 3 de `tramo-de-cita.ts`, el razonamiento del juez sin guardar y el exhaustivo por detrás del rápido.
+
+**5. Propuesta de Code, en orden:**
+1. **Rehacer el instrumento:** `SQL_CHG_12`, de sólo lectura, con el filtro «encontrada por el juez en esa pasada»: la guarda de A, B y C y la curva por pasada, comparables con `SQL_CHG_11`. 0 créditos; una consulta con su arnés en PGlite y sus mutantes.
+2. **Decisiones sin código:** retirar la pasada 2, la costura y el modelo del 15/12, y que el director mire las dos variables en Vercel. 0 créditos; si se retira la costura, un commit de servidor.
+3. **E5 en la pareja de NOR-11 ↔ CLI-13**, si el director la quiere: 20 rápidos (100 créditos, a 5 cada uno) y la misma consulta con la pareja como parámetro.
