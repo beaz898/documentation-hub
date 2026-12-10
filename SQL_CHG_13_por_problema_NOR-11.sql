@@ -1,6 +1,7 @@
 -- ============================================================================
 -- SQL_CHG_13 · LO QUE ENCONTRÓ EL JUEZ, Y LA GUARDA POR PROBLEMA — SÓLO LECTURA (10/12/2026)
--- ⚠️ PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada. Cero créditos, ningún modelo.
+-- ✅ EJECUTADA «ANTES DE LA TANDA» por el director el 10/12/2026 (reloj de la base 13:27 Madrid); salida archivada literal en
+-- claude/Predicciones_34_Conflicto_Normativo.md. ⚠️ PENDIENTE la ejecución de «DESPUÉS». Sólo SELECT: no escribe, no borra, no cambia nada.
 -- ESTE FICHERO LEE NOR-11. Su gemelo, SQL_CHG_13_por_problema_NOR-10.sql, sólo cambia el documento y esta cabecera.
 -- PARA QUÉ: dos ejecuciones, ANTES de la tanda de NOR-11 (qué hay guardado y qué podrá recordar la memoria) y DESPUÉS.
 -- PREDICCIONES DE CODE PARA LA TANDA (10 rápidos de NOR-11 desde la bandeja), escritas antes de ejecutar nada (10/12/2026):

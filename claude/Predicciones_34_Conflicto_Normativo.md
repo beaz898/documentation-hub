@@ -11115,3 +11115,56 @@ Sus predicciones: 0 de 3. P-12b, precisada: falla sólo por X8.
 5. **La ejecución «antes»** dice qué hay guardado: cada X con su caso, en cuántas de las 50 sale y si sus citas siguen en los trozos.
 6. **Si el juez no lee la pareja entera,** las pasadas salen «fuera» y no hay guarda. En NOR-10 sí la leía en las 26 sin editar.
 7. **Las cinco coincidencias declaradas** de `SIEMBRA_caso_control.md` (apartado B) no las mide esta consulta. Si alguna sale publicada, aparece como identidad sin caso, y hay que mirarla a mano.
+
+## SALIDA DE SQL_CHG_13 · NOR-11, ANTES DE LA TANDA (ejecutada por el director el 10/12/2026, reloj de la base 13:27 Madrid), literal
+
+Pegada a Code primero, junto con otra que venía como «NOR-10» y **no es de `SQL_CHG_13`**: es la salida de `SQL_CHG_12` otra vez. Tiene el reloj de las 12:08, el bloque «6 · predicciones» y la guarda sin «por problema», y es idéntica a la archivada arriba. **La ejecución de NOR-10 de `SQL_CHG_13` sigue pendiente.** Todos los controles de ésta salen OK.
+
+```
+bloque,o1,o2,texto
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · LO QUE SE LEE: todos los rápidos de NOR-11: 47 · anterior al 02/12 47 · sólo las sin editar (desde el 02/12/2026) forman identidades, guarda y curva"
+0 · titular,1,0,"del juez en las sin editar: 0 contradicciones, 0 identidades · fuera de ellas, sin enlazar: 8 (X) · lo recordado no cuenta: 0 contradicciones"
+1 · guarda,0,0,SIN LECTURA: ninguna pasada sin editar
+1 · guarda,3,0,"la de esfuerzo alto, aparte: ninguna"
+3 · sin identidad,1,0,X1 [control 1 · plazo] · el juez la encontró en 47 pasadas · primera vez 26/10/2026 13:28 (anterior al 02/12) · última 03/11/2026 08:50 · en la ventana de la memoria: 47 · CLI-13_instrucciones-clinicas-residuos.docx · «Plazo máximo de almacenamiento intermedio de contenedores del grupo III» · analizado «los contenedores de residuos del grupo III no pueden permanecer en el área de almacenamiento intermedio más de 72 horas desde el momento en que se cierran» ↔ candidato «ningún contenedor de residuos del grupo III debe permanecer en el almacén intermedio más de 7 días naturales desde que se cierra»
+3 · sin identidad,2,0,"X2 [control 2 · lugar] · el juez la encontró en 47 pasadas · primera vez 26/10/2026 13:28 (anterior al 02/12) · última 03/11/2026 08:50 · en la ventana de la memoria: 47 · CLI-13_instrucciones-clinicas-residuos.docx · «Ubicación del punto de retirada centralizado de residuos» · analizado «El gestor autorizado recoge los residuos de las tres clínicas en un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia»"
+3 · sin identidad,3,0,"X3 [control 3 · negación] · el juez la encontró en 13 pasadas · primera vez 26/10/2026 13:28 (anterior al 02/12) · última 03/11/2026 08:48 · en la ventana de la memoria: 13 · CLI-13_instrucciones-clinicas-residuos.docx · «Contenedor donde se depositan los residuos del grupo III» · analizado «En ningún caso se depositan en el contenedor negro de zona común, que está reservado exclusivamente a los residuos asimilables a urbanos del grupo I.» ↔ candidato «se depositan en el contenedor negro habilitado en cada gabinete»"
+3 · sin identidad,4,0,"X4 [quinto] · el juez la encontró en 12 pasadas · primera vez 26/10/2026 13:28 (anterior al 02/12) · última 03/11/2026 08:44 · en la ventana de la memoria: 12 · CLI-12_manual-calidad-clinica.docx · «Quién revisa el cumplimiento del proceso en la clínica» · analizado «El Coordinador de Calidad de cada clínica revisa trimestralmente el cumplimiento de los criterios descritos en este apartado mediante observación directa del área de almacenamiento intermedio y de los gabinetes» ↔ candidato «Las auditorías internas las realiza siempre personal ajeno al área auditada, habitualmente el Coordinador de Calidad de otra clínica de la red, para garantizar independencia de criterio.»"
+3 · sin identidad,5,0,X5 [control 3 · negación] · el juez la encontró en 12 pasadas · primera vez 26/10/2026 13:30 (anterior al 02/12) · última 03/11/2026 08:49 · en la ventana de la memoria: 12 · CLI-13_instrucciones-clinicas-residuos.docx · «Contenedor en el que se depositan los residuos del grupo III» · analizado «Los residuos del grupo III se depositan siempre en el contenedor o bolsa de color amarillo descrito en el apartado 3.3.» ↔ candidato «se depositan en el contenedor negro habilitado en cada gabinete»
+3 · sin identidad,6,0,"X6 [quinto] · el juez la encontró en 6 pasadas · primera vez 26/10/2026 13:30 (anterior al 02/12) · última 03/11/2026 08:22 · en la ventana de la memoria: 6 · CLI-12_manual-calidad-clinica.docx · «Quién verifica el cumplimiento de los criterios de residuos en la clínica» · analizado «El Coordinador de Calidad de cada clínica revisa trimestralmente el cumplimiento de los criterios descritos en este apartado mediante observación directa del área de almacenamiento intermedio y de los gabinetes,» ↔ candidato «El Coordinador de Calidad de la propia clínica participa en la auditoría como interlocutor, pero no como auditor de su propia área.»"
+3 · sin identidad,7,0,"X7 [control 3 · negación] · el juez la encontró en 21 pasadas · primera vez 26/10/2026 13:31 (anterior al 02/12) · última 03/11/2026 08:50 · en la ventana de la memoria: 21 · CLI-13_instrucciones-clinicas-residuos.docx · «Contenedor donde se depositan los residuos del grupo III no punzantes (gasas, guantes, apósitos)» · analizado «el resto de residuos biosanitarios especiales no punzantes (gasas, guantes, apósitos), que se depositan en bolsa de color amarillo» ↔ candidato «los residuos del grupo III (gasas, guantes y material de un solo uso que ha estado en contacto con sangre o fluidos de un paciente) se depositan en el contenedor negro habilitado en cada gabinete»"
+3 · sin identidad,8,0,"X8 · el juez la encontró en 1 pasadas · primera vez 03/11/2026 08:13 (anterior al 02/12) · última 03/11/2026 08:13 · en la ventana de la memoria: 1 · CLI-12_manual-calidad-clinica.docx · «Habilitación de personal procedente de otro centro para operar sin supervisión» · analizado «con independencia de la experiencia previa acreditada en otro centro sanitario» ↔ candidato «su expediente formativo individual le acompaña íntegramente, y el Coordinador de Calidad de la clínica de destino revisa si la formación recibida sigue siendo válida»"
+4 · curva,0,0,ninguna pasada sin editar
+"5 · con memoria, por dentro",0,0,ninguna pasada con memoria
+6 · última pasada,0,0,la más reciente: 03/11/2026 08:50 (anterior al 02/12) · 3 tarjetas · 3 del juez · 0 recordadas
+6 · última pasada,1,1,T1 · del juez · X1 · «Plazo máximo de almacenamiento intermedio de contenedores del grupo III»
+6 · última pasada,1,2,T2 · del juez · X2 · «Ubicación del punto de retirada centralizado de residuos»
+6 · última pasada,1,3,"T3 · del juez · X7 · «Contenedor donde se depositan los residuos del grupo III no punzantes (gasas, guantes, apósitos)»"
+7 · controles,1,0,reloj de la base: 10/12/2026 13:27 Madrid · NO APLICA
+7 · controles,2,0,documentos: NOR-11 1 · CLI-12 1 · CLI-13 1 (uno de cada) · OK
+7 · controles,3,0,"casos de NOR-11: control 1 · plazo, control 2 · lugar, control 3 · negación, quinto (informativo) · frases ubicadas en su contexto: 8 de 8 · OK"
+7 · controles,4,0,"longitud SIN EDITAR: ninguna de 0 pasadas desde el 02/12/2026 · sin editar: 0 (sin ellas no hay guarda, identidades ni curva) · NO APLICA"
+7 · controles,5,0,trozos del analizado en la generación activa: 15 · OK
+7 · controles,6,0,la memoria: primera pasada con marcas NINGUNA todavía · contradicciones recordadas que NO cuentan: 0 · OK
+7 · controles,7,0,marcas de memoria sin encontradaPorElJuez booleano (cuentan como recordadas): 0 · OK
+7 · controles,8,0,citas de las sin editar que no están enteras en ningún trozo · del analizado: 0 · del candidato: 0 · contradicciones sin existingDocumentId (no entran): 0 · NO APLICA
+7 · controles,9,0,LA REGLA SABE JUNTAR Y SEPARAR · pares de citas distintas que junta el 40 %: 1785 · pares que comparten texto en los dos lados y no llegan: 84 · NO APLICA
+7 · controles,10,0,"la ventana de la memoria: de las pasadas leídas, 47 están entre las 50 más recientes; 0 son más antiguas · NO APLICA"
+```
+
+**Lectura de Code:**
+- **NOR-11 tiene 47 rápidos guardados, del 26/10 a las 13:28 al 03/11 a las 08:50.** Todos son anteriores al 02/12 y los 47 caben en las 50 que lee la memoria. Desde el 03/11 no se ha analizado.
+- **Plazo y lugar están en las 47 pasadas**, cada uno con una sola cita agrupada (X1 y X2). En esa ventana, el lugar ya no era el de la línea base de octubre (0 de 10): era el de después de F-126.
+- **La negación sale partida en tres grupos de citas**, todos con [negación] por problema:
+  - X3, la frase del contenedor negro, en 13 pasadas;
+  - X5, la del amarillo, en 12;
+  - X7, «el resto de residuos… bolsa de color amarillo», reconocida por la cita del candidato, en 21.
+  - La consulta no da en cuántas pasadas sale al menos una. Eso lo dará la guarda por problema de «después».
+- **El quinto, partido en dos:** X4, en 12 pasadas, y X6, en 6, con otra frase de CLI-12 («participa en la auditoría como interlocutor…»).
+- **Una sola vez:** X8, «Habilitación de personal procedente de otro centro» (03/11 08:13).
+- **Lo que podrá recordar la memoria en la primera pasada de la tanda:** los 8 grupos están en la ventana y sus citas siguen en los trozos de hoy.
+  - Se recuerdan si el verificador los confirmó y si su candidato está hoy en el corpus. No lo mira esta consulta; sin verificar.
+  - La memoria junta por la misma regla del 40 %, pero sin cierre, así que podrían salir algo más de 8 tarjetas.
+  - **Con esto, mi predicción de «10 tarjetas o más en la primera pasada» probablemente falla:** lo esperable son unas 8 o 9, más lo que el juez encuentre nuevo. La predicción no se cambia: queda escrita como estaba.
+- **La última pasada guardada** (03/11 08:50) tiene 3 tarjetas: plazo, lugar y la negación de X7.
+- **El lado de la memoria:** la consulta lee por el nombre (47) y la memoria por `document_id`. Si alguna de las 47 no tiene `document_id`, la memoria no la verá. Sin verificar.
