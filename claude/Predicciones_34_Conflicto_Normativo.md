@@ -17,7 +17,7 @@
 > - **Las citas cortas.** El mínimo de 40 caracteres (director, 05/12) decidió por primera vez en NOR-11: 6 tarjetas sueltas, y el lugar
 >   en 6 de 12 problemas. **Decisión del director (10/12): opción B, sólo en los grupos. Subida el 10/12 (20:32) y vista en producción:
 >   NOR-11 en 6 problemas, NOR-10 en 10; P-B1 a P-B3 exactas.** La C (memoria y descartes): el director quiere el plan antes de decidir.
->   **`SQL_CHG_14` (gemelos NOR-11 y NOR-10) escrita el 11/12, PENDIENTE DE EJECUTAR**, y el plan de la C, sin construir. Bloques
+>   **`SQL_CHG_14` (gemelos NOR-11 y NOR-10) escrita y EJECUTADA el 11/12 (10:32); la salida, sin archivar todavía**, y el plan de la C, sin construir. Bloques
 >   «PLAN: LAS CITAS CORTAS», «LA OPCIÓN B» y «LA OPCIÓN B EN PRODUCCIÓN…», al final.
 > - ⚠️ **Decisión abierta del director: ¿debe caducar lo que el juez no vuelve a ver?** La memoria relee lo recordado que cada pasada
 >   vuelve a guardar, así que el tope de 50 no saca nada. No es un fallo. En la deuda, con dos casos.
@@ -11554,7 +11554,7 @@ bloque,o1,o2,texto
 | P-14b, NOR-10 con C | las mismas 16 y 10 problemas; ningún par nuevo | **Igual, seguro.** Antes de B ya no tenía sueltas (registro del 10/12), así que ninguna cita baja de 40, y por encima de 40 C es la regla de hoy |
 | P-14c | de los pares que C junta en NOR-11, ninguno es otra contradicción | **Igual:** son la misma frase recortada |
 
-### SQL_CHG_14 (Code, 11/12/2026; PENDIENTE DE EJECUTAR)
+### SQL_CHG_14 (Code, 11/12/2026; EJECUTADA por el director el 11/12, 10:32; la salida, sin archivar)
 
 - **Ficheros:** `SQL_CHG_14_la_opcion_C_NOR-11.sql` y su gemelo `_NOR-10.sql`. Sólo cambian el documento y una línea de la cabecera, y lo vigila `claude/arneses/chg/sql-chg-14-gemelos.test.ts`.
 - **Qué lee:** el rápido más reciente del analizado (por `document_id`, como la memoria), y sus contradicciones de prosa en el orden guardado, que es el orden en que la memoria las relee en la pasada siguiente.

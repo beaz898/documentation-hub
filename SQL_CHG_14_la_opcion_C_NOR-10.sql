@@ -1,6 +1,6 @@
 -- ============================================================================
 -- SQL_CHG_14 · LA OPCIÓN C, CONTADA SOBRE LA ÚLTIMA PASADA — SÓLO LECTURA (11/12/2026)
--- ⏳ PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada.
+-- ✅ EJECUTADA por el director el 11/12/2026 (reloj de la base 10:32 Madrid). Sólo SELECT: no escribe, no borra, no cambia nada.
 -- ESTE FICHERO LEE NOR-10. Su gemelo, SQL_CHG_14_la_opcion_C_NOR-11.sql, sólo cambia el documento y esta cabecera.
 -- PARA QUÉ (arquitecto, 10/12, pieza A): antes de que el director decida la opción C, contar las tarjetas como el producto HOY
 -- (la identidad con la cita mínima de 40) y como quedarían CON C (en cada lado, además, una cita de 20 a 39 entera dentro de la
