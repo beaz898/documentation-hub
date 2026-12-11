@@ -1,6 +1,6 @@
 # Predicciones del 3.4 · conflicto normativo, fases 2+3
 
-> **NOTA DE RETOMA, al 10/12/2026.** Se reescribe en cada parón; la historia va abajo, por fechas, y no se toca. *(La del 02/12 decía
+> **NOTA DE RETOMA, al 11/12/2026.** Se reescribe en cada parón; la historia va abajo, por fechas, y no se toca. *(La del 02/12 decía
 > que lo siguiente era el chequeo global, con `SQL_CHG_01` y `_02` pendientes; ya están ejecutadas, igual que de la `_03` a la `_11`.)*
 > - **F-130 está cerrado** (01-02/12): D sin cambio de producto y sin guarda; **A, B y C con guarda: si bajan del 100 %, es regresión.**
 >   Bloques «EL CASO D SE CIERRA» y «D SE QUEDA COMO ESTÁ».
@@ -15,9 +15,10 @@
 >   CERRADA** (el pipeline publicó 3 = 2 reencontrados + 1 nuevo, y el juez paró por `end_turn`). **NOR-11: la tanda de 10 rápidos
 >   (10/12, 13:58-14:10) y sus dos ejecuciones: la guarda por problema SE CUMPLE, plazo, lugar y negación en 10 de 10.**
 > - **Las citas cortas.** El mínimo de 40 caracteres (director, 05/12) decidió por primera vez en NOR-11: 6 tarjetas sueltas, y el lugar
->   en 6 de 12 problemas. **Decisión del director (10/12): opción B, sólo en los grupos. Construida (`f35e2b3f`, sin subir); falta verla
->   en pantalla** con un rápido de NOR-11 y otro de NOR-10 (P-B1 a P-B3). La C (memoria y descartes) la decide después de ver B, y con
->   ella `SQL_CHG_14`. Bloques «PLAN: LAS CITAS CORTAS» y «LA OPCIÓN B», al final.
+>   en 6 de 12 problemas. **Decisión del director (10/12): opción B, sólo en los grupos. Subida el 10/12 (20:32) y vista en producción:
+>   NOR-11 en 6 problemas, NOR-10 en 10; P-B1 a P-B3 exactas.** La C (memoria y descartes): el director quiere el plan antes de decidir.
+>   **`SQL_CHG_14` (gemelos NOR-11 y NOR-10) escrita el 11/12, PENDIENTE DE EJECUTAR**, y el plan de la C, sin construir. Bloques
+>   «PLAN: LAS CITAS CORTAS», «LA OPCIÓN B» y «LA OPCIÓN B EN PRODUCCIÓN…», al final.
 > - ⚠️ **Decisión abierta del director: ¿debe caducar lo que el juez no vuelve a ver?** La memoria relee lo recordado que cada pasada
 >   vuelve a guardar, así que el tope de 50 no saca nada. No es un fallo. En la deuda, con dos casos.
 > - **Decidido el 10/12 (director):** la pasada 2 se retira del plan y no se construye; **la otra pareja SE MIDE**: NOR-11 con CLI-13,
@@ -11524,3 +11525,91 @@ bloque,o1,o2,texto
 | P-B1, NOR-11 | `[grupos]` 16 \| 6 \| 7 \| 0; la bandeja, 6; una tarjeta y un grupo más si el juez saca algo nuevo | **Igual.** El lugar junta sus 7 tarjetas (las cortas de Chamberí y de Retiro están dentro de las largas), y la del amarillo (T14, 39) entra en el contenedor con T3, T4 y T6. Grupos: plazo, lugar, contenedor, quinto, habilitación y etiqueta |
 | P-B2, NOR-11 | «Siguen 3 problemas…», o 2 si esa pasada encuentra el quinto | **Igual:** sin ver quedarían quinto, habilitación y etiqueta |
 | P-B3, NOR-10 | 16 \| 10 \| 7 \| 0, como hasta ahora | **Igual,** si el juez no saca nada nuevo. NOR-10 no tenía citas por debajo de 40 en las 16 (la prueba lo fija) |
+
+## LA OPCIÓN B EN PRODUCCIÓN (10/12/2026, 20:39 y 20:41), Y SQL_CHG_14 CON EL PLAN DE LA C (11/12/2026)
+
+`f35e2b3f` y `cc72e862` subidos el 10/12 a las 20:32 (frase del director). Dos rápidos desde la bandeja: NOR-11 a las 20:39 y NOR-10 a las 20:41. Code vio el registro de NOR-10 y las dos pantallas; el registro de NOR-11, sólo a través del arquitecto.
+
+**Lectura del arquitecto:**
+- **NOR-11:** `[memoria]` 12 / 4 / 0; `[grupos]` tarjetas=16 | grupos=6 | mayor=7 | sueltas_sin_comparar=0 | ids_heredados=6; `sin_ver=2` (esa pasada encontró el quinto, [091cac3e]). La bandeja, 6 (director).
+- **NOR-10:** `[memoria]` 11 / 5 / 0, quitados_por_frase=1; `[grupos]` 16 | 10 | 7 | 0 | 10; `sin_ver=6`. La bandeja, 10 (director). La lista, los mismos diez en el mismo orden.
+- **P-B1, P-B2 y P-B3: exactas.** La guarda, de paso: en esa pasada de NOR-10 el juez publica A ([c6e7efca]), B ([00b751fd]) y C ([af4b4f4e]).
+- **Lo que queda a la vista en NOR-11:**
+  - el lugar es un problema con una frase de NOR-11 y 7 líneas de CLI-13 debajo: «se encuentra en la clínica de Retiro» tres veces, «El punto de retirada centralizado… Retiro» dos y «…Retiro, que es el centro de referencia logística…» dos;
+  - cada línea, con su «No es error»;
+  - en el contenedor, una línea repetida.
+- **Lectura de Code:** P-B3 no prueba B. El código de antes daba lo mismo en NOR-10. Lo que la prueba es NOR-11: las cortas del lugar y la del amarillo, que antes iban sueltas, ahora están dentro de su grupo. En las dos pantallas pegadas, el grupo grande sale sin su cabecera; **sin verificar** si se perdió al copiar.
+
+**Decisión del director (11/12):** quiere el PLAN de la C antes de decidirla. Lo que le importa: que descartar esa contradicción no pida siete pulsaciones, ni vuelva cuando el juez recorte la frase de otra manera. No se toca código del producto.
+
+**Encargo del arquitecto, de sólo lectura:**
+- (A) `SQL_CHG_14`, gemelos de NOR-10 y NOR-11, con arnés y mutantes, sin push;
+- (B) el plan de la C en cuarenta líneas, sin construir.
+
+**Predicciones para `SQL_CHG_14`**, escritas antes de ejecutarla (también en la cabecera de la consulta):
+
+| | Arquitecto | Code |
+|---|---|---|
+| P-14a, NOR-11 con C | 10 tarjetas (el lugar en 2, el contenedor en 3) y los mismos 6 problemas | **Igual**, con un riesgo de orden. El lugar queda en 2 si la primera de las siete en la lista tiene las dos citas largas. Si la primera es una de «se encuentra en la clínica de Retiro», se traga a las otras seis y queda 1, con la cita corta |
+| P-14b, NOR-10 con C | las mismas 16 y 10 problemas; ningún par nuevo | **Igual, seguro.** Antes de B ya no tenía sueltas (registro del 10/12), así que ninguna cita baja de 40, y por encima de 40 C es la regla de hoy |
+| P-14c | de los pares que C junta en NOR-11, ninguno es otra contradicción | **Igual:** son la misma frase recortada |
+
+### SQL_CHG_14 (Code, 11/12/2026; PENDIENTE DE EJECUTAR)
+
+- **Ficheros:** `SQL_CHG_14_la_opcion_C_NOR-11.sql` y su gemelo `_NOR-10.sql`. Sólo cambian el documento y una línea de la cabecera, y lo vigila `claude/arneses/chg/sql-chg-14-gemelos.test.ts`.
+- **Qué lee:** el rápido más reciente del analizado (por `document_id`, como la memoria), y sus contradicciones de prosa en el orden guardado, que es el orden en que la memoria las relee en la pasada siguiente.
+- **Cómo compara:** **con las posiciones que guardó el producto** en cada tarjeta. Las longitudes y el solape son los de `normalize()`, sin imitarla en SQL.
+- **Las dos reglas:** la de hoy, y la C.
+- **La memoria se simula como el producto:** en orden, sin cierre, cada tarjeta contra las que ya se quedaron. Al lado va la cuenta con cierre: si las dos cuentas difieren, con C el resultado depende del orden.
+- **Los grupos:** hoy, y con C sobre las que se quedan.
+- **Control positivo:** los grupos de hoy rehechos en la consulta tienen que ser los que guardó el producto. En el arnés, las tarjetas las arman `posicionDeLaCita` y `agrupar` del producto, y la cuenta de hoy se compara con `recordar`.
+- **Los descartes, sólo contados.**
+- **Arnés:** `claude/arneses/chg/sql-chg-14-la-opcion-c.test.ts`, 11 pruebas. Casos:
+  - la corta dentro de las dos largas que entre sí no llegan: con orden quedan 8 y con cierre 7;
+  - la cita a caballo no se funde;
+  - la de 19 va suelta;
+  - dos citas iguales;
+  - la fila de tabla no cuenta;
+  - controles que saltan: huella distinta, tarjeta posible, tarjeta sin grupo, dos pertenencias.
+- **Mutantes:** 24, los 24 en rojo (`mutantes-sql-chg-14.ts`). En la primera tanda sobrevivió «iguales por longitud, sin mirar el sitio», y se resolvió con un caso decisivo: dos citas distintas de la misma longitud en los dos lados.
+
+### EL PLAN DE LA C (Code, 11/12/2026; sin construir)
+
+1. **La regla y dónde entra.**
+   - La regla: un lado llega si llega hoy (40 caracteres y el 40 %) o si la cita más corta, de 20 o más, está entera dentro de la otra, en el mismo sitio. Siguen haciendo falta los dos lados, o las dos citas iguales. Es llevar `llegaElLadoDelGrupo` a `esElMismo` (`regla-del-tramo.ts:68-71`), así que la regla del lado pasa a ser una sola para los grupos y para la identidad.
+   - Entra sola en los tres sitios, porque los tres preguntan a `esElMismo`:
+     - la memoria (`memoria-de-hallazgos.ts:54`): lo recordado entre sí, y lo nuevo contra lo recordado;
+     - los descartes (`descarte-por-tramo.ts:83`): al guardar el rápido, y al leer en la bandeja y en «Requiere decisión» (`marcar-analisis-guardado.ts`);
+     - restaurar, que borra todas las huellas de `descartesQueLoReconocen`. Esa lista puede crecer, y restaurar las sigue borrando todas.
+   - Alcanza también a las inconsistencias menores, que el marcado compara por tramo igual que las contradicciones.
+2. **Qué tarjeta se queda.**
+   - Hoy, la primera de la lista que casa (`recordados.find`), con la fecha `desde` más antigua. Con C eso puede dejar una corta: si «se encuentra en la clínica de Retiro» va antes que las largas, se traga las demás y el director ve sólo esa frase.
+   - La otra opción: al fundir lo recordado, quedarse con la de citas más largas (suma de los dos lados). En el lugar quedarían «…Retiro, que es el centro de referencia logística…» y «El punto de retirada centralizado… Retiro».
+   - Lo que encuentra el juez nunca sustituye a una recordada, así que la tarjeta estable cambia, como mucho, en la primera pasada con C.
+3. **Sin cierre.**
+   - La corta de 36 casa con las dos largas de CLI-13, que entre sí no llegan (36 de 103 y de 112).
+   - Con «la primera de la lista», se queda con la primera de las dos. Si va antes que ambas, junta las tres en una.
+   - Entre pasadas no cambia: lo recordado conserva su orden, y lo que encuentra el juez y casa no reordena nada.
+   - Comparando de la más larga a la más corta, el resultado deja de depender del orden. `SQL_CHG_14` da las dos cuentas.
+4. **Una corta que casa con una tarjeta descartada y con una activa.**
+   - La memoria no mira los descartes: la funde con la primera que case.
+   - Después, el marcado compara cada tarjeta que queda con cada descarte. Un «No es error» puesto sobre la corta reconoce, con C, a la larga en que se fundió, y la larga sale tachada. Es lo que pide el director: una pulsación por problema.
+   - El riesgo: una cita larga que abarque dos conflictos (C10 en NOR-10) se tacharía entera.
+5. **Qué se puede juntar por error.**
+   - Hoy ya vale «las dos citas dentro de las de otra tarjeta es el mismo hallazgo» con 40 o más, porque estar dentro da el 100 %. Bajar a 20 añade sólo las citas de 20 a 39 que están dentro en los dos lados.
+   - **En la memoria:** un hallazgo nuevo así sale como reencontrado. Queda escondido dentro de la tarjeta vieja, y es el peor coste porque no se ve.
+   - **En los descartes:** una tarjeta sale tachada sin que nadie la descartara, pero se ve tachada y se puede restaurar.
+   - Contadores propuestos para ver cuánto decide el 20: `memoria.fundidos_por_cita_corta` y `descartes.por_cita_corta`.
+6. **Lo guardado.**
+   - La base no cambia, y la memoria aplica C en la siguiente pasada rápida. En NOR-11 se ve en una sola pasada, porque relee las 50.
+   - Los descartes cambian en cuanto se lee: la bandeja y «Requiere decisión» marcan al leer, así que un descarte con citas reconoce más tarjetas sin volver a analizar.
+   - `SQL_CHG_14` cuenta los descartes vivos.
+7. **Ficheros, commits y pruebas.**
+   - Un commit de servidor:
+     - `regla-del-tramo.ts`: una sola regla del lado; `esElMismo` con ella;
+     - `memoria-de-hallazgos.ts`: comparar de la más larga a la más corta y quedarse con la más larga, si se elige;
+     - los dos contadores.
+   - Pruebas: los pares de `SQL_CHG_14`, la corta con dos largas, el descarte sobre la corta que tacha la larga, y restaurar que borra las dos huellas. Con mutantes.
+   - **No se toca:** el exhaustivo (sin memoria, y descartes por la huella), los solapamientos (no pasan por el tramo), el juez, la pantalla ni la base.
+   - Para verlo, un rápido de NOR-11 (5 créditos).
+8. **Recomendación:** la C, de la más larga a la más corta y con sus dos contadores. Cambiaría si `SQL_CHG_14` enseña en NOR-11 un par que no sea la misma contradicción (P-14c falla), o algún par en NOR-10.
