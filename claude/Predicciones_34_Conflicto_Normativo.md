@@ -19,8 +19,9 @@
 >   NOR-11 en 6 problemas, NOR-10 en 10; P-B1 a P-B3 exactas.** **`SQL_CHG_14` EJECUTADA el 11/12 (10:32): P-14a, P-14b y P-14c
 >   aciertan. Decisión del director (11/12): la C. CONSTRUIDA el 11/12 y CORREGIDA el mismo día (se queda el mayor número de
 >   tarjetas distintas, no la más larga), SIN SUBIR**; falta verla con un rápido de NOR-11 y otro de NOR-10 (P-C1 a P-C4).
->   **El árbitro por IA (director, 11/12): fase 0, el examen. `SQL_CHG_15` EJECUTADA el 11/12 (13:08) y archivada; la C corregida, SUBIDA y vista el 11/12 (13:27-13:28): NOR-10 16 en 10, NOR-11 11 en 7 (una nueva del juez); el examen, diseñado y sin
->   construir. ⚠️ Una contradicción NO tiene explicación (`description` es de los solapamientos): el plan la daba por existente.**
+>   **El árbitro por IA (director, 11/12): fase 0, el examen. `SQL_CHG_15` EJECUTADA el 11/12 (13:08) y archivada; la C corregida, SUBIDA y vista el 11/12 (13:27-13:28): NOR-10 16 en 10, NOR-11 11 en 7: EL LUGAR PARTIDO EN DOS
+>   (diagnóstico del arquitecto, confirmado por Code). «Un problema no se parte solo» (director, 11/12): CONSTRUIDO, SIN SUBIR; su
+>   predicción, P-D1 a P-D4. El examen, CONSTRUIDO, SIN SUBIR y sin pulsar; le faltan los títulos de 5 tarjetas de hoy. ⚠️ Una contradicción NO tiene explicación (`description` es de los solapamientos): el plan la daba por existente.**
 >   Bloques «PLAN: LAS CITAS CORTAS», «LA OPCIÓN B», «LA OPCIÓN B EN PRODUCCIÓN…», «SALIDA DE SQL_CHG_14…» y «DECISIONES DEL
 >   DIRECTOR (11/12/2026)…», al final.
 > - ⚠️ **Decisión abierta del director: ¿debe caducar lo que el juez no vuelve a ver?** La memoria relee lo recordado que cada pasada
@@ -12158,11 +12159,226 @@ No es errorSolventar
 
 | | Predicción | Resultado |
 |---|---|---|
-| P-C1, NOR-11 | recordados + reencontrados = 10 y nuevos = 0; grupos 10 \| 6 \| 3 \| 0; la bandeja, 6, o una más si el juez saca algo nuevo | **6 + 4 = 10, y nuevos = 1:** 11 tarjetas, 7 grupos, mayor 3, sueltas 0. Es el caso «una más» que preveía la predicción; Code lo había previsto igual |
+| P-C1, NOR-11 | recordados + reencontrados = 10 y nuevos = 0; grupos 10 \| 6 \| 3 \| 0; la bandeja, 6, o una más si el juez saca algo nuevo | **6 + 4 = 10, y nuevos = 1:** 11 tarjetas, 7 grupos, mayor 3, sueltas 0. Es el caso «una más» que preveía la predicción; Code lo había previsto igual. ⚠️ **CORREGIDO el 11/12 (arquitecto, con la lista entera): NO es «una más». La nueva está en el problema de la etiqueta (de 1 a 2), y el séptimo es el LUGAR PARTIDO EN DOS. P-C1 FALLA. Ver «LA LECTURA DEL ARQUITECTO DE LAS DOS PASADAS…», al final** |
 | P-C2, NOR-11 en pantalla | el lugar en 2 líneas y el contenedor en 3 | **Sin comprobar:** lo pegado es sólo una parte de la lista (la habilitación y quién revisa, en 2 líneas) |
 | P-C3, NOR-10 | 16 \| 10 \| 7 \| 0; la bandeja, 10 | **Acierta:** 10 + 6 = 16, 0 nuevas; 16 \| 10 \| 7 \| 0; 10 problemas en pantalla, el 2.1 en 7 líneas |
 | P-C4 | fundidos por la corta, más de 0 en NOR-11 y 0 en NOR-10 | **Acierta:** 7 y 0. Code predijo 6 más las cortas del juez; la del juez fue b0198c4d (analizado 68, candidato 36, la corta de Retiro) |
 
 - **Lo que cambió de texto, como había avisado Code:** en NOR-10, el código del protocolo sale con la frase entera de NOR-10 («Queda fuera de alcance… NOR-04…»), no con la de 69 caracteres de la pasada del 10/12. Era una variante más larga de una pasada vieja de la ventana de 50. Sigue siendo una sola tarjeta.
 - **En NOR-10, `quitados_por_frase=1`:** una recordada cuya cita ya no está en el texto de hoy se quita. Es la memoria de siempre, no la C. Sin identificar cuál.
-- **La tarjeta nueva de NOR-11 no está identificada.** Por las longitudes, la candidata es 283a8663 («Dato que indica la etiqueta del contenedor…», analizado 68 y candidato 63, frente al candidato de 120 de T16). Pero si su cita del analizado fuera la de T16, los grupos la habrían juntado con T16 (basta un lado), y salió en un grupo propio. Así que, o es otra frase de 68 caracteres, o la nueva es otra tarjeta. Lo diría una `SQL_CHG_15` sobre la pasada nueva.
+- **La tarjeta nueva de NOR-11 no está identificada.** Por las longitudes, la candidata es 283a8663 («Dato que indica la etiqueta del contenedor…», analizado 68 y candidato 63, frente al candidato de 120 de T16). Pero si su cita del analizado fuera la de T16, los grupos la habrían juntado con T16 (basta un lado), y salió en un grupo propio. Así que, o es otra frase de 68 caracteres, o la nueva es otra tarjeta. Lo diría una `SQL_CHG_15` sobre la pasada nueva. ⚠️ **CORREGIDO el 11/12 (lista entera): la nueva es «la fecha de apertura del contenedor y el código de residuo aplicable» ↔ «lo que cuenta es la fecha de cierre, no el volumen de contenido», con la cita del analizado de T16, y SÍ está en su grupo (la etiqueta, 2 tarjetas). La deducción «salió en un grupo propio» era falsa: los 7 grupos se explican por el lugar partido. P-C2 FALLA (el lugar sale en dos problemas, no en uno con dos líneas).**
+
+## LA LECTURA DEL ARQUITECTO DE LAS DOS PASADAS (11/12, 13:28 y 13:29), LA LISTA ENTERA DE NOR-11, Y LO QUE HIZO CODE
+
+### La lista entera de NOR-11 (11/12, 13:28), literal, como la pegó el director
+
+```
+Contradicción
+Plazo máximo de almacenamiento intermedio de contenedores del grupo III
+No es error
+Solventar
+En este documento: "los contenedores de residuos del grupo III no pueden permanecer en el área de almacenamiento intermedio más de 72 horas desde el momento en que se cierran". En "CLI-13_instrucciones-clinicas-residuos.docx": "ningún contenedor de residuos del grupo III debe permanecer en el almacén intermedio más de 7 días naturales desde que se cierra".
+
+En este documento: "el resto de residuos biosanitarios especiales no punzantes (gasas, guantes, apósitos), que se depositan en bolsa de color amarillo"
+
+En "CLI-13_instrucciones-clinicas-residuos.docx": "los residuos del grupo III (gasas, guantes y material de un solo uso que ha estado en contacto con sangre o fluidos de un paciente) se depositan en el contenedor negro habilitado en cada gabinete"
+
+No es error
+Solventar
+En este documento: "Los residuos del grupo III se depositan siempre en el contenedor o bolsa de color amarillo descrito en el apartado 3.3."
+
+En "CLI-13_instrucciones-clinicas-residuos.docx": "se depositan en el contenedor negro habilitado en cada gabinete"
+
+No es error
+Solventar
+En este documento: "En ningún caso se depositan en el contenedor negro de zona común, que está reservado exclusivamente a los residuos asimilables a urbanos del grupo I"
+
+En "CLI-13_instrucciones-clinicas-residuos.docx": "se depositan en el contenedor negro habilitado en cada gabinete"
+
+No es error
+Solventar
+En este documento: "la fecha de apertura del contenedor y el código de residuo aplicable"
+
+En "CLI-13_instrucciones-clinicas-residuos.docx": "basta con mirar la fecha escrita en la etiqueta del contenedor al colocarlo en el almacén y comparar con la fecha de hoy"
+
+No es error
+Solventar
+En "CLI-13_instrucciones-clinicas-residuos.docx": "lo que cuenta es la fecha de cierre, no el volumen de contenido"
+
+No es error
+Solventar
+Contradicción
+Ubicación del punto de retirada centralizado de residuos
+No es error
+Solventar
+En este documento: "El gestor autorizado recoge los residuos de las tres clínicas en un punto de retirada centralizado, ubicado en la clínica de Chamberí". En "CLI-13_instrucciones-clinicas-residuos.docx": "El punto de retirada centralizado para las tres clínicas de la red se encuentra en la clínica de Retiro".
+
+Contradicción
+Ubicación del punto de retirada centralizado de residuos
+No es error
+Solventar
+En este documento: "ubicado en la clínica de Chamberí, desde donde se coordina y documenta el transporte". En "CLI-13_instrucciones-clinicas-residuos.docx": "se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia".
+
+Contradicción
+Habilitación de personal procedente de otro centro para operar sin supervisión
+No es error
+Solventar
+En este documento: "con independencia de la experiencia previa acreditada en otro centro sanitario". En "CLI-12_manual-calidad-clinica.docx": "su expediente formativo individual le acompaña íntegramente, y el Coordinador de Calidad de la clínica de destino revisa si la formación recibida sigue siendo válida".
+
+En este documento: "El Coordinador de Calidad de cada clínica revisa trimestralmente el cumplimiento de los criterios descritos en este apartado mediante observación directa del área de almacenamiento intermedio y de los gabinetes"
+
+En "CLI-12_manual-calidad-clinica.docx": "Las auditorías internas las realiza siempre personal ajeno al área auditada, habitualmente el Coordinador de Calidad de otra clínica de la red, para garantizar independencia de criterio."
+
+No es error
+Solventar
+En "CLI-12_manual-calidad-clinica.docx": "El Coordinador de Calidad de la propia clínica participa en la auditoría como interlocutor, pero no como auditor de su propia área"
+
+No es error
+Solventar
+```
+
+### La lectura y el encargo del arquitecto, literal
+
+```
+LECTURA DEL ARQUITECTO DE LAS DOS PASADAS (11/12, 13:28 y 13:29) Y ENCARGO
+
+0. TU PREGUNTA
+- Hiciste bien en parar.
+- El 7 no es «una más por la nueva». Con la lista entera de NOR-11 (va encima de este bloque; antes te
+  llegó a medias) se ve otra cosa:
+  - La tarjeta nueva del juez es «la fecha de apertura del contenedor y el código de residuo aplicable»
+    ↔ «lo que cuenta es la fecha de cierre, no el volumen de contenido» (68 y 63). Comparte la cita del
+    analizado con la de la etiqueta y está EN SU PROBLEMA, que pasa de 1 tarjeta a 2.
+  - El séptimo problema es EL LUGAR, PARTIDO EN DOS. Salen dos contradicciones sueltas con el mismo
+    título («Ubicación del punto de retirada centralizado de residuos»):
+    L1: «El gestor autorizado recoge los residuos de las tres clínicas en un punto de retirada
+        centralizado, ubicado en la clínica de Chamberí» ↔ «El punto de retirada centralizado para las
+        tres clínicas de la red se encuentra en la clínica de Retiro»
+    L2: «ubicado en la clínica de Chamberí, desde donde se coordina y documenta el transporte» ↔ «se
+        encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos
+        sanitarios de Dentavia»
+- La cuenta en pantalla: plazo 1, contenedor 3, etiqueta 2, lugar 1 + 1, habilitación 1, quién revisa 2.
+  Son 11 tarjetas y 7 problemas, el mayor de 3. Cuadra con [grupos].
+- No hace falta volver a ejecutar SQL_CHG_15.
+
+1. MI DIAGNÓSTICO (confírmalo o desmiéntelo con la regla y los textos, antes de tocar nada)
+- La memoria se ha quedado con las dos variantes más largas del lugar, de pasadas viejas.
+- Entre ellas ningún lado llega. A mano y sin normalizar: comparten 33 de 84 en el analizado (39 %) y 36
+  de 103 en el candidato (35 %).
+- Las tarjetas que hacían de puente (las cortas y las medianas) se han fundido en ellas. Sin puente,
+  `agrupar` ve dos grupos. De ahí también ids_heredados=6 con 7 grupos.
+- Antes de la C no podía pasar: los puentes seguían en la lista.
+- Mi predicción falla en esto (P-C1 en los problemas, P-C2 en el lugar): conté con T2 y T13 del 10/12,
+  que comparten el 57 %, y no con las variantes largas de la ventana. Tu aviso de la variante larga era
+  el bueno.
+
+2. LO QUE PIDO, SI SE CONFIRMA: UN PROBLEMA NO SE PARTE SOLO
+- La regla (el director la tiene delante): dos tarjetas que estaban en el mismo problema siguen en el
+  mismo problema. Ni fundir tarjetas ni que las pasadas viejas salgan de la ventana puede partirlo.
+- Tiene que cumplirse en dos sitios:
+  a) En la misma pasada: los grupos salen como si se agrupara ANTES de fundir. Las fundidas siguen
+     haciendo de puente.
+  b) En las pasadas siguientes, cuando los puentes ya no estén en la ventana: las que se quedan llevan
+     guardado el mismo problema y siguen juntas.
+- El cómo es tuyo. Si hay dos maneras, elige la más simple y dilo.
+- NO cambia: el 40 %, el mínimo de 20, la identidad, ni qué tarjeta se queda. Sólo los grupos.
+- Pruebas obligadas:
+  - El caso de producción con sus citas literales (L1, L2 y las variantes del 10/12 como puentes): un
+    problema con dos líneas.
+  - La pasada siguiente, con sólo L1 y L2 recordadas: siguen en un problema.
+  - Las 16 de NOR-10 y el resto de NOR-11, igual que hoy.
+  - Una propiedad, con listas barajadas: fundir nunca deja más grupos que agrupar antes de fundir.
+  - Mutantes.
+- Tu predicción, antes de subir: qué dará el siguiente rápido de NOR-11 en [memoria] y en [grupos]. La
+  mía: 11 tarjetas en 6 problemas, el mayor de 3; el lugar, un problema con dos líneas.
+- Si NO se confirma el diagnóstico: no toques los grupos, dilo en el informe y sigue con el punto 4.
+
+3. DOS PREGUNTAS, SIN CONSTRUIR NADA
+- ¿Puede cambiar de una pasada a la siguiente QUÉ tarjeta se queda (su texto), sin que cambie el
+  documento ni lo que trae el juez? Hoy han cambiado varias, como estaba previsto, «una vez». Quiero
+  saber si es de verdad una sola vez. Si hay un caso, descríbelo.
+- quitados_por_frase=1 en NOR-10: ¿es la de siempre, la tarjeta de una pasada editada que ya salía en
+  SQL_CHG_13? Si no puedes saberlo con lo archivado, dilo.
+
+4. DESPUÉS, EL EXAMEN
+- Constrúyelo como en el encargo anterior (puntos 2 a 10), que sigue valiendo entero.
+- Añade tres casos con las tarjetas de hoy (las citas, de la lista de pantalla):
+  - L1 y L2 del lugar: «iguales». Puntúa.
+  - Las tres del contenedor tal como salen hoy: «iguales». Puntúa.
+  - Las dos de la etiqueta: no puntúa; se enseña aparte.
+
+5. LÍMITES
+- Commits separados: la corrección de los grupos, el examen (ruta y botón aparte) y el archivo.
+- Sin push. No lances análisis.
+- Archiva esta lectura y la lista entera de NOR-11.
+
+6. EL INFORME
+- El diagnóstico: confirmado o no, con las cifras de la regla.
+- Qué has cambiado en los grupos y por qué así.
+- Las respuestas del punto 3.
+- Lo del punto 10 del encargo anterior, con el enunciado entero.
+```
+
+### Lo que hizo Code (11/12, desde las 13:40)
+
+**1 · El diagnóstico: CONFIRMADO** (con la regla del producto, `compararLado` y `llegaElLado`, sobre los textos de `corpus-pruebas/`, normalizados).
+- **L1 contra L2:** en el analizado comparten el **39,8 %** de la corta (83); en el candidato, el **35,0 %** (103). Ningún lado llega al 40 %, así que para los grupos no tienen nada que ver. Las cifras a mano del arquitecto (39 % y 35 %, sin normalizar) cuadran.
+- **Los puentes:**
+  - L1 casa en los dos lados con T2, T5, T8, T9 y T12, y llega por el analizado a T13 y T15.
+  - L2 casa en los dos lados con T5, T8, T12, T13 y T15, y llega por el analizado a T2 (47,1 %) y T9.
+- **Simulación** (`recordar` y `agrupar`, con las 16 del 10/12 y una pasada más vieja con L1 y L2):
+  - la memoria se queda con L1 y L2 y funde en ellas las siete del lugar (y T14 en el contenedor);
+  - `agrupar` sin ellas da 11 tarjetas y 7 grupos, que es lo que salió en producción.
+  - Es una simulación: la ventana real tiene 58 pasadas y no se ha leído entera.
+
+**2 · La corrección («un problema no se parte solo»), commit `3b42cef4`.** Hacen falta los dos caminos:
+- **(a) En la misma pasada:** lo que la memoria funde (las recordadas fundidas y lo del juez absorbido) se queda como puente.
+  - `recordar` lo devuelve en `puentes`, la ruta lo pasa a `agruparSinTumbar`, y `agrupar` lo usa para unir.
+  - Los puentes no se enseñan y no cuentan como tarjetas, ni como sueltas, ni para el mayor.
+- **(b) En las pasadas siguientes:** las que traen guardado el mismo `grupo.id` van juntas.
+- **Por qué los dos:**
+  - (b) solo no arregla la pasada de hoy: en producción L1 y L2 quedaron guardadas con ids distintos.
+  - (a) sola no aguanta cuando los puentes salgan de la ventana.
+  - Se probó la más simple, (b), y no bastaba.
+- **No cambian** el 40 %, el 20, la identidad ni qué tarjeta se queda.
+- **Pruebas:** `lib/analysis/un-problema-no-se-parte.test.ts`, 8.
+  - el caso de producción, con ids y sin ellos (11 tarjetas, 6 problemas, mayor 3, el lugar en uno);
+  - la pasada siguiente con sólo L1 y L2;
+  - lo del juez como puente;
+  - los puentes no cuentan;
+  - 40 listas barajadas (fundir nunca deja más grupos que agrupar antes de fundir);
+  - las envolturas y la ruta.
+  - NOR-10 sigue en 16, con sus grupos.
+  - La prueba que fijaba que un grupo se podía partir pasa a fijar lo contrario.
+- **Mutantes:** 9, los 9 en rojo; los 16 de la memoria, también en rojo.
+
+**3 · Predicción de Code para el siguiente rápido de NOR-11** (con la corrección subida; escrita antes de subir). Sale de una simulación con la pasada de hoy guardada como la guardó producción, con L1 y L2 con ids distintos.
+- **P-D1.** `[memoria]` recordados + reencontrados = 11. Si el juez no trae nada que no esté recordado: nuevos = 0, quitados 0 y 0, y fundidos_por_cita_corta 6 o más.
+- **P-D2.** `[grupos]` 11 | 6 | 3 | 0, e ids_heredados = 6. Por cada nueva del juez, una tarjeta más, y un grupo más si no llega a ninguno.
+- **P-D3.** En pantalla, el lugar es UN problema con dos líneas (L1 y L2), y el contenedor uno con tres.
+- **P-D4.** NOR-10, sin cambios: 16 | 10 | 7 | 0.
+
+**4 · Las dos preguntas del punto 3.**
+- **¿Puede cambiar la que se queda sin que cambien el documento ni el juez? SÍ, y no sólo una vez.**
+  - **El mecanismo:** la que se queda se vuelve a guardar en cada pasada y no sale nunca de la ventana. Las variantes de pasadas viejas, en cambio, salen. Cuando sale una, cambian las coincidencias de las que quedan, y puede ganar otra.
+  - **El caso mínimo, de cuatro tarjetas (búsqueda exhaustiva sobre la regla).** Hay una cadena a—c—b—d, donde cada una casa con la siguiente y con ninguna más. Por largo: c > a > d > b. Por edad, a es la más vieja, y d la más nueva.
+    - Hoy: a y d casan con una cada una, empatan, y gana a por larga; c se funde en a. Después d se funde a b. Quedan a y d.
+    - Cuando b sale de la ventana: d ya no casa con nadie y se queda; c y a empatan, y gana c por más larga. Quedan c y d.
+    - El texto de a pasa a ser el de c sin que nada cambie fuera.
+  - **Con tres tarjetas no pasa** (400.000 grafos al azar, cero casos).
+  - **Cuántas veces:** tantas como salidas de pasadas viejas que cambien el ganador. Cada cambio pide una pasada que salga de la ventana; con un rápido por día, eso son semanas.
+  - **El número de tarjetas se mantiene** en el caso mínimo; si puede cambiar también, no está buscado.
+  - **Desde «un problema no se parte solo»,** esos cambios no parten el problema: la que gana trae el id de su grupo.
+- **`quitados_por_frase=1` en NOR-10: no se puede saber con lo archivado.**
+  - El registro sólo lleva la cuenta, y la quitada no se guarda.
+  - Hay dos candidatas conocidas. Una es la tarjeta de la pasada editada del 08/12 («mensualmente»), que ya se quitaba en la pasada 4. La otra es C12 (la cita de la retirada sin la raya), que el 09/12 se dedujo quitada por lo mismo, sin verificar.
+  - Si las dos siguieran en la ventana, la cuenta sería 2, así que una de las dos ya no se quita o no está; cuál, no se sabe.
+  - Lo diría una consulta que vuelva a ubicar las citas de la ventana entera, y no está escrita.
+
+**5 · El examen.** Construido en `app/api/admin/medida-f130/` (`casos-del-arbitro.ts`, `examen-del-arbitro.ts`, `arbitro/route.ts` y el botón), en commits aparte. El enunciado entero y las cuentas van en el informe al director.
+
+**6 · Para si (dos cosas, ninguna tocada a escondidas).**
+- **Faltan dos de los tres casos de hoy:** las tres tarjetas del contenedor y las dos de la etiqueta.
+  - La lista de pantalla no trae sus títulos, y al árbitro le llegan título y citas. No están en el archivo, y no se inventan.
+  - Los daría `SQL_CHG_15_las_tarjetas_NOR-11.sql` otra vez, sin cambiar nada, porque lee la última pasada. Tiene que ser ANTES de otro rápido de NOR-11.
+- **La definición del director dice «quién firma no es quién retira el autoclave».** Es el par T2/T3 de NOR-10, que el examen puntúa como distinto. En el enunciado va con otro ejemplo («quién convoca una reunión no es quién redacta su acta»), para no darle la respuesta.
