@@ -1,6 +1,6 @@
 -- ============================================================================
 -- SQL_CHG_15 · LAS TARJETAS DE LA ÚLTIMA PASADA, CON TODO LO QUE GUARDAN — SÓLO LECTURA (11/12/2026)
--- ⏳ PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada.
+-- ✅ EJECUTADA por el director el 11/12/2026 (reloj de la base 13:08 Madrid), los dos gemelos. Sólo SELECT: no escribe, no borra, no cambia nada.
 -- ESTE FICHERO LEE NOR-11. Su gemelo, SQL_CHG_15_las_tarjetas_NOR-10.sql, sólo cambia el documento y esta cabecera.
 -- PARA QUÉ (arquitecto, 11/12, fase 0 del árbitro): que el arquitecto prepare los pares del examen con lo que de verdad guarda
 -- cada tarjeta, y MEDIR cuánto ocupa lo que se le mandaría al árbitro. Mide CARACTERES, no tokens: los dará la API en el examen.

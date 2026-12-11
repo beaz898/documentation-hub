@@ -19,7 +19,7 @@
 >   NOR-11 en 6 problemas, NOR-10 en 10; P-B1 a P-B3 exactas.** **`SQL_CHG_14` EJECUTADA el 11/12 (10:32): P-14a, P-14b y P-14c
 >   aciertan. Decisión del director (11/12): la C. CONSTRUIDA el 11/12 y CORREGIDA el mismo día (se queda el mayor número de
 >   tarjetas distintas, no la más larga), SIN SUBIR**; falta verla con un rápido de NOR-11 y otro de NOR-10 (P-C1 a P-C4).
->   **El árbitro por IA (director, 11/12): fase 0, el examen. `SQL_CHG_15` escrita, PENDIENTE DE EJECUTAR; el examen, diseñado y sin
+>   **El árbitro por IA (director, 11/12): fase 0, el examen. `SQL_CHG_15` EJECUTADA el 11/12 (13:08), la salida sin archivar; el examen, diseñado y sin
 >   construir. ⚠️ Una contradicción NO tiene explicación (`description` es de los solapamientos): el plan la daba por existente.**
 >   Bloques «PLAN: LAS CITAS CORTAS», «LA OPCIÓN B», «LA OPCIÓN B EN PRODUCCIÓN…», «SALIDA DE SQL_CHG_14…» y «DECISIONES DEL
 >   DIRECTOR (11/12/2026)…», al final.
@@ -11891,7 +11891,7 @@ bloque,o1,o2,texto
 
 ### PARTE C · FASE 0
 
-**`SQL_CHG_15`** (`SQL_CHG_15_las_tarjetas_NOR-11.sql` y su gemelo `…_NOR-10.sql`; PENDIENTE DE EJECUTAR; sólo SELECT).
+**`SQL_CHG_15`** (`SQL_CHG_15_las_tarjetas_NOR-11.sql` y su gemelo `…_NOR-10.sql`; EJECUTADA por el director el 11/12, 13:08; sólo SELECT; la salida, sin archivar).
 - **Qué lee:** la última pasada rápida del documento.
 - **Qué enseña, por cada tarjeta de prosa:**
   - si es del juez o recordada, y si es «posible»;
