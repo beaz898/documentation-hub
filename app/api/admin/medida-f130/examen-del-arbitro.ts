@@ -5,9 +5,11 @@ import type { CasoDeColocar, ConsultaDeRepartir, Par, Tarjeta } from './casos-de
  * las respuestas y la cuenta. La ruta (`arbitro/route.ts`) sólo llama al modelo. Al árbitro le llegan el título y las
  * dos citas de cada tarjeta, nada más. Dos formas: REPARTIR un grupo entero (se puntúa por pares) y COLOCAR una tarjeta
  * que llega entre errores conocidos («es el E2» o «es nuevo»).
- * La vara: 0 fusiones de distintos en todas las repeticiones y el 90 % o más de los iguales. Una llamada fallida o una
- * respuesta inválida es un fallo de su repetición: sus iguales cuentan como no acertados, sus distintos quedan sin
- * evaluar, y una pulsación con alguna no aprueba (no puede certificar el cero de fusiones).
+ * La vara: 0 fusiones de distintos en todas las repeticiones y el 90 % o más de los iguales. Una respuesta ilegible es un
+ * fallo del árbitro en su repetición: sus iguales cuentan como no acertados, sus distintos quedan sin evaluar, y la
+ * pulsación no aprueba (no puede certificar el cero de fusiones). UNA LLAMADA FALLIDA (red, tiempo) NO ES UN SUSPENSO
+ * (arquitecto, 11/12 por la tarde): la pulsación NO CUENTA y se repite, y las fallidas se cuentan aparte.
+ * La misma cuenta y la misma vara para las dos formas del examen, por problema y la lista entera; no se suman.
  */
 export const REPETICIONES = 10;
 export const SEMILLA = 11_12_2026;
@@ -131,7 +133,11 @@ export type Respuesta =
   | { vez: number; forma: 'colocar'; nombre: string; ok: true; colocada: string }
   | { vez: number; forma: 'repartir' | 'colocar'; nombre: string; ok: false; motivo: string };
 
-export interface Fallo { vez: number; caso: string; clase: 'fusión de distintos' | 'separación de iguales' | 'llamada'; tarjetas: string[]; detalle?: string }
+export interface Fallo { vez: number; caso: string; clase: 'fusión de distintos' | 'separación de iguales' | 'llamada fallida' | 'respuesta ilegible'; tarjetas: string[]; detalle?: string }
+/** Los motivos con que la ruta marca una llamada que no llegó a dar respuesta: no son del árbitro. Cualquier otro
+ *  motivo es del lector, una respuesta que llegó y no se puede leer, y ésa sí es del árbitro. */
+export const MOTIVOS_DE_LLAMADA = ['sin_lanzar_por_tiempo', 'tope_de_tiempo', 'llamada_fallida'] as const;
+const esDeLaLlamada = (m: string) => (MOTIVOS_DE_LLAMADA as readonly string[]).includes(m);
 interface Juntas { caso: string; par: Par; juntas: number; de: number }
 
 const juntas = (reparto: string[][], [a, b]: Par) => reparto.some(e => e.includes(a) && e.includes(b));
@@ -209,9 +215,11 @@ export function contar(consultas: ConsultaDeRepartir[], casos: CasoDeColocar[], 
 
   for (const r of respuestas) if (!r.ok) {
     motivos[r.motivo] = (motivos[r.motivo] ?? 0) + 1;
-    fallos.push({ vez: r.vez, caso: r.nombre, clase: 'llamada', tarjetas: [], detalle: r.motivo });
+    fallos.push({ vez: r.vez, caso: r.nombre, clase: esDeLaLlamada(r.motivo) ? 'llamada fallida' : 'respuesta ilegible', tarjetas: [], detalle: r.motivo });
   }
-  const llamadas = { total: respuestas.length, fallidas: respuestas.filter(r => !r.ok).length, motivos };
+  const malas = respuestas.filter(r => !r.ok) as { motivo: string }[];
+  const fallidas = malas.filter(r => esDeLaLlamada(r.motivo)).length;
+  const llamadas = { total: respuestas.length, fallidas, ilegibles: malas.length - fallidas, motivos };
   return { porForma, noPuntuan, aparte, porCaso, llamadas, fallos };
 }
 export type Cuenta = ReturnType<typeof contar>;
@@ -223,7 +231,9 @@ export function veredicto(c: Cuenta, sondeo: boolean): { veredicto: string; moti
     const p = f.iguales.total ? f.iguales.aciertos / f.iguales.total : 1;
     if (p < VARA_DE_IGUALES) motivos.push(`${nombre}: iguales ${f.iguales.aciertos} de ${f.iguales.total} (${(p * 100).toFixed(1)} %, la vara es el 90 %)`);
   }
-  if (c.llamadas.fallidas > 0) motivos.push(`${c.llamadas.fallidas} llamadas fallidas o inválidas: sin ellas no se puede certificar el cero de fusiones`);
+  if (c.llamadas.ilegibles > 0) motivos.push(`${c.llamadas.ilegibles} respuestas ilegibles del árbitro: sin ellas no se puede certificar el cero de fusiones`);
   if (sondeo) return { veredicto: 'SONDEO: sin veredicto', motivos };
+  // Una llamada que no llegó (red, tiempo) no es un suspenso del árbitro: la pulsación no cuenta y se repite.
+  if (c.llamadas.fallidas > 0) return { veredicto: `NO CUENTA: ${c.llamadas.fallidas} llamadas fallidas, que no son del árbitro; se repite la pulsación`, motivos };
   return { veredicto: motivos.length ? 'NO APRUEBA' : 'APRUEBA', motivos };
 }

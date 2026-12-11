@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { normalize } from '@/lib/analysis/normalize';
-import { COLOCAR, HOY, N10, N11, REPARTIR, type ConsultaDeRepartir, type Tarjeta } from './casos-del-arbitro';
+import { COLOCAR, N10, N11, REPARTIR, type ConsultaDeRepartir } from './casos-del-arbitro';
 import {
-  ENUNCIADO, REPETICIONES, contar, leerColocacion, leerReparto, prepararColocar, prepararRepartir, veredicto,
+  ENUNCIADO, MOTIVOS_DE_LLAMADA, REPETICIONES, contar, leerColocacion, leerReparto, prepararColocar, prepararRepartir, veredicto,
   type PreguntaPreparada, type Respuesta,
 } from './examen-del-arbitro';
 
@@ -46,24 +46,18 @@ function tanda(arbitro: Arbitro = perfecto, colocador: Colocador = colocaBien, v
 const cuenta = (r: Respuesta[]) => contar(REPARTIR, COLOCAR, r);
 
 describe('los casos', () => {
-  it('cuántos de cada clase: repartir 30 iguales, 9 distintos, 15 que no puntúan y 1 aparte; colocar 3 y 3', () => {
+  it('cuántos de cada clase: repartir 33 iguales, 9 distintos, 15 que no puntúan y 2 aparte; colocar 3 y 3', () => {
     const g = REPARTIR.flatMap(c => c.grupos);
     const pares = g.reduce((s, x) => s + (x.tarjetas.length * (x.tarjetas.length - 1)) / 2, 0);
     const [i, d, a] = [g.flatMap(x => x.iguales).length, g.flatMap(x => x.distintos).length, g.flatMap(x => x.aparte).length];
-    expect([i, d, a, pares - i - d - a]).toEqual([30, 9, 1, 15]);
+    expect([i, d, a, pares - i - d - a]).toEqual([33, 9, 2, 15]);
     expect([COLOCAR.filter(c => c.esperado !== 'nuevo').length, COLOCAR.filter(c => c.esperado === 'nuevo').length]).toEqual([3, 3]);
     // los dos obligados del encargo
     expect(COLOCAR.find(c => c.llega === N10.T3)).toMatchObject({ conocidos: [N10.T1, N10.T2, N10.T6], esperado: 'nuevo' });
     expect(COLOCAR.find(c => c.llega === N11.T13)).toMatchObject({ conocidos: [N11.T2], esperado: N11.T2.id });
   });
 
-  it('cada tarjeta real está, título y citas tal cual, en el archivo', () => {
-    const archivo = readFileSync('claude/Predicciones_34_Conflicto_Normativo.md', 'utf8');
-    const reales: Tarjeta[] = [...Object.values(N11), ...Object.values(N10), ...Object.values(HOY)];
-    for (const t of reales) for (const s of [t.titulo, t.analizado, t.candidato]) {
-      expect(archivo.includes(`«${s}»`) || archivo.includes(`"${s}"`), `${t.id}: ${s}`).toBe(true);
-    }
-  });
+  // La procedencia de cada tarjeta real, en su línea de SQL_CHG_15: `casos-de-la-lista.test.ts`.
 
   it('en una etiqueta de colocar, cada error conocido es de un dato distinto de los otros conocidos', () => {
     const distintos = new Set(REPARTIR.flatMap(c => c.grupos.flatMap(g => g.distintos.map(([a, b]) => [a, b].sort().join('|')))));
@@ -108,11 +102,11 @@ describe('el barajado', () => {
 describe('la cuenta, con respuestas falsas', () => {
   it('el árbitro perfecto aprueba: todos los iguales, cero fusiones', () => {
     const c = cuenta(tanda());
-    expect(c.porForma.repartir.iguales).toEqual({ total: 30 * REPETICIONES, aciertos: 30 * REPETICIONES });
+    expect(c.porForma.repartir.iguales).toEqual({ total: 33 * REPETICIONES, aciertos: 33 * REPETICIONES });
     expect(c.porForma.repartir.distintos).toEqual({ total: 9 * REPETICIONES, fusiones: 0, sinEvaluar: 0 });
     expect(c.porForma.colocar.iguales).toEqual({ total: 3 * REPETICIONES, aciertos: 3 * REPETICIONES });
     expect(c.porForma.colocar.distintos).toEqual({ total: 3 * REPETICIONES, fusiones: 0, sinEvaluar: 0 });
-    expect([c.noPuntuan.length, c.aparte.length, c.aparte[0].juntas]).toEqual([15, 1, 0]);
+    expect([c.noPuntuan.length, c.aparte.length, c.aparte[0].juntas, c.aparte[1].juntas]).toEqual([15, 2, 0, 0]);
     expect(veredicto(c, false)).toEqual({ veredicto: 'APRUEBA', motivos: [] });
     expect(veredicto(c, true).veredicto).toBe('SONDEO: sin veredicto');
   });
@@ -132,28 +126,47 @@ describe('la cuenta, con respuestas falsas', () => {
     expect(veredicto(c, false).veredicto).toBe('NO APRUEBA');
   });
 
-  it('uno que separa el lugar en todas: 21 de 30 iguales fallan en cada vez, y no aprueba por la vara', () => {
+  it('uno que separa el lugar en todas: 21 de 33 iguales fallan en cada vez, y no aprueba por la vara', () => {
     const separa: Arbitro = (c, p) => {
       const r = repartoPerfecto(c, p);
       for (const [clave, g] of p.grupos) if (g.nombre === 'NOR-11 · el lugar') r[clave] = g.etiquetas.map(l => [l]);
       return JSON.stringify(r);
     };
     const c = cuenta(tanda(separa));
-    expect(c.porForma.repartir.iguales).toEqual({ total: 300, aciertos: 90 });
+    expect(c.porForma.repartir.iguales).toEqual({ total: 330, aciertos: 120 });
     expect(c.porForma.repartir.distintos.fusiones).toBe(0);
     expect(c.fallos.filter(f => f.clase === 'separación de iguales')).toHaveLength(210);
-    expect(veredicto(c, false).motivos).toEqual(['repartir: iguales 90 de 300 (30.0 %, la vara es el 90 %)']);
+    expect(veredicto(c, false).motivos).toEqual(['repartir: iguales 120 de 330 (36.4 %, la vara es el 90 %)']);
   });
 
-  it('una respuesta inválida: es un fallo de su repetición, sus iguales no cuentan como acierto, y no aprueba', () => {
+  it('una respuesta ilegible: es un fallo del árbitro en su repetición, sus iguales no cuentan como acierto, y no aprueba', () => {
     const roto: Arbitro = (c, p) => (c.nombre === 'NOR-11 del 10/12' && p.prompt === prepararRepartir(c, 2, 0).prompt ? 'No sabría decirlo.' : perfecto(c, p));
     const c = cuenta(tanda(roto));
-    expect(c.llamadas).toEqual({ total: 10 * REPETICIONES, fallidas: 1, motivos: { no_es_un_objeto_json: 1 } });
-    expect(c.porForma.repartir.iguales).toEqual({ total: 300, aciertos: 272 });
+    expect(c.llamadas).toEqual({ total: 10 * REPETICIONES, fallidas: 0, ilegibles: 1, motivos: { no_es_un_objeto_json: 1 } });
+    expect(c.porForma.repartir.iguales).toEqual({ total: 330, aciertos: 302 });
     expect(c.porCaso.find(x => x.caso === 'NOR-11 · el lugar')!.respuestas[1]).toBe('vez 2: FALLO (no_es_un_objeto_json)');
     const v = veredicto(c, false);
     expect(v.veredicto).toBe('NO APRUEBA');
-    expect(v.motivos).toContain('1 llamadas fallidas o inválidas: sin ellas no se puede certificar el cero de fusiones');
+    expect(v.motivos).toContain('1 respuestas ilegibles del árbitro: sin ellas no se puede certificar el cero de fusiones');
+  });
+
+  it('una llamada fallida (red o tiempo) no es un suspenso: la pulsación NO CUENTA, aunque haya fusiones, y se cuenta aparte', () => {
+    for (const motivo of ['llamada_fallida', 'tope_de_tiempo', 'sin_lanzar_por_tiempo']) {
+      const r = tanda();
+      r[13] = { vez: r[13].vez, forma: r[13].forma, nombre: r[13].nombre, ok: false, motivo };
+      const c = cuenta(r);
+      expect(c.llamadas, motivo).toEqual({ total: 10 * REPETICIONES, fallidas: 1, ilegibles: 0, motivos: { [motivo]: 1 } });
+      expect(c.fallos.filter(f => f.clase === 'llamada fallida'), motivo).toHaveLength(1);
+      expect(veredicto(c, false), motivo).toEqual({ veredicto: 'NO CUENTA: 1 llamadas fallidas, que no son del árbitro; se repite la pulsación', motivos: [] });
+      expect(veredicto(c, true).veredicto).toBe('SONDEO: sin veredicto');
+    }
+    const r = tanda();
+    r[13] = { vez: 2, forma: r[13].forma, nombre: r[13].nombre, ok: false, motivo: 'llamada_fallida' };
+    const i = r.findIndex(x => x.ok && x.forma === 'colocar' && x.nombre.includes('llega T3'));
+    r[i] = { ...(r[i] as Extract<Respuesta, { forma: 'colocar'; ok: true }>), colocada: N10.T1.id };
+    const c = cuenta(r);
+    expect(c.porForma.colocar.distintos.fusiones).toBe(1);
+    expect(veredicto(c, false).veredicto.startsWith('NO CUENTA')).toBe(true);
   });
 
   it('colocar: decir otro error conocido es fusión, aunque la buena fuera un error conocido; «nuevo» donde era el mismo, separación', () => {
@@ -206,6 +219,19 @@ describe('la ruta', () => {
     expect(autoriza).toBeLessThan(ensayo);
     expect(ensayo).toBeLessThan(modelo);
     expect(ruta.split('callLLM(').length - 1).toBe(1);
+  });
+  it('las dos formas, cada una con su botón: por problema sin nada, la lista entera con ?forma=lista; sin olas', () => {
+    expect(ruta).toContain("FORMAS[req.nextUrl.searchParams.get('forma') === 'lista' ? 'lista' : 'problema']");
+    expect(ruta).toContain("lista: { titulo: 'LA LISTA ENTERA', repartir: REPARTIR_LA_LISTA, colocar: COLOCAR_EN_LA_LISTA }");
+    expect(ruta).toContain('aLaVez(preguntas,');
+    expect(ruta).not.toContain('runInBatches');
+  });
+  it('lo que no llega a dar respuesta sale con un motivo de llamada (no cuenta la pulsación), nunca con uno del lector', () => {
+    expect(ruta).toContain('const [SIN_LANZAR, TOPE, FALLIDA] = MOTIVOS_DE_LLAMADA;');
+    expect(ruta).toContain('return { ...base, ok: false, motivo: SIN_LANZAR };');
+    expect(ruta).toContain('no(new Error(TOPE))');
+    expect(ruta).toContain('return { ...base, ok: false, motivo: m === TOPE ? TOPE : FALLIDA };');
+    expect(MOTIVOS_DE_LLAMADA).toEqual(['sin_lanzar_por_tiempo', 'tope_de_tiempo', 'llamada_fallida']);
   });
   it('Haiku 5.5 con esfuerzo bajo; sin créditos ni escrituras; y cabe en maxDuration sin tocarlo', () => {
     expect(ruta).toContain('modeloExacto: HAIKU_55_MODEL');

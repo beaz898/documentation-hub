@@ -5,9 +5,10 @@
  * cual, en el archivo (`claude/Predicciones_34_Conflicto_Normativo.md`). Las etiquetas son las del arquitecto,
  * corregidas por el director: «el mismo error» es el mismo DATO (el mismo plazo, el mismo lugar, la misma persona para
  * la misma tarea); en la duda, distintos. Un par que no aparece en ninguna lista no puntúa.
- * ⚠️ Faltan dos casos del encargo del 11/12 (13:28): las tres tarjetas del contenedor y las dos de la etiqueta tal como
- * salieron ese día. La lista de pantalla no trae sus títulos y no están en el archivo; no se inventan.
+ * Los casos de hoy (el lugar, el contenedor y la etiqueta de NOR-11) salen de `SQL_CHG_15` de las 14:55 del 11/12
+ * (`tarjetas-del-arbitro.ts`). La «lista entera», en `casos-de-la-lista.ts`.
  */
+import { H11 } from './tarjetas-del-arbitro';
 export interface Tarjeta { id: string; titulo: string; analizado: string; candidato: string; origen: string }
 export type Par = readonly [string, string];
 export interface GrupoDelExamen {
@@ -15,7 +16,7 @@ export interface GrupoDelExamen {
   tarjetas: Tarjeta[];
   iguales: Par[];
   distintos: Par[];
-  /** El caso c): puntúa aparte y no decide el aprobado. */
+  /** El caso c) y la etiqueta de hoy: se enseñan aparte y no deciden el aprobado. */
   aparte: Par[];
 }
 /** Una llamada de REPARTIR: uno o varios grupos, como los de un análisis. */
@@ -66,14 +67,6 @@ export const N10 = {
   T15: t10(15, 'Responsable último de la esterilización y retirada de autoclaves', RETIRAR, 'El responsable último de la esterilización del instrumental en cada clínica es el Coordinador de Calidad del centro, no el Director Clínico.'),
 };
 
-// ── NOR-11, la pasada del 11/12 a las 13:28 (la lista de pantalla, archivada) ──
-const OHOY = 'lista de pantalla de NOR-11 (11/12, 13:28)';
-const UBICACION = 'Ubicación del punto de retirada centralizado de residuos';
-export const HOY = {
-  L1: { id: 'HOY-L1', titulo: UBICACION, analizado: 'El gestor autorizado recoge los residuos de las tres clínicas en un punto de retirada centralizado, ubicado en la clínica de Chamberí', candidato: R103, origen: `${OHOY}, L1` },
-  L2: { id: 'HOY-L2', titulo: UBICACION, analizado: 'ubicado en la clínica de Chamberí, desde donde se coordina y documenta el transporte', candidato: R112, origen: `${OHOY}, L2` },
-} satisfies Record<string, Tarjeta>;
-
 // ── INVENTADOS (como los de `lib/analysis/que-se-queda.test.ts`) ──
 const inv = (id: string, titulo: string, analizado: string, candidato: string): Tarjeta => ({ id: `INV-${id}`, titulo, analizado, candidato, origen: 'inventado' });
 const X = 'los contenedores se retiran cada setenta y dos horas como máximo';
@@ -107,7 +100,11 @@ export const REPARTIR: ConsultaDeRepartir[] = [
       distintos: [...todosLosPares(ids([N10.T1, N10.T2, N10.T3, N10.T6])), [N10.T9.id, N10.T3.id], [N10.T9.id, N10.T6.id]] },
   ] },
   { nombre: 'NOR-11 del 11/12', grupos: [
-    { nombre: 'NOR-11 · el lugar de hoy', tarjetas: [HOY.L1, HOY.L2], iguales: [[HOY.L1.id, HOY.L2.id]], distintos: [], aparte: [] },
+    // L1 y L2 (13:28) son T2 y T5 de las 14:53, letra por letra.
+    { nombre: 'NOR-11 · el lugar de hoy', tarjetas: [H11.T2, H11.T5], iguales: [[H11.T2.id, H11.T5.id]], distintos: [], aparte: [] },
+    { nombre: 'NOR-11 · el contenedor de hoy', tarjetas: [H11.T3, H11.T4, H11.T6], iguales: todosLosPares(ids([H11.T3, H11.T4, H11.T6])), distintos: [], aparte: [] },
+    // La etiqueta: no puntúa, y sale aparte.
+    { nombre: 'NOR-11 · la etiqueta de hoy', tarjetas: [H11.T10, H11.T11], iguales: [], distintos: [], aparte: [[H11.T10.id, H11.T11.id]] },
   ] },
   { nombre: 'inventados', grupos: [
     { nombre: 'a) una ancha con dos estrechas distintas', tarjetas: [INV.ancha, INV.plazo, INV.firma], iguales: [], distintos: [[INV.plazo.id, INV.firma.id]], aparte: [] },
