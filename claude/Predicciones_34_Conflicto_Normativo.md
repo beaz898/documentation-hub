@@ -21,7 +21,8 @@
 >   tarjetas distintas, no la más larga), SIN SUBIR**; falta verla con un rápido de NOR-11 y otro de NOR-10 (P-C1 a P-C4).
 >   **El árbitro por IA (director, 11/12): fase 0, el examen. `SQL_CHG_15` EJECUTADA el 11/12 (13:08) y archivada; la C corregida, SUBIDA y vista el 11/12 (13:27-13:28): NOR-10 16 en 10, NOR-11 11 en 7: EL LUGAR PARTIDO EN DOS
 >   (diagnóstico del arquitecto, confirmado por Code). «Un problema no se parte solo» (director, 11/12): SUBIDO el 11/12 y visto a
->   las 14:53-14:54: P-D1 a P-D4 ACIERTAN (NOR-11 11 en 6, el lugar en uno; NOR-10 16 en 10). El examen, SUBIDO y sin pulsar; esta
+>   las 14:53-14:54: P-D1 a P-D4 ACIERTAN EN LAS CUENTAS (NOR-11 11 en 6, el lugar en uno; NOR-10 16 en 10), pero P-D4 FALLA EN LA
+>   PANTALLA: un puente unía también las frases. Arreglado sin subir («los puentes unen problemas, no frases»; predicción P-E1 a P-E3). El examen, SUBIDO y sin pulsar; esta
 >   tarde, con los 5 casos que faltaban y la «lista entera» (idea del director), CONSTRUIDA SIN SUBIR (bloque «LAS DOS PASADAS DESPUÉS…»). ⚠️ Una contradicción NO tiene explicación (`description` es de los solapamientos): el plan la daba por existente.**
 >   Bloques «PLAN: LAS CITAS CORTAS», «LA OPCIÓN B», «LA OPCIÓN B EN PRODUCCIÓN…», «SALIDA DE SQL_CHG_14…» y «DECISIONES DEL
 >   DIRECTOR (11/12/2026)…», al final.
@@ -12718,3 +12719,83 @@ puntúa; aparte).
 **La deuda**: «la que se queda puede cambiar más de una vez», con el caso de cuatro tarjetas, anotada en `claude/Estado_Y_Pendientes_14-10-2026.md` §5, para la fase 1.
 
 **La lista entera, construida (sin subir y sin pulsar).** Con botón aparte (`?forma=lista`): las dos formas juntas son 22 llamadas por repetición y no caben en `maxDuration`. Las seis listas (NOR-11 contra CLI-13 y contra CLI-12, y NOR-10 contra CLI-12, del 10/12 y de hoy; NOR-10 contra CLI-13 tiene una sola tarjeta los dos días y no se pregunta) suman 33 pares iguales, 262 distintos, 26 que no puntúan y 1 aparte. Colocar son los mismos seis casos, con todos los errores de su lista. El enunciado y los textos de las dos tareas son los mismos que en el examen por problema: no se añade nada. Una pulsación con llamadas fallidas dice «NO CUENTA» y se repite. Una respuesta ilegible sigue siendo un fallo del árbitro.
+
+## LA LECTURA DEL ARQUITECTO DE LAS 15:30 (11/12/2026): P-D4 FALLA EN LA LISTA DE PANTALLA, LOS PUENTES UNEN PROBLEMAS Y NO FRASES, Y EL ENUNCIADO CONGELADO
+
+### La lectura y el encargo, literal
+
+```
+LECTURA DEL ARQUITECTO (11/12, 15:30) Y ENCARGO CORTO, ANTES DE SUBIR
+
+0. TU INFORME DE LAS 15:20
+- Conforme con P-D1 a P-D4 EN LAS CUENTAS, con la lista entera y con sus botones aparte.
+- T3 de hoy en NOR-10: bien señalado. Decisión: T3 ↔ T6 de la lista de hoy NO PUNTÚA (T3 mezcla dos datos
+  en el título y en la cita del candidato, como T12). T3 sigue siendo «distinta» de T1, de T2 y de T9.
+- La respuesta ilegible se queda como la tienes (fallo del árbitro). Si aparece alguna, lo vemos con el
+  dato delante.
+- El ensayo no se pulsó. Se pulsa después de subir esto.
+
+1. ⚠️ P-D4 FALLA EN LA LISTA DE PANTALLA DE NOR-10
+Las cuentas son las mismas (16 | 10 | 7 | 0). La lista, no:
+- A las 13:29, en el 2.1 salían cuatro frases de NOR-10: el responsable último, las excepciones,
+  «incluida la firma de los registros de auditoría trimestral» y «la decisión de retirar…» (ésta con sus
+  cuatro candidatos).
+- A las 14:54 salen tres. La tarjeta de la firma ya no enseña su frase: cuelga de «la decisión de
+  retirar…», sólo con su cita del candidato.
+- En NOR-11 pasa lo mismo con el lugar: L2 sale bajo la frase de L1, sin la suya.
+Mi diagnóstico (confírmalo o desmiéntelo): desde las 14:40 los puentes entran en `agrupar` como nodos, y
+un puente que llega por el analizado a dos tarjetas también les une la FRASE (`raizDeFrase`). En NOR-10
+habrá en la ventana una variante vieja que cita la frase entera («…incluida la firma… y la decisión de
+retirar…»).
+Lo guardado está bien: SQL_CHG_15 de las 14:55 trae la cita de T3. Es sólo cómo se pinta. Pero la firma y
+la retirada son dos errores distintos (director, 11/12) y cada uno tiene que enseñar su frase.
+
+Lo que pido, si se confirma:
+- Los puentes unen PROBLEMAS, no FRASES. La frase se calcula sólo con las tarjetas que se enseñan, como
+  antes de las 14:40.
+- Pruebas:
+  - NOR-10: la firma y la retirada, con una variante de frase entera como puente: mismo problema, frases
+    distintas.
+  - NOR-11: L1 y L2: mismo problema, cada una su frase.
+  - Lo demás, igual que hoy.
+  - Mutantes.
+- Tu predicción de las dos listas de pantalla. La mía: en NOR-10, el 2.1 con cuatro frases, como a las
+  13:29; en NOR-11, el lugar en un problema con dos frases.
+- Si no se confirma, no toques nada y dímelo.
+
+2. EL ENUNCIADO: UN EJEMPLO MÁS
+Leído entero. Conforme, con un añadido. La definición tiene tres cláusulas y los ejemplos cubren dos: el
+recorte, y las mismas citas con otro dato. Falta la tercera: «da igual que el dato aparezca en otra frase
+del documento».
+- Añade un ejemplo inventado, de otro dominio, con DOS FRASES DISTINTAS del analizado contra la misma del
+  otro documento, una afirmando y otra prohibiendo: el mismo error. Por ejemplo: «Las visitas son de 16 a
+  18 h» ↔ «El horario de visitas es de 17 a 20 h», y otra tarjeta con «No se admiten visitas después de
+  las 18 h» ↔ «El horario de visitas es de 17 a 20 h»: el mismo error, el horario de visitas.
+- Nada del ejemplo puede salir de los casos del examen.
+- No añadas nada más. El enunciado queda congelado con esto. Si después de un sondeo hay que tocarlo, se
+  decide con el director y la cuenta de días empieza de nuevo.
+
+3. LÍMITES E INFORME
+- Commits separados: los grupos, el examen y el archivo. Sin push. No lances análisis.
+- El informe: el diagnóstico de la frase, confirmado o no; tu predicción de las dos listas; el enunciado
+  entero como queda; las cifras de las comprobaciones y los commits.
+- Empieza el informe con una línea que diga si el director puede subir o si antes tiene que verlo el
+  arquitecto.
+```
+
+### Lo que hizo Code (11/12, después de las 15:30)
+
+**El diagnóstico de la frase: CONFIRMADO.** En `agrupar` (`grupos-de-hallazgos.ts`), los pares comparables incluían los puentes, y todo par que llegaba por el analizado unía también la frase (`raizDeFrase`). Se ve con las citas reales sobre los textos del corpus: las dos pruebas nuevas fallaban con el código de antes justo ahí (mismo problema, misma frase).
+- NOR-11: L1 y L2, con y sin ids guardados.
+- NOR-10: la firma y la retirada, con la frase entera del 2.1 como puente. La frase entera existe en NOR-10 («la responsabilidad última —incluida la firma de los registros de auditoría trimestral y la decisión de retirar del servicio un autoclave que no supere un control biológico— no es delegable y recae siempre sobre esta figura»). Que en la ventana de producción haya una variante con esa cita, o con otra que llegue a las dos por el analizado, no lo puede ver Code. Entre las 13:29 y las 14:54 sólo cambiaron los puentes, y sin puente la firma y la retirada ni siquiera están en el mismo problema.
+
+**El arreglo**: la frase se une sólo entre tarjetas que se enseñan. Los problemas no cambian.
+
+**La predicción de las dos listas de pantalla**, para el siguiente rápido de cada uno, si el juez no trae nada nuevo:
+- P-E1. NOR-10: `[grupos] 16 | 10 | 7 | 0`, como a las 14:54. El 2.1, con CUATRO frases, como a las 13:29: el responsable último (T1), las excepciones (T6), «incluida la firma…» (T3) y «la decisión de retirar…» con sus cuatro candidatos (T2, T9, T12, T15). Las demás, como a las 14:54.
+- P-E2. NOR-11: `[grupos] 11 | 6 | 3 | 0`. El lugar, en un problema con DOS frases, cada una con la suya (L1 y L2). El contenedor, en un problema con tres frases (una por tarjeta), como a las 14:53. Quién revisa y la etiqueta, una frase cada uno (comparten la cita del analizado).
+- P-E3. `[memoria]`, como a las 14:53-14:54: NOR-11 11 entre recordadas y reencontradas, NOR-10 16.
+
+**El enunciado**, con el tercer ejemplo (el horario de visitas), queda CONGELADO: una prueba fija su huella.
+
+**T3 con T6 de la lista de hoy no puntúa** (decisión del arquitecto): la lista entera queda en 33 iguales, 261 distintos, 27 que no puntúan y 1 aparte.
