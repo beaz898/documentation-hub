@@ -1,0 +1,229 @@
+import type { CasoDeColocar, ConsultaDeRepartir, Par, Tarjeta } from './casos-del-arbitro';
+
+/**
+ * EL EXAMEN DEL ÁRBITRO (fase 0; director y arquitecto, 11/12/2026), TEMPORAL. El enunciado, el barajado, el lector de
+ * las respuestas y la cuenta. La ruta (`arbitro/route.ts`) sólo llama al modelo. Al árbitro le llegan el título y las
+ * dos citas de cada tarjeta, nada más. Dos formas: REPARTIR un grupo entero (se puntúa por pares) y COLOCAR una tarjeta
+ * que llega entre errores conocidos («es el E2» o «es nuevo»).
+ * La vara: 0 fusiones de distintos en todas las repeticiones y el 90 % o más de los iguales. Una llamada fallida o una
+ * respuesta inválida es un fallo de su repetición: sus iguales cuentan como no acertados, sus distintos quedan sin
+ * evaluar, y una pulsación con alguna no aprueba (no puede certificar el cero de fusiones).
+ */
+export const REPETICIONES = 10;
+export const SEMILLA = 11_12_2026;
+export const VARA_DE_IGUALES = 0.9;
+
+export const ENUNCIADO = `Eres el árbitro de un sistema que compara documentos. Cada tarjeta es una contradicción encontrada entre el documento analizado y otro documento: tiene un título y dos citas literales, una de cada documento.
+
+Tu trabajo es decidir qué tarjetas son EL MISMO ERROR.
+- Dos tarjetas son el mismo error si discuten el mismo dato: el mismo plazo, el mismo lugar, la misma persona para la misma tarea. Da igual que una cite la frase entera y otra sólo un trozo, y da igual que el dato aparezca en otra frase del documento.
+- Son errores distintos si el dato es distinto, aunque las citas salgan de la misma frase y aunque los valores coincidan: quién convoca una reunión no es quién redacta su acta, aunque sea la misma persona.
+- En la duda, distintos.
+
+Ejemplos (inventados):
+- «Las vacunas se conservan entre 2 y 8 grados» ↔ «Las vacunas se guardan entre 4 y 10 grados», y otra tarjeta con «entre 2 y 8 grados» ↔ «se guardan entre 4 y 10 grados en la nevera de la planta»: el mismo error, la temperatura de conservación.
+- Dos tarjetas con las mismas citas, «el jefe de turno convoca la reunión semanal y redacta el acta» ↔ «la reunión semanal la convoca la dirección y el acta la redacta secretaría», una titulada «Quién convoca la reunión semanal» y otra «Quién redacta el acta»: errores distintos.`;
+
+const REPARTIR_TAREA = `Te doy uno o varios grupos de tarjetas. Reparte las tarjetas de CADA grupo en errores: cada tarjeta, en exactamente un error; un error puede tener una sola tarjeta. Las tarjetas de grupos distintos no se mezclan.
+Responde sólo con un objeto JSON, sin nada más, con cada grupo y sus errores como listas de letras. Por ejemplo: {"G1": [["A", "C"], ["B"]], "G2": [["D"], ["E"]]}`;
+
+const COLOCAR_TAREA = `Ya se conocen los errores de abajo, cada uno con una tarjeta. Llega una tarjeta nueva. ¿Es el mismo error que alguno de los conocidos, o es un error nuevo?
+Responde sólo con un objeto JSON, sin nada más: {"respuesta": "E2"} si es el error E2, o {"respuesta": "nuevo"} si no es ninguno de los conocidos.`;
+
+/** Un generador con semilla (mulberry32): el mismo orden en cada pulsación para la misma repetición. */
+export function azar(semilla: number): () => number {
+  let s = semilla >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+export function barajar<T>(xs: readonly T[], r: () => number): T[] {
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+const enTexto = (etiqueta: string, t: Tarjeta) =>
+  `[${etiqueta}] Título: «${t.titulo}»\n    Documento analizado: «${t.analizado}»\n    Otro documento: «${t.candidato}»`;
+
+export interface PreguntaPreparada {
+  forma: 'repartir' | 'colocar';
+  nombre: string;
+  prompt: string;
+  /** La etiqueta que vio el modelo (A, B… o E1, E2…) → el id de la tarjeta. */
+  etiquetas: Map<string, string>;
+  /** Repartir: G1, G2… → el nombre del grupo y sus etiquetas. */
+  grupos: Map<string, { nombre: string; etiquetas: string[] }>;
+}
+
+const LETRAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const semillaDe = (vez: number, indice: number, forma: number) => SEMILLA + vez * 7919 + indice * 104729 + forma;
+
+export function prepararRepartir(c: ConsultaDeRepartir, vez: number, indice: number): PreguntaPreparada {
+  const r = azar(semillaDe(vez, indice, 1));
+  const etiquetas = new Map<string, string>();
+  const grupos = new Map<string, { nombre: string; etiquetas: string[] }>();
+  let n = 0;
+  const bloques = barajar(c.grupos, r).map((g, k) => {
+    const clave = `G${k + 1}`;
+    const suyas = barajar(g.tarjetas, r).map(t => { const l = LETRAS[n++]; etiquetas.set(l, t.id); return [l, t] as const; });
+    grupos.set(clave, { nombre: g.nombre, etiquetas: suyas.map(([l]) => l) });
+    return `Grupo ${clave}:\n${suyas.map(([l, t]) => enTexto(l, t)).join('\n')}`;
+  });
+  return { forma: 'repartir', nombre: c.nombre, etiquetas, grupos, prompt: `${ENUNCIADO}\n\n${REPARTIR_TAREA}\n\n${bloques.join('\n\n')}` };
+}
+
+export function prepararColocar(c: CasoDeColocar, vez: number, indice: number): PreguntaPreparada {
+  const r = azar(semillaDe(vez, indice, 2));
+  const etiquetas = new Map<string, string>();
+  const conocidos = barajar(c.conocidos, r).map((t, k) => { etiquetas.set(`E${k + 1}`, t.id); return enTexto(`E${k + 1}`, t); });
+  const prompt = `${ENUNCIADO}\n\n${COLOCAR_TAREA}\n\nErrores conocidos:\n${conocidos.join('\n')}\n\nTarjeta nueva:\n${enTexto('NUEVA', c.llega)}`;
+  return { forma: 'colocar', nombre: c.nombre, etiquetas, grupos: new Map(), prompt };
+}
+
+// ── El lector ──
+export type Lectura<T> = { ok: true; valor: T } | { ok: false; motivo: string };
+
+function json(texto: string): unknown {
+  const t = texto.trim();
+  const valla = /^```(?:json)?\s*([\s\S]*?)\s*```$/.exec(t);
+  try { return JSON.parse(valla ? valla[1] : t); } catch { return undefined; }
+}
+const esObjeto = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** El reparto de cada grupo, en ids de tarjeta. Inválido si falta o sobra un grupo, o una tarjeta, o se repite. */
+export function leerReparto(texto: string, p: PreguntaPreparada): Lectura<Map<string, string[][]>> {
+  const v = json(texto);
+  if (!esObjeto(v)) return { ok: false, motivo: 'no_es_un_objeto_json' };
+  const claves = Object.keys(v);
+  if (claves.some(k => !p.grupos.has(k))) return { ok: false, motivo: 'grupo_que_no_existe' };
+  const salida = new Map<string, string[][]>();
+  for (const [clave, g] of p.grupos) {
+    const errores = v[clave];
+    if (!Array.isArray(errores)) return { ok: false, motivo: 'falta_un_grupo' };
+    if (!errores.every(e => Array.isArray(e) && e.length > 0 && e.every(x => typeof x === 'string'))) return { ok: false, motivo: 'forma' };
+    const vistas = (errores as string[][]).flat();
+    if (vistas.some(l => !g.etiquetas.includes(l))) return { ok: false, motivo: 'tarjeta_de_otro_grupo_o_inexistente' };
+    if (new Set(vistas).size !== vistas.length) return { ok: false, motivo: 'tarjeta_repetida' };
+    if (vistas.length !== g.etiquetas.length) return { ok: false, motivo: 'falta_una_tarjeta' };
+    salida.set(g.nombre, (errores as string[][]).map(e => e.map(l => p.etiquetas.get(l)!)));
+  }
+  return { ok: true, valor: salida };
+}
+
+/** El id de la tarjeta del error conocido que eligió, o «nuevo». */
+export function leerColocacion(texto: string, p: PreguntaPreparada): Lectura<string> {
+  const v = json(texto);
+  if (!esObjeto(v) || typeof v.respuesta !== 'string') return { ok: false, motivo: 'no_es_un_objeto_json_con_respuesta' };
+  const r = v.respuesta.trim();
+  if (r.toLowerCase() === 'nuevo') return { ok: true, valor: 'nuevo' };
+  const id = p.etiquetas.get(r);
+  return id ? { ok: true, valor: id } : { ok: false, motivo: 'error_que_no_existe' };
+}
+
+// ── La cuenta ──
+export type Respuesta =
+  | { vez: number; forma: 'repartir'; nombre: string; ok: true; reparto: Map<string, string[][]> }
+  | { vez: number; forma: 'colocar'; nombre: string; ok: true; colocada: string }
+  | { vez: number; forma: 'repartir' | 'colocar'; nombre: string; ok: false; motivo: string };
+
+export interface Fallo { vez: number; caso: string; clase: 'fusión de distintos' | 'separación de iguales' | 'llamada'; tarjetas: string[]; detalle?: string }
+interface Juntas { caso: string; par: Par; juntas: number; de: number }
+
+const juntas = (reparto: string[][], [a, b]: Par) => reparto.some(e => e.includes(a) && e.includes(b));
+
+export function contar(consultas: ConsultaDeRepartir[], casos: CasoDeColocar[], respuestas: Respuesta[]) {
+  const fallos: Fallo[] = [];
+  const forma = () => ({ iguales: { total: 0, aciertos: 0 }, distintos: { total: 0, fusiones: 0, sinEvaluar: 0 } });
+  const porForma = { repartir: forma(), colocar: forma() };
+  const noPuntuan: Juntas[] = [];
+  const aparte: Juntas[] = [];
+  const porCaso: { caso: string; respuestas: string[] }[] = [];
+  const motivos: Record<string, number> = {};
+  const fila = (lista: Juntas[], caso: string, par: Par) => {
+    let f = lista.find(x => x.caso === caso && x.par[0] === par[0] && x.par[1] === par[1]);
+    if (!f) { f = { caso, par, juntas: 0, de: 0 }; lista.push(f); }
+    return f;
+  };
+
+  for (const c of consultas) for (const g of c.grupos) {
+    const linea = { caso: g.nombre, respuestas: [] as string[] };
+    porCaso.push(linea);
+    const puntuan = [...g.iguales, ...g.distintos, ...g.aparte].map(([a, b]) => `${a}|${b}`);
+    const libres = g.tarjetas.flatMap((t, i) => g.tarjetas.slice(i + 1).map(u => [t.id, u.id] as const))
+      .filter(([a, b]) => !puntuan.includes(`${a}|${b}`) && !puntuan.includes(`${b}|${a}`));
+    for (const r of respuestas.filter(x => x.forma === 'repartir' && x.nombre === c.nombre)) {
+      const f = porForma.repartir;
+      if (!r.ok) {
+        linea.respuestas.push(`vez ${r.vez}: FALLO (${r.motivo})`);
+        f.iguales.total += g.iguales.length;
+        f.distintos.sinEvaluar += g.distintos.length;
+        continue;
+      }
+      const rep = (r as { reparto: Map<string, string[][]> }).reparto.get(g.nombre)!;
+      linea.respuestas.push(`vez ${r.vez}: ${rep.map(e => e.join('+')).join(' | ')}`);
+      for (const par of g.iguales) {
+        f.iguales.total += 1;
+        if (juntas(rep, par)) f.iguales.aciertos += 1;
+        else fallos.push({ vez: r.vez, caso: g.nombre, clase: 'separación de iguales', tarjetas: [...par] });
+      }
+      for (const par of g.distintos) {
+        f.distintos.total += 1;
+        if (juntas(rep, par)) { f.distintos.fusiones += 1; fallos.push({ vez: r.vez, caso: g.nombre, clase: 'fusión de distintos', tarjetas: [...par] }); }
+      }
+      for (const par of g.aparte) { const x = fila(aparte, g.nombre, par); x.de += 1; if (juntas(rep, par)) x.juntas += 1; }
+      for (const par of libres) { const x = fila(noPuntuan, g.nombre, par); x.de += 1; if (juntas(rep, par)) x.juntas += 1; }
+    }
+  }
+
+  for (const c of casos) {
+    const linea = { caso: c.nombre, respuestas: [] as string[] };
+    porCaso.push(linea);
+    const f = porForma.colocar;
+    const esIgual = c.esperado !== 'nuevo';
+    for (const r of respuestas.filter(x => x.forma === 'colocar' && x.nombre === c.nombre)) {
+      if (!r.ok) {
+        linea.respuestas.push(`vez ${r.vez}: FALLO (${r.motivo})`);
+        if (esIgual) f.iguales.total += 1; else f.distintos.sinEvaluar += 1;
+        continue;
+      }
+      const dada = (r as { colocada: string }).colocada;
+      linea.respuestas.push(`vez ${r.vez}: ${dada}`);
+      // Decir un error conocido que no es el suyo es fundir datos distintos, tanto si era nuevo como si era otro.
+      if (dada !== 'nuevo' && dada !== c.esperado) {
+        f.distintos.fusiones += 1;
+        fallos.push({ vez: r.vez, caso: c.nombre, clase: 'fusión de distintos', tarjetas: [c.llega.id, dada] });
+      }
+      if (esIgual) {
+        f.iguales.total += 1;
+        if (dada === c.esperado) f.iguales.aciertos += 1;
+        else if (dada === 'nuevo') fallos.push({ vez: r.vez, caso: c.nombre, clase: 'separación de iguales', tarjetas: [c.llega.id, c.esperado] });
+      } else f.distintos.total += 1;
+      if (esIgual && dada !== 'nuevo' && dada !== c.esperado) f.distintos.total += 1;
+    }
+  }
+
+  for (const r of respuestas) if (!r.ok) {
+    motivos[r.motivo] = (motivos[r.motivo] ?? 0) + 1;
+    fallos.push({ vez: r.vez, caso: r.nombre, clase: 'llamada', tarjetas: [], detalle: r.motivo });
+  }
+  const llamadas = { total: respuestas.length, fallidas: respuestas.filter(r => !r.ok).length, motivos };
+  return { porForma, noPuntuan, aparte, porCaso, llamadas, fallos };
+}
+export type Cuenta = ReturnType<typeof contar>;
+
+export function veredicto(c: Cuenta, sondeo: boolean): { veredicto: string; motivos: string[] } {
+  const motivos: string[] = [];
+  for (const [nombre, f] of Object.entries(c.porForma)) {
+    if (f.distintos.fusiones > 0) motivos.push(`${nombre}: ${f.distintos.fusiones} fusiones de distintos (tiene que ser 0)`);
+    const p = f.iguales.total ? f.iguales.aciertos / f.iguales.total : 1;
+    if (p < VARA_DE_IGUALES) motivos.push(`${nombre}: iguales ${f.iguales.aciertos} de ${f.iguales.total} (${(p * 100).toFixed(1)} %, la vara es el 90 %)`);
+  }
+  if (c.llamadas.fallidas > 0) motivos.push(`${c.llamadas.fallidas} llamadas fallidas o inválidas: sin ellas no se puede certificar el cero de fusiones`);
+  if (sondeo) return { veredicto: 'SONDEO: sin veredicto', motivos };
+  return { veredicto: motivos.length ? 'NO APRUEBA' : 'APRUEBA', motivos };
+}
