@@ -11,7 +11,7 @@ import type { FinalAnalysis } from './tipos-del-analisis-publicado';
 
 /**
  * LA OPCIÓN C (director, 11/12/2026): una cita de 20 a 39 entera dentro de la otra vale en su lado también para la
- * identidad (memoria y descartes), y la memoria compara de la más larga a la más corta.
+ * identidad (memoria y descartes), y en la memoria se queda el mayor número de tarjetas distintas (corrección del 11/12, `que-se-queda.test.ts`).
  * LA PRUEBA OBLIGADA: las 16 tarjetas de NOR-11 de la pasada del 10/12 a las 20:39, con sus citas literales (las de
  * `SQL_CHG_14` y `SQL_CHG_13`, archivadas en claude/Predicciones_34_Conflicto_Normativo.md) sobre los textos de
  * corpus-pruebas/. La primera prueba comprueba que cada cita está en su texto y mide lo que midió `SQL_CHG_14`.
@@ -122,7 +122,11 @@ describe('las 16 de NOR-11 (10/12, 20:39)', () => {
   it('el mismo resultado con la lista en otro orden: al revés, y con las cortas delante', () => {
     const base = guardada(LAS_16());
     const cortasDelante = [...base].sort((x, y) => (normalize(x.newDocSays).length + normalize(x.existingDocSays).length) - (normalize(y.newDocSays).length + normalize(y.existingDocSays).length));
-    for (const lista of [[...base].reverse(), cortasDelante]) {
+    // Y veinte barajadas con semilla fija (corrección de la C, 11/12: el mismo resultado barajando, con varios órdenes).
+    let s = 11122026;
+    const azar = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648);
+    const barajadas = Array.from({ length: 20 }, () => [...base].map(d => [azar(), d] as const).sort((x, y) => x[0] - y[0]).map(([, d]) => d));
+    for (const lista of [[...base].reverse(), cortasDelante, ...barajadas]) {
       const r = correr(lista);
       expect(r.discrepancies.map(d => d.topic).sort()).toEqual([...SE_QUEDAN].sort());
       expect(r.contadores['memoria.fundidos_por_cita_corta']).toBe(6);

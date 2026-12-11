@@ -155,8 +155,9 @@ describe('las tarjetas de prueba, contadas por el producto', () => {
     const g = agrupar({ discrepancias: guardadas(N11, NOR11()) as never, analizado: TEXTOS[N11], candidatos: new Map(Object.entries(TEXTOS)), nuevoId: () => 'x' });
     expect([g.tarjetas, g.grupos, g.mayor, g.contadores['grupos.sueltas_sin_comparar']]).toEqual([11, 5, 5, 1]);
     // La memoria del producto, con la última pasada como única pasada recordada. Hasta el 11/12 (sin la C) dejaba 10
-    // (T11 es T4). Con la C construida (11/12) deja 8, las mismas que la consulta «CON C»; el producto compara de la más
-    // larga a la más corta y la consulta en el orden de la lista, así que T4 y T11 se funden aquí con T5, no con T2.
+    // (T11 es T4). Con la C construida (11/12) deja 8, las mismas que la consulta «CON C»; el producto se queda con el mayor
+    // número de distintas (corrección del 11/12) y la consulta va en el orden de la lista, así que T4 y T11 se funden aquí
+    // con T5, no con T2.
     const r = recordar({ nuevas: [], memoria: [{ creado: '2026-12-10T19:39:00Z', discrepancias: guardadas(N11, NOR11()) }], documento: N11,
       analizado: TEXTOS[N11], candidatos: new Map([[C13, TEXTOS[C13]], [C12, TEXTOS[C12]]]), ahora: 'x' });
     expect(r.discrepancies.map(d => d.topic)).toEqual(['Plazo', 'Lugar, largo', 'Amarillo', 'Lugar, Dentavia', 'Negación', 'A caballo', 'De 19', 'El quinto']);

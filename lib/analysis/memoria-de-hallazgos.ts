@@ -27,13 +27,13 @@ import type { FinalAnalysis } from './tipos-del-analisis-publicado';
  *
  * «EL MISMO HALLAZGO» es `esElMismo` (`regla-del-tramo.ts`, la misma de los descartes y, por lado, la de los grupos),
  * sobre las posiciones de las dos citas en el texto de AHORA: en los dos lados, el 40 % o, desde la opción C (director,
- * 11/12/2026), una cita de 20 a 39 entera dentro de la otra. Entre lo recordado, sin cierre: cada uno se compara con
- * los que ya se quedaron, DE LA MÁS LARGA A LA MÁS CORTA (la suma de sus dos citas normalizadas; a igual largo, el orden
- * de la lista). Así se queda la de citas más largas, y el resultado no depende del orden en que llegan.
+ * 11/12/2026), una cita de 20 a 39 entera dentro de la otra. Entre lo recordado, sin cierre, se queda EL MAYOR NÚMERO DE
+ * TARJETAS DISTINTAS ENTRE SÍ (corrección de la C, director, 11/12): primero la que casa con menos de las que quedan, y
+ * a igualdad la de citas más largas (en `recordar`). El resultado no depende del orden en que llegan.
  *
  * LA TARJETA ESTABLE (arquitecto): si un hallazgo de esta pasada es uno recordado, se enseña el RECORDADO tal cual
  * (título, citas y sitio en la lista); lo nuevo va detrás. El orden de lo recordado es el de la pasada más reciente.
- * Al FUNDIR recordados, la que se queda pone el contenido (título y citas: la más larga), y de las fundidas se toman la
+ * Al FUNDIR recordados, la que se queda pone el contenido (título y citas), y de las fundidas se toman la
  * fecha `desde` más antigua y el SITIO EN LA LISTA y el `grupo` de la primera de la lista: los de antes de la C, para
  * que el grupo no pierda su id (`grupos-de-hallazgos.ts` lo hereda de la tarjeta que lo trae).
  * LA MARCA INTERNA (`memoria`, no se enseña): si el juez lo encontró en esta pasada y desde cuándo se conoce.
@@ -97,7 +97,7 @@ export function recordar(a: {
   });
 
   // Lo recordado, sin repetir la misma cita exacta (una tarjeta estable se repite igual en cada pasada guardada).
-  const porClave = new Map<string, { d: Contradiccion; desde: string }>();
+  const porClave = new Map<string, { d: Contradiccion; desde: string; clave: string }>();
   for (const pasada of a.memoria) {
     for (const d of pasada.discrepancias) {
       if (!esRecordable(d)) continue;
@@ -105,41 +105,61 @@ export function recordar(a: {
       const clave = JSON.stringify([d.existingDocumentId, normalize(d.newDocSays), normalize(d.existingDocSays)]);
       const visto = porClave.get(clave);
       if (visto) { if (desde < visto.desde) visto.desde = desde; continue; }
-      porClave.set(clave, { d, desde });
+      porClave.set(clave, { d, desde, clave });
     }
   }
 
   let quitadosPorFrase = 0;
   let quitadosSinCandidato = 0;
-  const vivos: Array<{ d: Contradiccion; desde: string; p: PosicionDelHallazgo; puesto: number }> = [];
-  for (const { d, desde } of porClave.values()) {
+  const vivos: Array<{ d: Contradiccion; desde: string; p: PosicionDelHallazgo; puesto: number; clave: string }> = [];
+  for (const { d, desde, clave } of porClave.values()) {
     if (!delCandidato(d.existingDocumentId)) { quitadosSinCandidato += 1; continue; }
     const p = posicion(d);
     if (!ubicadas(p)) { quitadosPorFrase += 1; continue; }
-    vivos.push({ d, desde, p, puesto: vivos.length });
+    vivos.push({ d, desde, p, puesto: vivos.length, clave });
   }
-  // De la más larga a la más corta; a igual largo, el orden de la lista (`sort` es estable).
-  vivos.sort((x, y) => largo(y.d) - largo(x.d));
+  // QUÉ SE QUEDA (director, 11/12/2026, corrección de la C): el mayor número de tarjetas distintas entre sí. De las que
+  // quedan por colocar se queda la que CASA CON MENOS de las que quedan por colocar, y las que casan con ella se funden
+  // en ella; se repite hasta acabar. A igualdad, la de citas más largas (la suma de las dos); si sigue el empate, la
+  // clave de la cita, que no depende del orden de la lista. Así una ancha con dos estrechas distintas dentro deja las
+  // dos estrechas, y una ancha con recortes de sí misma se queda ella.
+  const casa = vivos.map((x, i) => vivos.map((y, j) => i !== j && mismoHallazgo(compararLados(x.d, x.p, y.d, y.p))));
+  const pendientes = new Set(vivos.map((_, i) => i));
+  const conCuantas = (i: number) => [...pendientes].filter(j => casa[i][j]).length;
+  const vaAntes = (i: number, j: number): boolean => {
+    const ci = conCuantas(i), cj = conCuantas(j);
+    if (ci !== cj) return ci < cj;
+    const li = largo(vivos[i].d), lj = largo(vivos[j].d);
+    if (li !== lj) return li > lj;
+    return vivos[i].clave < vivos[j].clave;
+  };
 
   let fundidosPorLaCorta = 0;
   const recordados: Recordado[] = [];
-  for (const { d, desde, p, puesto } of vivos) {
-    const igual = recordados.find(r => mismoHallazgo(compararLados(r.d, r.posicion, d, p)));
-    if (igual) {
-      if (desde < igual.desde) igual.desde = desde;
-      if (puesto < igual.puesto) { igual.puesto = puesto; igual.grupo = d.grupo; }
-      if (porLaCorta(compararLados(igual.d, igual.posicion, d, p))) fundidosPorLaCorta += 1;
-      continue;
+  while (pendientes.size > 0) {
+    const i = [...pendientes].reduce((m, j) => (vaAntes(j, m) ? j : m));
+    const fundidas = [...pendientes].filter(j => casa[i][j]);
+    const { d, p } = vivos[i];
+    let { desde, puesto } = vivos[i];
+    let grupo = d.grupo;
+    for (const j of fundidas) {
+      const f = vivos[j];
+      if (f.desde < desde) desde = f.desde;
+      if (f.puesto < puesto) { puesto = f.puesto; grupo = f.d.grupo; }
+      if (porLaCorta(compararLados(d, p, f.d, f.p))) fundidosPorLaCorta += 1;
     }
+    for (const j of [i, ...fundidas]) pendientes.delete(j);
     const { dismissed: _d, descartesQueLoReconocen: _q, ...limpio } = d as Contradiccion & { dismissed?: boolean; descartesQueLoReconocen?: string[] };
-    recordados.push({ d: limpio, posicion: p, desde, reencontrado: false, puesto, grupo: d.grupo });
+    recordados.push({ d: limpio, posicion: p, desde, reencontrado: false, puesto, grupo });
   }
 
   const nuevas: Contradiccion[] = [];
   for (const d of a.nuevas) {
     const p = d.origen === 'diff_tabular' ? null : posicion(d);
 
-    const suyo = p ? recordados.find(r => mismoHallazgo(compararLados(r.d, r.posicion, d, p))) : undefined;
+    // Si casa con varias recordadas, la reencontrada es la de citas más largas.
+    const suyo = p ? recordados.filter(r => mismoHallazgo(compararLados(r.d, r.posicion, d, p)))
+      .reduce<Recordado | undefined>((m, r) => (!m || largo(r.d) > largo(m.d) ? r : m), undefined) : undefined;
     if (suyo) { suyo.reencontrado = true; if (porLaCorta(compararLados(suyo.d, suyo.posicion, d, p!))) fundidosPorLaCorta += 1; continue; }
     nuevas.push({ ...d, memoria: { encontradaPorElJuez: true, desde: a.ahora } });
   }
