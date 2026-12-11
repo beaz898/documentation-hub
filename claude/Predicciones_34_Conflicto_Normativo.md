@@ -17,9 +17,12 @@
 > - **Las citas cortas.** El mínimo de 40 caracteres (director, 05/12) decidió por primera vez en NOR-11: 6 tarjetas sueltas, y el lugar
 >   en 6 de 12 problemas. **Decisión del director (10/12): opción B, sólo en los grupos. Subida el 10/12 (20:32) y vista en producción:
 >   NOR-11 en 6 problemas, NOR-10 en 10; P-B1 a P-B3 exactas.** **`SQL_CHG_14` EJECUTADA el 11/12 (10:32): P-14a, P-14b y P-14c
->   aciertan. Decisión del director (11/12): la C, de la más larga a la más corta. CONSTRUIDA el 11/12, SIN SUBIR**; falta verla con un
->   rápido de NOR-11 y otro de NOR-10 (P-C1 a P-C4). Bloques «PLAN: LAS CITAS CORTAS», «LA OPCIÓN B», «LA OPCIÓN B EN PRODUCCIÓN…» y
->   «SALIDA DE SQL_CHG_14…», al final.
+>   aciertan. Decisión del director (11/12): la C. CONSTRUIDA el 11/12 y CORREGIDA el mismo día (se queda el mayor número de
+>   tarjetas distintas, no la más larga), SIN SUBIR**; falta verla con un rápido de NOR-11 y otro de NOR-10 (P-C1 a P-C4).
+>   **El árbitro por IA (director, 11/12): fase 0, el examen. `SQL_CHG_15` escrita, PENDIENTE DE EJECUTAR; el examen, diseñado y sin
+>   construir. ⚠️ Una contradicción NO tiene explicación (`description` es de los solapamientos): el plan la daba por existente.**
+>   Bloques «PLAN: LAS CITAS CORTAS», «LA OPCIÓN B», «LA OPCIÓN B EN PRODUCCIÓN…», «SALIDA DE SQL_CHG_14…» y «DECISIONES DEL
+>   DIRECTOR (11/12/2026)…», al final.
 > - ⚠️ **Decisión abierta del director: ¿debe caducar lo que el juez no vuelve a ver?** La memoria relee lo recordado que cada pasada
 >   vuelve a guardar, así que el tope de 50 no saca nada. No es un fallo. En la deuda, con dos casos.
 > - **Decidido el 10/12 (director):** la pasada 2 se retira del plan y no se construye; **la otra pareja SE MIDE**: NOR-11 con CLI-13,
@@ -11785,3 +11788,159 @@ bloque,o1,o2,texto
 | P-C2, NOR-11 en pantalla | El lugar con 2 líneas y el contenedor con 3 | **Igual en número; puede cambiar el texto de alguna línea.** En la ventana está la cita que da nombre a C2 en `SQL_CHG_13` («en un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ «…Retiro, que es el centro de referencia logística…», 70 + 112), más larga que T13. Si está entre las 50, la segunda línea del lugar sale con ella. Lo mismo puede pasar con la de X2 en el contenedor. Sin verificar que estén en la ventana |
 | P-C3, NOR-10 | 16 \| 10 \| 7 \| 0; la bandeja, 10 | **Igual.** Puede cambiar el texto de alguna tarjeta por una variante más larga de pasadas viejas, no el número |
 | P-C4 | El contador de fundidos por cita corta, mayor que 0 en NOR-11 y 0 en NOR-10 | **Igual:** 0 en NOR-10, porque en sus 50 pasadas no hay una cita corta que no esté en la última (si la hubiera, habría salido como tarjeta suelta) |
+
+## DECISIONES DEL DIRECTOR (11/12/2026): LA C SE CORRIGE Y SE SUBE; SE EMPIEZA EL ÁRBITRO POR IA, POR EL EXAMEN
+
+1. **La opción C se corrige y se sube.** Es la regla mientras la IA esté apagada, y lo que decide si falla la llamada.
+2. **Se empieza el árbitro por IA, por la fase 0 (el examen).** Nada cambia en el producto hasta que apruebe.
+
+### PARTE A · LA CORRECCIÓN DE LA C (Code, 11/12; sin push)
+
+**El fallo** (del arquitecto, que pidió «de la más larga a la más corta»): una tarjeta ANCHA que contiene, en los dos lados, a dos ESTRECHAS distintas se quedaba sola y se las tragaba. Palabras del director: no basta con quedarse con el trozo más grande; dentro de los mismos trozos puede haber varios errores distintos, y tiene que estar bien hecho aunque NOR-10 y NOR-11 no traigan ningún caso.
+
+**La regla nueva** (`lib/analysis/memoria-de-hallazgos.ts`, `recordar`): se queda el mayor número de tarjetas distintas entre sí.
+- De las que quedan por colocar, se queda la que casa con menos de las que quedan por colocar. Las que casan con ella se funden en ella. Se repite hasta acabar.
+- A igualdad, la de citas más largas (la suma de los dos lados). Si sigue el empate, la clave de la cita (candidato y las dos citas normalizadas), que no depende del orden de la lista.
+- Al fundir se conserva lo mismo que antes: la fecha más antigua, y el sitio y el grupo de la primera de la lista.
+- Lo que trae el juez, si casa con varias recordadas, marca reencontrada la de citas más largas. Antes salía así por el orden; ahora se elige explícitamente.
+
+**Antes de escribirla, los casos del encargo, hechos a mano:**
+- la ancha con dos estrechas: quedan las dos estrechas;
+- la ancha con una estrecha: queda la ancha;
+- la ancha con tres estrechas, dos de ellas iguales: quedan dos;
+- el lugar de NOR-11: T2 y T13;
+- el contenedor: T3, T4 y T6.
+
+**¿Hace algo peor que antes de la C?** Code dijo al recibir el encargo que había un caso, y al escribirlo **no se sostiene: es peor que la C de esta mañana, no que antes de la C.**
+- **El caso de la cadena:** una corta S entera dentro de una larga L1; L1 es la misma que otra larga L2 por el 40 %; y S no casa con L2.
+  - La regla nueva deja L2 y S: la corta, suelta.
+  - Antes de la C quedaban también dos (L1 o L2, y S).
+  - La C de la mañana dejaba sólo L1.
+- **Es lo que pide el objetivo:** S y L2 son, para la regla, distintas.
+- **Lo mismo pasa con una ancha cuyas dos mitades son el MISMO error** (como T2 y T13): salen dos líneas. Las reglas no pueden distinguir «dos errores distintos» de «dos mitades del mismo», y ése es el sitio del árbitro.
+
+**Pruebas:**
+- **Nuevas, en `lib/analysis/que-se-queda.test.ts` (9):**
+  - la ancha con dos estrechas distintas dentro: quedan las dos estrechas, y la que se lleva la ancha toma su fecha, la más antigua;
+  - la ancha con una sola estrecha dentro: queda la ancha;
+  - la ancha con tres estrechas, dos de ellas iguales entre sí: quedan dos;
+  - el mismo resultado en los 24 órdenes de cuatro tarjetas, en los 6 de tres y en los 2 de dos;
+  - a igual número y largo, decide la cita y no el orden;
+  - el sitio y el grupo de la primera de la lista;
+  - lo del juez marca la de citas más largas;
+  - y el caso decisivo de «de las que QUEDAN»: una cadena de seis donde contar contra todas cambia el resultado.
+- **En `lib/analysis/la-opcion-c.test.ts`:**
+  - el lugar de NOR-11 sigue en T2 y T13;
+  - las 16 de NOR-11 siguen dando 10;
+  - el mismo resultado al revés, con las cortas delante y en 20 órdenes barajados con semilla fija.
+- **En `grupos-de-hallazgos.test.ts`:** las 16 de NOR-10 siguen dando 16.
+
+**Mutantes:** 16, los 16 en rojo. En la primera tanda sobrevivieron dos («cuenta contra todas, no contra las que quedan» y «lo del juez marca la primera que casa»), y cada uno tiene ya su caso decisivo.
+
+### PARTE B · EL PLAN DEL ÁRBITRO (Code, 11/12), CON LAS TRES PRECISIONES DEL ARQUITECTO
+
+**El plan, tal como se dio en el chat:**
+1. **Reparto invertido.**
+   - Las reglas sólo dicen «distintas» fuera del grupo (otro candidato, o sin texto compartido).
+   - Dicen «la misma» sólo en la repetición de una tarjeta con id guardado.
+   - Todo lo demás dentro de un grupo va a la IA, también lo que hoy funden la C y el 40 %.
+   - Se pregunta por grupo, con un reparto, para que no haya respuestas incoherentes entre pares.
+2. **Los dos casos.**
+   - La ancha recordada con estrechas que llegan después: la IA puede unirlas, o separarlas si la ancha abarca dos conflictos.
+   - Dos errores distintos con las mismas dos frases: sólo con memoria por id y si lo que se le manda los distingue (ver la corrección de abajo).
+3. **Estabilidad.**
+   - Cada tarjeta lleva `hallazgo: { id, alias }` en el jsonb, sin cambiar la base. El id es opaco y los alias son las citas de las variantes fundidas.
+   - Una cita exacta ya conocida hereda el id sin preguntar.
+   - La memoria y los descartes preguntan por el id.
+   - Al fundir, el id más antiguo y los alias de las dos; al separar, cada una con el suyo.
+   - Cada decisión lleva un sello con el modelo y la versión del prompt.
+4. **La llamada.**
+   - Una por análisis, sólo si hay tarjetas nuevas, con Haiku 5.5 y esfuerzo bajo, por `llm-client`.
+   - Se le pide un reparto en JSON.
+   - En el registro, sólo cuentas: `arbitro.preguntadas`, `mismas`, `distintas` y `fallo`.
+5. **El coste:** sin medir; la estimación es de unos 1.500 a 3.000 tokens de entrada, más el razonamiento como salida.
+6. **Si falla la llamada,** deciden las reglas (la C), y ante la duda, distintas.
+7. **El examen.**
+   - Los pares, etiquetados por el director.
+   - Al menos 3 días.
+   - Se exigen 0 fusiones de pares distintos y el 90 % o más en los iguales.
+   - El lector se prueba antes con respuestas inventadas.
+8. **Las fases.** Los grupos y la C se quedan.
+   - fase 0, el examen;
+   - fase 1, el id;
+   - fase 2, la IA detrás de un interruptor apagado;
+   - fase 3, encender.
+9. **Opinión de Code:** mejor que seguir con reglas, pero estrecho, con la duda hacia «distintas» y con el examen antes del interruptor.
+
+**Las tres precisiones del arquitecto (11/12):**
+1. **Lo decidido no se vuelve a repartir.** La IA reparte un grupo entero sólo la primera vez, porque las tarjetas de hoy no tienen id. Después sólo coloca las nuevas: «¿es alguno de los errores conocidos, o es uno nuevo?». Los ids guardados no se mueven por una respuesta posterior. El examen prueba las dos formas.
+2. **El examen no se lanza desde la máquina de Code:** no toca claves ni manda texto a la API. Se lanza desde producción, pulsando el director, como las tandas de F-130. Por eso `medida-f130` y la costura del juez no se retiran todavía.
+3. **Las etiquetas:** el arquitecto prepara los pares marcados y el director corrige. Los dudosos del 2.1 de NOR-10 no puntúan.
+
+**Límite apuntado:** dos errores distintos con las mismas dos frases que aparezcan en pasadas diferentes; el segundo hereda el id.
+
+⚠️ **CORRECCIÓN AL PLAN (Code, 11/12, al escribir `SQL_CHG_15`): UNA CONTRADICCIÓN NO TIENE EXPLICACIÓN.**
+- El plan decía «se le manda el título, las dos citas y la explicación (`description`)», y el encargo lo heredó.
+- El juez devuelve, por contradicción, `topic`, `newDocSays`, `existingDocSays`, `severity` y, a veces, `conflictoNormativo` (`lib/analysis/llm-boundary.ts:142-147`; el formato pedido, `lib/analysis/judge.ts:857-858`). `description` es un campo de los SOLAPAMIENTOS.
+- Code la dio por existente sin abrir el tipo: un indicativo sin comprobar, y de esta casa.
+- **Lo que cambia:**
+  - al árbitro sólo se le puede mandar lo que hay: título, citas, `severity` y `conflictoNormativo`;
+  - el título lo reescribe el juez en cada pasada;
+  - **el caso «dos errores distintos con las mismas dos frases» queda sin nada que los distinga**, salvo pedirle al juez una explicación, y eso es cambiar el juez.
+- `SQL_CHG_15` lo comprueba sobre lo guardado: lista todas las claves de cada tarjeta y cuenta las que tienen `description`.
+
+### PARTE C · FASE 0
+
+**`SQL_CHG_15`** (`SQL_CHG_15_las_tarjetas_NOR-11.sql` y su gemelo `…_NOR-10.sql`; PENDIENTE DE EJECUTAR; sólo SELECT).
+- **Qué lee:** la última pasada rápida del documento.
+- **Qué enseña, por cada tarjeta de prosa:**
+  - si es del juez o recordada, y si es «posible»;
+  - su problema (P1, P2…, por la primera tarjeta en que aparece) y cuántas tiene;
+  - el candidato, `severity`, `conflictoNormativo` y `confirmedBy`;
+  - el título y las dos citas tal cual, con sus caracteres;
+  - todas las claves guardadas.
+- **Los tamaños:** de todas las tarjetas, y de las que están en un problema de más de una.
+- **Los controles:**
+  - un documento y una pasada;
+  - las de prosa más las de tabla son todas;
+  - ninguna tarjeta sin problema;
+  - las tarjetas con `description`, contadas;
+  - las cuentas cuadran.
+- **Predicción de Code:** si no ha habido otro rápido desde el 10/12, NOR-11 da las 16 tarjetas en 6 problemas y NOR-10 las 16 en 10; y 0 con `description` en las dos.
+- **Pruebas:** arnés PGlite de 6 pruebas (`claude/arneses/chg/sql-chg-15-las-tarjetas.test.ts`, con una tarjeta con `description` como control de que sabe contarla), prueba de gemelos y 14 mutantes, los 14 en rojo.
+
+**EL EXAMEN DESDE PRODUCCIÓN: EL DISEÑO** (Code, 11/12; sin construir)
+
+**Dónde vive.** Al lado de las tandas: `app/api/admin/medida-f130/arbitro/route.ts`, con un botón en la `page.tsx` de la carpeta.
+- Usa `autorizar` (`leer-de-la-base.ts`: sólo administradores de la organización resuelta, y 410 desde `CADUCA_EL`).
+- Hereda su caducidad, el 15/01/2027. Si el examen tiene que durar más, se mueve la fecha con su commit.
+
+**Cómo lo pulsa el director.**
+- `?ensayo=1`: el prompt entero y los casos, sin modelo.
+- `?sondeo=1`: una sola repetición.
+- Sin nada: la tanda.
+- La salida es el JSON de la página, que se copia y va a Code primero.
+
+**Los casos.** Un fichero del repositorio, `app/api/admin/medida-f130/casos-del-arbitro.ts`, con cada caso escrito literal. La ruta no lee tarjetas de la base: así el examen no cambia si cambia la última pasada.
+- Cada caso lleva el título y las dos citas de cada tarjeta, la etiqueta (la misma / distintas / no puntúa) y de dónde sale (`SQL_CHG_14` o `SQL_CHG_15`, y el número de tarjeta).
+- Los pares los marca el arquitecto y los corrige el director.
+- Van además los sembrados de «sitio y día en la misma frase».
+
+**Las dos formas** (precisión 1).
+- REPARTIR: un grupo sin ids.
+- COLOCAR: errores conocidos más una nueva, con la respuesta «es el n» o «es nuevo».
+
+**Qué mide.**
+- Por caso y por repetición: la respuesta leída, si acierta, y si fusiona dos distintas (el fallo grave, que se cuenta aparte).
+- Los tokens de entrada y de salida que devuelve la API, de `conRegistroDeLlamadas` (`lib/observability/registro-de-llamadas.ts`, el registro que ya usa la tanda de claridad). Es el coste medido.
+- El lector de las respuestas se prueba antes, en el repositorio, con respuestas inventadas de las dos clases.
+
+**Qué no hace.**
+- No cobra créditos ni escribe en la base.
+- No toca el juez, la memoria ni la pantalla.
+- El producto no lo importa.
+
+**Cuánto cuesta.** Sin medir, que es lo que el examen trae.
+- Con unos 40 casos de unos 600 caracteres, que son unos 170 tokens cada uno, y hasta 2.000 de salida con el razonamiento, una repetición son unos 7.000 de entrada y unos 80.000 de salida.
+- A los precios que dio el arquitecto (0,10 y 0,50 dólares por millón, sin verificar por Code), unos 0,04 dólares por pulsación de 10 repeticiones.
+- **Hacen falta 3 pulsaciones, una por día y en días distintos;** 5 si el director quiere un margen más estrecho.
