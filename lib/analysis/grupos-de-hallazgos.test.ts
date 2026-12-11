@@ -79,6 +79,9 @@ describe('la prueba obligada: las 16 de NOR-10 del 07/12', () => {
     const m = recordar({ nuevas: [], memoria: [{ creado: '2026-12-07T21:56:00.000Z', discrepancias: LAS_16 }], documento: DOC, analizado: NOR, candidatos: CANDIDATOS, ahora: '2026-12-08T09:00:00.000Z' });
     expect(m.discrepancies).toHaveLength(16);
     expect(m.contadores['memoria.fundidos_por_cita_corta']).toBe(0);
+    // Y con los puentes de la memoria (un problema no se parte solo, 11/12): no hay ninguno, y los grupos son los de hoy.
+    expect(m.puentes).toEqual([]);
+    expect(particion(correr(m.discrepancies).discrepancies)).toEqual([SIETE, ...NUEVE]);
   });
 
   it('el grupo no depende de los descartes: con la mitad tachadas, los mismos grupos', () => {
@@ -272,13 +275,16 @@ describe('el id y el título no cambian entre pasadas mientras siga la tarjeta m
     expect(de(segunda.discrepancies)).toEqual(de(primera));
   });
 
-  it('si un grupo se parte, el id se lo queda la parte de la más antigua y la otra estrena uno', () => {
+  // Hasta el 11/12 un grupo se podía partir (y la otra parte estrenaba id). Desde «un problema no se parte solo»
+  // (director, 11/12), dos que traen el mismo problema guardado siguen juntas aunque por sus citas no lleguen.
+  it('dos que traen el mismo problema guardado siguen en él, aunque por sus citas no lleguen; sin id guardado, separadas', () => {
     const a = { ...con(LAS_16[0], '2026-12-02T00:00:00.000Z'), grupo: { id: 'viejo', titulo: 'T1' } };
     const b = { ...con(LAS_16[3], '2026-12-01T00:00:00.000Z'), grupo: { id: 'viejo', titulo: 'T1' } };
     const r = correr([a, b]);
-    expect(r.discrepancies[1].grupo!.id).toBe('viejo');
-    expect(r.discrepancies[0].grupo!.id).not.toBe('viejo');
-    expect(r.contadores['grupos.ids_heredados']).toBe(1);
+    expect(r.discrepancies.map(d => d.grupo!.id)).toEqual(['viejo', 'viejo']);
+    expect([r.grupos, r.contadores['grupos.ids_heredados']]).toEqual([1, 1]);
+    const sinId = correr([con(LAS_16[0], '2026-12-02T00:00:00.000Z'), con(LAS_16[3], '2026-12-01T00:00:00.000Z')]);
+    expect(sinId.grupos).toBe(2);
   });
 });
 

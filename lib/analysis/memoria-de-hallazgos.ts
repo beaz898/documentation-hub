@@ -82,7 +82,7 @@ export function recordar(a: {
   analizado: string;
   candidatos: ReadonlyMap<string, string>;
   ahora: string;
-}): { discrepancies: Contradiccion[]; contadores: PipelineCounters } {
+}): { discrepancies: Contradiccion[]; puentes: Contradiccion[]; contadores: PipelineCounters } {
   const analizado = preparar({ texto: a.analizado, trozos: [] });
   const lados = new Map<string, LadoPreparado>();
   const delCandidato = (id: string | undefined): LadoPreparado | null => {
@@ -136,6 +136,8 @@ export function recordar(a: {
 
   let fundidosPorLaCorta = 0;
   const recordados: Recordado[] = [];
+  // Las fundidas, recordadas o del juez: no se enseñan, pero siguen uniendo grupos en esta pasada (`agrupar`, `puentes`).
+  const puentes: Contradiccion[] = [];
   while (pendientes.size > 0) {
     const i = [...pendientes].reduce((m, j) => (vaAntes(j, m) ? j : m));
     const fundidas = [...pendientes].filter(j => casa[i][j]);
@@ -144,6 +146,7 @@ export function recordar(a: {
     let grupo = d.grupo;
     for (const j of fundidas) {
       const f = vivos[j];
+      puentes.push(f.d);
       if (f.desde < desde) desde = f.desde;
       if (f.puesto < puesto) { puesto = f.puesto; grupo = f.d.grupo; }
       if (porLaCorta(compararLados(d, p, f.d, f.p))) fundidosPorLaCorta += 1;
@@ -160,7 +163,7 @@ export function recordar(a: {
     // Si casa con varias recordadas, la reencontrada es la de citas más largas.
     const suyo = p ? recordados.filter(r => mismoHallazgo(compararLados(r.d, r.posicion, d, p)))
       .reduce<Recordado | undefined>((m, r) => (!m || largo(r.d) > largo(m.d) ? r : m), undefined) : undefined;
-    if (suyo) { suyo.reencontrado = true; if (porLaCorta(compararLados(suyo.d, suyo.posicion, d, p!))) fundidosPorLaCorta += 1; continue; }
+    if (suyo) { suyo.reencontrado = true; puentes.push(d); if (porLaCorta(compararLados(suyo.d, suyo.posicion, d, p!))) fundidosPorLaCorta += 1; continue; }
     nuevas.push({ ...d, memoria: { encontradaPorElJuez: true, desde: a.ahora } });
   }
 
@@ -173,6 +176,7 @@ export function recordar(a: {
       }),
       ...nuevas,
     ],
+    puentes,
     contadores: {
       'memoria.recordados': recordados.filter(r => !r.reencontrado).length,
       'memoria.reencontrados': recordados.filter(r => r.reencontrado).length,
@@ -198,6 +202,8 @@ export async function recordarSinTumbar(
     leerCandidatos: (ids: string[]) => Promise<Map<string, string>>;
     analizado: string;
     ahora: string;
+    /** Si se da, se llena con las fundidas de esta pasada, para `agruparSinTumbar` (un problema no se parte solo). */
+    puentes?: Contradiccion[];
   },
 ): Promise<FinalAnalysis> {
   // Un duplicado (exacto por el hash, o el juez con `duplicado_exacto`) no lleva memoria: su respuesta es otra.
@@ -213,6 +219,7 @@ export async function recordarSinTumbar(
     const r = recordar({ nuevas: analysis.discrepancies, memoria, documento, analizado: p.analizado, candidatos, ahora: p.ahora });
     const c = r.contadores;
     console.log(`[memoria] recordados=${c['memoria.recordados']} | reencontrados=${c['memoria.reencontrados']} | nuevos=${c['memoria.nuevos']} | quitados_por_frase=${c['memoria.quitados_por_frase']} | quitados_sin_candidato=${c['memoria.quitados_sin_candidato']} | fundidos_por_cita_corta=${c['memoria.fundidos_por_cita_corta']}`);
+    p.puentes?.push(...r.puentes);
     return { ...analysis, discrepancies: r.discrepancies, pipelineCounters: mergeCounters(analysis.pipelineCounters, { ...c, 'memoria.fallo': 0 }) };
   } catch (e) {
     console.warn(`[memoria] falló (${e instanceof Error ? e.name : 'error'}): el análisis sale sin memoria`);

@@ -28,6 +28,11 @@ import type { FinalAnalysis, GrupoDeProsa } from './tipos-del-analisis-publicado
  * (`grupos.ids_heredados`); si no trae ninguno, o ya lo ha tomado un grupo más antiguo (un grupo que se partió), se
  * crea uno nuevo, opaco: no se deriva del contenido, para no fabricar una segunda identidad.
  *
+ * UN PROBLEMA NO SE PARTE SOLO (director, 11/12/2026). Dos tarjetas que estaban en el mismo problema siguen en él:
+ * (a) en la misma pasada, las que la memoria fundió siguen haciendo de puente (`puentes`, como si se agrupara antes de
+ * fundir); (b) en las siguientes, las que traen guardado el mismo `grupo.id` van juntas. El caso: NOR-11, 11/12, el
+ * lugar partido en dos tras fundir las tarjetas que lo unían (las dos que quedaron comparten el 39,8 % y el 35,0 %).
+ *
  * FASE 2a (director, 08/12/2026): EL SITIO Y LA FRASE, para que la pantalla ordene y junte sin medir nada. `sitio` es
  * dónde empieza el grupo en el texto analizado (el primer carácter normalizado de la primera aparición de sus citas del
  * analizado), UNA sola medida: la de aquí, sobre el mismo texto con el que se agrupa. Sin cita del analizado ubicada,
@@ -45,6 +50,8 @@ export function agrupar(a: {
   analizado: string;
   candidatos: ReadonlyMap<string, string>;
   nuevoId: () => string;
+  /** Las que la memoria fundió en esta pasada (`recordar`, `puentes`): unen grupos y no se enseñan ni se cuentan. */
+  puentes?: Contradiccion[];
 }): { discrepancies: Contradiccion[]; tarjetas: number; grupos: number; mayor: number; contadores: PipelineCounters } {
   const analizado = preparar({ texto: a.analizado, trozos: [] });
   const lados = new Map<string, LadoPreparado>();
@@ -55,32 +62,47 @@ export function agrupar(a: {
     return lados.get(id)!;
   };
 
+  // Las que se enseñan son las `n` primeras; detrás, los puentes.
+  const todas = [...a.discrepancias, ...(a.puentes ?? [])];
+  const n = a.discrepancias.length;
+  const nodos: number[] = [];
   const prosa: number[] = [];
   const comparables: Comparable[] = [];
   const sitioDe = new Map<number, number>();
   let sinComparar = 0;
-  a.discrepancias.forEach((d, i) => {
+  todas.forEach((d, i) => {
     if (d.origen === 'diff_tabular') return;
-    prosa.push(i);
+    nodos.push(i);
+    if (i < n) prosa.push(i);
     const lado = d.existingDocumentId ? delCandidato(d.existingDocumentId) : null;
     const caben = alcanzaLaCitaDelGrupo(d.newDocSays ?? '') && alcanzaLaCitaDelGrupo(d.existingDocSays ?? '');
     const pn = posicionDeLaCita(analizado, d.newDocSays ?? '');
     if (ubicada(pn)) sitioDe.set(i, Math.min(...pn.apariciones.map(x => x.normalizado.inicio)));
     const pe = posicionDeLaCita(lado, d.existingDocSays ?? '');
-    if (!lado || !caben || !ubicada(pn) || !ubicada(pe)) { sinComparar += 1; return; }
+    if (!lado || !caben || !ubicada(pn) || !ubicada(pe)) { if (i < n) sinComparar += 1; return; }
     comparables.push({ i, candidato: d.existingDocumentId!, n: pn.apariciones, e: pe.apariciones });
   });
 
   // Encadenar: cada par que llega en algún lado une sus dos grupos; si llega por el del analizado, también sus frases.
-  const raiz = new Map<number, number>(prosa.map(i => [i, i]));
+  const raiz = new Map<number, number>(nodos.map(i => [i, i]));
   const buscar = (x: number): number => { const r = raiz.get(x)!; return r === x ? x : buscar(r); };
-  const raizDeFrase = new Map<number, number>(prosa.map(i => [i, i]));
+  const raizDeFrase = new Map<number, number>(nodos.map(i => [i, i]));
   const buscarFrase = (x: number): number => { const r = raizDeFrase.get(x)!; return r === x ? x : buscarFrase(r); };
+  // UN PROBLEMA NO SE PARTE SOLO (director, 11/12/2026): las que traen guardado el mismo problema (`grupo.id` de su
+  // pasada) siguen juntas, aunque ya no esté en la lista la tarjeta que las unía.
+  const conEseId = new Map<string, number>();
+  for (const i of nodos) {
+    const id = todas[i].grupo?.id;
+    if (!id) continue;
+    const otra = conEseId.get(id);
+    if (otra === undefined) conEseId.set(id, i);
+    else raiz.set(buscar(i), buscar(otra));
+  }
   for (let p = 0; p < comparables.length; p++) {
     for (let q = p + 1; q < comparables.length; q++) {
       const x = comparables[p], y = comparables[q];
       if (x.candidato !== y.candidato) continue;
-      const dx = a.discrepancias[x.i], dy = a.discrepancias[y.i];
+      const dx = todas[x.i], dy = todas[y.i];
       const porElAnalizado = llegaElLado(compararLado({ apariciones: x.n, cita: dx.newDocSays }, { apariciones: y.n, cita: dy.newDocSays }));
       if (porElAnalizado
         || llegaElLado(compararLado({ apariciones: x.e, cita: dx.existingDocSays }, { apariciones: y.e, cita: dy.existingDocSays }))) {
@@ -148,13 +170,18 @@ export function solas(discrepancias: Contradiccion[], nuevoId: () => string): Co
  */
 export async function agruparSinTumbar(
   analysis: FinalAnalysis,
-  p: { analizado: string; leerCandidatos: (ids: string[]) => Promise<Map<string, string>>; nuevoId?: () => string },
+  p: {
+    analizado: string; leerCandidatos: (ids: string[]) => Promise<Map<string, string>>; nuevoId?: () => string;
+    /** Las fundidas por la memoria en esta pasada (`recordarSinTumbar`): sólo unen grupos. */
+    puentes?: Contradiccion[];
+  },
 ): Promise<FinalAnalysis> {
   const nuevoId = p.nuevoId ?? randomUUID;
   try {
+    // Los candidatos de las que se enseñan bastan: un puente sólo une tarjetas de su mismo candidato.
     const ids = [...new Set(analysis.discrepancies.filter(d => d.origen !== 'diff_tabular' && d.existingDocumentId).map(d => d.existingDocumentId!))];
     const candidatos = await p.leerCandidatos(ids);
-    const r = agrupar({ discrepancias: analysis.discrepancies, analizado: p.analizado, candidatos, nuevoId });
+    const r = agrupar({ discrepancias: analysis.discrepancies, analizado: p.analizado, candidatos, nuevoId, puentes: p.puentes });
     const c = r.contadores;
     console.log(`[grupos] tarjetas=${r.tarjetas} | grupos=${r.grupos} | mayor=${r.mayor} | sueltas_sin_comparar=${c['grupos.sueltas_sin_comparar']} | ids_heredados=${c['grupos.ids_heredados']}`);
     return { ...analysis, discrepancies: r.discrepancies, pipelineCounters: mergeCounters(analysis.pipelineCounters, { ...c, 'grupos.fallo': 0 }) };
