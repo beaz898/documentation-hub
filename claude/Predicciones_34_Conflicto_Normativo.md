@@ -22,7 +22,8 @@
 >   **El árbitro por IA (director, 11/12): fase 0, el examen. `SQL_CHG_15` EJECUTADA el 11/12 (13:08) y archivada; la C corregida, SUBIDA y vista el 11/12 (13:27-13:28): NOR-10 16 en 10, NOR-11 11 en 7: EL LUGAR PARTIDO EN DOS
 >   (diagnóstico del arquitecto, confirmado por Code). «Un problema no se parte solo» (director, 11/12): SUBIDO el 11/12 y visto a
 >   las 14:53-14:54: P-D1 a P-D4 ACIERTAN EN LAS CUENTAS (NOR-11 11 en 6, el lugar en uno; NOR-10 16 en 10), pero P-D4 FALLA EN LA
->   PANTALLA: un puente unía también las frases. Arreglado sin subir («los puentes unen problemas, no frases»; predicción P-E1 a P-E3). El examen, SUBIDO y sin pulsar; esta
+>   PANTALLA: un puente unía también las frases. Arreglado y SUBIDO; a las 17:53-17:56 P-E1 a P-E3 ACIERTAN. Sondeos del árbitro hechos (por problema 29 de 33,
+>   la lista entera 33 de 33; cero fusiones); la pulsación, sin pulsar. El examen, SUBIDO y sin pulsar; esta
 >   tarde, con los 5 casos que faltaban y la «lista entera» (idea del director), CONSTRUIDA SIN SUBIR (bloque «LAS DOS PASADAS DESPUÉS…»). ⚠️ Una contradicción NO tiene explicación (`description` es de los solapamientos): el plan la daba por existente.**
 >   Bloques «PLAN: LAS CITAS CORTAS», «LA OPCIÓN B», «LA OPCIÓN B EN PRODUCCIÓN…», «SALIDA DE SQL_CHG_14…» y «DECISIONES DEL
 >   DIRECTOR (11/12/2026)…», al final.
@@ -12799,3 +12800,1020 @@ del documento».
 **El enunciado**, con el tercer ejemplo (el horario de visitas), queda CONGELADO: una prueba fija su huella.
 
 **T3 con T6 de la lista de hoy no puntúa** (decisión del arquitecto): la lista entera queda en 33 iguales, 261 distintos, 27 que no puntúan y 1 aparte.
+
+## LAS DOS PASADAS CON LOS PUENTES QUE NO UNEN FRASES Y LOS DOS SONDEOS DEL ÁRBITRO (11/12/2026, 17:52-17:59)
+
+### NOR-11, la lista de pantalla (pasada de las 17:53), literal
+
+```
+Contradicción
+Plazo máximo de almacenamiento intermedio de contenedores del grupo III
+No es error
+Solventar
+En este documento: "los contenedores de residuos del grupo III no pueden permanecer en el área de almacenamiento intermedio más de 72 horas desde el momento en que se cierran". En "CLI-13_instrucciones-clinicas-residuos.docx": "ningún contenedor de residuos del grupo III debe permanecer en el almacén intermedio más de 7 días naturales desde que se cierra".
+
+En este documento: "el resto de residuos biosanitarios especiales no punzantes (gasas, guantes, apósitos), que se depositan en bolsa de color amarillo"
+
+En "CLI-13_instrucciones-clinicas-residuos.docx": "los residuos del grupo III (gasas, guantes y material de un solo uso que ha estado en contacto con sangre o fluidos de un paciente) se depositan en el contenedor negro habilitado en cada gabinete"
+
+No es error
+Solventar
+En este documento: "Los residuos del grupo III se depositan siempre en el contenedor o bolsa de color amarillo descrito en el apartado 3.3."
+
+En "CLI-13_instrucciones-clinicas-residuos.docx": "se depositan en el contenedor negro habilitado en cada gabinete"
+
+No es error
+Solventar
+En este documento: "En ningún caso se depositan en el contenedor negro de zona común, que está reservado exclusivamente a los residuos asimilables a urbanos del grupo I"
+
+En "CLI-13_instrucciones-clinicas-residuos.docx": "se depositan en el contenedor negro habilitado en cada gabinete"
+
+No es error
+Solventar
+En este documento: "la fecha de apertura del contenedor y el código de residuo aplicable"
+
+En "CLI-13_instrucciones-clinicas-residuos.docx": "basta con mirar la fecha escrita en la etiqueta del contenedor al colocarlo en el almacén y comparar con la fecha de hoy"
+
+No es error
+Solventar
+En "CLI-13_instrucciones-clinicas-residuos.docx": "lo que cuenta es la fecha de cierre, no el volumen de contenido"
+
+No es error
+Solventar
+En este documento: "El gestor autorizado recoge los residuos de las tres clínicas en un punto de retirada centralizado, ubicado en la clínica de Chamberí"
+
+En "CLI-13_instrucciones-clinicas-residuos.docx": "El punto de retirada centralizado para las tres clínicas de la red se encuentra en la clínica de Retiro"
+
+No es error
+Solventar
+En este documento: "ubicado en la clínica de Chamberí, desde donde se coordina y documenta el transporte"
+
+En "CLI-13_instrucciones-clinicas-residuos.docx": "se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia"
+
+No es error
+Solventar
+Contradicción
+Habilitación de personal procedente de otro centro para operar sin supervisión
+No es error
+Solventar
+En este documento: "con independencia de la experiencia previa acreditada en otro centro sanitario". En "CLI-12_manual-calidad-clinica.docx": "su expediente formativo individual le acompaña íntegramente, y el Coordinador de Calidad de la clínica de destino revisa si la formación recibida sigue siendo válida".
+
+En este documento: "El Coordinador de Calidad de cada clínica revisa trimestralmente el cumplimiento de los criterios descritos en este apartado mediante observación directa del área de almacenamiento intermedio y de los gabinetes"
+
+En "CLI-12_manual-calidad-clinica.docx": "Las auditorías internas las realiza siempre personal ajeno al área auditada, habitualmente el Coordinador de Calidad de otra clínica de la red, para garantizar independencia de criterio."
+
+No es error
+Solventar
+En "CLI-12_manual-calidad-clinica.docx": "El Coordinador de Calidad de la propia clínica participa en la auditoría como interlocutor, pero no como auditor de su propia área"
+
+No es error
+Solventar
+```
+
+### NOR-10, la lista de pantalla (pasada de las 17:56), literal
+
+```
+Contradicción
+Código del protocolo de gestión de residuos sanitarios
+No es error
+Solventar
+En este documento: "Queda fuera de alcance el material de un solo uso, que se rige por el protocolo NOR-04 de gestión de residuos sanitarios.". En "CLI-13_instrucciones-clinicas-residuos.docx": "lo establecido en el protocolo NOR-11 de gestión de residuos sanitarios".
+
+En este documento: "El responsable último del cumplimiento de este protocolo en cada centro es el Director Clínico de la clínica correspondiente"
+
+En "CLI-12_manual-calidad-clinica.docx": "El responsable último de la esterilización del instrumental en cada clínica es el Coordinador de Calidad del centro, no el Director Clínico"
+
+No es error
+Solventar
+En este documento: "quien autoriza cualquier excepción documentada al procedimiento"
+
+En "CLI-12_manual-calidad-clinica.docx": "El Coordinador de Calidad es quien autoriza cualquier excepción documentada al protocolo de esterilización"
+
+No es error
+Solventar
+En este documento: "incluida la firma de los registros de auditoría trimestral"
+
+En "CLI-12_manual-calidad-clinica.docx": "El Coordinador de Calidad es quien autoriza cualquier excepción documentada al protocolo de esterilización, quien firma los registros de auditoría trimestral del área"
+
+No es error
+Solventar
+En este documento: "la decisión de retirar del servicio un autoclave que no supere un control biológico— no es delegable y recae siempre sobre esta figura"
+
+En "CLI-12_manual-calidad-clinica.docx": "quien decide, con criterio técnico y sin necesidad de validación adicional del Director Clínico, la retirada de servicio de un autoclave que no supere un control biológico"
+
+No es error
+Solventar
+En "CLI-12_manual-calidad-clinica.docx": "prevalece el criterio del Coordinador de Calidad en las materias descritas en el apartado 3.1, sin perjuicio"
+
+No es error
+Solventar
+En "CLI-12_manual-calidad-clinica.docx": "El Coordinador de Calidad es quien autoriza cualquier excepción documentada al protocolo de esterilización, quien firma los registros de auditoría trimestral del área y quien decide"
+
+No es error
+Solventar
+En "CLI-12_manual-calidad-clinica.docx": "El responsable último de la esterilización del instrumental en cada clínica es el Coordinador de Calidad del centro, no el Director Clínico."
+
+No es error
+Solventar
+Contradicción
+Figura del Coordinador de Calidad frente al Director Clínico
+No es error
+Solventar
+En este documento: "figura que puede recaer en el propio Director Clínico o en otro profesional designado por él". En "CLI-12_manual-calidad-clinica.docx": "nunca por el Director Clínico del propio centro, precisamente para mantener la separación de funciones descrita en el apartado 3.1".
+
+Contradicción
+Definición de trazabilidad
+No es error
+Solventar
+En este documento: "capacidad de reconstruir, para cada paquete esterilizado, el ciclo concreto de autoclave". En "CLI-12_manual-calidad-clinica.docx": "capacidad de reconstruir, para cualquier proceso crítico, la secuencia completa de decisiones y ejecuciones".
+
+Contradicción
+Periodicidad del control biológico del autoclave
+No es error
+Solventar
+En este documento: "El control biológico del autoclave se realiza semanalmente, todos los lunes a primera hora, mediante indicador biológico". En "CLI-12_manual-calidad-clinica.docx": "El control biológico del autoclave se realiza con periodicidad mensual, el primer día laborable de cada mes, mediante indicador biológico".
+
+Contradicción
+Tratamiento de un resultado positivo del control biológico
+No es error
+Solventar
+En este documento: "el autoclave se retira inmediatamente de servicio, se notifica al Director Clínico". En "CLI-12_manual-calidad-clinica.docx": "activa de forma automática una auditoría extraordinaria del área".
+
+Contradicción
+Interlocutor ante una inspección sanitaria
+No es error
+Solventar
+En este documento: "El Director Clínico designa a una persona de referencia por clínica, habitualmente el propio Director Clínico o el Coordinador de Calidad, como interlocutor único ante una inspección". En "CLI-12_manual-calidad-clinica.docx": "el Coordinador de Calidad del centro actúa como interlocutor de referencia junto con el Director Clínico".
+
+Contradicción
+Composición del comité de calidad de la red
+No es error
+Solventar
+En este documento: "comité de calidad de la red, formado por los Directores Clínicos de las tres clínicas y el Coordinador de Calidad Central". En "CLI-12_manual-calidad-clinica.docx": "El comité de calidad de la red está formado por los tres Coordinadores de Calidad de las clínicas y un responsable de Dirección de Operaciones".
+
+Contradicción
+Objetivo del indicador de trazabilidad documental
+No es error
+Solventar
+En este documento: "con un objetivo interno de red del 98 % o superior". En "CLI-12_manual-calidad-clinica.docx": "con un objetivo interno de red del 100 %".
+
+Contradicción
+Plazo de caducidad de esterilidad del material envasado en bolsa mixta
+No es error
+Solventar
+En este documento: "mantiene su esterilidad durante un máximo de 6 meses desde la fecha de esterilización impresa en la etiqueta". En "CLI-12_manual-calidad-clinica.docx": "el material esterilizado y envasado se considera válido durante un periodo máximo de 12 meses desde su esterilización".
+```
+
+### Los dos ensayos
+
+No se copian: Code comparó sus prompts con los que arma el repositorio y son iguales letra por letra (por problema, 10 de 10; lista entera, 12 de 12; el enunciado, igual en los dos). Lo que corre en producción es lo del repositorio.
+
+### El sondeo POR PROBLEMA (17:58), literal
+
+```
+{
+  "estadoHttp": 200,
+  "medida": "EL EXAMEN DEL ÁRBITRO (fase 0), POR PROBLEMA: 4 consultas de repartir y 6 casos de colocar, 1 repeticiones; claude-haiku-5-5, esfuerzo low · SONDEO DE UNA REPETICIÓN",
+  "cuando": "2026-12-11T16:58:19.598Z",
+  "duracionMs": 8767,
+  "veredicto": "SONDEO: sin veredicto",
+  "motivos": [
+    "repartir: iguales 29 de 33 (87.9 %, la vara es el 90 %)",
+    "colocar: iguales 2 de 3 (66.7 %, la vara es el 90 %)"
+  ],
+  "cuenta": {
+    "repartir": {
+      "iguales": {
+        "total": 33,
+        "aciertos": 29
+      },
+      "distintos": {
+        "total": 9,
+        "fusiones": 0,
+        "sinEvaluar": 0
+      },
+      "porcentajeDeIguales": "87.9 %"
+    },
+    "colocar": {
+      "iguales": {
+        "total": 3,
+        "aciertos": 2
+      },
+      "distintos": {
+        "total": 3,
+        "fusiones": 0,
+        "sinEvaluar": 0
+      },
+      "porcentajeDeIguales": "66.7 %"
+    },
+    "llamadas": {
+      "total": 10,
+      "fallidas": 0,
+      "ilegibles": 0,
+      "motivos": {}
+    }
+  },
+  "porCaso": [
+    {
+      "caso": "NOR-11 · el lugar",
+      "respuestas": [
+        "vez 1: N11-T13+N11-T8+N11-T12+N11-T2+N11-T15+N11-T5+N11-T9"
+      ]
+    },
+    {
+      "caso": "NOR-11 · el contenedor",
+      "respuestas": [
+        "vez 1: N11-T3+N11-T14 | N11-T6+N11-T4"
+      ]
+    },
+    {
+      "caso": "NOR-11 · quién revisa",
+      "respuestas": [
+        "vez 1: N11-T10+N11-T7"
+      ]
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "respuestas": [
+        "vez 1: N10-T2+N10-T12+N10-T9+N10-T15 | N10-T3 | N10-T6 | N10-T1"
+      ]
+    },
+    {
+      "caso": "NOR-11 · el lugar de hoy",
+      "respuestas": [
+        "vez 1: H11-T2+H11-T5"
+      ]
+    },
+    {
+      "caso": "NOR-11 · el contenedor de hoy",
+      "respuestas": [
+        "vez 1: H11-T6+H11-T3+H11-T4"
+      ]
+    },
+    {
+      "caso": "NOR-11 · la etiqueta de hoy",
+      "respuestas": [
+        "vez 1: H11-T11+H11-T10"
+      ]
+    },
+    {
+      "caso": "a) una ancha con dos estrechas distintas",
+      "respuestas": [
+        "vez 1: INV-ancha | INV-plazo | INV-firma"
+      ]
+    },
+    {
+      "caso": "b) una ancha con un recorte de sí misma",
+      "respuestas": [
+        "vez 1: INV-entera-b+INV-recorte-b"
+      ]
+    },
+    {
+      "caso": "c) las mismas dos citas, títulos de datos distintos",
+      "respuestas": [
+        "vez 1: INV-plazo-c | INV-firma-c"
+      ]
+    },
+    {
+      "caso": "NOR-10: conocidos T1, T2 y T6; llega T3",
+      "respuestas": [
+        "vez 1: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11: conocido T2; llega T13",
+      "respuestas": [
+        "vez 1: N11-T2"
+      ]
+    },
+    {
+      "caso": "NOR-11: conocidos T2, T3 y T7; llega T14",
+      "respuestas": [
+        "vez 1: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-10: conocidos T1, T3 y T6; llega T2",
+      "respuestas": [
+        "vez 1: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-10: conocidos T3 y T6; llega T9",
+      "respuestas": [
+        "vez 1: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11: conocidos T13 y T4; llega T5",
+      "respuestas": [
+        "vez 1: N11-T13"
+      ]
+    }
+  ],
+  "aparteElCasoCYLaEtiqueta": [
+    {
+      "caso": "NOR-11 · la etiqueta de hoy",
+      "par": [
+        "H11-T10",
+        "H11-T11"
+      ],
+      "juntas": 1,
+      "de": 1
+    },
+    {
+      "caso": "c) las mismas dos citas, títulos de datos distintos",
+      "par": [
+        "INV-plazo-c",
+        "INV-firma-c"
+      ],
+      "juntas": 0,
+      "de": 1
+    }
+  ],
+  "noPuntuan": [
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T1",
+        "N10-T9"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T1",
+        "N10-T12"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T1",
+        "N10-T15"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T2",
+        "N10-T9"
+      ],
+      "juntas": 1,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T2",
+        "N10-T12"
+      ],
+      "juntas": 1,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T2",
+        "N10-T15"
+      ],
+      "juntas": 1,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T3",
+        "N10-T12"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T3",
+        "N10-T15"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T6",
+        "N10-T12"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T6",
+        "N10-T15"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T9",
+        "N10-T12"
+      ],
+      "juntas": 1,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T9",
+        "N10-T15"
+      ],
+      "juntas": 1,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T12",
+        "N10-T15"
+      ],
+      "juntas": 1,
+      "de": 1
+    },
+    {
+      "caso": "a) una ancha con dos estrechas distintas",
+      "par": [
+        "INV-ancha",
+        "INV-plazo"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "a) una ancha con dos estrechas distintas",
+      "par": [
+        "INV-ancha",
+        "INV-firma"
+      ],
+      "juntas": 0,
+      "de": 1
+    }
+  ],
+  "fallos": [
+    {
+      "vez": 1,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T3",
+        "N11-T4"
+      ]
+    },
+    {
+      "vez": 1,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T3",
+        "N11-T6"
+      ]
+    },
+    {
+      "vez": 1,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T4",
+        "N11-T14"
+      ]
+    },
+    {
+      "vez": 1,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T6",
+        "N11-T14"
+      ]
+    },
+    {
+      "vez": 1,
+      "caso": "NOR-11: conocidos T2, T3 y T7; llega T14",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T14",
+        "N11-T3"
+      ]
+    }
+  ],
+  "tarjetasDeLosFallos": [
+    {
+      "id": "N11-T3",
+      "titulo": "Contenedor donde se depositan los residuos del grupo III no punzantes (gasas, guantes, apósitos)",
+      "analizado": "que se depositan en bolsa de color amarillo dentro del contenedor correspondiente de cada gabinete",
+      "candidato": "se depositan en el contenedor negro habilitado en cada gabinete",
+      "origen": "SQL_CHG_15 NOR-11 (10/12, 20:39), T3"
+    },
+    {
+      "id": "N11-T4",
+      "titulo": "Contenedor en el que se depositan los residuos del grupo III",
+      "analizado": "se depositan siempre en el contenedor o bolsa de color amarillo",
+      "candidato": "se depositan en el contenedor negro habilitado en cada gabinete",
+      "origen": "SQL_CHG_15 NOR-11 (10/12, 20:39), T4"
+    },
+    {
+      "id": "N11-T6",
+      "titulo": "Contenedor donde se depositan los residuos del grupo III",
+      "analizado": "En ningún caso se depositan en el contenedor negro de zona común",
+      "candidato": "se depositan en el contenedor negro habilitado en cada gabinete",
+      "origen": "SQL_CHG_15 NOR-11 (10/12, 20:39), T6"
+    },
+    {
+      "id": "N11-T14",
+      "titulo": "Color del envase de los residuos del grupo III no punzantes (gasas, guantes, apósitos)",
+      "analizado": "se depositan en bolsa de color amarillo",
+      "candidato": "se depositan en el contenedor negro habilitado en cada gabinete",
+      "origen": "SQL_CHG_15 NOR-11 (10/12, 20:39), T14"
+    }
+  ],
+  "respuestasInvalidas": [],
+  "coste": {
+    "tokens": {
+      "entrada": 14834,
+      "salida": 5831
+    },
+    "precioPorMillon": {
+      "entrada": 0.1,
+      "salida": 0.5
+    },
+    "dolares": 0.0044
+  },
+  "peticiones": {
+    "total": 10,
+    "reintentos": 0,
+    "noOk": 0,
+    "motivosDeParada": {
+      "end_turn": 10
+    }
+  }
+}
+```
+
+### El sondeo de LA LISTA ENTERA (17:59), literal
+
+```
+{
+  "estadoHttp": 200,
+  "medida": "EL EXAMEN DEL ÁRBITRO (fase 0), LA LISTA ENTERA: 6 consultas de repartir y 6 casos de colocar, 1 repeticiones; claude-haiku-5-5, esfuerzo low · SONDEO DE UNA REPETICIÓN",
+  "cuando": "2026-12-11T16:59:10.061Z",
+  "duracionMs": 12807,
+  "veredicto": "SONDEO: sin veredicto",
+  "motivos": [],
+  "cuenta": {
+    "repartir": {
+      "iguales": {
+        "total": 33,
+        "aciertos": 33
+      },
+      "distintos": {
+        "total": 261,
+        "fusiones": 0,
+        "sinEvaluar": 0
+      },
+      "porcentajeDeIguales": "100.0 %"
+    },
+    "colocar": {
+      "iguales": {
+        "total": 3,
+        "aciertos": 3
+      },
+      "distintos": {
+        "total": 3,
+        "fusiones": 0,
+        "sinEvaluar": 0
+      },
+      "porcentajeDeIguales": "100.0 %"
+    },
+    "llamadas": {
+      "total": 12,
+      "fallidas": 0,
+      "ilegibles": 0,
+      "motivos": {}
+    }
+  },
+  "porCaso": [
+    {
+      "caso": "NOR-11 contra CLI-13, del 10/12",
+      "respuestas": [
+        "vez 1: N11-T4+N11-T3+N11-T14+N11-T6 | N11-T16 | N11-T1 | N11-T2+N11-T15+N11-T5+N11-T13+N11-T12+N11-T8+N11-T9"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-12, del 10/12",
+      "respuestas": [
+        "vez 1: N11-T10+N11-T7 | N11-T11"
+      ]
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "respuestas": [
+        "vez 1: N10-T10 | N10-T13 | N10-T7 | N10-T3 | N10-T12+N10-T2+N10-T9 | N10-T4 | N10-T16 | N10-T1+N10-T15 | N10-T11 | N10-T6 | N10-T14 | N10-T5"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-13, del 11/12",
+      "respuestas": [
+        "vez 1: H11-T1 | H11-T2+H11-T5 | H11-T4+H11-T3+H11-T6 | H11-T11 | H11-T10"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-12, del 11/12",
+      "respuestas": [
+        "vez 1: H11-T7+H11-T8 | H11-T9"
+      ]
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "respuestas": [
+        "vez 1: H10-T13 | H10-T9+H10-T2+H10-T12 | H10-T11 | H10-T3+H10-T6 | H10-T16 | H10-T7 | H10-T15+H10-T1 | H10-T14 | H10-T5 | H10-T4 | H10-T10"
+      ]
+    },
+    {
+      "caso": "lista NOR-10/CLI-12: llega T3",
+      "respuestas": [
+        "vez 1: nuevo"
+      ]
+    },
+    {
+      "caso": "lista NOR-11/CLI-13: llega T13",
+      "respuestas": [
+        "vez 1: N11-T2"
+      ]
+    },
+    {
+      "caso": "lista NOR-11/CLI-13: llega T14",
+      "respuestas": [
+        "vez 1: N11-T3"
+      ]
+    },
+    {
+      "caso": "lista NOR-10/CLI-12: llega T2",
+      "respuestas": [
+        "vez 1: nuevo"
+      ]
+    },
+    {
+      "caso": "lista NOR-10/CLI-12: llega T9",
+      "respuestas": [
+        "vez 1: nuevo"
+      ]
+    },
+    {
+      "caso": "lista NOR-11/CLI-13: llega T5",
+      "respuestas": [
+        "vez 1: N11-T13"
+      ]
+    }
+  ],
+  "aparteElCasoCYLaEtiqueta": [
+    {
+      "caso": "NOR-11 contra CLI-13, del 11/12",
+      "par": [
+        "H11-T10",
+        "H11-T11"
+      ],
+      "juntas": 0,
+      "de": 1
+    }
+  ],
+  "noPuntuan": [
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T1",
+        "N10-T9"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T1",
+        "N10-T12"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T1",
+        "N10-T15"
+      ],
+      "juntas": 1,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T2",
+        "N10-T9"
+      ],
+      "juntas": 1,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T2",
+        "N10-T12"
+      ],
+      "juntas": 1,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T2",
+        "N10-T15"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T3",
+        "N10-T12"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T3",
+        "N10-T15"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T6",
+        "N10-T12"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T6",
+        "N10-T15"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T9",
+        "N10-T12"
+      ],
+      "juntas": 1,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T9",
+        "N10-T15"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T12",
+        "N10-T15"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T1",
+        "H10-T9"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T1",
+        "H10-T12"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T1",
+        "H10-T15"
+      ],
+      "juntas": 1,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T2",
+        "H10-T9"
+      ],
+      "juntas": 1,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T2",
+        "H10-T12"
+      ],
+      "juntas": 1,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T2",
+        "H10-T15"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T3",
+        "H10-T6"
+      ],
+      "juntas": 1,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T3",
+        "H10-T12"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T3",
+        "H10-T15"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T6",
+        "H10-T12"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T6",
+        "H10-T15"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T9",
+        "H10-T12"
+      ],
+      "juntas": 1,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T9",
+        "H10-T15"
+      ],
+      "juntas": 0,
+      "de": 1
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T12",
+        "H10-T15"
+      ],
+      "juntas": 0,
+      "de": 1
+    }
+  ],
+  "fallos": [],
+  "tarjetasDeLosFallos": [],
+  "respuestasInvalidas": [],
+  "coste": {
+    "tokens": {
+      "entrada": 23462,
+      "salida": 10019
+    },
+    "precioPorMillon": {
+      "entrada": 0.1,
+      "salida": 0.5
+    },
+    "dolares": 0.0074
+  },
+  "peticiones": {
+    "total": 12,
+    "reintentos": 0,
+    "noOk": 0,
+    "motivosDeParada": {
+      "end_turn": 12
+    }
+  }
+}
+```
+
+### Extracto del registro de Vercel (sólo las líneas que cuentan; hora · mensaje)
+
+```
+ec 11 17:59:10.06 · [arbitro] veces=1 | llamadas=12 | fallidas=0 | ilegibles=0 | fusiones=0 | duracion_ms=12807
+Dec 11 17:58:19.59 · [arbitro] veces=1 | llamadas=10 | fallidas=0 | ilegibles=0 | fusiones=0 | duracion_ms=8767
+Dec 11 17:56:05.30 · [grupos] tarjetas=16 | grupos=10 | mayor=7 | sueltas_sin_comparar=0 | ids_heredados=10
+Dec 11 17:56:05.01 · [memoria] recordados=11 | reencontrados=5 | nuevos=0 | quitados_por_frase=1 | quitados_sin_candidato=0 | fundidos_por_cita_corta=0
+Dec 11 17:56:03.48 · [pipeline-v2] Synthesize (2221ms). Total: 37428ms
+Dec 11 17:56:01.26 · [pipeline-v2] Verificador: 5 hallazgos → 5 confirmados (0 por estructura, 5 por juicio), 0 descartados, 0 reclasificados (1566ms)
+Dec 11 17:56:01.26 · [pipeline-v2] · [dbe11aae] "Autoridad para autorizar excepciones al protocolo de esteril" → confirmado por juicio
+Dec 11 17:56:01.26 · [pipeline-v2] · [e48598e0] "Periodo de validez (caducidad de esterilidad) del material e" → confirmado por juicio
+Dec 11 17:56:01.26 · [pipeline-v2] · [00b751fd] "Frecuencia del control biológico del autoclave" → confirmado por juicio
+Dec 11 17:56:01.26 · [pipeline-v2] · [e2fa5585] "Quién decide la retirada de servicio de un autoclave que no " → confirmado por juicio
+Dec 11 17:56:01.26 · [pipeline-v2] · [45bf5ba4] "Responsable último de la esterilización del instrumental" → confirmado por juicio
+Dec 11 17:55:59.53 · [judge] RAW analizado="NOR-10_protocolo-esterilizacion-instrumental.docx" candidato="CLI-12_manual-calidad-clinica.docx": overlap=12%, 5 contradicciones, 5 solapamientos
+Dec 11 17:55:45.36 · [judge] RAW analizado="NOR-10_protocolo-esterilizacion-instrumental.docx" candidato="CLI-13_instrucciones-clinicas-residuos.docx": overlap=0%, 0 contradicciones, 0 solapamientos
+Dec 11 17:53:41.41 · [grupos] tarjetas=11 | grupos=6 | mayor=3 | sueltas_sin_comparar=0 | ids_heredados=6
+Dec 11 17:53:40.94 · [memoria] recordados=7 | reencontrados=4 | nuevos=0 | quitados_por_frase=0 | quitados_sin_candidato=0 | fundidos_por_cita_corta=7
+Dec 11 17:53:39.77 · [pipeline-v2] Synthesize (2189ms). Total: 52523ms
+Dec 11 17:53:37.58 · [pipeline-v2] Verificador: 6 hallazgos → 4 confirmados (0 por estructura, 4 por juicio), 2 descartados, 0 reclasificados (3055ms)
+Dec 11 17:53:37.57 · [pipeline-v2] · [9fb2a71c] "Protocolo aplicable a los residuos del propio proceso de est" → descartado: cumplibles_a_la_vez
+Dec 11 17:53:37.57 · [pipeline-v2] · [1dd5790a] "Quién verifica el cumplimiento del área de residuos" → confirmado por juicio
+Dec 11 17:53:36.49 · [pipeline-v2] · [b5c555fa] "Dato registrado en la etiqueta del contenedor de grupos III " → descartado: cumplibles_a_la_vez
+Dec 11 17:53:36.49 · [pipeline-v2] · [b43b5a0c] "Contenedor en el que se depositan los residuos del grupo III" → confirmado por juicio
+Dec 11 17:53:36.49 · [pipeline-v2] · [b0198c4d] "Ubicación del punto de retirada centralizado de residuos" → confirmado por juicio
+Dec 11 17:53:36.49 · [pipeline-v2] · [a087be67] "Plazo máximo de permanencia de contenedores del grupo III en" → confirmado por juicio
+Dec 11 17:53:34.47 · [judge] RAW analizado="NOR-11_gestion-de-residuos-sanitarios.docx" candidato="CLI-12_manual-calidad-clinica.docx": overlap=10%, 2 contradicciones, 3 solapamientos
+Dec 11 17:53:18.11 · [judge] RAW analizado="NOR-11_gestion-de-residuos-sanitarios.docx" candidato="CLI-13_instrucciones-clinicas-residuos.docx": overlap=15%, 4 contradicciones, 4 solapamientos
+```
+
+### Lo que leyó Code (11/12, 18:00)
+
+**P-E1 a P-E3: ACIERTAN.**
+- P-E1, NOR-10: `[grupos] 16 | 10 | 7 | 0`, `ids_heredados=10`. El 2.1 sale con CUATRO frases: el responsable último, las excepciones, «incluida la firma…» (con la cita larga del candidato, T3 de hoy) y «la decisión de retirar…» con sus cuatro candidatos. La firma vuelve a enseñar su frase.
+- P-E2, NOR-11: `[grupos] 11 | 6 | 3 | 0`, `ids_heredados=6`. El lugar, un problema con DOS frases (L1 «El gestor autorizado…» y L2 «…desde donde se coordina y documenta el transporte»), cada una con su candidato. El contenedor, tres frases. La etiqueta y quién revisa, una frase con dos candidatos cada uno.
+- P-E3: NOR-11, 7 recordados + 4 reencontrados = 11; NOR-10, 11 + 5 = 16, `quitados_por_frase=1`. En NOR-11 `fundidos_por_cita_corta=7`, uno más que a las 14:53 (6). El juez trae lo mismo de siempre: en NOR-11, 6 contradicciones y el verificador descarta 2 (la etiqueta y el protocolo aplicable, «cumplibles_a_la_vez»); en NOR-10, 5 confirmadas.
+
+**Los sondeos** (una repetición cada uno; no dan veredicto):
+
+| | Por problema | Lista entera |
+|---|---|---|
+| Repartir, iguales juntos | 29 de 33 (87,9 %) | 33 de 33 |
+| Repartir, fusiones de distintos | 0 de 9 | 0 de 261 |
+| Colocar, iguales | 2 de 3 | 3 de 3 |
+| Colocar, fusiones | 0 de 3 | 0 de 3 |
+| Llamadas fallidas / ilegibles | 0 / 0 de 10 | 0 / 0 de 12 |
+| Tiempo / coste | 8,8 s / 0,0044 $ | 12,8 s / 0,0074 $ |
+
+- Los cinco fallos del sondeo por problema son el MISMO: el contenedor del 10/12 partido en dos, {T3, T14} (la bolsa amarilla de «gasas, guantes, apósitos») y {T4, T6} («siempre en el contenedor o bolsa amarilla», «en ningún caso en el negro»). En colocar, T14 contra T3, «nuevo». El contenedor de hoy (H11 T3, T4, T6) sí salió junto, y en la lista entera el del 10/12 también.
+- Lo que no puntúa: dentro del 2.1 junta la retirada con sus variantes (T2, T9, T12; en el 10/12 también T15 en una forma y con T1 en la otra). En la lista de hoy junta T3 con T6, el par que se decidió no puntuar.
+- Aparte: la etiqueta de hoy, junta en la forma por problema y separada en la lista entera; el caso c (las mismas citas con títulos distintos), separado en las dos.
+- ¿Cabe la pulsación? Sí, con margen, si el sondeo se repite: por problema 10 tandas de ~9 s ≈ 90 s; lista entera ≈ 130 s. Las dos por debajo de los 200 s en que se dejan de lanzar llamadas. Coste por pulsación, unos 0,04 $ y 0,07 $.
