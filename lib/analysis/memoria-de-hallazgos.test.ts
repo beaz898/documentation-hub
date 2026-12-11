@@ -95,7 +95,7 @@ describe('recordar — los bordes de «el mismo hallazgo»', () => {
     expect(r.discrepancies.map(d => d.topic)).toEqual(['Responsable último', 'Otro candidato']);
   });
 
-  it('una cita de menos de 40 sólo es la misma si es IGUAL, y lo igual se mide normalizado (el punto final no cuenta)', () => {
+  it('dos citas cortas iguales son la misma, y lo igual se mide normalizado (el punto final no cuenta)', () => {
     const corto = 'objetivo interno de red del 100 %';
     expect(corto.length).toBeLessThan(40);
     const recordada = contra('Objetivo, recordado', 'con un objetivo interno de red del 98 % o superior.', corto);
@@ -118,6 +118,7 @@ describe('recordar — la tarjeta estable, el orden y la fecha', () => {
     expect(r.discrepancies[1].newDocSays).toBe(C2.newDocSays);
     expect(r.contadores).toEqual({
       'memoria.recordados': 2, 'memoria.reencontrados': 1, 'memoria.nuevos': 1, 'memoria.quitados_por_frase': 0, 'memoria.quitados_sin_candidato': 0,
+      'memoria.fundidos_por_cita_corta': 0,
     });
   });
 

@@ -68,7 +68,7 @@ export async function marcarAnalisisGuardado(
     console.log(
       `[${ruta}] descartes | analisis=${fila.id} | por_huella=${c['descartes.reconocidos_por_huella'] ?? 0} | ` +
       `por_tramo=${c['descartes.reconocidos_por_tramo'] ?? 0} | por_debajo=${c['descartes.tramo_por_debajo'] ?? 0} | ` +
-      `sin_comprobar=${c['descartes.tramo_sin_comprobar'] ?? 0}`,
+      `sin_comprobar=${c['descartes.tramo_sin_comprobar'] ?? 0} | por_cita_corta=${c['descartes.por_cita_corta'] ?? 0}`,
     );
     for (const r of marcado.reconocidos) console.log(lineaDelReconocimiento(fila.id, r));
   }

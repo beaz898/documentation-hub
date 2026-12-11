@@ -7,13 +7,13 @@ import { recordar } from '@/lib/analysis/memoria-de-hallazgos';
 import { posicionDeLaCita, preparar, type PosicionDeLaCita } from '@/lib/analysis/posicion-de-las-citas';
 import type { FinalAnalysis } from '@/lib/analysis/tipos-del-analisis-publicado';
 import { normalize } from '@/lib/analysis/normalize';
-import { compararLado, esElMismo, llegaElLadoDelGrupo } from '@/lib/analysis/regla-del-tramo';
+import { CITA_MINIMA_DEL_TRAMO, compararLado, esElMismo, UMBRAL_DEL_TRAMO, type LadoComparado } from '@/lib/analysis/regla-del-tramo';
 
 /**
  * EL ARNÉS DE SQL_CHG_14_la_opcion_C_NOR-11.sql y de su gemelo de NOR-10 (11/12/2026), en PGlite.
  * LAS TARJETAS LAS ARMA EL PRODUCTO: sus posiciones, con `posicionDeLaCita` sobre los textos de abajo, y sus grupos, con
  * `agrupar`. Así el control «los grupos de hoy, rehechos, son los guardados» compara la consulta con el código, no con una
- * cuenta mía; y la cuenta «con la regla de hoy» se compara con `recordar`. Las cuentas con C, a mano (C no está construida).
+ * cuenta mía. Desde el 11/12 la C está construida: la cuenta «CON C» se compara con `recordar`, y la regla de antes la escribe el arnés.
  * EL ARNÉS LEE SIEMPRE EL FICHERO DE NOR-11 y, para NOR-10, sólo cambia el documento (los gemelos los vigila
  * sql-chg-14-gemelos.test.ts): así los mutantes llegan también a las pruebas de NOR-10.
  * NOR-11, la última pasada (once de prosa y una fila de tabla, que no cuenta), con CLI-13 salvo T10:
@@ -154,22 +154,27 @@ describe('las tarjetas de prueba, contadas por el producto', () => {
     expect([len(N71), len(N33), len(L1), len(L2), len(S), len(AMA_CORTA), len(CABALLO), len(DE19)]).toEqual([70, 33, 103, 112, 36, 39, 31, 19]);
     const g = agrupar({ discrepancias: guardadas(N11, NOR11()) as never, analizado: TEXTOS[N11], candidatos: new Map(Object.entries(TEXTOS)), nuevoId: () => 'x' });
     expect([g.tarjetas, g.grupos, g.mayor, g.contadores['grupos.sueltas_sin_comparar']]).toEqual([11, 5, 5, 1]);
-    // la memoria de hoy, con la última pasada como única pasada recordada: deja 10 (T11 es T4)
+    // La memoria del producto, con la última pasada como única pasada recordada. Hasta el 11/12 (sin la C) dejaba 10
+    // (T11 es T4). Con la C construida (11/12) deja 8, las mismas que la consulta «CON C»; el producto compara de la más
+    // larga a la más corta y la consulta en el orden de la lista, así que T4 y T11 se funden aquí con T5, no con T2.
     const r = recordar({ nuevas: [], memoria: [{ creado: '2026-12-10T19:39:00Z', discrepancias: guardadas(N11, NOR11()) }], documento: N11,
       analizado: TEXTOS[N11], candidatos: new Map([[C13, TEXTOS[C13]], [C12, TEXTOS[C12]]]), ahora: 'x' });
-    expect(r.discrepancies).toHaveLength(10);
+    expect(r.discrepancies.map(d => d.topic)).toEqual(['Plazo', 'Lugar, largo', 'Amarillo', 'Lugar, Dentavia', 'Negación', 'A caballo', 'De 19', 'El quinto']);
   });
 
-  it('la regla C, escrita aquí con las piezas del producto, junta lo que dice la cabecera del arnés', () => {
+  // Desde el 11/12 la C es la regla del producto (`esElMismo`), y la de «hoy» de la consulta —el 40 % con la cita mínima
+  // de 40, o iguales— se escribe aquí, que es lo que la consulta sigue contando como «HOY».
+  it('la regla C del producto junta lo que dice la cabecera del arnés, y la de antes no', () => {
     const p = guardadas(N11, NOR11());
     const apar = (q: PosicionDeLaCita | undefined) => (q?.estado === 'ubicada' ? q.apariciones : []);
     const lado = (x: Guardada, y: Guardada, l: 'nuevo' | 'existente', c: 'newDocSays' | 'existingDocSays') =>
       compararLado({ apariciones: apar(x.posicion?.[l]), cita: x[c] ?? '' }, { apariciones: apar(y.posicion?.[l]), cita: y[c] ?? '' });
-    const conC = (x: number, y: number) => {
+    const conC = (x: number, y: number) => esElMismo(lado(p[x], p[y], 'nuevo', 'newDocSays'), lado(p[x], p[y], 'existente', 'existingDocSays'));
+    const hoy = (x: number, y: number) => {
       const n = lado(p[x], p[y], 'nuevo', 'newDocSays'), e = lado(p[x], p[y], 'existente', 'existingDocSays');
-      return (n.igual && e.igual) || (llegaElLadoDelGrupo(n) && llegaElLadoDelGrupo(e));
+      const cuarenta = (l: LadoComparado) => l.corta >= CITA_MINIMA_DEL_TRAMO && l.porcentaje >= UMBRAL_DEL_TRAMO;
+      return (n.igual && e.igual) || (cuarenta(n) && cuarenta(e));
     };
-    const hoy = (x: number, y: number) => esElMismo(lado(p[x], p[y], 'nuevo', 'newDocSays'), lado(p[x], p[y], 'existente', 'existingDocSays'));
     const pares: string[] = [];
     for (let x = 0; x < p.length; x++) for (let y = x + 1; y < p.length; y++) {
       if (p[x].existingDocumentId === p[y].existingDocumentId && conC(x, y) && !hoy(x, y)) pares.push(`T${x + 1}-T${y + 1}`);

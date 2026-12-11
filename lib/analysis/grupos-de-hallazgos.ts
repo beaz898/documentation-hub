@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { mergeCounters, type PipelineCounters } from './counters';
 import { posicionDeLaCita, preparar, type LadoPreparado, type PosicionDeLaCita } from './posicion-de-las-citas';
-import { alcanzaLaCitaDelGrupo, compararLado, llegaElLadoDelGrupo } from './regla-del-tramo';
+import { alcanzaLaCitaDelGrupo, compararLado, llegaElLado } from './regla-del-tramo';
 import type { Aparicion } from './ubicar-cita';
 import type { FinalAnalysis, GrupoDeProsa } from './tipos-del-analisis-publicado';
 
@@ -13,13 +13,13 @@ import type { FinalAnalysis, GrupoDeProsa } from './tipos-del-analisis-publicado
  * entera con otro en UNO de los lados. Agrupar es cómo se ENSEÑAN y se cuentan; la identidad no se toca.
  *
  * EL CRITERIO. Dos contradicciones van al mismo grupo si son contra el mismo candidato y llegan en ALGUNO de los dos
- * lados (`llegaElLadoDelGrupo`, de `regla-del-tramo.ts`: el 40 % de la identidad, que exige los dos, y además, desde el
- * 10/12, una cita de 20 a 39 que está entera dentro de la otra, en el mismo sitio). Los grupos se encadenan. Se calcula
+ * lados (`llegaElLado`, de `regla-del-tramo.ts`: la misma regla del lado que la identidad, que exige los dos; el 40 %
+ * o, desde el 10/12, una cita de 20 a 39 que está entera dentro de la otra, en el mismo sitio). Los grupos se encadenan. Se calcula
  * con TODAS, descartadas o no: el marcado va después y no lo mira. Ninguna tarjeta se quita, se funde ni cambia de
  * sitio: sólo gana el campo `grupo`.
  * FUERA: las filas de tabla (ya tienen su `groupId`, F-88), sin campo. SUELTA (grupo de una): la que no se puede
  * comparar, porque alguna de sus dos citas no está en el texto de ahora, mide menos de 20 caracteres normalizados
- * (`CITA_MINIMA_DE_LOS_GRUPOS`; hasta el 10/12 era la cita mínima de 40), o su candidato no tiene texto hoy
+ * (`CITA_MINIMA_DE_LA_CORTA`; hasta el 10/12 era la cita mínima de 40), o su candidato no tiene texto hoy
  * (`grupos.sueltas_sin_comparar`).
  *
  * EL IDENTIFICADOR Y EL TÍTULO NO CAMBIAN ENTRE PASADAS mientras siga la tarjeta más antigua del grupo (la de
@@ -81,9 +81,9 @@ export function agrupar(a: {
       const x = comparables[p], y = comparables[q];
       if (x.candidato !== y.candidato) continue;
       const dx = a.discrepancias[x.i], dy = a.discrepancias[y.i];
-      const porElAnalizado = llegaElLadoDelGrupo(compararLado({ apariciones: x.n, cita: dx.newDocSays }, { apariciones: y.n, cita: dy.newDocSays }));
+      const porElAnalizado = llegaElLado(compararLado({ apariciones: x.n, cita: dx.newDocSays }, { apariciones: y.n, cita: dy.newDocSays }));
       if (porElAnalizado
-        || llegaElLadoDelGrupo(compararLado({ apariciones: x.e, cita: dx.existingDocSays }, { apariciones: y.e, cita: dy.existingDocSays }))) {
+        || llegaElLado(compararLado({ apariciones: x.e, cita: dx.existingDocSays }, { apariciones: y.e, cita: dy.existingDocSays }))) {
         raiz.set(buscar(y.i), buscar(x.i));
       }
       if (porElAnalizado) raizDeFrase.set(buscarFrase(y.i), buscarFrase(x.i));

@@ -73,9 +73,17 @@ describe('compararConDescarte — la regla', () => {
       .toEqual({ resultado: 'distinto', porcentajes: { nuevo: 1, existente: 0.38 } });
   });
 
-  it('la cita mínima: la más corta de un lado con 39 caracteres no llega aunque comparta el 100 %; con 40, sí', () => {
-    expect(compararConDescarte(H, N, descarte(TN.slice(0, 39), TE.slice(200, 300)), textos)?.resultado).toBe('distinto');
-    expect(compararConDescarte(H, N, descarte(TN.slice(0, 40), TE.slice(200, 300)), textos)?.resultado).toBe('mismo');
+  it('la cita mínima, con la opción C (11/12): de 20 a 39 llega sólo ENTERA dentro (y lo dice); con 19, no; con 40, por el 40 %', () => {
+    // 39 entera dentro de la cita del hallazgo (0-100): llega, y sólo por la corta
+    expect(compararConDescarte(H, N, descarte(TN.slice(0, 39), TE.slice(200, 300)), textos))
+      .toEqual({ resultado: 'mismo', porcentajes: { nuevo: 1, existente: 1 }, porLaCorta: true });
+    // 39 que comparte 30 (77 %) sin estar entera: antes no llegaba por la cita mínima, y sigue sin llegar
+    expect(compararConDescarte(H, N, descarte(TN.slice(70, 109), TE.slice(200, 300)), textos)?.resultado).toBe('distinto');
+    // 19 entera dentro: por debajo del suelo de 20
+    expect(compararConDescarte(H, N, descarte(TN.slice(0, 19), TE.slice(200, 300)), textos)?.resultado).toBe('distinto');
+    // 40: por el 40 %, como siempre, sin la marca
+    expect(compararConDescarte(H, N, descarte(TN.slice(0, 40), TE.slice(200, 300)), textos))
+      .toEqual({ resultado: 'mismo', porcentajes: { nuevo: 1, existente: 1 } });
   });
 
   it('dos citas iguales en los dos lados son el mismo, aunque sean cortas y la huella no lo vea (mayúsculas)', () => {
@@ -86,9 +94,11 @@ describe('compararConDescarte — la regla', () => {
       .not.toBe(huellaDeDescarte({ documentoEnRevision: N, coordenadas: { existingDocumentId: E, newDocSays: d.cita_a, existingDocSays: d.cita_b } }));
   });
 
-  it('iguales en un solo lado y cortas no basta', () => {
-    expect(compararConDescarte(hallazgo(TN.slice(0, 20), TE.slice(0, 20)), N, descarte(TN.slice(0, 20), TE.slice(0, 21)), textos)?.resultado)
+  it('iguales en un solo lado y cortas no basta si el otro lado no está entero dentro (con la opción C, si lo está, sí)', () => {
+    expect(compararConDescarte(hallazgo(TN.slice(0, 20), TE.slice(0, 20)), N, descarte(TN.slice(0, 20), TE.slice(1, 21)), textos)?.resultado)
       .toBe('distinto');
+    expect(compararConDescarte(hallazgo(TN.slice(0, 20), TE.slice(0, 20)), N, descarte(TN.slice(0, 20), TE.slice(0, 21)), textos)?.resultado)
+      .toBe('mismo');
   });
 
   it('el descarte guardado al revés (el analizado es el id mayor) se lee por sus documentos, no por su orden', () => {
@@ -192,6 +202,7 @@ describe('marcarLasDelRapido', () => {
     expect(pedidos).toEqual([[E]]);
     expect(r.contadores).toEqual({
       'descartes.reconocidos_por_huella': 1, 'descartes.reconocidos_por_tramo': 1, 'descartes.tramo_por_debajo': 0, 'descartes.tramo_sin_comprobar': 0,
+      'descartes.por_cita_corta': 0,
     });
     expect(r.reconocidos).toEqual([{ indice: 0, lista: 'discrepancies', huellaDelDescarte: '2'.repeat(64), porcentajes: { nuevo: 0.4, existente: 1 } }]);
   });
@@ -205,7 +216,7 @@ describe('marcarLasDelRapido', () => {
     });
     expect(pedidos).toEqual([[E]]);
     expect(r.discrepancies![0].descartesQueLoReconocen).toEqual([suHuella, '2'.repeat(64)]);
-    expect(Object.values(r.contadores)).toEqual([1, 0, 0, 0]);
+    expect(Object.values(r.contadores)).toEqual([1, 0, 0, 0, 0]);
   });
 
   it('si la lectura de los textos lanza, no se tacha nada por tramo y se cuenta sin comprobar', async () => {
@@ -222,7 +233,7 @@ describe('marcarLasDelRapido', () => {
     const r = await marcarLasDelRapido({ discrepancies: [H as Marcable] }, { documentoEnRevision: N, descartes: SIN_DESCARTES, leerTextos: leer });
     expect(pedidos).toEqual([]);
     expect(r.discrepancies).toEqual([H]);
-    expect(Object.values(r.contadores)).toEqual([0, 0, 0, 0]);
+    expect(Object.values(r.contadores)).toEqual([0, 0, 0, 0, 0]);
   });
 
   it('el grupo (fase 2a de los grupos) sobrevive al marcado: tachada por la huella, por tramo y sin tachar', async () => {
@@ -269,6 +280,7 @@ describe('marcarSinTumbar — una pieza de marcado no tumba un análisis', () =>
     expect(r.discrepancies!.map(h => h.dismissed)).toEqual([undefined, true]);
     expect(r.contadores).toEqual({
       'descartes.reconocidos_por_huella': 1, 'descartes.reconocidos_por_tramo': 0, 'descartes.tramo_por_debajo': 0, 'descartes.tramo_sin_comprobar': 0,
+      'descartes.por_cita_corta': 0,
       'descartes.fallo_solo_huella': 1, 'descartes.fallo_sin_marcar': 0,
     });
   });

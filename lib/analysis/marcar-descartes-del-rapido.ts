@@ -75,12 +75,14 @@ export async function marcarLasDelRapido<T extends Marcable>(
   const reconocidos: Reconocimiento[] = [];
   let porDebajo = 0;
   let sinComprobar = 0;
+  let porLaCorta = 0;
   const porTramo = (l: T[] | undefined, lista: NombreDeLista): T[] | undefined => {
     if (!l || l.length === 0 || ids.length === 0) return l;
     const m = marcarPorTramo(l, { documentoEnRevision, descartes: descartes.conCitas, textos });
     reconocidos.push(...m.reconocidos.map(r => ({ ...r, lista })));
     porDebajo += m.porDebajo;
     sinComprobar += m.sinComprobar;
+    porLaCorta += m.porLaCorta;
     return m.lista;
   };
   return {
@@ -91,6 +93,8 @@ export async function marcarLasDelRapido<T extends Marcable>(
       'descartes.reconocidos_por_tramo': reconocidos.length,
       'descartes.tramo_por_debajo': porDebajo,
       'descartes.tramo_sin_comprobar': sinComprobar,
+      // De los reconocidos por tramo, los que sólo reconoce la corta entera dentro (opción C, 11/12/2026).
+      'descartes.por_cita_corta': porLaCorta,
     },
     reconocidos,
   };

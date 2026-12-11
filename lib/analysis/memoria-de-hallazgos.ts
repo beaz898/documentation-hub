@@ -3,7 +3,7 @@ import { esElegibleParaCorpus, type EstadoDeAnalisis } from '@/lib/documents/est
 import { mergeCounters, type PipelineCounters } from './counters';
 import { normalize } from './normalize';
 import { posicionDeLaCita, preparar, type LadoPreparado, type PosicionDelHallazgo } from './posicion-de-las-citas';
-import { compararLado, esElMismo } from './regla-del-tramo';
+import { compararLado, esElMismo, esElMismoPorLaCorta, type LadoComparado } from './regla-del-tramo';
 import type { FinalAnalysis } from './tipos-del-analisis-publicado';
 
 /**
@@ -25,12 +25,17 @@ import type { FinalAnalysis } from './tipos-del-analisis-publicado';
  * «posible», y sólo prosa: las filas de tabla las vuelve a sacar el diff, que no varía. Y sólo contra un candidato que
  * HOY es del corpus (`esElegibleParaCorpus`): un candidato nominado en una tanda no lo era «por concesión» para siempre.
  *
- * «EL MISMO HALLAZGO» es la regla del 40 % en los dos lados (`regla-del-tramo.ts`, la misma de los descartes), sobre
- * las posiciones de las dos citas en el texto de AHORA. Entre lo recordado, sin cierre: cada uno se compara con los
- * que ya se quedaron, en orden.
+ * «EL MISMO HALLAZGO» es `esElMismo` (`regla-del-tramo.ts`, la misma de los descartes y, por lado, la de los grupos),
+ * sobre las posiciones de las dos citas en el texto de AHORA: en los dos lados, el 40 % o, desde la opción C (director,
+ * 11/12/2026), una cita de 20 a 39 entera dentro de la otra. Entre lo recordado, sin cierre: cada uno se compara con
+ * los que ya se quedaron, DE LA MÁS LARGA A LA MÁS CORTA (la suma de sus dos citas normalizadas; a igual largo, el orden
+ * de la lista). Así se queda la de citas más largas, y el resultado no depende del orden en que llegan.
  *
  * LA TARJETA ESTABLE (arquitecto): si un hallazgo de esta pasada es uno recordado, se enseña el RECORDADO tal cual
  * (título, citas y sitio en la lista); lo nuevo va detrás. El orden de lo recordado es el de la pasada más reciente.
+ * Al FUNDIR recordados, la que se queda pone el contenido (título y citas: la más larga), y de las fundidas se toman la
+ * fecha `desde` más antigua y el SITIO EN LA LISTA y el `grupo` de la primera de la lista: los de antes de la C, para
+ * que el grupo no pierda su id (`grupos-de-hallazgos.ts` lo hereda de la tarjeta que lo trae).
  * LA MARCA INTERNA (`memoria`, no se enseña): si el juez lo encontró en esta pasada y desde cuándo se conoce.
  * Los descartes se aplican después, igual a lo recordado que a lo nuevo (`marcarSinTumbar`, en la ruta).
  */
@@ -48,16 +53,26 @@ export function esRecordable(d: Contradiccion): boolean {
 
 const ubicadas = (p: PosicionDelHallazgo) => p.nuevo.estado === 'ubicada' && p.existente.estado === 'ubicada';
 
-function mismoHallazgo(a: Contradiccion, pa: PosicionDelHallazgo, b: Contradiccion, pb: PosicionDelHallazgo): boolean {
-  if (a.existingDocumentId !== b.existingDocumentId) return false;
-  if (pa.nuevo.estado !== 'ubicada' || pa.existente.estado !== 'ubicada' || pb.nuevo.estado !== 'ubicada' || pb.existente.estado !== 'ubicada') return false;
-  return esElMismo(
+/** Los dos lados comparados, o `null` si no se pueden comparar (otro candidato, o alguna cita sin ubicar). */
+function compararLados(a: Contradiccion, pa: PosicionDelHallazgo, b: Contradiccion, pb: PosicionDelHallazgo): [LadoComparado, LadoComparado] | null {
+  if (a.existingDocumentId !== b.existingDocumentId) return null;
+  if (pa.nuevo.estado !== 'ubicada' || pa.existente.estado !== 'ubicada' || pb.nuevo.estado !== 'ubicada' || pb.existente.estado !== 'ubicada') return null;
+  return [
     compararLado({ apariciones: pa.nuevo.apariciones, cita: a.newDocSays }, { apariciones: pb.nuevo.apariciones, cita: b.newDocSays }),
     compararLado({ apariciones: pa.existente.apariciones, cita: a.existingDocSays }, { apariciones: pb.existente.apariciones, cita: b.existingDocSays }),
-  );
+  ];
 }
+const mismoHallazgo = (l: [LadoComparado, LadoComparado] | null) => !!l && esElMismo(l[0], l[1]);
+const porLaCorta = (l: [LadoComparado, LadoComparado] | null) => !!l && esElMismoPorLaCorta(l[0], l[1]);
 
-interface Recordado { d: Contradiccion; posicion: PosicionDelHallazgo; desde: string; reencontrado: boolean }
+/** Lo que decide cuál se queda al fundir: la suma de las dos citas, normalizadas. */
+const largo = (d: Contradiccion) => normalize(d.newDocSays).length + normalize(d.existingDocSays).length;
+
+interface Recordado {
+  d: Contradiccion; posicion: PosicionDelHallazgo; desde: string; reencontrado: boolean;
+  /** El sitio en la lista y el grupo: los de la primera de la lista entre las fundidas. */
+  puesto: number; grupo: Contradiccion['grupo'];
+}
 
 /** La decisión, pura. `memoria`, de la más reciente a la más antigua; `candidatos`, el `full_text` de hoy de los del corpus. */
 export function recordar(a: {
@@ -96,28 +111,46 @@ export function recordar(a: {
 
   let quitadosPorFrase = 0;
   let quitadosSinCandidato = 0;
-  const recordados: Recordado[] = [];
+  const vivos: Array<{ d: Contradiccion; desde: string; p: PosicionDelHallazgo; puesto: number }> = [];
   for (const { d, desde } of porClave.values()) {
     if (!delCandidato(d.existingDocumentId)) { quitadosSinCandidato += 1; continue; }
     const p = posicion(d);
     if (!ubicadas(p)) { quitadosPorFrase += 1; continue; }
-    const igual = recordados.find(r => mismoHallazgo(r.d, r.posicion, d, p));
-    if (igual) { if (desde < igual.desde) igual.desde = desde; continue; }
+    vivos.push({ d, desde, p, puesto: vivos.length });
+  }
+  // De la más larga a la más corta; a igual largo, el orden de la lista (`sort` es estable).
+  vivos.sort((x, y) => largo(y.d) - largo(x.d));
+
+  let fundidosPorLaCorta = 0;
+  const recordados: Recordado[] = [];
+  for (const { d, desde, p, puesto } of vivos) {
+    const igual = recordados.find(r => mismoHallazgo(compararLados(r.d, r.posicion, d, p)));
+    if (igual) {
+      if (desde < igual.desde) igual.desde = desde;
+      if (puesto < igual.puesto) { igual.puesto = puesto; igual.grupo = d.grupo; }
+      if (porLaCorta(compararLados(igual.d, igual.posicion, d, p))) fundidosPorLaCorta += 1;
+      continue;
+    }
     const { dismissed: _d, descartesQueLoReconocen: _q, ...limpio } = d as Contradiccion & { dismissed?: boolean; descartesQueLoReconocen?: string[] };
-    recordados.push({ d: limpio, posicion: p, desde, reencontrado: false });
+    recordados.push({ d: limpio, posicion: p, desde, reencontrado: false, puesto, grupo: d.grupo });
   }
 
   const nuevas: Contradiccion[] = [];
   for (const d of a.nuevas) {
     const p = d.origen === 'diff_tabular' ? null : posicion(d);
-    const suyo = p ? recordados.find(r => mismoHallazgo(r.d, r.posicion, d, p)) : undefined;
-    if (suyo) { suyo.reencontrado = true; continue; }
+
+    const suyo = p ? recordados.find(r => mismoHallazgo(compararLados(r.d, r.posicion, d, p))) : undefined;
+    if (suyo) { suyo.reencontrado = true; if (porLaCorta(compararLados(suyo.d, suyo.posicion, d, p!))) fundidosPorLaCorta += 1; continue; }
     nuevas.push({ ...d, memoria: { encontradaPorElJuez: true, desde: a.ahora } });
   }
 
+  const enLaLista = [...recordados].sort((x, y) => x.puesto - y.puesto);
   return {
     discrepancies: [
-      ...recordados.map(r => ({ ...r.d, posicion: r.posicion, memoria: { encontradaPorElJuez: r.reencontrado, desde: r.desde } })),
+      ...enLaLista.map(r => {
+        const { grupo: _g, ...sinGrupo } = r.d;
+        return { ...sinGrupo, ...(r.grupo ? { grupo: r.grupo } : {}), posicion: r.posicion, memoria: { encontradaPorElJuez: r.reencontrado, desde: r.desde } };
+      }),
       ...nuevas,
     ],
     contadores: {
@@ -126,6 +159,7 @@ export function recordar(a: {
       'memoria.nuevos': nuevas.length,
       'memoria.quitados_por_frase': quitadosPorFrase,
       'memoria.quitados_sin_candidato': quitadosSinCandidato,
+      'memoria.fundidos_por_cita_corta': fundidosPorLaCorta,
     },
   };
 }
@@ -158,7 +192,7 @@ export async function recordarSinTumbar(
     const candidatos = await p.leerCandidatos([...ids]);
     const r = recordar({ nuevas: analysis.discrepancies, memoria, documento, analizado: p.analizado, candidatos, ahora: p.ahora });
     const c = r.contadores;
-    console.log(`[memoria] recordados=${c['memoria.recordados']} | reencontrados=${c['memoria.reencontrados']} | nuevos=${c['memoria.nuevos']} | quitados_por_frase=${c['memoria.quitados_por_frase']} | quitados_sin_candidato=${c['memoria.quitados_sin_candidato']}`);
+    console.log(`[memoria] recordados=${c['memoria.recordados']} | reencontrados=${c['memoria.reencontrados']} | nuevos=${c['memoria.nuevos']} | quitados_por_frase=${c['memoria.quitados_por_frase']} | quitados_sin_candidato=${c['memoria.quitados_sin_candidato']} | fundidos_por_cita_corta=${c['memoria.fundidos_por_cita_corta']}`);
     return { ...analysis, discrepancies: r.discrepancies, pipelineCounters: mergeCounters(analysis.pipelineCounters, { ...c, 'memoria.fallo': 0 }) };
   } catch (e) {
     console.warn(`[memoria] falló (${e instanceof Error ? e.name : 'error'}): el análisis sale sin memoria`);

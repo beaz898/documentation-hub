@@ -2,7 +2,7 @@ import type { TextoNormalizado } from './coincidencia-de-cita';
 import type { CitasDelDescarte } from './descartes';
 import { generateContentHash } from './hash-check';
 import type { PosicionDeLaCita, PosicionDelHallazgo } from './posicion-de-las-citas';
-import { compararLado, esElMismo, type LadoComparado } from './regla-del-tramo';
+import { compararLado, esElMismo, esElMismoPorLaCorta, type LadoComparado } from './regla-del-tramo';
 import { prepararTexto, ubicarCita } from './ubicar-cita';
 
 /**
@@ -18,6 +18,9 @@ import { prepararTexto, ubicarCita } from './ubicar-cita';
  *   · «las dos citas son iguales» es en los dos lados a la vez (la identidad exacta de `SQL_CHG_03`), sobre el texto
  *     normalizado, y no pide los 40 caracteres: dos citas iguales en los mismos dos documentos son el mismo hallazgo
  *     aunque sean cortas. La cita mínima vale para el 40 %, que es donde una cita corta puede «compartir» por azar.
+ *   · OPCIÓN C (director, 11/12/2026): un lado llega también si la más corta, de 20 a 39, está ENTERA dentro de la
+ *     otra (`llegaElLado`, `regla-del-tramo.ts`). Un «No es error» sobre la cita larga reconoce a la corta, y al revés.
+ *     El hallazgo reconocido sólo así se cuenta además en `descartes.por_cita_corta`.
  *   · Un descarte con el mismo documento a los dos lados no se compara: no se sabe qué cita es de qué lado.
  * ANTE LA DUDA, SE ENSEÑA. No hay reconocimiento por tramo si en algún lado: el hallazgo no tiene posición, su cita
  * no está «ubicada» (fila de tabla, no encontrada…), el texto de hoy no es el de la posición guardada (otra huella
@@ -43,7 +46,8 @@ export interface HallazgoComparable {
 
 export interface Porcentajes { nuevo: number; existente: number }
 export type Comparacion =
-  | { resultado: 'mismo' | 'distinto'; porcentajes: Porcentajes }
+  /** `porLaCorta: true` (sólo entonces va el campo): el mismo SÓLO por una corta entera dentro (`esElMismoPorLaCorta`). */
+  | { resultado: 'mismo' | 'distinto'; porcentajes: Porcentajes; porLaCorta?: true }
   | { resultado: 'sin_comprobar' };
 
 type Lado = ({ estado: 'comparado' } & LadoComparado) | { estado: 'sin_comprobar' };
@@ -80,7 +84,10 @@ export function compararConDescarte(
   const n = compararLadoConDescarte(h.posicion?.nuevo, h.newDocSays, citas.nuevo, textos.get(documentoEnRevision));
   const e = compararLadoConDescarte(h.posicion?.existente, h.existingDocSays, citas.existente, textos.get(h.existingDocumentId));
   if (n.estado !== 'comparado' || e.estado !== 'comparado') return { resultado: 'sin_comprobar' };
-  return { resultado: esElMismo(n, e) ? 'mismo' : 'distinto', porcentajes: { nuevo: n.porcentaje, existente: e.porcentaje } };
+  return {
+    resultado: esElMismo(n, e) ? 'mismo' : 'distinto', porcentajes: { nuevo: n.porcentaje, existente: e.porcentaje },
+    ...(esElMismoPorLaCorta(n, e) ? { porLaCorta: true as const } : {}),
+  };
 }
 
 /** Los ids cuyo texto hace falta para comparar: los dos documentos de cada hallazgo con algún descarte de su par. */
@@ -102,7 +109,8 @@ export function documentosAComparar(
 }
 
 export interface ReconocidoPorTramo { indice: number; huellaDelDescarte: string; porcentajes: Porcentajes }
-export interface MarcadoPorTramo<T> { lista: T[]; reconocidos: ReconocidoPorTramo[]; porDebajo: number; sinComprobar: number }
+/** `porLaCorta`: de los `reconocidos`, los que TODOS los descartes que los reconocen reconocen sólo por la corta entera dentro. */
+export interface MarcadoPorTramo<T> { lista: T[]; reconocidos: ReconocidoPorTramo[]; porDebajo: number; sinComprobar: number; porLaCorta: number }
 
 /**
  * Marca `dismissed: true` en los hallazgos que la huella no reconoció y algún descarte reconoce por tramo. MARCA, NO
@@ -120,9 +128,11 @@ export function marcarPorTramo<T extends HallazgoComparable & { dismissed?: bool
   const reconocidos: ReconocidoPorTramo[] = [];
   let porDebajo = 0;
   let sinComprobar = 0;
+  let porLaCorta = 0;
   const marcada = lista.map((h, indice) => {
     let mejor: ReconocidoPorTramo | null = null;
     const todas: string[] = [];
+    let alguno40 = false;
     let comparables = 0;
     let comparados = 0;
     for (const d of params.descartes) {
@@ -133,6 +143,7 @@ export function marcarPorTramo<T extends HallazgoComparable & { dismissed?: bool
       comparados += 1;
       if (c.resultado !== 'mismo') continue;
       todas.push(d.huella);
+      if (!c.porLaCorta) alguno40 = true;
       const peor = Math.min(c.porcentajes.nuevo, c.porcentajes.existente);
       if (!mejor || peor > Math.min(mejor.porcentajes.nuevo, mejor.porcentajes.existente)) {
         mejor = { indice, huellaDelDescarte: d.huella, porcentajes: c.porcentajes };
@@ -140,10 +151,10 @@ export function marcarPorTramo<T extends HallazgoComparable & { dismissed?: bool
     }
     const conLasHuellas = () => ({ ...h, dismissed: true, descartesQueLoReconocen: [...new Set([...(h.descartesQueLoReconocen ?? []), ...todas])] });
     if (h.dismissed) return todas.length > 0 ? conLasHuellas() : h;
-    if (mejor) { reconocidos.push(mejor); return conLasHuellas(); }
+    if (mejor) { reconocidos.push(mejor); if (!alguno40) porLaCorta += 1; return conLasHuellas(); }
     if (comparados > 0) porDebajo += 1;
     else if (comparables > 0) sinComprobar += 1;
     return h;
   });
-  return { lista: marcada, reconocidos, porDebajo, sinComprobar };
+  return { lista: marcada, reconocidos, porDebajo, sinComprobar, porLaCorta };
 }

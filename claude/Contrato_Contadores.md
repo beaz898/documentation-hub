@@ -201,6 +201,7 @@ abierto después del contrato:
   | `descartes.reconocidos_por_tramo` | La huella no, y un descarte con citas de sus dos documentos sí, por la regla del 40 % (`descarte-por-tramo.ts`) |
   | `descartes.tramo_por_debajo` | Tiene descartes con citas de sus dos documentos, se pudo comparar con alguno y ninguno llega |
   | `descartes.tramo_sin_comprobar` | Tiene descartes con citas de sus dos documentos y con ninguno se pudo comparar (sin posición, cita no ubicada, otro texto, o la cita del descarte no está): se enseña |
+  | `descartes.por_cita_corta` | (11/12/2026, opción C) NO es una casilla más: DE LOS `reconocidos_por_tramo`, los que todos los descartes que los reconocen reconocen SÓLO porque una cita de 20 a 39 está entera dentro de la otra (`esElMismoPorLaCorta`, `regla-del-tramo.ts`). Mide cuánto decide el 20 |
 
   | `descartes.fallo_solo_huella` | Por ANÁLISIS, 0 o 1 (arquitecto, 07/12/2026): el marcado entero lanzó y se marcó sólo por la huella (`marcarSinTumbar`). Los cuatro de arriba son los de ese segundo intento |
   | `descartes.fallo_sin_marcar` | Por ANÁLISIS, 0 o 1: no se pudieron leer los descartes, o falló también el marcado por la huella, y el análisis se guarda y se enseña sin marcar. Entonces los cuatro de arriba no van |
@@ -216,11 +217,12 @@ abierto después del contrato:
   | Contador | Qué cuenta |
   |---|---|
   | `memoria.recordados` | Hallazgo de una pasada anterior que el juez no ha vuelto a encontrar y sigue: sus dos citas están en los dos textos de ahora |
-  | `memoria.reencontrados` | Hallazgo recordado que el juez ha vuelto a encontrar (regla del 40 % en los dos lados): se enseña el recordado tal cual |
+  | `memoria.reencontrados` | Hallazgo recordado que el juez ha vuelto a encontrar (`esElMismo`, `regla-del-tramo.ts`: en los dos lados, el 40 % o, desde el 11/12, una cita de 20 a 39 entera dentro de la otra): se enseña el recordado tal cual |
   | `memoria.nuevos` | Contradicción de esta pasada que no es ninguna recordada |
   | `memoria.quitados_por_frase` | Recordado que se quita porque alguna de sus dos citas ya no está en su texto (la frase cambió). El contador que pidió el director (decisión 4) |
   | `memoria.quitados_sin_candidato` | Recordado que se quita porque su candidato no tiene texto hoy: borrado, sin `full_text` o fuera del corpus |
-  | `memoria.fallo` | Por ANÁLISIS, 0 o 1: la lectura o la decisión fallaron y el análisis salió sin memoria. Con 1 no van los cinco de arriba |
+  | `memoria.fundidos_por_cita_corta` | (11/12/2026, opción C) Tarjetas DISTINTAS —citas exactas distintas, no apariciones en las 50 pasadas; recordadas o traídas por el juez en esta pasada— fundidas con otra que se queda, siendo la misma SÓLO porque una cita de 20 a 39 está entera dentro de la otra. NO es una casilla más: lo que cuenta no está en ninguno de los de arriba. Se emite siempre, también a cero |
+  | `memoria.fallo` | Por ANÁLISIS, 0 o 1: la lectura o la decisión fallaron y el análisis salió sin memoria. Con 1 no van los seis de arriba |
 
   Ninguno lleva texto del cliente. ⚠️ Los dos `quitados_*` cuentan citas exactas distintas, no hallazgos: antes de la
   memoria, un mismo hallazgo guardado con varias citas puede contar más de una vez.

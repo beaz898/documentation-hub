@@ -4,7 +4,7 @@ import { extractSegments, joinSegments, stripSegmentationMarkers } from '@/lib/c
 import { agrupar, agruparSinTumbar, solas } from './grupos-de-hallazgos';
 import { recordar } from './memoria-de-hallazgos';
 import { normalize } from './normalize';
-import { llegaElLado, llegaElLadoDelGrupo } from './regla-del-tramo';
+import { llegaElLado } from './regla-del-tramo';
 import { prepararTexto } from './ubicar-cita';
 import type { FinalAnalysis } from './tipos-del-analisis-publicado';
 
@@ -75,9 +75,10 @@ describe('la prueba obligada: las 16 de NOR-10 del 07/12', () => {
     expect(r.discrepancies.map(({ grupo: _g, ...d }) => d)).toEqual(LAS_16);
   });
 
-  it('la identidad no cambia: la memoria, con las 16 recordadas, sigue dando 16 (ningún par llega en los dos lados)', () => {
+  it('las 16 de NOR-10 dan 16, también con la opción C (11/12): ningún par llega en los dos lados, y nada se funde por la corta', () => {
     const m = recordar({ nuevas: [], memoria: [{ creado: '2026-12-07T21:56:00.000Z', discrepancias: LAS_16 }], documento: DOC, analizado: NOR, candidatos: CANDIDATOS, ahora: '2026-12-08T09:00:00.000Z' });
     expect(m.discrepancies).toHaveLength(16);
+    expect(m.contadores['memoria.fundidos_por_cita_corta']).toBe(0);
   });
 
   it('el grupo no depende de los descartes: con la mitad tachadas, los mismos grupos', () => {
@@ -182,17 +183,18 @@ describe('las citas cortas en los grupos (director, 10/12/2026, opción B): 20 a
   });
 
   it('la regla sola, sin los grupos alrededor: entera dentro con 19 no une, con 20 sí; compartir el 99 % con 39, no', () => {
-    expect(llegaElLadoDelGrupo({ porcentaje: 1, igual: false, corta: 19 })).toBe(false);
-    expect(llegaElLadoDelGrupo({ porcentaje: 1, igual: false, corta: 20 })).toBe(true);
-    expect(llegaElLadoDelGrupo({ porcentaje: 0.99, igual: false, corta: 39 })).toBe(false);
-    expect(llegaElLadoDelGrupo({ porcentaje: 0.4, igual: false, corta: 40 })).toBe(true);
-    expect(llegaElLado({ porcentaje: 1, igual: false, corta: 39 })).toBe(false);   // la identidad, igual que antes
+    expect(llegaElLado({ porcentaje: 1, igual: false, corta: 19 })).toBe(false);
+    expect(llegaElLado({ porcentaje: 1, igual: false, corta: 20 })).toBe(true);
+    expect(llegaElLado({ porcentaje: 0.99, igual: false, corta: 39 })).toBe(false);
+    expect(llegaElLado({ porcentaje: 0.4, igual: false, corta: 40 })).toBe(true);
+    expect(llegaElLado({ porcentaje: 0.39, igual: false, corta: 40 })).toBe(false);
   });
 
-  it('LA IDENTIDAD NO CAMBIA: la memoria no funde la corta con la larga (sigue exigiendo 40, salvo cita exacta)', () => {
+  it('OPCIÓN C (11/12): la memoria funde la corta entera dentro de la larga en los dos lados, y se queda la larga', () => {
     const corta = t(17, C12, CORTA_AUTOCLAVE, CORTA_DECIDE);
-    const m = recordar({ nuevas: [], memoria: [{ creado: '2026-12-07T21:56:00.000Z', discrepancias: [LAS_16[1], corta] }], documento: DOC, analizado: NOR, candidatos: CANDIDATOS, ahora: '2026-12-08T09:00:00.000Z' });
-    expect(m.discrepancies).toHaveLength(2);
+    const m = recordar({ nuevas: [], memoria: [{ creado: '2026-12-07T21:56:00.000Z', discrepancias: [corta, LAS_16[1]] }], documento: DOC, analizado: NOR, candidatos: CANDIDATOS, ahora: '2026-12-08T09:00:00.000Z' });
+    expect(m.discrepancies.map(d => d.topic)).toEqual(['T2']);
+    expect(m.contadores['memoria.fundidos_por_cita_corta']).toBe(1);
   });
 });
 

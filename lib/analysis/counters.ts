@@ -313,6 +313,9 @@ export const COUNTER_CATALOGUE = [
   'descartes.reconocidos_por_tramo',
   'descartes.tramo_por_debajo',
   'descartes.tramo_sin_comprobar',
+  // 11/12/2026 (opción C): NO es una casilla más, es un «de ellos» de `reconocidos_por_tramo`: los hallazgos que
+  // todos los descartes que los reconocen reconocen sólo por una cita de 20 a 39 entera dentro de la otra.
+  'descartes.por_cita_corta',
   // 07/12/2026 (arquitecto): el marcado no tumba el análisis. Por ANÁLISIS, 0 o 1: el marcado entero lanzó y se
   // marcó sólo por la huella; o no se pudo marcar nada y se enseña sin marcar (entonces no van los cuatro de arriba).
   'descartes.fallo_solo_huella',
@@ -327,7 +330,12 @@ export const COUNTER_CATALOGUE = [
   'memoria.nuevos',
   'memoria.quitados_por_frase',
   'memoria.quitados_sin_candidato',
-  // Por ANÁLISIS, 0 o 1: la memoria falló y el análisis salió sin ella (entonces no van los cinco de arriba).
+  // 11/12/2026 (opción C): tarjetas DISTINTAS (citas exactas distintas, no apariciones en las 50 pasadas; recordadas,
+  // o traídas por el juez en esta pasada) fundidas con otra que se queda, siendo la misma SÓLO por una cita de 20 a 39
+  // entera dentro de la otra. NO es una casilla más: lo que cuenta no está en ninguno de los de arriba (una del juez
+  // fundida hace `reencontrada` a la que se queda, que es la que cuenta allí). Se emite siempre, también a cero.
+  'memoria.fundidos_por_cita_corta',
+  // Por ANÁLISIS, 0 o 1: la memoria falló y el análisis salió sin ella (entonces no van los seis de arriba).
   'memoria.fallo',
   // grupos — 08/12/2026 (`grupos-de-hallazgos.ts`, sólo el rápido). Ver su contrato en claude/Contrato_Contadores.md.
   'grupos.sueltas_sin_comparar', 'grupos.ids_heredados', 'grupos.fallo',
