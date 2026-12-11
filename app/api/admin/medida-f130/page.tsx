@@ -12,7 +12,8 @@ export default function MedidaF130() {
   async function medir(ruta: 'vecindad' | 'pregunta' | 'limpia?ensayo=1' | 'limpia' | 'quinto?ensayo=1' | 'quinto' | 'd?ensayo=1' | 'd' | 'd2?ensayo=1' | 'd2' | 'd3?ensayo=1' | 'd3?sondeo=1' | 'd3' | 'd4?ensayo=1' | 'd4?sondeo=1' | 'd4' | 'd4b?ensayo=1' | 'd4b?sondeo=1' | 'd4b' | 'd4c?ensayo=1' | 'd4c?sondeo=1' | 'd4c' | 'm1?ensayo=1' | 'm1?sondeo=1' | 'm1'
     | 'claridad?brazo=n&pareja=31&ensayo=1' | 'claridad?brazo=n&pareja=31&sondeo=1' | 'claridad?brazo=n&pareja=31' | 'claridad?brazo=r&pareja=31&ensayo=1' | 'claridad?brazo=r&pareja=31&sondeo=1' | 'claridad?brazo=r&pareja=31'
     | 'claridad?brazo=n&pareja=315&ensayo=1' | 'claridad?brazo=n&pareja=315&sondeo=1' | 'claridad?brazo=n&pareja=315'
-    | 'claridad?brazo=n&pareja=35&ensayo=1' | 'claridad?brazo=n&pareja=35&sondeo=1' | 'claridad?brazo=n&pareja=35' | 'claridad?brazo=r&pareja=35&ensayo=1' | 'claridad?brazo=r&pareja=35&sondeo=1' | 'claridad?brazo=r&pareja=35') {
+    | 'claridad?brazo=n&pareja=35&ensayo=1' | 'claridad?brazo=n&pareja=35&sondeo=1' | 'claridad?brazo=n&pareja=35' | 'claridad?brazo=r&pareja=35&ensayo=1' | 'claridad?brazo=r&pareja=35&sondeo=1' | 'claridad?brazo=r&pareja=35'
+    | 'arbitro?ensayo=1' | 'arbitro?sondeo=1' | 'arbitro') {
     setOcupado(true);
     setSalida(`Midiendo ${ruta}…`);
     try {
@@ -111,6 +112,12 @@ export default function MedidaF130() {
         <button disabled={ocupado} onClick={() => medir('claridad?brazo=r&pareja=35&ensayo=1')}>Secundaria R · ensayo (sin modelo, no gasta)</button>{' '}
         <button disabled={ocupado} onClick={() => medir('claridad?brazo=r&pareja=35&sondeo=1')}>Secundaria R · sondeo: UNA tirada</button>{' '}
         <button disabled={ocupado} onClick={() => medir('claridad?brazo=r&pareja=35')}>Secundaria R · las 42 tiradas (unos 0,03 $)</button>
+      </p>
+      <p>EL EXAMEN DEL ÁRBITRO (11/12, fase 0). Sólo cuando el arquitecto haya revisado el enunciado: primero el ensayo, luego el sondeo; las pulsaciones, una por día y en tres días distintos como mínimo.</p>
+      <p>
+        <button disabled={ocupado} onClick={() => medir('arbitro?ensayo=1')}>Árbitro · ensayo: el enunciado y los prompts (sin modelo, no gasta)</button>{' '}
+        <button disabled={ocupado} onClick={() => medir('arbitro?sondeo=1')}>Árbitro · sondeo: UNA repetición, 10 llamadas (gasta unos 0,01 $)</button>{' '}
+        <button disabled={ocupado} onClick={() => medir('arbitro')}>Árbitro · una pulsación: 10 repeticiones, 100 llamadas (gasta en la API, entre 0,05 y 0,20 $; tarda 1 o 2 minutos)</button>
       </p>
       <p>Copia todo lo que salga abajo y pégaselo a Claude Code.</p>
       <pre style={{ whiteSpace: 'pre-wrap', background: '#f4f4f4', padding: '1rem', minHeight: '10rem' }}>{salida}</pre>
