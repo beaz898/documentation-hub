@@ -83,7 +83,8 @@ export function agrupar(a: {
     comparables.push({ i, candidato: d.existingDocumentId!, n: pn.apariciones, e: pe.apariciones });
   });
 
-  // Encadenar: cada par que llega en algún lado une sus dos grupos; si llega por el del analizado, también sus frases.
+  // Encadenar: cada par que llega en algún lado une sus dos grupos; si llega por el del analizado y las dos se enseñan,
+  // también sus frases.
   const raiz = new Map<number, number>(nodos.map(i => [i, i]));
   const buscar = (x: number): number => { const r = raiz.get(x)!; return r === x ? x : buscar(r); };
   const raizDeFrase = new Map<number, number>(nodos.map(i => [i, i]));
@@ -108,7 +109,9 @@ export function agrupar(a: {
         || llegaElLado(compararLado({ apariciones: x.e, cita: dx.existingDocSays }, { apariciones: y.e, cita: dy.existingDocSays }))) {
         raiz.set(buscar(y.i), buscar(x.i));
       }
-      if (porElAnalizado) raizDeFrase.set(buscarFrase(y.i), buscarFrase(x.i));
+      // LOS PUENTES UNEN PROBLEMAS, NO FRASES (arquitecto, 11/12): la frase se calcula sólo con las que se enseñan
+      // (`i < n`). Un puente con la frase entera unía la firma y la retirada de NOR-10 en una sola línea.
+      if (porElAnalizado && x.i < n && y.i < n) raizDeFrase.set(buscarFrase(y.i), buscarFrase(x.i));
     }
   }
   const miembros = new Map<number, number[]>();

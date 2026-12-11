@@ -15,6 +15,7 @@ import type { FinalAnalysis } from './tipos-del-analisis-publicado';
  */
 type Contradiccion = FinalAnalysis['discrepancies'][number];
 const N11 = 'nor-11';
+const N10 = 'nor-10';
 const C12 = 'cli-12';
 const C13 = 'cli-13';
 
@@ -70,6 +71,7 @@ beforeAll(async () => {
     [N11, await texto('NOR-11_gestion-de-residuos-sanitarios.docx')],
     [C12, await texto('CLI-12_manual-calidad-clinica.docx')],
     [C13, await texto('CLI-13_instrucciones-clinicas-residuos.docx')],
+    [N10, await texto('NOR-10_protocolo-esterilizacion-instrumental.docx')],
   ]);
 }, 60_000);
 
@@ -193,6 +195,50 @@ describe('las envolturas de la ruta pasan los puentes', () => {
     const agrupado = await agruparSinTumbar(recordado, { analizado: TEXTOS.get(N11)!, leerCandidatos, nuevoId, puentes });
     log.mockRestore();
     expect(new Set(agrupado.discrepancies.filter(d => d.topic === 'L1' || d.topic === 'L2').map(d => d.grupo!.id)).size).toBe(1);
+  });
+});
+
+/**
+ * LOS PUENTES UNEN PROBLEMAS, NO FRASES (arquitecto, 11/12 por la tarde). A las 14:54 la lista de pantalla de NOR-10
+ * enseñó la firma bajo la frase de «la decisión de retirar…», y la de NOR-11 enseñó L2 bajo la frase de L1: un puente
+ * que llega por el analizado a dos tarjetas les unía también la frase. La frase se calcula sólo con las que se enseñan.
+ */
+describe('los puentes unen problemas, no frases', () => {
+  const fraseDe = (g: ReturnType<typeof agrupar>, topic: string) => g.discrepancies.find(d => d.topic === topic)!.grupo!;
+
+  it('NOR-11: L1 y L2, en el mismo problema y cada una con su frase (sin ids y con ids)', () => {
+    for (const conIds of [false, true]) {
+      const memoria: PasadaRecordada[] = [
+        { creado: '2026-12-10T19:39:00.000Z', discrepancias: conIds ? guardada(DEL_10_12()) : sinGrupo(conPosicion(DEL_10_12())) },
+        { creado: '2026-10-21T10:00:00.000Z', discrepancias: conIds ? guardada([L1(), L2()]) : sinGrupo(conPosicion([L1(), L2()])) },
+      ];
+      const r = correr(memoria, [ETIQUETA_NUEVA()]);
+      const g = agruparCon(r.discrepancies, r.puentes);
+      const [l1, l2] = [fraseDe(g, 'L1'), fraseDe(g, 'L2')];
+      expect(l1.id, `ids ${conIds}`).toBe(l2.id);
+      expect(l1.frase, `ids ${conIds}`).not.toBe(l2.frase);
+      // lo demás, como hoy: el contenedor, tres tarjetas en un problema
+      expect([g.tarjetas, g.grupos, g.mayor]).toEqual([11, 6, 3]);
+    }
+  });
+
+  it('NOR-10: la firma y la retirada, con la variante de frase entera como puente: un problema, dos frases', () => {
+    const FIRMA = 'incluida la firma de los registros de auditoría trimestral';
+    const RETIRAR = 'la decisión de retirar del servicio un autoclave que no supere un control biológico— no es delegable y recae siempre sobre esta figura';
+    const ENTERA = `la responsabilidad última —${FIRMA} y ${RETIRAR}`;
+    const firma = t('firma', C12, FIRMA, 'El Coordinador de Calidad es quien autoriza cualquier excepción documentada al protocolo de esterilización, quien firma los registros de auditoría trimestral del área', D);
+    const retira = t('retirada', C12, RETIRAR, 'quien decide, con criterio técnico y sin necesidad de validación adicional del Director Clínico, la retirada de servicio de un autoclave que no supere un control biológico', D);
+    const puente = t('entera', C12, ENTERA, 'El Coordinador de Calidad es quien autoriza cualquier excepción documentada al protocolo de esterilización, quien firma los registros de auditoría trimestral del área y quien decide', D);
+    expect(TEXTOS.get(N10)!.includes(ENTERA)).toBe(true);
+    const de10 = (puentes?: Contradiccion[]) => agrupar({ discrepancias: [firma, retira], analizado: TEXTOS.get(N10)!, candidatos: candidatos(), nuevoId, puentes });
+    const sin = de10();
+    expect(fraseDe(sin, 'firma').id).not.toBe(fraseDe(sin, 'retirada').id);
+    const con = de10([puente]);
+    expect(fraseDe(con, 'firma').id).toBe(fraseDe(con, 'retirada').id);
+    expect(fraseDe(con, 'firma').frase).not.toBe(fraseDe(con, 'retirada').frase);
+    // y entre dos que SÍ se enseñan, la frase se sigue uniendo por el analizado
+    const juntas = agrupar({ discrepancias: [firma, retira, puente], analizado: TEXTOS.get(N10)!, candidatos: candidatos(), nuevoId });
+    expect(new Set(juntas.discrepancies.map(d => d.grupo!.frase)).size).toBe(1);
   });
 });
 
