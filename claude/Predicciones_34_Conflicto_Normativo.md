@@ -19,7 +19,7 @@
 >   NOR-11 en 6 problemas, NOR-10 en 10; P-B1 a P-B3 exactas.** **`SQL_CHG_14` EJECUTADA el 11/12 (10:32): P-14a, P-14b y P-14c
 >   aciertan. Decisión del director (11/12): la C. CONSTRUIDA el 11/12 y CORREGIDA el mismo día (se queda el mayor número de
 >   tarjetas distintas, no la más larga), SIN SUBIR**; falta verla con un rápido de NOR-11 y otro de NOR-10 (P-C1 a P-C4).
->   **El árbitro por IA (director, 11/12): fase 0, el examen. `SQL_CHG_15` EJECUTADA el 11/12 (13:08), la salida sin archivar; el examen, diseñado y sin
+>   **El árbitro por IA (director, 11/12): fase 0, el examen. `SQL_CHG_15` EJECUTADA el 11/12 (13:08) y archivada; la C corregida, SUBIDA y vista el 11/12 (13:27-13:28): NOR-10 16 en 10, NOR-11 11 en 7 (una nueva del juez); el examen, diseñado y sin
 >   construir. ⚠️ Una contradicción NO tiene explicación (`description` es de los solapamientos): el plan la daba por existente.**
 >   Bloques «PLAN: LAS CITAS CORTAS», «LA OPCIÓN B», «LA OPCIÓN B EN PRODUCCIÓN…», «SALIDA DE SQL_CHG_14…» y «DECISIONES DEL
 >   DIRECTOR (11/12/2026)…», al final.
@@ -11891,7 +11891,7 @@ bloque,o1,o2,texto
 
 ### PARTE C · FASE 0
 
-**`SQL_CHG_15`** (`SQL_CHG_15_las_tarjetas_NOR-11.sql` y su gemelo `…_NOR-10.sql`; EJECUTADA por el director el 11/12, 13:08; sólo SELECT; la salida, sin archivar).
+**`SQL_CHG_15`** (`SQL_CHG_15_las_tarjetas_NOR-11.sql` y su gemelo `…_NOR-10.sql`; EJECUTADA por el director el 11/12, 13:08; sólo SELECT; la salida, en el bloque «SALIDA DE SQL_CHG_15…», al final).
 - **Qué lee:** la última pasada rápida del documento.
 - **Qué enseña, por cada tarjeta de prosa:**
   - si es del juez o recordada, y si es «posible»;
@@ -11944,3 +11944,225 @@ bloque,o1,o2,texto
 - Con unos 40 casos de unos 600 caracteres, que son unos 170 tokens cada uno, y hasta 2.000 de salida con el razonamiento, una repetición son unos 7.000 de entrada y unos 80.000 de salida.
 - A los precios que dio el arquitecto (0,10 y 0,50 dólares por millón, sin verificar por Code), unos 0,04 dólares por pulsación de 10 repeticiones.
 - **Hacen falta 3 pulsaciones, una por día y en días distintos;** 5 si el director quiere un margen más estrecho.
+
+## SALIDA DE SQL_CHG_15 (ejecutada por el director el 11/12/2026, reloj de la base 13:08 Madrid), literal; Y LAS DOS PASADAS CON LA C CORREGIDA EN PRODUCCIÓN (11/12, 13:27 y 13:28)
+
+### SQL_CHG_15, NOR-11
+
+```
+bloque,o1,o2,texto
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · NOR-11, LA ÚLTIMA PASADA: 10/12/2026 20:39 · 16 tarjetas (4 del juez, 12 recordadas) en 6 problemas · en un problema de más de una: 13"
+1 · tarjetas,1,0,"T1 · del juez · problema P1 (de 1) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 71, analizado 154, candidato 128 (total 353) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Plazo máximo de almacenamiento intermedio de contenedores del grupo III» · ANALIZADO «los contenedores de residuos del grupo III no pueden permanecer en el área de almacenamiento intermedio más de 72 horas desde el momento en que se cierran» · CANDIDATO «ningún contenedor de residuos del grupo III debe permanecer en el almacén intermedio más de 7 días naturales desde que se cierra» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,2,0,"T2 · del juez · problema P2 (de 7) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 56, analizado 71, candidato 103 (total 230) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Ubicación del punto de retirada centralizado de residuos» · ANALIZADO «en un punto de retirada centralizado, ubicado en la clínica de Chamberí» · CANDIDATO «El punto de retirada centralizado para las tres clínicas de la red se encuentra en la clínica de Retiro» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,3,0,"T3 · recordada · problema P3 (de 4) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 96, analizado 98, candidato 63 (total 257) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Contenedor donde se depositan los residuos del grupo III no punzantes (gasas, guantes, apósitos)» · ANALIZADO «que se depositan en bolsa de color amarillo dentro del contenedor correspondiente de cada gabinete» · CANDIDATO «se depositan en el contenedor negro habilitado en cada gabinete» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,4,0,"T4 · recordada · problema P3 (de 4) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 60, analizado 63, candidato 63 (total 186) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Contenedor en el que se depositan los residuos del grupo III» · ANALIZADO «se depositan siempre en el contenedor o bolsa de color amarillo» · CANDIDATO «se depositan en el contenedor negro habilitado en cada gabinete» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,5,0,"T5 · recordada · problema P2 (de 7) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 56, analizado 33, candidato 36 (total 125) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Ubicación del punto de retirada centralizado de residuos» · ANALIZADO «ubicado en la clínica de Chamberí» · CANDIDATO «se encuentra en la clínica de Retiro» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,6,0,"T6 · del juez · problema P3 (de 4) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 56, analizado 64, candidato 63 (total 183) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Contenedor donde se depositan los residuos del grupo III» · ANALIZADO «En ningún caso se depositan en el contenedor negro de zona común» · CANDIDATO «se depositan en el contenedor negro habilitado en cada gabinete» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,7,0,"T7 · recordada · problema P4 (de 2) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 54, analizado 210, candidato 186 (total 450) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Quién revisa el cumplimiento del proceso en la clínica» · ANALIZADO «El Coordinador de Calidad de cada clínica revisa trimestralmente el cumplimiento de los criterios descritos en este apartado mediante observación directa del área de almacenamiento intermedio y de los gabinetes» · CANDIDATO «Las auditorías internas las realiza siempre personal ajeno al área auditada, habitualmente el Coordinador de Calidad de otra clínica de la red, para garantizar independencia de criterio.» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,8,0,"T8 · recordada · problema P2 (de 7) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 44, analizado 68, candidato 36 (total 148) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Ubicación del punto de retirada centralizado» · ANALIZADO «un punto de retirada centralizado, ubicado en la clínica de Chamberí» · CANDIDATO «se encuentra en la clínica de Retiro» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,9,0,"T9 · recordada · problema P2 (de 7) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 44, analizado 33, candidato 103 (total 180) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Ubicación del punto de retirada centralizado» · ANALIZADO «ubicado en la clínica de Chamberí» · CANDIDATO «El punto de retirada centralizado para las tres clínicas de la red se encuentra en la clínica de Retiro» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,10,0,"T10 · del juez · problema P4 (de 2) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 73, analizado 210, candidato 130 (total 413) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Quién verifica el cumplimiento de los criterios de residuos en la clínica» · ANALIZADO «El Coordinador de Calidad de cada clínica revisa trimestralmente el cumplimiento de los criterios descritos en este apartado mediante observación directa del área de almacenamiento intermedio y de los gabinetes» · CANDIDATO «El Coordinador de Calidad de la propia clínica participa en la auditoría como interlocutor, pero no como auditor de su propia área» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,11,0,"T11 · recordada · problema P5 (de 1) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 78, analizado 78, candidato 165 (total 321) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Habilitación de personal procedente de otro centro para operar sin supervisión» · ANALIZADO «con independencia de la experiencia previa acreditada en otro centro sanitario» · CANDIDATO «su expediente formativo individual le acompaña íntegramente, y el Coordinador de Calidad de la clínica de destino revisa si la formación recibida sigue siendo válida» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,12,0,"T12 · recordada · problema P2 (de 7) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 65, analizado 71, candidato 36 (total 172) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Ubicación del punto de retirada centralizado de las tres clínicas» · ANALIZADO «en un punto de retirada centralizado, ubicado en la clínica de Chamberí» · CANDIDATO «se encuentra en la clínica de Retiro» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,13,0,"T13 · recordada · problema P2 (de 7) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 56, analizado 58, candidato 113 (total 227) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Clínica donde se ubica el punto de retirada centralizado» · ANALIZADO «ubicado en la clínica de Chamberí, desde donde se coordina» · CANDIDATO «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,14,0,"T14 · recordada · problema P3 (de 4) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 86, analizado 39, candidato 63 (total 188) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Color del envase de los residuos del grupo III no punzantes (gasas, guantes, apósitos)» · ANALIZADO «se depositan en bolsa de color amarillo» · CANDIDATO «se depositan en el contenedor negro habilitado en cada gabinete» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,15,0,"T15 · recordada · problema P2 (de 7) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 44, analizado 33, candidato 113 (total 190) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Ubicación del punto de retirada centralizado» · ANALIZADO «ubicado en la clínica de Chamberí» · CANDIDATO «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,16,0,"T16 · recordada · problema P6 (de 1) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 89, analizado 68, candidato 120 (total 277) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Fecha que figura en la etiqueta del contenedor y punto de partida del cómputo de retirada» · ANALIZADO «la fecha de apertura del contenedor y el código de residuo aplicable» · CANDIDATO «basta con mirar la fecha escrita en la etiqueta del contenedor al colocarlo en el almacén y comparar con la fecha de hoy» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+2 · tamaños,1,0,"todas las tarjetas: 16 tarjetas · títulos 1028 caracteres · citas 2872 · en total 3900 (la tarjeta mayor, 450)"
+2 · tamaños,2,0,"las que están en un problema de más de una: 13 tarjetas · títulos 790 caracteres · citas 2159 · en total 2949 (la tarjeta mayor, 450)"
+3 · controles,1,0,reloj de la base: 11/12/2026 13:08 Madrid · NO APLICA
+3 · controles,2,0,documento: NOR-11 1 (tiene que ser uno) · rápidos suyos: 58 (se usa el más reciente) · OK
+3 · controles,3,0,"contradicciones guardadas en esa pasada: 16 · de tabla: 0 · de prosa, leídas aquí: 16 · OK"
+3 · controles,4,0,tarjetas sin problema guardado: 0 · OK
+3 · controles,5,0,tarjetas con description: 0 · «posibles» (la memoria no las recuerda): 0 · NO APLICA
+3 · controles,6,0,LAS CUENTAS CUADRAN: la suma de los totales por tarjeta (3900) es títulos más citas de todas (3900) · OK
+```
+
+### SQL_CHG_15, NOR-10
+
+```
+bloque,o1,o2,texto
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · NOR-10, LA ÚLTIMA PASADA: 10/12/2026 20:41 · 16 tarjetas (5 del juez, 11 recordadas) en 10 problemas · en un problema de más de una: 7"
+1 · tarjetas,1,0,"T1 · del juez · problema P1 (de 7) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 72, analizado 124, candidato 139 (total 335) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Responsable último de la esterilización del instrumental en cada clínica» · ANALIZADO «El responsable último del cumplimiento de este protocolo en cada centro es el Director Clínico de la clínica correspondiente» · CANDIDATO «El responsable último de la esterilización del instrumental en cada clínica es el Coordinador de Calidad del centro, no el Director Clínico» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,2,0,"T2 · del juez · problema P1 (de 7) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 87, analizado 134, candidato 171 (total 392) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Quién decide la retirada de servicio de un autoclave que no supera un control biológico» · ANALIZADO «la decisión de retirar del servicio un autoclave que no supere un control biológico— no es delegable y recae siempre sobre esta figura» · CANDIDATO «quien decide, con criterio técnico y sin necesidad de validación adicional del Director Clínico, la retirada de servicio de un autoclave que no supere un control biológico» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,3,0,"T3 · recordada · problema P1 (de 7) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 76, analizado 58, candidato 58 (total 192) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Quién firma los registros de auditoría trimestral del área de esterilización» · ANALIZADO «incluida la firma de los registros de auditoría trimestral» · CANDIDATO «quien firma los registros de auditoría trimestral del área» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,4,0,"T4 · del juez · problema P2 (de 1) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 70, analizado 108, candidato 117 (total 295) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Plazo de caducidad de esterilidad del material envasado en bolsa mixta» · ANALIZADO «mantiene su esterilidad durante un máximo de 6 meses desde la fecha de esterilización impresa en la etiqueta» · CANDIDATO «el material esterilizado y envasado se considera válido durante un periodo máximo de 12 meses desde su esterilización» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,5,0,"T5 · recordada · problema P3 (de 1) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 42, analizado 182, candidato 104 (total 328) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Interlocutor ante una inspección sanitaria» · ANALIZADO «El Director Clínico designa a una persona de referencia por clínica, habitualmente el propio Director Clínico o el Coordinador de Calidad, como interlocutor único ante una inspección» · CANDIDATO «el Coordinador de Calidad del centro actúa como interlocutor de referencia junto con el Director Clínico» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,6,0,"T6 · recordada · problema P1 (de 7) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 75, analizado 63, candidato 71 (total 209) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Autorización de excepciones documentadas al procedimiento de esterilización» · ANALIZADO «quien autoriza cualquier excepción documentada al procedimiento» · CANDIDATO «autoriza cualquier excepción documentada al protocolo de esterilización» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,7,0,"T7 · recordada · problema P4 (de 1) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 43, analizado 92, candidato 142 (total 277) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Composición del comité de calidad de la red» · ANALIZADO «formado por los Directores Clínicos de las tres clínicas y el Coordinador de Calidad Central» · CANDIDATO «El comité de calidad de la red está formado por los tres Coordinadores de Calidad de las clínicas y un responsable de Dirección de Operaciones» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,8,0,"T8 · del juez · problema P5 (de 1) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 54, analizado 69, candidato 71 (total 194) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Código del protocolo de gestión de residuos sanitarios» · ANALIZADO «que se rige por el protocolo NOR-04 de gestión de residuos sanitarios» · CANDIDATO «lo establecido en el protocolo NOR-11 de gestión de residuos sanitarios» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,9,0,"T9 · recordada · problema P1 (de 7) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 94, analizado 134, candidato 108 (total 336) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Autoridad para retirar un autoclave que no supera el control biológico en caso de discrepancia» · ANALIZADO «la decisión de retirar del servicio un autoclave que no supere un control biológico— no es delegable y recae siempre sobre esta figura» · CANDIDATO «prevalece el criterio del Coordinador de Calidad en las materias descritas en el apartado 3.1, sin perjuicio» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,10,0,"T10 · recordada · problema P6 (de 1) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 49, analizado 50, candidato 40 (total 139) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Objetivo del indicador de trazabilidad documental» · ANALIZADO «con un objetivo interno de red del 98 % o superior» · CANDIDATO «con un objetivo interno de red del 100 %» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,11,0,"T11 · recordada · problema P7 (de 1) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 58, analizado 82, candidato 64 (total 204) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Tratamiento de un resultado positivo del control biológico» · ANALIZADO «el autoclave se retira inmediatamente de servicio, se notifica al Director Clínico» · CANDIDATO «activa de forma automática una auditoría extraordinaria del área» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,12,0,"T12 · recordada · problema P1 (de 7) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 67, analizado 134, candidato 181 (total 382) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Firma de registros de auditoría trimestral y retirada de autoclaves» · ANALIZADO «la decisión de retirar del servicio un autoclave que no supere un control biológico— no es delegable y recae siempre sobre esta figura» · CANDIDATO «El Coordinador de Calidad es quien autoriza cualquier excepción documentada al protocolo de esterilización, quien firma los registros de auditoría trimestral del área y quien decide» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,13,0,"T13 · recordada · problema P8 (de 1) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 60, analizado 92, candidato 130 (total 282) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Figura del Coordinador de Calidad frente al Director Clínico» · ANALIZADO «figura que puede recaer en el propio Director Clínico o en otro profesional designado por él» · CANDIDATO «nunca por el Director Clínico del propio centro, precisamente para mantener la separación de funciones descrita en el apartado 3.1» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,14,0,"T14 · recordada · problema P9 (de 1) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 26, analizado 88, candidato 107 (total 221) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Definición de trazabilidad» · ANALIZADO «capacidad de reconstruir, para cada paquete esterilizado, el ciclo concreto de autoclave» · CANDIDATO «capacidad de reconstruir, para cualquier proceso crítico, la secuencia completa de decisiones y ejecuciones» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,15,0,"T15 · recordada · problema P1 (de 7) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 64, analizado 134, candidato 140 (total 338) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Responsable último de la esterilización y retirada de autoclaves» · ANALIZADO «la decisión de retirar del servicio un autoclave que no supere un control biológico— no es delegable y recae siempre sobre esta figura» · CANDIDATO «El responsable último de la esterilización del instrumental en cada clínica es el Coordinador de Calidad del centro, no el Director Clínico.» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,16,0,"T16 · del juez · problema P10 (de 1) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 48, analizado 90, candidato 107 (total 245) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Periodicidad del control biológico del autoclave» · ANALIZADO «El control biológico del autoclave se realiza semanalmente, todos los lunes a primera hora» · CANDIDATO «El control biológico del autoclave se realiza con periodicidad mensual, el primer día laborable de cada mes» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, memoria, newDocSays, posicion, severity, topic"
+2 · tamaños,1,0,"todas las tarjetas: 16 tarjetas · títulos 985 caracteres · citas 3384 · en total 4369 (la tarjeta mayor, 392)"
+2 · tamaños,2,0,"las que están en un problema de más de una: 7 tarjetas · títulos 535 caracteres · citas 1649 · en total 2184 (la tarjeta mayor, 392)"
+3 · controles,1,0,reloj de la base: 11/12/2026 13:08 Madrid · NO APLICA
+3 · controles,2,0,documento: NOR-10 1 (tiene que ser uno) · rápidos suyos: 101 (se usa el más reciente) · OK
+3 · controles,3,0,"contradicciones guardadas en esa pasada: 16 · de tabla: 0 · de prosa, leídas aquí: 16 · OK"
+3 · controles,4,0,tarjetas sin problema guardado: 0 · OK
+3 · controles,5,0,tarjetas con description: 0 · «posibles» (la memoria no las recuerda): 0 · NO APLICA
+3 · controles,6,0,LAS CUENTAS CUADRAN: la suma de los totales por tarjeta (4369) es títulos más citas de todas (4369) · OK
+```
+
+**Lectura (Code; el arquitecto, conforme el 11/12):**
+- Aciertan las tres predicciones: 16 en 6, 16 en 10, y 0 tarjetas con `description`.
+- Al árbitro le llegan el título y las dos citas, nada más; `severity` es «contradiction» en las 32.
+- En NOR-10 P1, T2, T9, T12 y T15 tienen la misma cita del analizado (134), cada una contra una frase distinta de CLI-12.
+- En NOR-11 P4, T7 y T10 comparten la del analizado (210).
+- Ningún par tiene las dos citas iguales.
+- Decisión: el juez no se toca; el examen dirá si basta.
+
+### LAS DOS PASADAS CON LA C CORREGIDA (11/12; registro de Vercel, EXTRACTO LITERAL)
+
+NOR-11 (`analisis=07c188b9-a8ca-4364-936a-b09795b3eaea`):
+
+```
+[judge] RAW analizado="NOR-11_gestion-de-residuos-sanitarios.docx" candidato="CLI-12_manual-calidad-clinica.docx": overlap=2%, 1 contradicciones, 0 solapamientos
+[judge] Contradicción verificada en "CLI-12_manual-calidad-clinica.docx" [e0abb00a] (nuevo: longitud=210, paso=literal, pajar=entregado_texto (0 filas visibles) · existente: longitud=142, paso=literal, pajar=entregado_texto (0 filas visibles))
+[judge] RAW analizado="NOR-11_gestion-de-residuos-sanitarios.docx" candidato="CLI-13_instrucciones-clinicas-residuos.docx": overlap=18%, 4 contradicciones, 6 solapamientos
+[judge] Contradicción verificada en "CLI-13_instrucciones-clinicas-residuos.docx" [a087be67] (nuevo: longitud=111, paso=literal, pajar=entregado_texto (0 filas visibles) · existente: longitud=84, paso=literal, pajar=entregado_texto (0 filas visibles))
+[judge] Contradicción verificada en "CLI-13_instrucciones-clinicas-residuos.docx" [b0198c4d] (nuevo: longitud=68, paso=literal, pajar=entregado_texto (0 filas visibles) · existente: longitud=36, paso=literal, pajar=entregado_texto (0 filas visibles))
+[judge] Contradicción verificada en "CLI-13_instrucciones-clinicas-residuos.docx" [59ec9943] (nuevo: longitud=94, paso=literal, pajar=entregado_texto (0 filas visibles) · existente: longitud=63, paso=literal, pajar=entregado_texto (0 filas visibles))
+[judge] Contradicción verificada en "CLI-13_instrucciones-clinicas-residuos.docx" [283a8663] (nuevo: longitud=68, paso=literal, pajar=entregado_texto (0 filas visibles) · existente: longitud=63, paso=literal, pajar=entregado_texto (0 filas visibles))
+[pipeline-v2] Verificador: 5 hallazgos → 5 confirmados (0 por estructura, 5 por juicio), 0 descartados, 0 reclasificados (2634ms)
+[memoria] recordados=6 | reencontrados=4 | nuevos=1 | quitados_por_frase=0 | quitados_sin_candidato=0 | fundidos_por_cita_corta=7
+[grupos] tarjetas=11 | grupos=7 | mayor=3 | sueltas_sin_comparar=0 | ids_heredados=6
+[analyze-v2] resumen | analisis=07c188b9-a8ca-4364-936a-b09795b3eaea | sin_ver=2 | de_indexar_a_revisar=0
+```
+
+NOR-10 (`analisis=7cd12a2d-b9af-4ed8-9b20-6beaef654ab6`):
+
+```
+[judge] RAW analizado="NOR-10_protocolo-esterilizacion-instrumental.docx" candidato="CLI-13_instrucciones-clinicas-residuos.docx": overlap=0%, 0 contradicciones, 0 solapamientos
+[judge] RAW analizado="NOR-10_protocolo-esterilizacion-instrumental.docx" candidato="CLI-12_manual-calidad-clinica.docx": overlap=12%, 6 contradicciones, 8 solapamientos
+[pipeline-v2] Verificador: 6 hallazgos → 6 confirmados (0 por estructura, 6 por juicio), 0 descartados, 0 reclasificados (2631ms)
+[memoria] recordados=10 | reencontrados=6 | nuevos=0 | quitados_por_frase=1 | quitados_sin_candidato=0 | fundidos_por_cita_corta=0
+[grupos] tarjetas=16 | grupos=10 | mayor=7 | sueltas_sin_comparar=0 | ids_heredados=10
+[analyze-v2] resumen | analisis=7cd12a2d-b9af-4ed8-9b20-6beaef654ab6 | sin_ver=6 | de_indexar_a_revisar=0
+```
+
+Las listas en pantalla que pegó el director, literales:
+
+NOR-10:
+
+```
+Contradicción
+Código del protocolo de gestión de residuos sanitarios
+No es error
+Solventar
+En este documento: "Queda fuera de alcance el material de un solo uso, que se rige por el protocolo NOR-04 de gestión de residuos sanitarios.". En "CLI-13_instrucciones-clinicas-residuos.docx": "lo establecido en el protocolo NOR-11 de gestión de residuos sanitarios".
+
+En este documento: "El responsable último del cumplimiento de este protocolo en cada centro es el Director Clínico de la clínica correspondiente"
+
+En "CLI-12_manual-calidad-clinica.docx": "El responsable último de la esterilización del instrumental en cada clínica es el Coordinador de Calidad del centro, no el Director Clínico"
+
+No es error
+Solventar
+En este documento: "quien autoriza cualquier excepción documentada al procedimiento"
+
+En "CLI-12_manual-calidad-clinica.docx": "El Coordinador de Calidad es quien autoriza cualquier excepción documentada al protocolo de esterilización"
+
+No es error
+Solventar
+En este documento: "incluida la firma de los registros de auditoría trimestral"
+
+En "CLI-12_manual-calidad-clinica.docx": "El Coordinador de Calidad es quien autoriza cualquier excepción documentada al protocolo de esterilización, quien firma los registros de auditoría trimestral del área"
+
+No es error
+Solventar
+En este documento: "la decisión de retirar del servicio un autoclave que no supere un control biológico— no es delegable y recae siempre sobre esta figura"
+
+En "CLI-12_manual-calidad-clinica.docx": "quien decide, con criterio técnico y sin necesidad de validación adicional del Director Clínico, la retirada de servicio de un autoclave que no supere un control biológico"
+
+No es error
+Solventar
+En "CLI-12_manual-calidad-clinica.docx": "prevalece el criterio del Coordinador de Calidad en las materias descritas en el apartado 3.1, sin perjuicio"
+
+No es error
+Solventar
+En "CLI-12_manual-calidad-clinica.docx": "El Coordinador de Calidad es quien autoriza cualquier excepción documentada al protocolo de esterilización, quien firma los registros de auditoría trimestral del área y quien decide"
+
+No es error
+Solventar
+En "CLI-12_manual-calidad-clinica.docx": "El responsable último de la esterilización del instrumental en cada clínica es el Coordinador de Calidad del centro, no el Director Clínico."
+
+No es error
+Solventar
+Contradicción
+Figura del Coordinador de Calidad frente al Director Clínico
+No es error
+Solventar
+En este documento: "figura que puede recaer en el propio Director Clínico o en otro profesional designado por él". En "CLI-12_manual-calidad-clinica.docx": "nunca por el Director Clínico del propio centro, precisamente para mantener la separación de funciones descrita en el apartado 3.1".
+
+Contradicción
+Definición de trazabilidad
+No es error
+Solventar
+En este documento: "capacidad de reconstruir, para cada paquete esterilizado, el ciclo concreto de autoclave". En "CLI-12_manual-calidad-clinica.docx": "capacidad de reconstruir, para cualquier proceso crítico, la secuencia completa de decisiones y ejecuciones".
+
+Contradicción
+Periodicidad del control biológico del autoclave
+No es error
+Solventar
+En este documento: "El control biológico del autoclave se realiza semanalmente, todos los lunes a primera hora, mediante indicador biológico". En "CLI-12_manual-calidad-clinica.docx": "El control biológico del autoclave se realiza con periodicidad mensual, el primer día laborable de cada mes, mediante indicador biológico".
+
+Contradicción
+Tratamiento de un resultado positivo del control biológico
+No es error
+Solventar
+En este documento: "el autoclave se retira inmediatamente de servicio, se notifica al Director Clínico". En "CLI-12_manual-calidad-clinica.docx": "activa de forma automática una auditoría extraordinaria del área".
+
+Contradicción
+Interlocutor ante una inspección sanitaria
+No es error
+Solventar
+En este documento: "El Director Clínico designa a una persona de referencia por clínica, habitualmente el propio Director Clínico o el Coordinador de Calidad, como interlocutor único ante una inspección". En "CLI-12_manual-calidad-clinica.docx": "el Coordinador de Calidad del centro actúa como interlocutor de referencia junto con el Director Clínico".
+
+Contradicción
+Composición del comité de calidad de la red
+No es error
+Solventar
+En este documento: "comité de calidad de la red, formado por los Directores Clínicos de las tres clínicas y el Coordinador de Calidad Central". En "CLI-12_manual-calidad-clinica.docx": "El comité de calidad de la red está formado por los tres Coordinadores de Calidad de las clínicas y un responsable de Dirección de Operaciones".
+
+Contradicción
+Objetivo del indicador de trazabilidad documental
+No es error
+Solventar
+En este documento: "con un objetivo interno de red del 98 % o superior". En "CLI-12_manual-calidad-clinica.docx": "con un objetivo interno de red del 100 %".
+
+Contradicción
+Plazo de caducidad de esterilidad del material envasado en bolsa mixta
+No es error
+Solventar
+En este documento: "mantiene su esterilidad durante un máximo de 6 meses desde la fecha de esterilización impresa en la etiqueta". En "CLI-12_manual-calidad-clinica.docx": "el material esterilizado y envasado se considera válido durante un periodo máximo de 12 meses desde su esterilización".
+```
+
+NOR-11 (lo que pegó el director, que es sólo una parte de la lista):
+
+```
+ContradicciónHabilitación de personal procedente de otro centro para operar sin supervisiónNo es errorSolventar
+En este documento: "con independencia de la experiencia previa acreditada en otro centro sanitario". En "CLI-12_manual-calidad-clinica.docx": "su expediente formativo individual le acompaña íntegramente, y el Coordinador de Calidad de la clínica de destino revisa si la formación recibida sigue siendo válida".
+En este documento: "El Coordinador de Calidad de cada clínica revisa trimestralmente el cumplimiento de los criterios descritos en este apartado mediante observación directa del área de almacenamiento intermedio y de los gabinetes"
+En "CLI-12_manual-calidad-clinica.docx": "Las auditorías internas las realiza siempre personal ajeno al área auditada, habitualmente el Coordinador de Calidad de otra clínica de la red, para garantizar independencia de criterio."
+No es errorSolventar
+En "CLI-12_manual-calidad-clinica.docx": "El Coordinador de Calidad de la propia clínica participa en la auditoría como interlocutor, pero no como auditor de su propia área"
+No es errorSolventar
+```
+
+**Lectura de Code contra P-C1 a P-C4:**
+
+| | Predicción | Resultado |
+|---|---|---|
+| P-C1, NOR-11 | recordados + reencontrados = 10 y nuevos = 0; grupos 10 \| 6 \| 3 \| 0; la bandeja, 6, o una más si el juez saca algo nuevo | **6 + 4 = 10, y nuevos = 1:** 11 tarjetas, 7 grupos, mayor 3, sueltas 0. Es el caso «una más» que preveía la predicción; Code lo había previsto igual |
+| P-C2, NOR-11 en pantalla | el lugar en 2 líneas y el contenedor en 3 | **Sin comprobar:** lo pegado es sólo una parte de la lista (la habilitación y quién revisa, en 2 líneas) |
+| P-C3, NOR-10 | 16 \| 10 \| 7 \| 0; la bandeja, 10 | **Acierta:** 10 + 6 = 16, 0 nuevas; 16 \| 10 \| 7 \| 0; 10 problemas en pantalla, el 2.1 en 7 líneas |
+| P-C4 | fundidos por la corta, más de 0 en NOR-11 y 0 en NOR-10 | **Acierta:** 7 y 0. Code predijo 6 más las cortas del juez; la del juez fue b0198c4d (analizado 68, candidato 36, la corta de Retiro) |
+
+- **Lo que cambió de texto, como había avisado Code:** en NOR-10, el código del protocolo sale con la frase entera de NOR-10 («Queda fuera de alcance… NOR-04…»), no con la de 69 caracteres de la pasada del 10/12. Era una variante más larga de una pasada vieja de la ventana de 50. Sigue siendo una sola tarjeta.
+- **En NOR-10, `quitados_por_frase=1`:** una recordada cuya cita ya no está en el texto de hoy se quita. Es la memoria de siempre, no la C. Sin identificar cuál.
+- **La tarjeta nueva de NOR-11 no está identificada.** Por las longitudes, la candidata es 283a8663 («Dato que indica la etiqueta del contenedor…», analizado 68 y candidato 63, frente al candidato de 120 de T16). Pero si su cita del analizado fuera la de T16, los grupos la habrían juntado con T16 (basta un lado), y salió en un grupo propio. Así que, o es otra frase de 68 caracteres, o la nueva es otra tarjeta. Lo diría una `SQL_CHG_15` sobre la pasada nueva.
