@@ -16,9 +16,10 @@
 >   (10/12, 13:58-14:10) y sus dos ejecuciones: la guarda por problema SE CUMPLE, plazo, lugar y negación en 10 de 10.**
 > - **Las citas cortas.** El mínimo de 40 caracteres (director, 05/12) decidió por primera vez en NOR-11: 6 tarjetas sueltas, y el lugar
 >   en 6 de 12 problemas. **Decisión del director (10/12): opción B, sólo en los grupos. Subida el 10/12 (20:32) y vista en producción:
->   NOR-11 en 6 problemas, NOR-10 en 10; P-B1 a P-B3 exactas.** La C (memoria y descartes): el director quiere el plan antes de decidir.
->   **`SQL_CHG_14` (gemelos NOR-11 y NOR-10) escrita y EJECUTADA el 11/12 (10:32); la salida, sin archivar todavía**, y el plan de la C, sin construir. Bloques
->   «PLAN: LAS CITAS CORTAS», «LA OPCIÓN B» y «LA OPCIÓN B EN PRODUCCIÓN…», al final.
+>   NOR-11 en 6 problemas, NOR-10 en 10; P-B1 a P-B3 exactas.** **`SQL_CHG_14` EJECUTADA el 11/12 (10:32): P-14a, P-14b y P-14c
+>   aciertan. Decisión del director (11/12): la C, de la más larga a la más corta. CONSTRUIDA el 11/12, SIN SUBIR**; falta verla con un
+>   rápido de NOR-11 y otro de NOR-10 (P-C1 a P-C4). Bloques «PLAN: LAS CITAS CORTAS», «LA OPCIÓN B», «LA OPCIÓN B EN PRODUCCIÓN…» y
+>   «SALIDA DE SQL_CHG_14…», al final.
 > - ⚠️ **Decisión abierta del director: ¿debe caducar lo que el juez no vuelve a ver?** La memoria relee lo recordado que cada pasada
 >   vuelve a guardar, así que el tope de 50 no saca nada. No es un fallo. En la deuda, con dos casos.
 > - **Decidido el 10/12 (director):** la pasada 2 se retira del plan y no se construye; **la otra pareja SE MIDE**: NOR-11 con CLI-13,
@@ -11554,7 +11555,7 @@ bloque,o1,o2,texto
 | P-14b, NOR-10 con C | las mismas 16 y 10 problemas; ningún par nuevo | **Igual, seguro.** Antes de B ya no tenía sueltas (registro del 10/12), así que ninguna cita baja de 40, y por encima de 40 C es la regla de hoy |
 | P-14c | de los pares que C junta en NOR-11, ninguno es otra contradicción | **Igual:** son la misma frase recortada |
 
-### SQL_CHG_14 (Code, 11/12/2026; EJECUTADA por el director el 11/12, 10:32; la salida, sin archivar)
+### SQL_CHG_14 (Code, 11/12/2026; EJECUTADA por el director el 11/12, 10:32; la salida, en el bloque «SALIDA DE SQL_CHG_14…», al final)
 
 - **Ficheros:** `SQL_CHG_14_la_opcion_C_NOR-11.sql` y su gemelo `_NOR-10.sql`. Sólo cambian el documento y una línea de la cabecera, y lo vigila `claude/arneses/chg/sql-chg-14-gemelos.test.ts`.
 - **Qué lee:** el rápido más reciente del analizado (por `document_id`, como la memoria), y sus contradicciones de prosa en el orden guardado, que es el orden en que la memoria las relee en la pasada siguiente.
@@ -11613,3 +11614,174 @@ bloque,o1,o2,texto
    - **No se toca:** el exhaustivo (sin memoria, y descartes por la huella), los solapamientos (no pasan por el tramo), el juez, la pantalla ni la base.
    - Para verlo, un rápido de NOR-11 (5 créditos).
 8. **Recomendación:** la C, de la más larga a la más corta y con sus dos contadores. Cambiaría si `SQL_CHG_14` enseña en NOR-11 un par que no sea la misma contradicción (P-14c falla), o algún par en NOR-10.
+
+## SALIDA DE SQL_CHG_14 (ejecutada por el director el 11/12/2026, reloj de la base 10:32 Madrid), literal; LA LECTURA, LA DECISIÓN DE LA C Y LO CONSTRUIDO
+
+Code tuvo las dos salidas antes que el arquitecto. Todos los controles salen OK en los dos ficheros.
+
+### NOR-10
+
+```
+bloque,o1,o2,texto
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · NOR-10, LA ÚLTIMA PASADA: 10/12/2026 20:41 · 16 tarjetas (5 del juez, 11 recordadas) en 10 problemas guardados"
+0 · titular,1,0,"LO GUARDADO, rehecho: 16 tarjetas en 10 problemas (el mayor, 7) · LA PASADA SIGUIENTE, sin nada nuevo del juez · con la regla de hoy: 16 tarjetas · CON C: 16 tarjetas en 10 problemas (el mayor, 7) · con C sin orden (con cierre): 16 tarjetas · pares que C junta y hoy no: 0"
+1 · tarjetas,1,0,T1 · del juez · analizado 124 · candidato 138 · problema de hoy P1 · HOY: se queda · CON C: se queda · «Responsable último de la esterilización del instrumental en cada clínica»
+1 · tarjetas,2,0,T2 · del juez · analizado 133 · candidato 169 · problema de hoy P1 · HOY: se queda · CON C: se queda · «Quién decide la retirada de servicio de un autoclave que no supera un control biológico»
+1 · tarjetas,3,0,T3 · recordada · analizado 58 · candidato 58 · problema de hoy P1 · HOY: se queda · CON C: se queda · «Quién firma los registros de auditoría trimestral del área de esterilización»
+1 · tarjetas,4,0,T4 · del juez · analizado 108 · candidato 117 · problema de hoy P2 · HOY: se queda · CON C: se queda · «Plazo de caducidad de esterilidad del material envasado en bolsa mixta»
+1 · tarjetas,5,0,T5 · recordada · analizado 180 · candidato 104 · problema de hoy P3 · HOY: se queda · CON C: se queda · «Interlocutor ante una inspección sanitaria»
+1 · tarjetas,6,0,T6 · recordada · analizado 63 · candidato 71 · problema de hoy P1 · HOY: se queda · CON C: se queda · «Autorización de excepciones documentadas al procedimiento de esterilización»
+1 · tarjetas,7,0,T7 · recordada · analizado 92 · candidato 142 · problema de hoy P4 · HOY: se queda · CON C: se queda · «Composición del comité de calidad de la red»
+1 · tarjetas,8,0,T8 · del juez · analizado 68 · candidato 70 · problema de hoy P5 · HOY: se queda · CON C: se queda · «Código del protocolo de gestión de residuos sanitarios»
+1 · tarjetas,9,0,T9 · recordada · analizado 133 · candidato 106 · problema de hoy P1 · HOY: se queda · CON C: se queda · «Autoridad para retirar un autoclave que no supera el control biológico en caso de discrepancia»
+1 · tarjetas,10,0,T10 · recordada · analizado 50 · candidato 40 · problema de hoy P6 · HOY: se queda · CON C: se queda · «Objetivo del indicador de trazabilidad documental»
+1 · tarjetas,11,0,T11 · recordada · analizado 81 · candidato 64 · problema de hoy P7 · HOY: se queda · CON C: se queda · «Tratamiento de un resultado positivo del control biológico»
+1 · tarjetas,12,0,T12 · recordada · analizado 133 · candidato 180 · problema de hoy P1 · HOY: se queda · CON C: se queda · «Firma de registros de auditoría trimestral y retirada de autoclaves»
+1 · tarjetas,13,0,T13 · recordada · analizado 92 · candidato 128 · problema de hoy P8 · HOY: se queda · CON C: se queda · «Figura del Coordinador de Calidad frente al Director Clínico»
+1 · tarjetas,14,0,T14 · recordada · analizado 86 · candidato 105 · problema de hoy P9 · HOY: se queda · CON C: se queda · «Definición de trazabilidad»
+1 · tarjetas,15,0,T15 · recordada · analizado 133 · candidato 138 · problema de hoy P1 · HOY: se queda · CON C: se queda · «Responsable último de la esterilización y retirada de autoclaves»
+1 · tarjetas,16,0,T16 · del juez · analizado 89 · candidato 106 · problema de hoy P10 · HOY: se queda · CON C: se queda · «Periodicidad del control biológico del autoclave»
+2 · pares que C junta y hoy no,0,0,ninguno
+3 · problemas,1,1,"hoy · P1 · 7 tarjetas: T1, T2, T3, T6, T9, T12, T15"
+3 · problemas,1,2,hoy · P2 · 1 tarjetas: T4
+3 · problemas,1,3,hoy · P3 · 1 tarjetas: T5
+3 · problemas,1,4,hoy · P4 · 1 tarjetas: T7
+3 · problemas,1,5,hoy · P5 · 1 tarjetas: T8
+3 · problemas,1,6,hoy · P6 · 1 tarjetas: T10
+3 · problemas,1,7,hoy · P7 · 1 tarjetas: T11
+3 · problemas,1,8,hoy · P8 · 1 tarjetas: T13
+3 · problemas,1,9,hoy · P9 · 1 tarjetas: T14
+3 · problemas,1,10,hoy · P10 · 1 tarjetas: T16
+3 · problemas,2,1,"con C · P1 · 7 tarjetas: T1, T2, T3, T6, T9, T12, T15"
+3 · problemas,2,2,con C · P2 · 1 tarjetas: T4
+3 · problemas,2,3,con C · P3 · 1 tarjetas: T5
+3 · problemas,2,4,con C · P4 · 1 tarjetas: T7
+3 · problemas,2,5,con C · P5 · 1 tarjetas: T8
+3 · problemas,2,6,con C · P6 · 1 tarjetas: T10
+3 · problemas,2,7,con C · P7 · 1 tarjetas: T11
+3 · problemas,2,8,con C · P8 · 1 tarjetas: T13
+3 · problemas,2,9,con C · P9 · 1 tarjetas: T14
+3 · problemas,2,10,con C · P10 · 1 tarjetas: T16
+4 · descartes,0,0,"de prosa con citas, de NOR-10: 0 · de prosa sin citas en la organización (sólo huella; no se sabe de qué documento son): 0"
+5 · controles,1,0,reloj de la base: 11/12/2026 10:32 Madrid · NO APLICA
+5 · controles,2,0,documento: NOR-10 1 (uno) · rápidos suyos leídos: 101 (se usa el más reciente) · OK
+5 · controles,3,0,tarjetas con las dos citas ubicadas en lo guardado: 16 de 16 · OK
+5 · controles,4,0,"textos: huellas distintas del analizado 1 (una) · por candidato 1, 1 (una cada uno) · OK"
+5 · controles,5,0,"tarjetas que la memoria no puede recordar (posibles, sin confirmar, sin candidato o sin cita): 0 · OK"
+5 · controles,6,0,"LOS GRUPOS DE HOY, REHECHOS AQUÍ, SON LOS GUARDADOS: grupos guardados 10 · rehechos 10 · pares de tarjetas en desacuerdo 0 · tarjetas sin grupo guardado 0 · OK"
+5 · controles,7,0,"el [grupos] guardado de esa pasada: sueltas_sin_comparar 0 · memoria: recordados 11, reencontrados 5, nuevos 0 · NO APLICA"
+5 · controles,8,0,citas por longitud (normalizada) · menos de 20: 0 · de 20 a 39: 0 · 40 o más: 32 · NO APLICA
+5 · controles,9,0,LAS REGLAS SABEN JUNTAR Y SEPARAR · pares comparados 105 · el mismo hoy 0 · el mismo con C 0 · con C y no hoy 0 · en el mismo grupo y distintos con C 9 · NO APLICA
+```
+
+### NOR-11
+
+```
+bloque,o1,o2,texto
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · NOR-11, LA ÚLTIMA PASADA: 10/12/2026 20:39 · 16 tarjetas (4 del juez, 12 recordadas) en 6 problemas guardados"
+0 · titular,1,0,"LO GUARDADO, rehecho: 16 tarjetas en 6 problemas (el mayor, 7) · LA PASADA SIGUIENTE, sin nada nuevo del juez · con la regla de hoy: 16 tarjetas · CON C: 10 tarjetas en 6 problemas (el mayor, 3) · con C sin orden (con cierre): 9 tarjetas · pares que C junta y hoy no: 18"
+1 · tarjetas,1,0,T1 · del juez · analizado 154 · candidato 128 · problema de hoy P1 · HOY: se queda · CON C: se queda · «Plazo máximo de almacenamiento intermedio de contenedores del grupo III»
+1 · tarjetas,2,0,"T2 · del juez · analizado 70 · candidato 103 · problema de hoy P2 · HOY: se queda · CON C: se queda · con C casa con T5, T8, T9, T12 · «Ubicación del punto de retirada centralizado de residuos»"
+1 · tarjetas,3,0,"T3 · recordada · analizado 98 · candidato 63 · problema de hoy P3 · HOY: se queda · CON C: se queda · con C casa con T14 · «Contenedor donde se depositan los residuos del grupo III no punzantes (gasas, guantes, apósitos)»"
+1 · tarjetas,4,0,T4 · recordada · analizado 63 · candidato 63 · problema de hoy P3 · HOY: se queda · CON C: se queda · «Contenedor en el que se depositan los residuos del grupo III»
+1 · tarjetas,5,0,"T5 · recordada · analizado 33 · candidato 36 · problema de hoy P2 · HOY: se queda · CON C: se funde con T2 · con C casa con T2, T8, T9, T12, T13, T15 · «Ubicación del punto de retirada centralizado de residuos»"
+1 · tarjetas,6,0,T6 · del juez · analizado 64 · candidato 63 · problema de hoy P3 · HOY: se queda · CON C: se queda · «Contenedor donde se depositan los residuos del grupo III»
+1 · tarjetas,7,0,T7 · recordada · analizado 210 · candidato 183 · problema de hoy P4 · HOY: se queda · CON C: se queda · «Quién revisa el cumplimiento del proceso en la clínica»
+1 · tarjetas,8,0,"T8 · recordada · analizado 67 · candidato 36 · problema de hoy P2 · HOY: se queda · CON C: se funde con T2 · con C casa con T2, T5, T9, T12, T13, T15 · «Ubicación del punto de retirada centralizado»"
+1 · tarjetas,9,0,"T9 · recordada · analizado 33 · candidato 103 · problema de hoy P2 · HOY: se queda · CON C: se funde con T2 · con C casa con T2, T5, T8, T12 · «Ubicación del punto de retirada centralizado»"
+1 · tarjetas,10,0,T10 · del juez · analizado 210 · candidato 129 · problema de hoy P4 · HOY: se queda · CON C: se queda · «Quién verifica el cumplimiento de los criterios de residuos en la clínica»
+1 · tarjetas,11,0,T11 · recordada · analizado 78 · candidato 164 · problema de hoy P5 · HOY: se queda · CON C: se queda · «Habilitación de personal procedente de otro centro para operar sin supervisión»
+1 · tarjetas,12,0,"T12 · recordada · analizado 70 · candidato 36 · problema de hoy P2 · HOY: se queda · CON C: se funde con T2 · con C casa con T2, T5, T8, T9, T13, T15 · «Ubicación del punto de retirada centralizado de las tres clínicas»"
+1 · tarjetas,13,0,"T13 · recordada · analizado 57 · candidato 112 · problema de hoy P2 · HOY: se queda · CON C: se queda · con C casa con T5, T8, T12, T15 · «Clínica donde se ubica el punto de retirada centralizado»"
+1 · tarjetas,14,0,"T14 · recordada · analizado 39 · candidato 63 · problema de hoy P3 · HOY: se queda · CON C: se funde con T3 · con C casa con T3 · «Color del envase de los residuos del grupo III no punzantes (gasas, guantes, apósitos)»"
+1 · tarjetas,15,0,"T15 · recordada · analizado 33 · candidato 112 · problema de hoy P2 · HOY: se queda · CON C: se funde con T13 · con C casa con T5, T8, T12, T13 · «Ubicación del punto de retirada centralizado»"
+1 · tarjetas,16,0,T16 · recordada · analizado 68 · candidato 120 · problema de hoy P6 · HOY: se queda · CON C: se queda · «Fecha que figura en la etiqueta del contenedor y punto de partida del cómputo de retirada»
+2 · pares que C junta y hoy no,2,5,"T2 ↔ T5 · analizado: comparten 33 de 33 · candidato: comparten 36 de 36 · con C, T5 se funde con T2 · T2: analizado «en un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «El punto de retirada centralizado para las tres clínicas de la red se encuentra en la clínica de Retiro» · T5: analizado «ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro»"
+2 · pares que C junta y hoy no,2,8,"T2 ↔ T8 · analizado: comparten 67 de 67 · candidato: comparten 36 de 36 · con C, T8 se funde con T2 · T2: analizado «en un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «El punto de retirada centralizado para las tres clínicas de la red se encuentra en la clínica de Retiro» · T8: analizado «un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro»"
+2 · pares que C junta y hoy no,2,9,"T2 ↔ T9 · analizado: comparten 33 de 33 · candidato: comparten 103 de 103 · con C, T9 se funde con T2 · T2: analizado «en un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «El punto de retirada centralizado para las tres clínicas de la red se encuentra en la clínica de Retiro» · T9: analizado «ubicado en la clínica de Chamberí» ↔ candidato «El punto de retirada centralizado para las tres clínicas de la red se encuentra en la clínica de Retiro»"
+2 · pares que C junta y hoy no,2,12,"T2 ↔ T12 · analizado: comparten 70 de 70 · candidato: comparten 36 de 36 · con C, T12 se funde con T2 · T2: analizado «en un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «El punto de retirada centralizado para las tres clínicas de la red se encuentra en la clínica de Retiro» · T12: analizado «en un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro»"
+2 · pares que C junta y hoy no,3,14,"T3 ↔ T14 · analizado: comparten 39 de 39 · candidato: comparten 63 de 63 · con C, T14 se funde con T3 · T3: analizado «que se depositan en bolsa de color amarillo dentro del contenedor correspondiente de cada gabinete» ↔ candidato «se depositan en el contenedor negro habilitado en cada gabinete» · T14: analizado «se depositan en bolsa de color amarillo» ↔ candidato «se depositan en el contenedor negro habilitado en cada gabinete»"
+2 · pares que C junta y hoy no,5,8,"T5 ↔ T8 · analizado: comparten 33 de 33 · candidato: comparten 36 de 36 · con C, T8: se funde con T2 · T5: analizado «ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro» · T8: analizado «un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro»"
+2 · pares que C junta y hoy no,5,9,"T5 ↔ T9 · analizado: comparten 33 de 33 · candidato: comparten 36 de 36 · con C, T9: se funde con T2 · T5: analizado «ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro» · T9: analizado «ubicado en la clínica de Chamberí» ↔ candidato «El punto de retirada centralizado para las tres clínicas de la red se encuentra en la clínica de Retiro»"
+2 · pares que C junta y hoy no,5,12,"T5 ↔ T12 · analizado: comparten 33 de 33 · candidato: comparten 36 de 36 · con C, T12: se funde con T2 · T5: analizado «ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro» · T12: analizado «en un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro»"
+2 · pares que C junta y hoy no,5,13,"T5 ↔ T13 · analizado: comparten 33 de 33 · candidato: comparten 36 de 36 · con C, T13: se queda · T5: analizado «ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro» · T13: analizado «ubicado en la clínica de Chamberí, desde donde se coordina» ↔ candidato «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia»"
+2 · pares que C junta y hoy no,5,15,"T5 ↔ T15 · analizado: comparten 33 de 33 · candidato: comparten 36 de 36 · con C, T15: se funde con T13 · T5: analizado «ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro» · T15: analizado «ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia»"
+2 · pares que C junta y hoy no,8,9,"T8 ↔ T9 · analizado: comparten 33 de 33 · candidato: comparten 36 de 36 · con C, T9: se funde con T2 · T8: analizado «un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro» · T9: analizado «ubicado en la clínica de Chamberí» ↔ candidato «El punto de retirada centralizado para las tres clínicas de la red se encuentra en la clínica de Retiro»"
+2 · pares que C junta y hoy no,8,12,"T8 ↔ T12 · analizado: comparten 67 de 67 · candidato: comparten 36 de 36 · con C, T12: se funde con T2 · T8: analizado «un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro» · T12: analizado «en un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro»"
+2 · pares que C junta y hoy no,8,13,"T8 ↔ T13 · analizado: comparten 33 de 57 · candidato: comparten 36 de 36 · con C, T13: se queda · T8: analizado «un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro» · T13: analizado «ubicado en la clínica de Chamberí, desde donde se coordina» ↔ candidato «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia»"
+2 · pares que C junta y hoy no,8,15,"T8 ↔ T15 · analizado: comparten 33 de 33 · candidato: comparten 36 de 36 · con C, T15: se funde con T13 · T8: analizado «un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro» · T15: analizado «ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia»"
+2 · pares que C junta y hoy no,9,12,"T9 ↔ T12 · analizado: comparten 33 de 33 · candidato: comparten 36 de 36 · con C, T12: se funde con T2 · T9: analizado «ubicado en la clínica de Chamberí» ↔ candidato «El punto de retirada centralizado para las tres clínicas de la red se encuentra en la clínica de Retiro» · T12: analizado «en un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro»"
+2 · pares que C junta y hoy no,12,13,"T12 ↔ T13 · analizado: comparten 33 de 57 · candidato: comparten 36 de 36 · con C, T13: se queda · T12: analizado «en un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro» · T13: analizado «ubicado en la clínica de Chamberí, desde donde se coordina» ↔ candidato «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia»"
+2 · pares que C junta y hoy no,12,15,"T12 ↔ T15 · analizado: comparten 33 de 33 · candidato: comparten 36 de 36 · con C, T15: se funde con T13 · T12: analizado «en un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro» · T15: analizado «ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia»"
+2 · pares que C junta y hoy no,13,15,"T13 ↔ T15 · analizado: comparten 33 de 33 · candidato: comparten 112 de 112 · con C, T15 se funde con T13 · T13: analizado «ubicado en la clínica de Chamberí, desde donde se coordina» ↔ candidato «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia» · T15: analizado «ubicado en la clínica de Chamberí» ↔ candidato «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia»"
+3 · problemas,1,1,hoy · P1 · 1 tarjetas: T1
+3 · problemas,1,2,"hoy · P2 · 7 tarjetas: T2, T5, T8, T9, T12, T13, T15"
+3 · problemas,1,3,"hoy · P3 · 4 tarjetas: T3, T4, T6, T14"
+3 · problemas,1,4,"hoy · P4 · 2 tarjetas: T7, T10"
+3 · problemas,1,5,hoy · P5 · 1 tarjetas: T11
+3 · problemas,1,6,hoy · P6 · 1 tarjetas: T16
+3 · problemas,2,1,con C · P1 · 1 tarjetas: T1
+3 · problemas,2,2,"con C · P2 · 2 tarjetas: T2, T13"
+3 · problemas,2,3,"con C · P3 · 3 tarjetas: T3, T4, T6"
+3 · problemas,2,4,"con C · P4 · 2 tarjetas: T7, T10"
+3 · problemas,2,5,con C · P5 · 1 tarjetas: T11
+3 · problemas,2,6,con C · P6 · 1 tarjetas: T16
+4 · descartes,0,0,"de prosa con citas, de NOR-11: 0 · de prosa sin citas en la organización (sólo huella; no se sabe de qué documento son): 0"
+5 · controles,1,0,reloj de la base: 11/12/2026 10:32 Madrid · NO APLICA
+5 · controles,2,0,documento: NOR-11 1 (uno) · rápidos suyos leídos: 58 (se usa el más reciente) · OK
+5 · controles,3,0,tarjetas con las dos citas ubicadas en lo guardado: 16 de 16 · OK
+5 · controles,4,0,"textos: huellas distintas del analizado 1 (una) · por candidato 1, 1 (una cada uno) · OK"
+5 · controles,5,0,"tarjetas que la memoria no puede recordar (posibles, sin confirmar, sin candidato o sin cita): 0 · OK"
+5 · controles,6,0,"LOS GRUPOS DE HOY, REHECHOS AQUÍ, SON LOS GUARDADOS: grupos guardados 6 · rehechos 6 · pares de tarjetas en desacuerdo 0 · tarjetas sin grupo guardado 0 · OK"
+5 · controles,7,0,"el [grupos] guardado de esa pasada: sueltas_sin_comparar 0 · memoria: recordados 12, reencontrados 4, nuevos 0 · NO APLICA"
+5 · controles,8,0,citas por longitud (normalizada) · menos de 20: 0 · de 20 a 39: 7 · 40 o más: 25 · NO APLICA
+5 · controles,9,0,LAS REGLAS SABEN JUNTAR Y SEPARAR · pares comparados 81 · el mismo hoy 0 · el mismo con C 18 · con C y no hoy 18 · en el mismo grupo y distintos con C 10 · NO APLICA
+```
+
+**Lectura del arquitecto (11/12):**
+- **NOR-10:** 16 tarjetas en 10 problemas hoy y con C; 0 pares; 0 citas de 20 a 39. P-14b acierta.
+- **NOR-11:** 16 → 10 con C (9 con cierre); 6 problemas; el mayor pasa de 7 a 3. Se quedan T1, T2, T3, T4, T6, T7, T10, T11, T13 y T16. P-14a, exacta.
+- **Los 18 pares**, leídos uno a uno con sus cuatro citas: 17 son el lugar (Chamberí / Retiro) y 1 el contenedor (T3 ↔ T14). Ninguno es otra contradicción. P-14c acierta.
+- **T2 y T13 no se juntan:** 36 de 103 en el candidato, el 35 %. Son dos mitades de la misma frase de CLI-13. Se queda así: el 40 % no se toca.
+- **T4 y T6** (el «sin verificar» de Code): con T3 son tres frases distintas de NOR-11 contra la misma de CLI-13 («…no punzantes… en bolsa de color amarillo», «se depositan siempre en el contenedor o bolsa de color amarillo» y «En ningún caso… contenedor negro de zona común»). Tres sitios que corregir; bien separadas.
+- **Descartes:** 0 con citas en los dos documentos y 0 sin citas en la organización.
+
+**Lectura de Code (11/12, antes que la del arquitecto):** la misma en las cifras. Además: «de la más larga a la más corta», hecho a mano sobre esta salida, también deja el lugar en T2 y T13; y C no da una pulsación por problema (el lugar baja de 7 a 2 y el contenedor de 4 a 3).
+
+**Decisión del director (11/12): SE CONSTRUYE LA OPCIÓN C**, comparando de la más larga a la más corta y quedándose con la de citas más largas. «Una pulsación por problema» no es esto: es la fase 4, aparcada.
+
+**Encargo del arquitecto:** la C, sólo servidor, un commit de código y uno de archivo, sin push. Una sola regla del lado también en `esElMismo`; la memoria compara de la más larga a la más corta y se queda con la de citas más largas; los dos contadores; al fundir, la fecha `desde` más antigua y el id del grupo; lo del juez no sustituye a una recordada. No se tocan la pantalla, la base, el juez, el exhaustivo, los solapamientos, el 40 % ni el suelo de 20. Además, para el informe: cuántas líneas tiene `counters.ts` (si pasa de 400, a la deuda), y si alguna cita corta de NOR-11 se repite.
+
+### LA OPCIÓN C, CONSTRUIDA (Code, 11/12/2026; sin push)
+
+- **La regla** (`regla-del-tramo.ts`): una sola regla del lado, `llegaElLado`: el 40 % con la cita mínima de 40, o la más corta, de 20 a 39, entera dentro de la otra. `esElMismo` pide los dos lados (o las dos citas iguales); los grupos, uno. `llegaElLadoDelGrupo` desaparece; `CITA_MINIMA_DE_LOS_GRUPOS` pasa a llamarse `CITA_MINIMA_DE_LA_CORTA` (sigue en 20). `esElMismoPorLaCorta` dice por qué vía llegó, sólo para los contadores.
+- **La memoria** (`memoria-de-hallazgos.ts`): compara lo recordado de la más larga a la más corta (suma de las dos citas normalizadas; a igual largo, el orden de la lista). Al fundir, la que se queda pone el contenido; se toman la `desde` más antigua y el sitio en la lista y el `grupo` de la primera de la lista. Eso último ya era así antes de la C, porque la que se quedaba era la primera de la lista. Lo que trae el juez sigue sin sustituir a una recordada: si casa con varias, la marca reencontrada la más larga.
+- **Los descartes:** entran solos, por `esElMismo`, en `descarte-por-tramo.ts`. Restaurar borra todas las huellas que la reconocen, porque la lista sale de la misma comparación.
+- **Los contadores** (`counters.ts`, `claude/Contrato_Contadores.md`):
+  - `memoria.fundidos_por_cita_corta`: tarjetas DISTINTAS (citas exactas distintas, no apariciones en las 50 pasadas; recordadas o traídas por el juez) fundidas con otra que se queda, siendo la misma SÓLO por la corta entera dentro. Va también en la línea `[memoria]` del registro.
+  - `descartes.por_cita_corta`: de los `reconocidos_por_tramo`, los que todos los descartes que los reconocen reconocen sólo por la corta. Va también en la línea de descartes al reabrir. En los dos, sólo cuentas, sin texto.
+- **No se toca:** la pantalla, la base, el juez, el exhaustivo (sin memoria, y al reabrirlo sólo por la huella), los solapamientos, el 40 % y el suelo de 20.
+- **`counters.ts`:** 406 líneas (antes, 398). Apuntado en la deuda (`Estado_Y_Pendientes_14-10-2026.md` §5), sin dividir.
+- **Una cita corta que aparece más de una vez:** la comparación toma la MEJOR pareja de apariciones (`compararLado`), así que una corta repetida casaría con una larga que cubra cualquiera de sus apariciones, aunque la tarjeta hablara de otra. Es lo mismo que ya hacía el 40 % desde el 07/12. **En NOR-11 no pasa:** las siete citas de 20 a 39 son tres cadenas, y cada una aparece UNA vez en su texto («ubicado en la clínica de Chamberí», en NOR-11; «se encuentra en la clínica de Retiro», en CLI-13; «se depositan en bolsa de color amarillo», en NOR-11), contadas con `ubicarCita` del producto sobre los textos de `corpus-pruebas/`.
+- **Pruebas** (`lib/analysis/la-opcion-c.test.ts`, 16, con las citas literales de las 16 de NOR-11 sobre los textos de `corpus-pruebas/`, comprobadas contra las longitudes de `SQL_CHG_14`):
+  - las 16 de NOR-11 dan las 10 de `SQL_CHG_14`, con T2 y T13 separadas y 6 grupos, mayor 3;
+  - se queda la más larga, con la `desde` más antigua, y los 6 ids de grupo se heredan;
+  - el mismo resultado con la lista al revés y con las cortas delante;
+  - una corta que trae el juez no añade tarjeta;
+  - «No es error» sobre la larga reconoce a la corta, y al revés;
+  - restaurar borra todas las huellas que la reconocen;
+  - 19 no funde y 20 sí; la corta a caballo no funde;
+  - el exhaustivo, sin cambio;
+  - y los casos que separan los mutantes: la suma y no sólo el analizado; el sitio y el grupo de la primera; lo fundido por el 40 % no cuenta; la cita exacta no cuenta; un descarte que llega sin la corta.
+  - Las 16 de NOR-10 dan 16, con `fundidos_por_cita_corta` 0, en `grupos-de-hallazgos.test.ts`.
+- **Pruebas viejas cambiadas por la C:** la que fijaba que la memoria no funde la corta con la larga (ahora la funde); la del descarte con 39 caracteres entera dentro (ahora llega) y la de iguales en un lado (ahora necesita que el otro lado no esté dentro); en las demás sólo cambian los nombres o se añade el contador. El arnés de `SQL_CHG_14` escribe ahora la regla de antes y compara «CON C» con el producto.
+- **Mutantes:** 21, los 21 en rojo (7 de la regla, 10 de la memoria, 3 de los descartes, 1 del marcado). En la primera tanda sobrevivió «cuenta todas las fundidas, no sólo las de la corta», y se resolvió con un caso decisivo: dos recordadas que se funden por el 40 % en los dos lados. Los de `SQL_CHG_14`, otra vez 24 de 24.
+
+**Predicciones para un rápido de NOR-11 y uno de NOR-10 tras el push:**
+
+| | Arquitecto | Code |
+|---|---|---|
+| P-C1, NOR-11 | `[memoria]` recordados + reencontrados = 10, nuevos = 0; `[grupos]` 10 \| 6 \| 3 \| 0; la bandeja, 6; una más si el juez saca algo nuevo | **Igual en las cifras.** Y `fundidos_por_cita_corta` = 6 más las cortas que traiga el juez en esa pasada. Con riesgo: la memoria lee 50 pasadas y `SQL_CHG_14` sólo la última, así que una variante larga más vieja puede pasar a ser la que se queda |
+| P-C2, NOR-11 en pantalla | El lugar con 2 líneas y el contenedor con 3 | **Igual en número; puede cambiar el texto de alguna línea.** En la ventana está la cita que da nombre a C2 en `SQL_CHG_13` («en un punto de retirada centralizado, ubicado en la clínica de Chamberí» ↔ «…Retiro, que es el centro de referencia logística…», 70 + 112), más larga que T13. Si está entre las 50, la segunda línea del lugar sale con ella. Lo mismo puede pasar con la de X2 en el contenedor. Sin verificar que estén en la ventana |
+| P-C3, NOR-10 | 16 \| 10 \| 7 \| 0; la bandeja, 10 | **Igual.** Puede cambiar el texto de alguna tarjeta por una variante más larga de pasadas viejas, no el número |
+| P-C4 | El contador de fundidos por cita corta, mayor que 0 en NOR-11 y 0 en NOR-10 | **Igual:** 0 en NOR-10, porque en sus 50 pasadas no hay una cita corta que no esté en la última (si la hubiera, habría salido como tarjeta suelta) |
