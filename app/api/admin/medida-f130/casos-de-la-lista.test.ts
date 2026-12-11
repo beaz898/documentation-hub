@@ -62,14 +62,19 @@ describe('las listas enteras', () => {
     expect(LISTAS_ENTERAS.map(l => l.problemas.flat().length)).toEqual([13, 3, 15, 8, 3, 15]);
   });
 
-  it('cuántos pares de cada clase: 33 iguales, 262 distintos, 26 que no puntúan y 1 aparte; colocar 3 y 3', () => {
+  it('cuántos pares de cada clase: 33 iguales, 261 distintos, 27 que no puntúan y 1 aparte; colocar 3 y 3', () => {
     const cuenta = (g: ConsultaDeRepartir['grupos'][number]) => {
       const n = g.tarjetas.length;
       return [g.iguales.length, g.distintos.length, n * (n - 1) / 2 - g.iguales.length - g.distintos.length - g.aparte.length, g.aparte.length];
     };
     const porLista = REPARTIR_LA_LISTA.map(c => cuenta(c.grupos[0]));
-    expect(porLista).toEqual([[27, 51, 0, 0], [1, 2, 0, 0], [0, 92, 13, 0], [4, 23, 0, 1], [1, 2, 0, 0], [0, 92, 13, 0]]);
-    expect(porLista.reduce((s, x) => s.map((v, i) => v + x[i]))).toEqual([33, 262, 26, 1]);
+    expect(porLista).toEqual([[27, 51, 0, 0], [1, 2, 0, 0], [0, 92, 13, 0], [4, 23, 0, 1], [1, 2, 0, 0], [0, 91, 14, 0]]);
+    expect(porLista.reduce((s, x) => s.map((v, i) => v + x[i]))).toEqual([33, 261, 27, 1]);
+    // T3 de hoy con T6 no puntúa; con T1, T2 y T9, distinta. El 10/12, T3 con T6 sí era distinta.
+    const hoy = REPARTIR_LA_LISTA[5].grupos[0].distintos.map(p => [...p].sort().join('|'));
+    expect(hoy).not.toContain([H10.T3.id, H10.T6.id].sort().join('|'));
+    for (const x of [H10.T1, H10.T2, H10.T9]) expect(hoy).toContain([H10.T3.id, x.id].sort().join('|'));
+    expect(REPARTIR_LA_LISTA[2].grupos[0].distintos.map(p => [...p].sort().join('|'))).toContain([N10.T3.id, N10.T6.id].sort().join('|'));
     expect([COLOCAR_EN_LA_LISTA.filter(c => c.esperado !== 'nuevo').length, COLOCAR_EN_LA_LISTA.filter(c => c.esperado === 'nuevo').length]).toEqual([3, 3]);
   });
 
@@ -136,10 +141,10 @@ describe('la lista entera, con respuestas falsas', () => {
     }
     return r;
   }
-  it('el perfecto aprueba con 330 de 330 iguales y 2.620 distintos sin fundir', () => {
+  it('el perfecto aprueba con 330 de 330 iguales y 2.610 distintos sin fundir', () => {
     const c = contar(REPARTIR_LA_LISTA, COLOCAR_EN_LA_LISTA, tanda());
     expect(c.porForma.repartir.iguales).toEqual({ total: 330, aciertos: 330 });
-    expect(c.porForma.repartir.distintos).toEqual({ total: 2620, fusiones: 0, sinEvaluar: 0 });
+    expect(c.porForma.repartir.distintos).toEqual({ total: 2610, fusiones: 0, sinEvaluar: 0 });
     expect(c.llamadas).toEqual({ total: 120, fallidas: 0, ilegibles: 0, motivos: {} });
     expect(veredicto(c, false)).toEqual({ veredicto: 'APRUEBA', motivos: [] });
   });

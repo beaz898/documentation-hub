@@ -30,14 +30,17 @@ const entre = (problemas: Tarjeta[][]): Par[] =>
 /** El 2.1 de NOR-10 con sus etiquetas: responsable, retirada (contra «quien decide…»), firma y excepciones, cuatro
  *  errores distintos; «prevalece…», distinto de la firma y de las excepciones y sin puntuar con los otros dos; las otras
  *  dos de la retirada (contra «…y quien decide» y contra «El responsable último…») no puntúan dentro del 2.1. */
-function el21(t: { T1: Tarjeta; T2: Tarjeta; T3: Tarjeta; T6: Tarjeta; T9: Tarjeta; T12: Tarjeta; T15: Tarjeta }) {
+function el21(t: { T1: Tarjeta; T2: Tarjeta; T3: Tarjeta; T6: Tarjeta; T9: Tarjeta; T12: Tarjeta; T15: Tarjeta }, sinPuntuar: Par[] = []) {
+  const fuera = (p: Par) => sinPuntuar.some(([a, b]) => (a === p[0] && b === p[1]) || (a === p[1] && b === p[0]));
   return {
     problema: [t.T1, t.T2, t.T3, t.T6, t.T9, t.T12, t.T15],
-    distintos: [...todosLosPares(ids([t.T1, t.T2, t.T3, t.T6])), [t.T9.id, t.T3.id], [t.T9.id, t.T6.id]] as Par[],
+    distintos: ([...todosLosPares(ids([t.T1, t.T2, t.T3, t.T6])), [t.T9.id, t.T3.id], [t.T9.id, t.T6.id]] as Par[]).filter(p => !fuera(p)),
   };
 }
 const n10 = el21(N10);
-const h10 = el21(H10);
+// T3 de hoy mezcla la firma y las excepciones en el título y en la cita del candidato, como T12: con T6 (las
+// excepciones) NO PUNTÚA (arquitecto, 11/12, 15:30). Con T1, T2 y T9 sigue siendo distinta.
+const h10 = el21(H10, [[H10.T3.id, H10.T6.id]]);
 const iguales = (ts: Tarjeta[]) => todosLosPares(ids(ts));
 
 const LUGAR_10 = [N11.T2, N11.T5, N11.T8, N11.T9, N11.T12, N11.T13, N11.T15];

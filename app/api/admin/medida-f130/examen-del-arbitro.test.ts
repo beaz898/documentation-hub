@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { normalize } from '@/lib/analysis/normalize';
@@ -70,6 +71,11 @@ describe('los casos', () => {
 });
 
 describe('el enunciado', () => {
+  it('CONGELADO (arquitecto, 11/12, 15:30): tres ejemplos, uno por cláusula; cambiarlo lo decide el director y la cuenta de días empieza de nuevo', () => {
+    expect(createHash('sha256').update(ENUNCIADO).digest('hex').slice(0, 16)).toBe('a89766db267b9856');
+    expect(ENUNCIADO.split('Ejemplos (inventados):')[1].match(/^- /gm)).toHaveLength(3);
+  });
+
   it('ningún trozo de 25 caracteres de ninguna tarjeta del examen, ni sus palabras de dominio', () => {
     const e = normalize(ENUNCIADO);
     const todas = [...REPARTIR.flatMap(c => c.grupos.flatMap(g => g.tarjetas)), ...COLOCAR.flatMap(c => [...c.conocidos, c.llega])];

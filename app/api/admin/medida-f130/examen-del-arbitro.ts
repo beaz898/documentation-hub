@@ -24,6 +24,7 @@ Tu trabajo es decidir qué tarjetas son EL MISMO ERROR.
 
 Ejemplos (inventados):
 - «Las vacunas se conservan entre 2 y 8 grados» ↔ «Las vacunas se guardan entre 4 y 10 grados», y otra tarjeta con «entre 2 y 8 grados» ↔ «se guardan entre 4 y 10 grados en la nevera de la planta»: el mismo error, la temperatura de conservación.
+- «Las visitas son de 16 a 18 h» ↔ «El horario de visitas es de 17 a 20 h», y otra tarjeta con «No se admiten visitas después de las 18 h» ↔ «El horario de visitas es de 17 a 20 h»: el mismo error, el horario de visitas.
 - Dos tarjetas con las mismas citas, «el jefe de turno convoca la reunión semanal y redacta el acta» ↔ «la reunión semanal la convoca la dirección y el acta la redacta secretaría», una titulada «Quién convoca la reunión semanal» y otra «Quién redacta el acta»: errores distintos.`;
 
 const REPARTIR_TAREA = `Te doy uno o varios grupos de tarjetas. Reparte las tarjetas de CADA grupo en errores: cada tarjeta, en exactamente un error; un error puede tener una sola tarjeta. Las tarjetas de grupos distintos no se mezclan.
