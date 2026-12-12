@@ -24,7 +24,8 @@
 >   las 14:53-14:54: P-D1 a P-D4 ACIERTAN EN LAS CUENTAS (NOR-11 11 en 6, el lugar en uno; NOR-10 16 en 10), pero P-D4 FALLA EN LA
 >   PANTALLA: un puente unía también las frases. Arreglado y SUBIDO; a las 17:53-17:56 P-E1 a P-E3 ACIERTAN. Sondeos del árbitro hechos (por problema 29 de 33,
 >   la lista entera 33 de 33; cero fusiones); las dos pulsaciones, el 12/12 (21:50 y 21:56):
->   NO APRUEBAN, sólo por colocar (83,3 % y 80,0 %), y casi todos los fallos son T14 del contenedor del 10/12; cero fusiones. El examen, SUBIDO y sin pulsar; esta
+>   NO APRUEBAN, sólo por colocar (83,3 % y 80,0 %), y casi todos los fallos son T14 del contenedor del 10/12; cero fusiones.
+>   Ese enunciado, RETIRADO (director, 12/12); los candidatos A y B y más casos de colocar, CONSTRUIDOS SIN SUBIR. El examen, SUBIDO y sin pulsar; esta
 >   tarde, con los 5 casos que faltaban y la «lista entera» (idea del director), CONSTRUIDA SIN SUBIR (bloque «LAS DOS PASADAS DESPUÉS…»). ⚠️ Una contradicción NO tiene explicación (`description` es de los solapamientos): el plan la daba por existente.**
 >   Bloques «PLAN: LAS CITAS CORTAS», «LA OPCIÓN B», «LA OPCIÓN B EN PRODUCCIÓN…», «SALIDA DE SQL_CHG_14…» y «DECISIONES DEL
 >   DIRECTOR (11/12/2026)…», al final.
@@ -15369,3 +15370,142 @@ Dec 11 17:53:18.11 · [judge] RAW analizado="NOR-11_gestion-de-residuos-sanitari
   - Lista entera: 48,9 s y 0,0673 $.
   - Por problema: 29,0 s y 0,0402 $.
   - El coste cuadra con lo que dijo Code (unos 0,07 $ y unos 0,04 $). El tiempo no: Code dijo unos 130 s y unos 90 s, y ha sido bastante menos. Se equivocó por arriba, y sin daño.
+
+## LECTURA DEL ARQUITECTO DE LA PRIMERA TANDA DEL ÁRBITRO Y ENCARGO: DOS ENUNCIADOS CANDIDATOS (12/12/2026)
+
+### La lectura y el encargo, literales
+
+```
+LECTURA DEL ARQUITECTO DE LA PRIMERA TANDA (12/12) Y ENCARGO: DOS ENUNCIADOS CANDIDATOS Y MÁS CASOS DE COLOCAR
+
+0. LA LECTURA
+- Conforme con tu recuento. Cero fusiones en las dos formas; repartir pasa; colocar no pasa por T14.
+- Tu hipótesis me parece la buena, y el fallo es mío: aprobé un tercer ejemplo («las mismas citas con
+  títulos de datos distintos: errores distintos») que enseña a separar por el título. T14 tiene las citas
+  de T3 (una, recortada) y un título con otras palabras. El árbitro hace lo que le enseñamos.
+- Ese ejemplo enseña además un caso que el árbitro no verá en producción: dos tarjetas con exactamente
+  las mismas dos citas heredan el mismo identificador sin llamar (plan del 11/12; es el límite conocido).
+  El caso c) sigue en el examen, aparte y sin decidir.
+- No hagas la prueba de cambiar sólo el título de T14: lo mide mejor lo que sigue.
+
+1. DECISIÓN DEL DIRECTOR (12/12)
+Se cambia el enunciado y la cuenta de días empieza de nuevo. La tanda del 12/12 queda archivada como la
+del enunciado a89766db267b9856, que se retira.
+
+2. DOS ENUNCIADOS CANDIDATOS, MEDIDOS LADO A LADO
+Los títulos los reescribe el juez en cada pasada; las citas son literales. Dos maneras de no depender del
+título:
+
+A · «EL TÍTULO NO MANDA». El enunciado de hoy con tres cambios:
+- Una cláusula nueva, antes de «En la duda, distintos»: el título lo escribe otro programa y cambia de
+  una pasada a otra; puede llamar al mismo dato de otra manera. Se decide por lo que contradicen las
+  citas; un título distinto no basta para que sea otro error.
+- El primer ejemplo (las vacunas), con dos títulos de palabras distintas para el mismo dato. Sigue siendo
+  el mismo error.
+- El tercer ejemplo, cambiado: dos datos de la misma frase, CADA TARJETA CON SU TROZO (citas distintas).
+  «el jefe de turno convoca la reunión semanal» ↔ «la reunión semanal la convoca la dirección», y otra
+  con «y redacta el acta» ↔ «el acta la redacta secretaría»: errores distintos. Ya no hay ejemplo de «las
+  mismas citas».
+
+B · «SIN TÍTULOS». El enunciado A sin nada que hable del título, y las tarjetas sólo con sus dos citas.
+
+- Escríbelos tú, cortos. Nada de los ejemplos puede salir de los casos del examen.
+- Cada uno, congelado con su huella.
+- Los mismos casos, la misma cuenta y la misma vara para los dos.
+
+3. MÁS CASOS DE COLOCAR
+Colocar es lo que hará el producto con cada tarjeta nueva, y hoy son 3 «el mismo» y 3 «nuevo» por forma:
+30 intentos de cada clase por pulsación. Es poco para las dos cosas: un caso flojo tumba el 90 %, y el
+cero de fusiones al colocar sólo tiene 30 intentos detrás.
+- Genera los casos desde las etiquetas, dejando uno fuera:
+  - «nuevo»: para cada error con etiqueta segura, los conocidos son todos los demás errores de su grupo o
+    de su lista (una tarjeta por error) y llega una tarjeta suya → «nuevo».
+  - «el mismo»: para cada error con dos tarjetas o más, los conocidos son todos los errores (una tarjeta
+    por error) y llega otra tarjeta suya → ese error. Que lleguen todas las que no hacen de conocida.
+- Las tarjetas que no puntúan (T9, T12 y T15 del 2.1; T3 de hoy contra T6; la segunda de la etiqueta de
+  hoy) ni llegan ni hacen de conocidas, como ahora.
+- Los seis casos de hoy siguen dentro.
+- Si no cabe todo, primero las listas del 10/12; las de hoy, sólo si cabe.
+- En la salida, además del total: la lista de los casos «el mismo» con menos de 8 de 10. No cambia el
+  veredicto; es para que ninguno se esconda en el total.
+
+4. BOTONES Y TIEMPO
+- Cuatro pulsaciones: A por problema, A lista entera, B por problema y B lista entera. El ensayo, si es
+  barato de mantener; los sondeos sobran.
+- Tiene que caber sin tocar `maxDuration`. Los tiempos reales de hoy: 100 llamadas en 29 s y 120 en 49 s.
+  Si una pulsación no cabe, pártela y dilo.
+- Quita los botones del enunciado retirado.
+
+5. LÍMITES E INFORME
+- Los de siempre. Ruta y botón en commits separados. Sin push. No lances análisis.
+- El informe: los dos enunciados enteros; cuántos casos y pares de cada clase hay en cada forma; el
+  tiempo y el coste calculados por pulsación; las cifras de las comprobaciones y los commits.
+- Empieza con una línea que diga si el director puede subir o si antes tiene que verlo el arquitecto.
+```
+
+### Lo que hizo Code (12/12, 22:40)
+
+- **El enunciado a89766db267b9856, retirado.** Ya no está en el código ni en la página. La tanda del 12/12 queda archivada arriba como suya.
+- **Dos enunciados, congelados con su huella.** Están en `ENUNCIADOS`, en `examen-del-arbitro.ts`:
+  - **A, «el título no manda»** (`32973fa2aaecacb0`).
+  - **B, «sin títulos»** (`c97290370607f46b`). B se diferencia de A en dos líneas:
+    - la primera, «tiene dos citas literales»;
+    - el ejemplo de las vacunas, sin títulos.
+    - Además le falta la cláusula del título. Y las tarjetas de B no llevan título.
+  - Los dos usan el mismo barajado, así que se comparan pregunta a pregunta. Ninguno tiene trozos de 25 caracteres de ninguna tarjeta del examen.
+- **La ruta.**
+  - `?enunciado=A` o `?enunciado=B` es obligatorio. Sin él, devuelve un 400 antes de nada.
+  - El sondeo se ha retirado; el ensayo se queda.
+  - La medida lleva la huella del enunciado.
+  - La salida trae `mismosConMenosDeOcho`: los casos «el mismo» con menos de 8 de 10, sin cambiar el veredicto.
+- **Colocar, generado desde las etiquetas** (`colocar-desde-las-etiquetas.ts`), dejando uno fuera.
+  - **El universo**:
+    - por problema, una consulta de repartir;
+    - en la lista entera, una lista.
+  - **La tarjeta conocida** de cada error es la primera de su error.
+  - **No entran**:
+    - Los inventados. Entre sus escenarios no hay etiqueta: «a» y «b» discuten el mismo plazo.
+    - T9, T12 y T15 del 2.1, y la segunda de la etiqueta de hoy.
+  - **Los seis de antes van delante.** Lo generado que repite uno de ellos no se añade.
+  - **Una prueba comprueba las etiquetas de cada caso, preguntándolas a los grupos y a las listas.** Los conocidos tienen que ser distintos entre sí, y con la que llega sólo puede ser igual el esperado.
+- **LA LISTA ENTERA, SÓLO CON LAS LISTAS DEL 10/12.**
+  - Con las de hoy serían 21 casos más, 210 llamadas, y el cálculo da entre 124 y 163 s.
+  - Eso queda demasiado cerca de los 200 s, a partir de los cuales la ruta deja de lanzar llamadas.
+  - Las de NOR-10 de hoy (T3, T9, T12 y T15) quedan fuera de `NO_PUNTUAN` porque su lista no entra. Si entra, las pruebas de las etiquetas se ponen rojas hasta añadirlas.
+
+| | Repartir: iguales · distintos · aparte · sin puntuar (pares) | Colocar: «el mismo» · «nuevo» (casos) | Intentos de colocar por pulsación |
+|---|---|---|---|
+| Por problema | 33 · 9 · 2 · 15 | 15 · 11 | 150 · 110 |
+| Lista entera | 33 · 261 · 1 · 27 | 11 · 19 | 110 · 190 |
+
+**Tiempo y coste por pulsación (calculados, no medidos).**
+- **Cómo se calcula:**
+  - La entrada sale de los caracteres de los prompts, con la razón de caracteres por token de las pulsaciones del 12/12: 2,43 y 2,49.
+  - La salida, de repartir esas pulsaciones entre repartir y colocar. Supone que colocar da entre 300 y 450 tokens por llamada.
+  - El tiempo, de 5,6 ms por token de salida en cada uno de los diez huecos, medido el 12/12.
+  - B se supone igual que A en la salida.
+
+| Pulsación | Llamadas | Entrada | Salida | Tiempo | Coste |
+|---|---|---|---|---|---|
+| A por problema | 300 | ~446.000 | 111.000-141.000 | 63-80 s | 0,10-0,12 $ |
+| B por problema | 300 | ~361.000 | igual | 63-80 s | 0,09-0,11 $ |
+| A lista entera | 360 | ~691.000 | 160.000-196.000 | 89-110 s | 0,15-0,17 $ |
+| B lista entera | 360 | ~554.000 | igual | 89-110 s | 0,14-0,15 $ |
+
+**Comprobaciones.**
+- tsc a 0.
+- `npm test`:
+  - suite, 187 ficheros y 2.556 pruebas;
+  - censos, 2 y 4;
+  - arneses, 45 y 310.
+  - Todo verde.
+- Build en verde, con 81 de 81 páginas.
+- **Mutantes, 21, los 21 en rojo:**
+  - 9 de la generación;
+  - 8 del examen;
+  - 4 de la ruta.
+- **En la primera tanda de mutantes quedaron dos vivos.** Se cerraron con pruebas nuevas:
+  - «colocar siempre con A»: ahora se comprueba que el prompt empieza por su enunciado;
+  - quitar el filtro de los «nuevo» sin conocidos: ahora hay un universo de un solo error.
+
+**Commits:** `e2378e72` (la ruta) y `6f188ea5` (los botones). Sin push.
