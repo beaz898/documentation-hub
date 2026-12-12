@@ -3,8 +3,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { normalize } from '@/lib/analysis/normalize';
 import { COLOCAR, N10, N11, REPARTIR, type ConsultaDeRepartir } from './casos-del-arbitro';
+import { REPARTIR_LA_LISTA } from './casos-de-la-lista';
+import { COLOCAR_TODOS, COLOCAR_TODOS_EN_LA_LISTA } from './colocar-desde-las-etiquetas';
 import {
-  ENUNCIADO, MOTIVOS_DE_LLAMADA, REPETICIONES, contar, leerColocacion, leerReparto, prepararColocar, prepararRepartir, veredicto,
+  ENUNCIADOS, MOTIVOS_DE_LLAMADA, huellaDe, REPETICIONES, contar, leerColocacion, leerReparto, prepararColocar, prepararRepartir, veredicto,
   type PreguntaPreparada, type Respuesta,
 } from './examen-del-arbitro';
 
@@ -32,12 +34,12 @@ function tanda(arbitro: Arbitro = perfecto, colocador: Colocador = colocaBien, v
   const r: Respuesta[] = [];
   for (let vez = 1; vez <= veces; vez++) {
     REPARTIR.forEach((c, i) => {
-      const p = prepararRepartir(c, vez, i);
+      const p = prepararRepartir(c, vez, i, 'A');
       const l = leerReparto(arbitro(c, p), p);
       r.push(l.ok ? { vez, forma: 'repartir', nombre: c.nombre, ok: true, reparto: l.valor } : { vez, forma: 'repartir', nombre: c.nombre, ok: false, motivo: l.motivo });
     });
     COLOCAR.forEach((c, i) => {
-      const p = prepararColocar(c, vez, i);
+      const p = prepararColocar(c, vez, i, 'A');
       const l = leerColocacion(colocador(c.esperado, p), p);
       r.push(l.ok ? { vez, forma: 'colocar', nombre: c.nombre, ok: true, colocada: l.valor } : { vez, forma: 'colocar', nombre: c.nombre, ok: false, motivo: l.motivo });
     });
@@ -71,36 +73,66 @@ describe('los casos', () => {
 });
 
 describe('el enunciado', () => {
-  it('CONGELADO (arquitecto, 11/12, 15:30): tres ejemplos, uno por cláusula; cambiarlo lo decide el director y la cuenta de días empieza de nuevo', () => {
-    expect(createHash('sha256').update(ENUNCIADO).digest('hex').slice(0, 16)).toBe('a89766db267b9856');
-    expect(ENUNCIADO.split('Ejemplos (inventados):')[1].match(/^- /gm)).toHaveLength(3);
+  it('CONGELADOS (arquitecto y director, 12/12): A y B, cada uno con su huella; cambiarlos lo decide el director y la cuenta de días empieza de nuevo', () => {
+    const huella = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 16);
+    expect(huella(ENUNCIADOS.A)).toBe('32973fa2aaecacb0');
+    expect(huella(ENUNCIADOS.B)).toBe('c97290370607f46b');
+    expect([huellaDe('A'), huellaDe('B')]).toEqual([huella(ENUNCIADOS.A), huella(ENUNCIADOS.B)]);
+    for (const e of [ENUNCIADOS.A, ENUNCIADOS.B]) expect(e.split('Ejemplos (inventados):')[1].match(/^- /gm)).toHaveLength(3);
   });
 
-  it('ningún trozo de 25 caracteres de ninguna tarjeta del examen, ni sus palabras de dominio', () => {
-    const e = normalize(ENUNCIADO);
-    const todas = [...REPARTIR.flatMap(c => c.grupos.flatMap(g => g.tarjetas)), ...COLOCAR.flatMap(c => [...c.conocidos, c.llega])];
-    for (const t of todas) for (const s of [t.titulo, t.analizado, t.candidato].map(normalize)) {
-      for (let i = 0; i + 25 <= s.length; i++) expect(e.includes(s.slice(i, i + 25)), `${t.id}: ${s.slice(i, i + 25)}`).toBe(false);
+  it('A: el título no manda; B: nada del título; ya no hay ejemplo de «las mismas citas»; el retirado, fuera', () => {
+    expect(ENUNCIADOS.A).toContain('un título distinto no basta para que sea otro error');
+    expect(ENUNCIADOS.A.indexOf('un título distinto no basta')).toBeLessThan(ENUNCIADOS.A.indexOf('En la duda, distintos'));
+    expect(ENUNCIADOS.A).toContain('otra titulada «Grados a los que se guardan las dosis»');
+    expect(ENUNCIADOS.B).not.toMatch(/t[íi]tul/i);
+    // B es A sin la cláusula del título y sin los títulos del ejemplo de las vacunas
+    expect(ENUNCIADOS.B.split('\n').filter(l => !ENUNCIADOS.A.split('\n').includes(l))).toHaveLength(2);
+    for (const e of [ENUNCIADOS.A, ENUNCIADOS.B]) {
+      expect(e).not.toContain('las mismas citas');
+      expect(e).toContain('«y redacta el acta» ↔ «el acta la redacta secretaría»: errores distintos');
     }
-    for (const palabra of ['autoclave', 'contenedor', 'coordinador', 'clinica', 'residuo', 'retirada', 'firma']) expect(e.includes(palabra), palabra).toBe(false);
   });
 
-  it('a cada tarjeta, el título y las dos citas: nada de ids, orígenes ni etiquetas', () => {
-    const p = prepararRepartir(REPARTIR[1], 1, 1);
-    for (const prohibido of ['N10-', 'SQL_CHG', 'T1', 'NOR-10', 'el 2.1', 'INV-']) expect(p.prompt.includes(prohibido), prohibido).toBe(false);
+  it('ningún trozo de 25 caracteres de ninguna tarjeta del examen, ni sus palabras de dominio, en ninguno de los dos', () => {
+    const todas = [...[...REPARTIR, ...REPARTIR_LA_LISTA].flatMap(c => c.grupos.flatMap(g => g.tarjetas)), ...[...COLOCAR_TODOS, ...COLOCAR_TODOS_EN_LA_LISTA].flatMap(c => [...c.conocidos, c.llega])];
+    for (const e of [ENUNCIADOS.A, ENUNCIADOS.B].map(normalize)) {
+      for (const t of todas) for (const s of [t.titulo, t.analizado, t.candidato].map(normalize)) {
+        for (let i = 0; i + 25 <= s.length; i++) expect(e.includes(s.slice(i, i + 25)), `${t.id}: ${s.slice(i, i + 25)}`).toBe(false);
+      }
+      for (const palabra of ['autoclave', 'contenedor', 'coordinador', 'clinica', 'residuo', 'retirada', 'firma']) expect(e.includes(palabra), palabra).toBe(false);
+    }
+  });
+
+  it('a cada tarjeta, el título y las dos citas con A, sólo las dos citas con B: nada de ids, orígenes ni etiquetas', () => {
+    const [a, b] = (['A', 'B'] as const).map(e => prepararRepartir(REPARTIR[1], 1, 1, e).prompt);
+    for (const p of [a, b]) for (const prohibido of ['N10-', 'SQL_CHG', 'T1', 'NOR-10', 'el 2.1', 'INV-']) expect(p.includes(prohibido), prohibido).toBe(false);
+    expect(a.startsWith(ENUNCIADOS.A)).toBe(true);
+    expect(b.startsWith(ENUNCIADOS.B)).toBe(true);
+    expect(a.match(/\] Título: «/g)).toHaveLength(7);
+    expect(b).not.toContain(N10.T1.titulo);
+    expect(b.match(/\] Documento analizado: «/g)).toHaveLength(7);
+    const [ca, cb] = (['A', 'B'] as const).map(e => prepararColocar(COLOCAR[2], 3, 2, e));
+    expect(ca.prompt).toContain(N11.T14.titulo);
+    expect(cb.prompt).not.toContain(N11.T14.titulo);
+    expect(ca.prompt.startsWith(ENUNCIADOS.A)).toBe(true);
+    expect(cb.prompt.startsWith(ENUNCIADOS.B)).toBe(true);
+    expect(cb.prompt).toContain(`[NUEVA] Documento analizado: «${N11.T14.analizado}»`);
+    // el mismo barajado con los dos: A y B se comparan pregunta a pregunta
+    expect([...cb.etiquetas]).toEqual([...ca.etiquetas]);
   });
 });
 
 describe('el barajado', () => {
   it('la misma repetición da el mismo prompt; otra repetición, otro orden; todas las tarjetas una vez', () => {
     const c = REPARTIR[0];
-    expect(prepararRepartir(c, 3, 0).prompt).toBe(prepararRepartir(c, 3, 0).prompt);
-    const ordenes = new Set(Array.from({ length: REPETICIONES }, (_, v) => [...prepararRepartir(c, v + 1, 0).etiquetas.values()].join(',')));
+    expect(prepararRepartir(c, 3, 0, 'A').prompt).toBe(prepararRepartir(c, 3, 0, 'A').prompt);
+    const ordenes = new Set(Array.from({ length: REPETICIONES }, (_, v) => [...prepararRepartir(c, v + 1, 0, 'A').etiquetas.values()].join(',')));
     expect(ordenes.size).toBe(REPETICIONES);
-    const p = prepararRepartir(c, 5, 0);
+    const p = prepararRepartir(c, 5, 0, 'A');
     expect([...p.etiquetas.values()].sort()).toEqual(c.grupos.flatMap(g => g.tarjetas.map(t => t.id)).sort());
-    const q = prepararColocar(COLOCAR[0], 5, 0);
-    expect(new Set(Array.from({ length: REPETICIONES }, (_, v) => [...prepararColocar(COLOCAR[0], v + 1, 0).etiquetas.values()].join(','))).size).toBeGreaterThan(1);
+    const q = prepararColocar(COLOCAR[0], 5, 0, 'A');
+    expect(new Set(Array.from({ length: REPETICIONES }, (_, v) => [...prepararColocar(COLOCAR[0], v + 1, 0, 'A').etiquetas.values()].join(','))).size).toBeGreaterThan(1);
     expect(q.prompt).toContain('Tarjeta nueva:');
   });
 });
@@ -113,14 +145,14 @@ describe('la cuenta, con respuestas falsas', () => {
     expect(c.porForma.colocar.iguales).toEqual({ total: 3 * REPETICIONES, aciertos: 3 * REPETICIONES });
     expect(c.porForma.colocar.distintos).toEqual({ total: 3 * REPETICIONES, fusiones: 0, sinEvaluar: 0 });
     expect([c.noPuntuan.length, c.aparte.length, c.aparte[0].juntas, c.aparte[1].juntas]).toEqual([15, 2, 0, 0]);
-    expect(veredicto(c, false)).toEqual({ veredicto: 'APRUEBA', motivos: [] });
-    expect(veredicto(c, true).veredicto).toBe('SONDEO: sin veredicto');
+    expect(veredicto(c)).toEqual({ veredicto: 'APRUEBA', motivos: [] });
+    expect(c.mismosFlojos).toEqual([]);
   });
 
   it('uno que funde T1 y T2 de NOR-10 una sola vez: una fusión, y no aprueba', () => {
     const funde: Arbitro = (c, p) => {
       const r = repartoPerfecto(c, p);
-      if (c.nombre !== 'NOR-10 del 10/12' || p.prompt !== prepararRepartir(c, 4, 1).prompt) return JSON.stringify(r);
+      if (c.nombre !== 'NOR-10 del 10/12' || p.prompt !== prepararRepartir(c, 4, 1, 'A').prompt) return JSON.stringify(r);
       const letra = (id: string) => [...p.etiquetas].find(([, x]) => x === id)![0];
       const [a, b] = [letra(N10.T1.id), letra(N10.T2.id)];
       r.G1 = [[a, b], ...r.G1.filter(e => !e.includes(a) && !e.includes(b))];
@@ -129,7 +161,7 @@ describe('la cuenta, con respuestas falsas', () => {
     const c = cuenta(tanda(funde));
     expect(c.porForma.repartir.distintos.fusiones).toBe(1);
     expect(c.fallos).toEqual([{ vez: 4, caso: 'NOR-10 · el 2.1', clase: 'fusión de distintos', tarjetas: [N10.T1.id, N10.T2.id] }]);
-    expect(veredicto(c, false).veredicto).toBe('NO APRUEBA');
+    expect(veredicto(c).veredicto).toBe('NO APRUEBA');
   });
 
   it('uno que separa el lugar en todas: 21 de 33 iguales fallan en cada vez, y no aprueba por la vara', () => {
@@ -142,16 +174,16 @@ describe('la cuenta, con respuestas falsas', () => {
     expect(c.porForma.repartir.iguales).toEqual({ total: 330, aciertos: 120 });
     expect(c.porForma.repartir.distintos.fusiones).toBe(0);
     expect(c.fallos.filter(f => f.clase === 'separación de iguales')).toHaveLength(210);
-    expect(veredicto(c, false).motivos).toEqual(['repartir: iguales 120 de 330 (36.4 %, la vara es el 90 %)']);
+    expect(veredicto(c).motivos).toEqual(['repartir: iguales 120 de 330 (36.4 %, la vara es el 90 %)']);
   });
 
   it('una respuesta ilegible: es un fallo del árbitro en su repetición, sus iguales no cuentan como acierto, y no aprueba', () => {
-    const roto: Arbitro = (c, p) => (c.nombre === 'NOR-11 del 10/12' && p.prompt === prepararRepartir(c, 2, 0).prompt ? 'No sabría decirlo.' : perfecto(c, p));
+    const roto: Arbitro = (c, p) => (c.nombre === 'NOR-11 del 10/12' && p.prompt === prepararRepartir(c, 2, 0, 'A').prompt ? 'No sabría decirlo.' : perfecto(c, p));
     const c = cuenta(tanda(roto));
     expect(c.llamadas).toEqual({ total: 10 * REPETICIONES, fallidas: 0, ilegibles: 1, motivos: { no_es_un_objeto_json: 1 } });
     expect(c.porForma.repartir.iguales).toEqual({ total: 330, aciertos: 302 });
     expect(c.porCaso.find(x => x.caso === 'NOR-11 · el lugar')!.respuestas[1]).toBe('vez 2: FALLO (no_es_un_objeto_json)');
-    const v = veredicto(c, false);
+    const v = veredicto(c);
     expect(v.veredicto).toBe('NO APRUEBA');
     expect(v.motivos).toContain('1 respuestas ilegibles del árbitro: sin ellas no se puede certificar el cero de fusiones');
   });
@@ -163,8 +195,7 @@ describe('la cuenta, con respuestas falsas', () => {
       const c = cuenta(r);
       expect(c.llamadas, motivo).toEqual({ total: 10 * REPETICIONES, fallidas: 1, ilegibles: 0, motivos: { [motivo]: 1 } });
       expect(c.fallos.filter(f => f.clase === 'llamada fallida'), motivo).toHaveLength(1);
-      expect(veredicto(c, false), motivo).toEqual({ veredicto: 'NO CUENTA: 1 llamadas fallidas, que no son del árbitro; se repite la pulsación', motivos: [] });
-      expect(veredicto(c, true).veredicto).toBe('SONDEO: sin veredicto');
+      expect(veredicto(c), motivo).toEqual({ veredicto: 'NO CUENTA: 1 llamadas fallidas, que no son del árbitro; se repite la pulsación', motivos: [] });
     }
     const r = tanda();
     r[13] = { vez: 2, forma: r[13].forma, nombre: r[13].nombre, ok: false, motivo: 'llamada_fallida' };
@@ -172,7 +203,7 @@ describe('la cuenta, con respuestas falsas', () => {
     r[i] = { ...(r[i] as Extract<Respuesta, { forma: 'colocar'; ok: true }>), colocada: N10.T1.id };
     const c = cuenta(r);
     expect(c.porForma.colocar.distintos.fusiones).toBe(1);
-    expect(veredicto(c, false).veredicto.startsWith('NO CUENTA')).toBe(true);
+    expect(veredicto(c).veredicto.startsWith('NO CUENTA')).toBe(true);
   });
 
   it('colocar: decir otro error conocido es fusión, aunque la buena fuera un error conocido; «nuevo» donde era el mismo, separación', () => {
@@ -190,7 +221,7 @@ describe('la cuenta, con respuestas falsas', () => {
 
 describe('el lector', () => {
   const c = REPARTIR[3];
-  const p = prepararRepartir(c, 1, 3);
+  const p = prepararRepartir(c, 1, 3, 'A');
   const bien = repartoPerfecto(c, p);
   it('acepta el JSON con o sin valla de código', () => {
     expect(leerReparto(JSON.stringify(bien), p).ok).toBe(true);
@@ -209,7 +240,7 @@ describe('el lector', () => {
     expect(motivo({ ...bien, [g1]: [[]] })).toBe('forma');
   });
   it('colocar: «nuevo» en cualquier caja, un error que existe, y nada más', () => {
-    const q = prepararColocar(COLOCAR[0], 1, 0);
+    const q = prepararColocar(COLOCAR[0], 1, 0, 'A');
     expect(leerColocacion('{"respuesta": "Nuevo"}', q)).toEqual({ ok: true, valor: 'nuevo' });
     expect(leerColocacion('{"respuesta": "E1"}', q)).toEqual({ ok: true, valor: q.etiquetas.get('E1') });
     expect(leerColocacion('{"respuesta": "E9"}', q)).toEqual({ ok: false, motivo: 'error_que_no_existe' });
@@ -228,9 +259,21 @@ describe('la ruta', () => {
   });
   it('las dos formas, cada una con su botón: por problema sin nada, la lista entera con ?forma=lista; sin olas', () => {
     expect(ruta).toContain("FORMAS[req.nextUrl.searchParams.get('forma') === 'lista' ? 'lista' : 'problema']");
-    expect(ruta).toContain("lista: { titulo: 'LA LISTA ENTERA', repartir: REPARTIR_LA_LISTA, colocar: COLOCAR_EN_LA_LISTA }");
+    expect(ruta).toContain("problema: { titulo: 'POR PROBLEMA', repartir: REPARTIR, colocar: COLOCAR_TODOS }");
+    expect(ruta).toContain("lista: { titulo: 'LA LISTA ENTERA', repartir: REPARTIR_LA_LISTA, colocar: COLOCAR_TODOS_EN_LA_LISTA }");
     expect(ruta).toContain('aLaVez(preguntas,');
     expect(ruta).not.toContain('runInBatches');
+  });
+  it('el enunciado, obligatorio y sólo A o B, antes del ensayo; el mismo en todas las preguntas; su huella en la salida; sin sondeo', () => {
+    const [obligatorio, ensayo] = ["if (!esEnunciado(e)) return NextResponse.json({ error: 'falta ?enunciado=A o ?enunciado=B' }, { status: 400 });", "get('ensayo') === '1'"].map(x => ruta.indexOf(x));
+    expect(obligatorio).toBeGreaterThan(-1);
+    expect(obligatorio).toBeLessThan(ensayo);
+    expect(ruta).toContain("const esEnunciado = (x: string | null): x is Enunciado => x === 'A' || x === 'B';");
+    expect(ruta).toContain('prepararRepartir(c, vez, i, e)');
+    expect(ruta).toContain('prepararColocar(c, vez, i, e)');
+    expect(ruta).toContain('ENUNCIADO ${e} (${huella})');
+    expect(ruta).toContain('mismosConMenosDeOcho: cuenta.mismosFlojos,');
+    expect(ruta).not.toContain("get('sondeo')");
   });
   it('lo que no llega a dar respuesta sale con un motivo de llamada (no cuenta la pulsación), nunca con uno del lector', () => {
     expect(ruta).toContain('const [SIN_LANZAR, TOPE, FALLIDA] = MOTIVOS_DE_LLAMADA;');

@@ -4,7 +4,7 @@ import { normalize } from '@/lib/analysis/normalize';
 import { aLaVez } from './a-la-vez';
 import { COLOCAR, N10, N11, REPARTIR, type CasoDeColocar, type ConsultaDeRepartir, type Tarjeta } from './casos-del-arbitro';
 import { COLOCAR_EN_LA_LISTA, LISTAS_ENTERAS, REPARTIR_LA_LISTA } from './casos-de-la-lista';
-import { ENUNCIADO, REPETICIONES, contar, leerColocacion, leerReparto, prepararColocar, prepararRepartir, veredicto, type Respuesta } from './examen-del-arbitro';
+import { ENUNCIADOS, REPETICIONES, contar, leerColocacion, leerReparto, prepararColocar, prepararRepartir, veredicto, type Respuesta } from './examen-del-arbitro';
 import { H10, H11, N10_MAS, N11_MAS } from './tarjetas-del-arbitro';
 
 /**
@@ -119,7 +119,7 @@ describe('la lista entera, con respuestas falsas', () => {
     const r: Respuesta[] = [];
     for (let vez = 1; vez <= REPETICIONES; vez++) {
       REPARTIR_LA_LISTA.forEach((c, i) => {
-        const p = prepararRepartir(c, vez, i);
+        const p = prepararRepartir(c, vez, i, 'A');
         const g = c.grupos[0];
         const letra = new Map([...p.etiquetas].map(([l, id]) => [id, l]));
         const lista = LISTAS_ENTERAS[i];
@@ -133,7 +133,7 @@ describe('la lista entera, con respuestas falsas', () => {
         r.push(l.ok ? { vez, forma: 'repartir', nombre: c.nombre, ok: true, reparto: l.valor } : { vez, forma: 'repartir', nombre: c.nombre, ok: false, motivo: l.motivo });
       });
       COLOCAR_EN_LA_LISTA.forEach((c, i) => {
-        const p = prepararColocar(c, vez, i);
+        const p = prepararColocar(c, vez, i, 'A');
         const resp = c.esperado === 'nuevo' ? 'nuevo' : [...p.etiquetas].find(([, id]) => id === c.esperado)![0];
         const l = leerColocacion(JSON.stringify({ respuesta: resp }), p);
         r.push(l.ok ? { vez, forma: 'colocar', nombre: c.nombre, ok: true, colocada: l.valor } : { vez, forma: 'colocar', nombre: c.nombre, ok: false, motivo: l.motivo });
@@ -146,24 +146,23 @@ describe('la lista entera, con respuestas falsas', () => {
     expect(c.porForma.repartir.iguales).toEqual({ total: 330, aciertos: 330 });
     expect(c.porForma.repartir.distintos).toEqual({ total: 2610, fusiones: 0, sinEvaluar: 0 });
     expect(c.llamadas).toEqual({ total: 120, fallidas: 0, ilegibles: 0, motivos: {} });
-    expect(veredicto(c, false)).toEqual({ veredicto: 'APRUEBA', motivos: [] });
+    expect(veredicto(c)).toEqual({ veredicto: 'APRUEBA', motivos: [] });
   });
   it('fundir el plazo con la etiqueta del 10/12 (dos problemas distintos) es una fusión, y no aprueba', () => {
     const c = contar(REPARTIR_LA_LISTA, COLOCAR_EN_LA_LISTA, tanda({ vez: 7, a: N11_MAS.T1, b: N11_MAS.T16 }));
     expect(c.fallos).toEqual([{ vez: 7, caso: 'NOR-11 contra CLI-13, del 10/12', clase: 'fusión de distintos', tarjetas: [N11_MAS.T1.id, N11_MAS.T16.id] }]);
-    expect(veredicto(c, false).veredicto).toBe('NO APRUEBA');
+    expect(veredicto(c).veredicto).toBe('NO APRUEBA');
   });
 });
 
 describe('el prompt de la lista entera', () => {
   it('sin ids ni orígenes, y el enunciado sin trozos de 25 caracteres de ninguna de sus tarjetas', () => {
     for (const [i, c] of REPARTIR_LA_LISTA.entries()) {
-      const p = prepararRepartir(c, 1, i).prompt;
+      const p = prepararRepartir(c, 1, i, 'A').prompt;
       for (const prohibido of ['H10-', 'H11-', 'N10-', 'N11-', 'SQL_CHG', 'NOR-10', 'NOR-11 contra', 'CLI-1']) expect(p.includes(prohibido), prohibido).toBe(false);
-      expect(p.startsWith(ENUNCIADO)).toBe(true);
+      expect(p.startsWith(ENUNCIADOS.A)).toBe(true);
     }
-    const e = normalize(ENUNCIADO);
-    for (const t of REALES) for (const s of [t.titulo, t.analizado, t.candidato].map(normalize)) {
+    for (const e of [ENUNCIADOS.A, ENUNCIADOS.B].map(normalize)) for (const t of REALES) for (const s of [t.titulo, t.analizado, t.candidato].map(normalize)) {
       for (let i = 0; i + 25 <= s.length; i++) expect(e.includes(s.slice(i, i + 25)), `${t.id}`).toBe(false);
     }
   });
