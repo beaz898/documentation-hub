@@ -13,8 +13,8 @@ export default function MedidaF130() {
     | 'claridad?brazo=n&pareja=31&ensayo=1' | 'claridad?brazo=n&pareja=31&sondeo=1' | 'claridad?brazo=n&pareja=31' | 'claridad?brazo=r&pareja=31&ensayo=1' | 'claridad?brazo=r&pareja=31&sondeo=1' | 'claridad?brazo=r&pareja=31'
     | 'claridad?brazo=n&pareja=315&ensayo=1' | 'claridad?brazo=n&pareja=315&sondeo=1' | 'claridad?brazo=n&pareja=315'
     | 'claridad?brazo=n&pareja=35&ensayo=1' | 'claridad?brazo=n&pareja=35&sondeo=1' | 'claridad?brazo=n&pareja=35' | 'claridad?brazo=r&pareja=35&ensayo=1' | 'claridad?brazo=r&pareja=35&sondeo=1' | 'claridad?brazo=r&pareja=35'
-    | 'arbitro?ensayo=1' | 'arbitro?sondeo=1' | 'arbitro'
-    | 'arbitro?forma=lista&ensayo=1' | 'arbitro?forma=lista&sondeo=1' | 'arbitro?forma=lista') {
+    | 'arbitro?enunciado=A&ensayo=1' | 'arbitro?enunciado=A' | 'arbitro?enunciado=A&forma=lista&ensayo=1' | 'arbitro?enunciado=A&forma=lista'
+    | 'arbitro?enunciado=B&ensayo=1' | 'arbitro?enunciado=B' | 'arbitro?enunciado=B&forma=lista&ensayo=1' | 'arbitro?enunciado=B&forma=lista') {
     setOcupado(true);
     setSalida(`Midiendo ${ruta}…`);
     try {
@@ -114,17 +114,18 @@ export default function MedidaF130() {
         <button disabled={ocupado} onClick={() => medir('claridad?brazo=r&pareja=35&sondeo=1')}>Secundaria R · sondeo: UNA tirada</button>{' '}
         <button disabled={ocupado} onClick={() => medir('claridad?brazo=r&pareja=35')}>Secundaria R · las 42 tiradas (unos 0,03 $)</button>
       </p>
-      <p>EL EXAMEN DEL ÁRBITRO (11/12, fase 0). Sólo cuando el arquitecto haya revisado el enunciado: primero el ensayo, luego el sondeo; las pulsaciones, una por día y en tres días distintos como mínimo.</p>
+      <p>EL EXAMEN DEL ÁRBITRO CON LOS DOS ENUNCIADOS CANDIDATOS (director y arquitecto, 12/12): A, «el título no manda», y B, «sin títulos». Los mismos casos, la misma cuenta y la misma vara; cada botón se cuenta aparte. Primero los ensayos, que no gastan; las pulsaciones, cada una en días distintos. Si una pulsación dice «NO CUENTA», se repite.</p>
       <p>
-        <button disabled={ocupado} onClick={() => medir('arbitro?ensayo=1')}>Árbitro · ensayo: el enunciado y los prompts (sin modelo, no gasta)</button>{' '}
-        <button disabled={ocupado} onClick={() => medir('arbitro?sondeo=1')}>Árbitro · sondeo: UNA repetición, 10 llamadas (gasta unos 0,01 $)</button>{' '}
-        <button disabled={ocupado} onClick={() => medir('arbitro')}>Árbitro · una pulsación: 10 repeticiones, 100 llamadas (gasta en la API, entre 0,05 y 0,20 $; tarda 1 o 2 minutos)</button>
+        <button disabled={ocupado} onClick={() => medir('arbitro?enunciado=A&ensayo=1')}>A · por problema · ensayo (sin modelo, no gasta)</button>{' '}
+        <button disabled={ocupado} onClick={() => medir('arbitro?enunciado=A&forma=lista&ensayo=1')}>A · lista entera · ensayo (sin modelo, no gasta)</button>{' '}
+        <button disabled={ocupado} onClick={() => medir('arbitro?enunciado=B&ensayo=1')}>B · por problema · ensayo (sin modelo, no gasta)</button>{' '}
+        <button disabled={ocupado} onClick={() => medir('arbitro?enunciado=B&forma=lista&ensayo=1')}>B · lista entera · ensayo (sin modelo, no gasta)</button>
       </p>
-      <p>LA LISTA ENTERA (idea del director, 11/12): las mismas reglas, con todas las tarjetas del documento contra un mismo candidato. Se pulsa y se cuenta aparte, en el mismo orden: ensayo, sondeo y pulsaciones en días distintos. Si una pulsación dice «NO CUENTA», se repite.</p>
       <p>
-        <button disabled={ocupado} onClick={() => medir('arbitro?forma=lista&ensayo=1')}>Lista entera · ensayo: los prompts (sin modelo, no gasta)</button>{' '}
-        <button disabled={ocupado} onClick={() => medir('arbitro?forma=lista&sondeo=1')}>Lista entera · sondeo: UNA repetición, 12 llamadas (gasta unos 0,01 o 0,02 $)</button>{' '}
-        <button disabled={ocupado} onClick={() => medir('arbitro?forma=lista')}>Lista entera · una pulsación: 10 repeticiones, 120 llamadas (gasta en la API, entre 0,05 y 0,25 $; tarda 2 o 3 minutos)</button>
+        <button disabled={ocupado} onClick={() => medir('arbitro?enunciado=A')}>A · por problema · una pulsación: 300 llamadas (unos 0,10 a 0,12 $; 1 o 1,5 minutos)</button>{' '}
+        <button disabled={ocupado} onClick={() => medir('arbitro?enunciado=A&forma=lista')}>A · lista entera · una pulsación: 360 llamadas (unos 0,15 a 0,17 $; 1,5 o 2 minutos)</button>{' '}
+        <button disabled={ocupado} onClick={() => medir('arbitro?enunciado=B')}>B · por problema · una pulsación: 300 llamadas (unos 0,09 a 0,11 $; 1 o 1,5 minutos)</button>{' '}
+        <button disabled={ocupado} onClick={() => medir('arbitro?enunciado=B&forma=lista')}>B · lista entera · una pulsación: 360 llamadas (unos 0,14 a 0,16 $; 1,5 o 2 minutos)</button>
       </p>
       <p>Copia todo lo que salga abajo y pégaselo a Claude Code.</p>
       <pre style={{ whiteSpace: 'pre-wrap', background: '#f4f4f4', padding: '1rem', minHeight: '10rem' }}>{salida}</pre>
