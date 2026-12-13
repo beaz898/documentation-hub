@@ -18,10 +18,10 @@ import type { IdentidadDelHallazgo } from './tipos-del-analisis-publicado';
  *   2. LA CITA EXACTA: una tarjeta (de la ventana o del juez) cuya huella está en los alias de un id es de ese id, sin
  *      preguntar. No se enseña: hace de puente, como hoy.
  *   3. LAS QUE NO SE CONOCEN se reparten entre sí con `elegir` y cada una que se queda se COLOCA: si casa (`esElMismo`)
- *      con la tarjeta que enseña un conocido O CON ALGUNA DE SUS VARIANTES QUE SIGUEN EN LA VENTANA, hereda su id (si
- *      casa con varios, el de citas más largas, la regla de hoy); si no, id nuevo. Contra las variantes también: una que
- *      casa sólo con una variante fundida no sale como línea de más (arquitecto, 13/12: «no pueden salir más líneas que
- *      hoy»). Lo del juez, igual. AQUÍ SE ENCHUFARÁ EL ÁRBITRO en la fase 2, en lugar de `esElMismo`.
+ *      con LA TARJETA QUE ENSEÑA un id, hereda su id (si casa con varias, el de citas más largas, la regla de hoy); si
+ *      no, id nuevo. NUNCA POR CASAR SÓLO CON UNA VARIANTE QUE NO SE ENSEÑA (arquitecto, 13/12, 11:30): con una ancha
+ *      fundida entre dos errores distintos, el segundo desaparecería de la pantalla, que es el caso del director del
+ *      11/12 por otro camino. Lo del juez, igual. AQUÍ SE ENCHUFARÁ EL ÁRBITRO en la fase 2, en lugar de `esElMismo`.
  *   4. DOS CONOCIDOS NO SE FUNDEN NUNCA, aunque casen (sólo puede pasar tras editar el texto).
  * AL EDITAR (decisión del director, 13/12): si la tarjeta que se enseña ya no está en el texto de ahora y queda otra
  * variante del mismo id, se enseña ésa (`elegir` entre las suyas) con el mismo id (`memoria.ids_cambio_por_edicion`). Si
@@ -95,8 +95,8 @@ export function decidirConIds(
     bloques.push({ id: c.id, previos: c.alias, linea, miembros, nuevosAlias: [] });
   }
   const deLosConocidos = bloques.length;
-  const casaCon = (b: Bloque, d: Contradiccion, p: Linea['posicion']) =>
-    prep.casan(b.linea.d, b.linea.posicion, d, p) || b.miembros.some(j => prep.casan(v[j].d, v[j].p, d, p));
+  // Sólo con la que enseña el id, nunca con sus variantes (regla 3, arriba).
+  const casaCon = (b: Bloque, d: Contradiccion, p: Linea['posicion']) => prep.casan(b.linea.d, b.linea.posicion, d, p);
   const elDeCitasMasLargas = (bs: Bloque[]) => bs.reduce<Bloque | undefined>((m, b) => (!m || largo(b.linea.d) > largo(m.linea.d) ? b : m), undefined);
 
   // 3. Las que no se conocen: se reparten entre sí, y cada una que se queda se coloca entre los conocidos.

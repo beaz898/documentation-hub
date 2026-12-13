@@ -234,13 +234,13 @@ abierto después del contrato:
   |---|---|
   | `memoria.ids_nuevos` | Tarjeta que se enseña con un id que nace en esta pasada (la primera vez, todas) |
   | `memoria.ids_por_cita_exacta` | Tarjeta del juez cuya cita exacta ya es alias de un id: hereda sin comparar |
-  | `memoria.ids_por_regla` | Tarjeta (recordada sin id, o del juez) colocada en un id que ya existía por las reglas de la memoria (el 40 % o la cita corta); si casa con dos, el de citas más largas, y los dos ids no se funden |
+  | `memoria.ids_por_regla` | Tarjeta (recordada sin id, o del juez) colocada en un id que ya existía porque casa, por las reglas de la memoria (el 40 % o la cita corta), con LA TARJETA QUE ESE ID ENSEÑA (nunca sólo con una variante); si casa con dos, el de citas más largas, y los dos ids no se funden |
   | `memoria.ids_cambio_por_edicion` | Id cuya tarjeta enseñada ya no está en el texto y pasa a enseñar otra de sus variantes, con el mismo id |
   | `memoria.ids_alias_recortados` | Huellas quitadas por pasar de 64 (`TOPE_DE_ALIAS`, provisional): las que entraron antes, nunca la de la tarjeta enseñada |
   | `memoria.ids_en_el_tope` | Ids que llegaron al tope en esta pasada. No se pierde nada de lo que se enseña |
   | `memoria.ids_alias_en_dos` | Huellas que aparecen en dos ids (dos rápidos a la vez); manda el de la pasada más reciente |
   | `memoria.ids_lineas_de_mas` | Tarjetas de prosa que se enseñan CON identificador por encima de las que se enseñarían SIN él (dos ids conocidos que casan no se funden). La vigilancia de «no pueden salir más líneas que hoy» |
-  | `memoria.ids_lineas_de_menos` | Lo contrario: una tarjeta que casa sólo con una variante de un id se coloca en él y no sale aparte |
+  | `memoria.ids_lineas_de_menos` | Lo contrario. Desde el 13/12 (11:30) nada se coloca por casar sólo con una variante, pero sigue pudiendo contar: dos tarjetas sin id que hoy saldrían cada una por su lado y casan las dos con la tarjeta ancha que enseña un id van a ese id. Vigilancia. ⚠️ Los dos `lineas_*` son la diferencia neta de la pasada: una de más y una de menos en la misma pasada dan 0 y 0 |
   | `memoria.ids_fallo` | Por ANÁLISIS, 0 o 1: el identificador lanzó y salió la decisión de antes, sin ids |
 - **`grupos` — abierta el 08/12/2026 (los grupos de prosa, fase 1, director: sólo el servidor, sin cambio visible).**
   Cómo se agruparon las contradicciones de prosa que se van a devolver (`grupos-de-hallazgos.ts`, llamada en

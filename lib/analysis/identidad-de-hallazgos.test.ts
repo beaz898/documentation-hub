@@ -70,6 +70,29 @@ describe('el identificador: la primera vez y la deuda', () => {
   });
 });
 
+describe('lo que queda distinto de hoy EN LA MISMA PASADA (pregunta del arquitecto, 13/12, 11:30): se cuenta, no se arregla', () => {
+  it('UNA LÍNEA MÁS: donde hoy se enseñaría la variante, la que casa sólo con ella sale aparte', () => {
+    const r1 = correr(VENTANA);
+    const sinB = [pasada('2026-12-05T10:00:00.000Z', ...r1.discrepancies), VENTANA[0], VENTANA[2], VENTANA[3]];
+    const N = tarjeta('n', 19, 29); // casa con c (fundida en el id de a), no con a ni con d
+    expect(temas(sinIds(sinB, [N])).sort()).toEqual(['c', 'd']); // hoy: se enseña c y N se reencuentra en ella
+    const r = correr(sinB, [N]);
+    expect(temas(r.discrepancies).sort()).toEqual(['a', 'd', 'n']);
+    expect(r.contadores['memoria.ids_lineas_de_mas']).toBe(1);
+  });
+
+  it('UNA LÍNEA MENOS: dos estrechas de una pasada vieja sin ids que casan con la ancha que se enseña van a su id', () => {
+    const ANCHA = tarjeta('ancha', 0, 40);
+    const E1 = tarjeta('e1', 0, 10);
+    const E2 = tarjeta('e2', 30, 40);
+    const ventana = [pasada('2026-12-05T10:00:00.000Z', { ...ANCHA, hallazgo: { id: 'X', alias: [huellaDeLaCita(ANCHA)], por: 'reglas' } }), pasada('2026-11-01T10:00:00.000Z', E1, E2)];
+    expect(temas(sinIds(ventana)).sort()).toEqual(['e1', 'e2']); // hoy: las dos estrechas, y la ancha fundida
+    const r = correr(ventana);
+    expect(r.discrepancies.map(d => [d.topic, d.hallazgo?.id])).toEqual([['ancha', 'X']]);
+    expect(r.contadores['memoria.ids_lineas_de_menos']).toBe(1);
+  });
+});
+
 describe('el identificador: lo que llega después', () => {
   const S = tarjeta('s', 0, 20);
   const W = tarjeta('w', 2, 22);
@@ -81,16 +104,34 @@ describe('el identificador: lo que llega después', () => {
     expect(r.contadores['memoria.ids_por_cita_exacta']).toBe(1);
   });
 
-  it('la que casa sólo con una variante (no con la que se enseña) hereda: no sale una línea de más', () => {
+  it('la que casa sólo con una variante (no con la que se enseña) NO hereda: sale aparte con id propio (13/12, 11:30)', () => {
     const W2 = tarjeta('w2', 10, 30); // la mitad de S
     const N = tarjeta('n', 20, 40); // la mitad de W2, y nada de S
     const ventana = [pasada('2026-12-05T10:00:00.000Z', conId(S, 'X', [huellaDeLaCita(S), huellaDeLaCita(W2)])), pasada('2026-12-04T10:00:00.000Z', W2)];
-    expect(temas(sinIds(ventana, [N]))).toEqual(['s', 'n']); // sin identificador, N sale aparte esta vez
+    expect(temas(sinIds(ventana, [N]))).toEqual(['s', 'n']); // sin identificador, N sale aparte
     const r = correr(ventana, [N]);
-    expect(r.discrepancies.map(d => [d.topic, d.hallazgo?.id])).toEqual([['s', 'X']]);
-    expect(r.discrepancies[0].hallazgo!.alias).toEqual([huellaDeLaCita(S), huellaDeLaCita(W2), huellaDeLaCita(N)]);
-    expect(r.contadores['memoria.ids_lineas_de_menos']).toBe(1);
-    expect(r.contadores['memoria.ids_por_regla']).toBe(1);
+    expect(r.discrepancies.map(d => [d.topic, d.hallazgo?.id])).toEqual([['s', 'X'], ['n', 'id-1']]);
+    expect(r.discrepancies[0].hallazgo!.alias).toEqual([huellaDeLaCita(S), huellaDeLaCita(W2)]);
+    expect([r.contadores['memoria.ids_lineas_de_menos'], r.contadores['memoria.ids_lineas_de_mas'], r.contadores['memoria.ids_por_regla']]).toEqual([0, 0, 0]);
+  });
+
+  it('lo mismo con una recordada de una pasada vieja sin ids: no hereda por la variante', () => {
+    const W2 = tarjeta('w2', 10, 30);
+    const N = tarjeta('n', 20, 40);
+    const ventana = [pasada('2026-12-05T10:00:00.000Z', conId(S, 'X', [huellaDeLaCita(S), huellaDeLaCita(W2)])), pasada('2026-12-04T10:00:00.000Z', W2), pasada('2026-11-01T10:00:00.000Z', N)];
+    expect(correr(ventana).discrepancies.map(d => [d.topic, d.hallazgo?.id])).toEqual([['s', 'X'], ['n', 'id-1']]);
+  });
+
+  it('una ancha fundida y dos estrechas distintas que llegan después, de una en una: salen las dos', () => {
+    const ANCHA = tarjeta('ancha', 10, 60); // casa con S; no se enseña
+    const E1 = tarjeta('e1', 30, 40); // dentro de la ancha, nada de S
+    const E2 = tarjeta('e2', 45, 55); // dentro de la ancha, nada de S ni de E1
+    let ventana = [pasada('2026-12-05T10:00:00.000Z', conId(S, 'X', [huellaDeLaCita(S), huellaDeLaCita(ANCHA)])), pasada('2026-12-04T10:00:00.000Z', ANCHA)];
+    const r1 = correr(ventana, [E1], TEXTO, () => 'E1');
+    expect(r1.discrepancies.map(d => [d.topic, d.hallazgo?.id])).toEqual([['s', 'X'], ['e1', 'E1']]);
+    ventana = [pasada('2026-12-06T10:00:00.000Z', ...r1.discrepancies), ...ventana];
+    const r2 = correr(ventana, [E2], TEXTO, () => 'E2');
+    expect(r2.discrepancies.map(d => [d.topic, d.hallazgo?.id])).toEqual([['s', 'X'], ['e1', 'E1'], ['e2', 'E2']]);
   });
 
   it('la que no casa con ningún conocido lleva un id nuevo', () => {
@@ -135,6 +176,16 @@ describe('el identificador: editar', () => {
   const S = tarjeta('s', 0, 20);
   const W = tarjeta('w', 2, 22);
   const ventana = [pasada('2026-12-05T10:00:00.000Z', { ...S, hallazgo: { id: 'X', alias: [huellaDeLaCita(S), huellaDeLaCita(W)], por: 'reglas' } }), pasada('2026-12-04T10:00:00.000Z', W)];
+
+  it('tras editar, la que casa con la NUEVA enseñada (y no con la vieja) hereda', () => {
+    const V = tarjeta('v', 10, 30);
+    const M = tarjeta('m', 20, 40); // casa con V, nada de S
+    const ventana2 = [pasada('2026-12-05T10:00:00.000Z', { ...S, hallazgo: { id: 'X', alias: [huellaDeLaCita(S), huellaDeLaCita(V)], por: 'reglas' } }), pasada('2026-12-04T10:00:00.000Z', V)];
+    expect(correr(ventana2, [M]).discrepancies.map(d => [d.topic, d.hallazgo?.id])).toEqual([['s', 'X'], ['m', 'id-1']]); // sin editar, aparte
+    const r = correr(ventana2, [M], TEXTO.replace('voz000', 'cambiado'));
+    expect(r.discrepancies.map(d => [d.topic, d.hallazgo?.id, d.memoria?.encontradaPorElJuez])).toEqual([['v', 'X', true]]);
+    expect(r.contadores['memoria.ids_cambio_por_edicion']).toBe(1);
+  });
 
   it('si desaparece la cita de la que se enseña y queda otra variante: mismo id, se enseña la otra', () => {
     const editado = TEXTO.replace('voz000', 'cambiado');
