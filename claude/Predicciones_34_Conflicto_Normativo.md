@@ -25,7 +25,7 @@
 >   PANTALLA: un puente unía también las frases. Arreglado y SUBIDO; a las 17:53-17:56 P-E1 a P-E3 ACIERTAN. Sondeos del árbitro hechos (por problema 29 de 33,
 >   la lista entera 33 de 33; cero fusiones); las dos pulsaciones, el 12/12 (21:50 y 21:56):
 >   NO APRUEBAN, sólo por colocar (83,3 % y 80,0 %), y casi todos los fallos son T14 del contenedor del 10/12; cero fusiones.
->   Ese enunciado, RETIRADO (director, 12/12); los candidatos A y B y más casos de colocar, SUBIDOS (12/12) y conformes con el arquitecto. Primera tanda (12/12, 23:55, a 13/12, 00:05): A APRUEBA las dos formas; B NO APRUEBA ninguna (por problema, iguales; la lista entera, 27 fusiones, todas con T13 de NOR-10). Segundo día de A (13/12, 09:50 y 09:52): APRUEBA las dos formas. Propuesta del arquitecto: el A; B, descartado. Falta un día, sólo de A; hasta entonces no se toca el examen ni se sube nada. El plan de la fase 1 (el identificador), ARCHIVADO SIN CONSTRUIR (bloque «EL PLAN DE LA FASE 1…»), con cinco decisiones del director. El examen, SUBIDO y sin pulsar; esta
+>   Ese enunciado, RETIRADO (director, 12/12); los candidatos A y B y más casos de colocar, SUBIDOS (12/12) y conformes con el arquitecto. Primera tanda (12/12, 23:55, a 13/12, 00:05): A APRUEBA las dos formas; B NO APRUEBA ninguna (por problema, iguales; la lista entera, 27 fusiones, todas con T13 de NOR-10). Segundo día de A (13/12, 09:50 y 09:52): APRUEBA las dos formas. Propuesta del arquitecto: el A; B, descartado. Falta un día, sólo de A; hasta entonces no se toca el examen ni se sube nada. El plan de la fase 1 (el identificador), ARCHIVADO SIN CONSTRUIR (bloque «EL PLAN DE LA FASE 1…»), con cinco decisiones del director. El examen, SUBIDO y sin pulsar; esta Fase 1 CONSTRUIDA EN LOCAL (13/12, 10:15 a 11:50), con la corrección del arquitecto de las 11:30 (no se coloca a través de una variante) y las predicciones archivadas ANTES de ejecutar nada; sin push hasta acabar el examen; SQL_CHG_16 PENDIENTE DE EJECUTAR (después del push).
 >   tarde, con los 5 casos que faltaban y la «lista entera» (idea del director), CONSTRUIDA SIN SUBIR (bloque «LAS DOS PASADAS DESPUÉS…»). ⚠️ Una contradicción NO tiene explicación (`description` es de los solapamientos): el plan la daba por existente.**
 >   Bloques «PLAN: LAS CITAS CORTAS», «LA OPCIÓN B», «LA OPCIÓN B EN PRODUCCIÓN…», «SALIDA DE SQL_CHG_14…» y «DECISIONES DEL
 >   DIRECTOR (11/12/2026)…», al final.
@@ -22854,3 +22854,203 @@ En cada pasada, por este orden:
   - opción 1: la tarjeta cambia y el id se queda (lo que propone Code);
   - opción 2: el id desaparece.
 - **D5. Cuándo se construye.** El arquitecto pidió que hasta acabar los tres días del examen no se toque nada del examen ni se suba nada. Construir la fase 1 en local no toca el examen. Si se puede empezar antes de que acabe el tercer día, lo decide el arquitecto.
+
+## LA FASE 1 CONSTRUIDA EN LOCAL, CON SU CORRECCIÓN, Y LAS PREDICCIONES (arquitecto y Code, 13/12/2026, 10:15 a 11:50; SIN PUSH, SIN EJECUTAR)
+
+Las predicciones de abajo se escriben ANTES de que se ejecute nada: ni el push de la fase 1, ni un rápido con ella, ni
+`SQL_CHG_16`. Si fallan, se cuentan.
+
+### El encargo de las 10:15, literal
+
+```
+LECTURA DEL ARQUITECTO (13/12, 10:15) Y ENCARGO: CONSTRUIR LA FASE 1 EN LOCAL
+
+0. EL SEGUNDO DÍA
+- Conforme con tu lectura. Cuenta como segundo día de A. Falta uno, mañana o después.
+- Sigue en pie: nada del examen se toca y no se sube nada hasta acabar el tercer día.
+
+1. TUS CINCO PREGUNTAS
+1) Sí: lo que deciden las reglas se puede volver a repartir UNA vez cuando se encienda el árbitro.
+   Conforme con la marca de quién lo decidió. Una precisión: en ese reparto el árbitro puede JUNTAR ids
+   que pusieron las reglas (el lugar, el contenedor); no separa lo que las reglas fundieron. Lo que decide
+   el árbitro ya no se reparte más.
+2) Los descartes esperan a otra fase. En ésta siguen como están.
+3) El tope de alias, 64 provisional. Cuenta cuántas variantes trae hoy cada error en lo archivado y dilo.
+   Si un error llega al tope, que se cuente (sólo la cuenta) y no se pierda nada de lo que se enseña.
+4) Al editar: cambia la tarjeta y se queda el id, como propones. Es lo que pide la definición del
+   director: el mismo dato en otra frase es el mismo error, y el error sigue hasta que no quede ninguna.
+5) Constrúyelo ya, en local. Sin push hasta que acabe el examen.
+
+2. PRECISIONES
+- Contra qué se compara una tarjeta desconocida: di si sólo contra la tarjeta que enseña cada id o
+  también contra las variantes que sigan en la ventana. La condición: por este cambio no pueden salir más
+  líneas que hoy.
+- Si una tarjeta desconocida casa con dos ids, hereda uno (la regla de hoy: el de citas más largas) y los
+  dos ids NO se funden.
+- Los alias, como propones: huellas, no texto.
+- `grupo.id`, «un problema no se parte solo» y «los puentes unen problemas, no frases» siguen igual. Las
+  tarjetas que heredan un id sin enseñarse siguen haciendo de puente.
+- El 40 %, el mínimo de 20, la identidad y los descartes no se tocan.
+- Contadores nuevos, sólo cuentas. En el registro, sólo códigos y cuentas.
+
+3. PRUEBAS
+- La repetición de lo real: con las tarjetas archivadas (el 10/12, y el 11/12 a las 13:28, 14:53 y
+  17:53), la primera pasada con ids enseña exactamente lo que enseña hoy: mismas tarjetas, mismos textos,
+  mismo orden, mismos problemas y mismas frases.
+- La deuda: tu caso de cuatro tarjetas. Cuando la variante vieja sale de la ventana, la tarjeta enseñada
+  NO cambia.
+- Editar: desaparece la cita de la tarjeta enseñada y queda otra variante en el texto: mismo id, se
+  enseña la otra. Si no queda ninguna, el error deja de salir.
+- Una pasada vieja sin ids y una nueva con ids conviven.
+- Si la memoria falla, el análisis sale como hoy (no lanza).
+- Mutantes.
+
+4. PARA VERLO EN PRODUCCIÓN, CUANDO SE SUBA
+- Una consulta de sólo lectura, gemela de SQL_CHG_15, que enseñe de la última pasada cada tarjeta con su
+  id, quién lo decidió y cuántos alias lleva. Escríbela; no se ejecuta todavía.
+- Tu predicción de las dos listas de pantalla y de [memoria] y [grupos], en la primera y en la segunda
+  pasada con ids. La mía: idénticas a las del 11/12 a las 17:53 (NOR-10, 16 en 10; NOR-11, 11 en 6), salvo
+  lo nuevo que traiga el juez.
+
+5. LÍMITES E INFORME
+- Sin push, sin lanzar análisis y sin tocar el examen. Sólo backend; si hiciera falta tocar la pantalla,
+  PARA y dímelo.
+- Ningún fichero de más de 400 líneas: si `memoria-de-hallazgos.ts` se pasa, se parte.
+- PARA si algo de esto contradice tu plan o el código.
+- El informe: qué has construido y qué no; las respuestas a las precisiones; las predicciones; las cifras
+  de las comprobaciones y los commits.
+- Empieza con una línea que diga si puede subirse tal cual después del examen o si hay algo que el
+  arquitecto tiene que ver antes.
+```
+
+### Lo que construyó Code (13/12, 10:15 a 11:07) y lo que leyó el arquitecto (11:30)
+
+- Tres ficheros: `lib/analysis/identidad-de-hallazgos.ts` (los ids), `lib/analysis/lo-recordado.ts` (la lógica de antes,
+  sin cambiar lo que hace) y `memoria-de-hallazgos.ts`, que calcula las dos y, si la de los ids lanza, saca la de antes
+  (`memoria.ids_fallo` = 1). Diez contadores `memoria.ids_*`, una línea `[memoria-ids]` sólo con números.
+- La primera versión colocaba una tarjeta sin id en un id si casaba con la tarjeta que ese id enseña O CON ALGUNA DE SUS
+  VARIANTES, para que no salieran más líneas que hoy. Code lo declaró como excepción («una línea menos») y el arquitecto
+  la rechazó a las 11:30: con una ancha fundida entre dos errores distintos, el segundo desaparece de la pantalla, que
+  es el caso del director del 11/12 por otro camino. La prueba de Code lo enseñaba: S (0-20), W2 (10-30, fundida en S)
+  y N (20-40); N no comparte nada con S y se iba al id de S.
+
+### La lectura de las 11:30, literal
+
+```
+LECTURA DEL ARQUITECTO (13/12, 11:30): UNA CORRECCIÓN A LA FASE 1, ANTES DE ARCHIVAR LAS PREDICCIONES
+
+0. CONFORME CON
+- Los tres ficheros, el fallo que cae a la decisión de antes, los contadores, SQL_CHG_16 y las pruebas.
+- «Una línea más»: dos ids que ya existen y casan no se funden. Es el precio de no volver a repartir. Se
+  queda, con su contador.
+- counters.ts en 410 líneas: a la deuda. No se parte ahora.
+
+1. LA CORRECCIÓN: NO SE COLOCA A TRAVÉS DE UNA VARIANTE
+- Bien visto y bien pedido. «Una línea menos» no se queda: es el caso del director del 11/12 por otro
+  camino.
+- Tu propia prueba lo enseña: S (0-20), W2 (10-30, fundida en S) y N (20-40). N no comparte nada con S, y
+  con ids N se coloca en el id de S y no sale. Si S y N son dos errores distintos con una ancha entre los
+  dos, uno desaparece de la pantalla. Sin ids, hoy salen los dos.
+- El fallo de origen es mío: pedí «que no salgan más líneas que hoy», y eso llevó a comparar con las
+  variantes.
+- La regla: una tarjeta sin id se coloca en un id sólo si
+  a) su cita exacta ya es alias de ese id, o
+  b) casa, por la regla de hoy, con LA TARJETA QUE ESE ID ENSEÑA.
+  Nunca por casar sólo con una variante que no se enseña.
+- Si casa con las tarjetas enseñadas de dos ids, como ahora: el de citas más largas, sin fundir.
+- La primera vez (sin ids) no cambia nada: se reparte como hoy.
+- `ids_lineas_de_menos` tiene que dar 0 siempre. Déjalo como vigilancia o quítalo si ya no puede contar
+  nada: tú ves.
+- Pruebas:
+  - La tuya de S, W2 y N, ahora con N saliendo aparte con id propio.
+  - Una ancha fundida y dos estrechas distintas que llegan después, de una en una: salen las dos.
+  - Tras editar (la enseñada desaparece y pasa a enseñarse la variante), una tarjeta que casa con la
+    nueva enseñada sí hereda.
+  - Mutantes.
+- Comprueba si esto cambia algo en la repetición de lo real, y dilo.
+
+2. UNA PREGUNTA
+Con la corrección, ¿hay algún caso en que salgan más líneas que hoy EN LA MISMA PASADA (no en las
+siguientes)? Si lo hay, descríbelo. No lo arregles.
+
+3. DESPUÉS
+- Sí: archiva el informe con las predicciones antes de que se ejecute nada, ya con la corrección.
+- Sin push, sin análisis y sin tocar el examen. Mañana, el tercer día de A.
+- El informe: la corrección, la respuesta a la pregunta, las predicciones finales, las cifras de las
+  comprobaciones y los commits. Y la primera línea de siempre: si puede subirse tal cual después del
+  examen o si hay algo que el arquitecto tiene que ver antes.
+```
+
+### Lo que hizo Code con la corrección (13/12, 11:30 a 11:50)
+
+- **La regla, ya en el código**: una tarjeta sin id (recordada de una pasada vieja o traída por el juez) se coloca en
+  un id sólo si (a) su cita exacta ya es alias de ese id o (b) casa, por la regla de hoy, con LA TARJETA QUE ESE ID
+  ENSEÑA. Nunca por una variante. Si casa con las enseñadas de dos ids, el de citas más largas, sin fundir.
+- **La primera vez no cambia nada**, y ahora sin excepción: sin ids, todo es desconocido, se reparte con `elegir` como
+  hoy, y lo del juez se compara con las tarjetas que se quedan, como hoy (`decidirSinIds`).
+- **La repetición de lo real no cambia**: con las listas del 10/12 y del 11/12 a las 14:55, de NOR-11 y NOR-10, las
+  mismas cuentas antes y después de la corrección (NOR-11: 10 en 6 y 11 en 6; NOR-10: 15 en 9 los dos días; las del
+  10/12 de NOR-11 son 16 tarjetas de las que se enseñan 10, con alias 5, 2, 2 y siete de 1).
+- **`ids_lineas_de_menos` se queda, como vigilancia**: NO da 0 siempre (la respuesta, abajo).
+
+### La respuesta a la pregunta: ¿salen más líneas que hoy EN LA MISMA PASADA?
+
+Sí, en un caso, y sólo a partir de la segunda pasada con ids: **cuando hoy se enseñaría la variante y no la tarjeta
+que enseña el id.** Es la deuda del 11/12 vista desde la otra cara. Con a~c, c~b, b~d (largos c > a > d > b), los ids
+enseñan a y d, con c fundida en a. Cuando b sale de la ventana, hoy se enseñarían c y d. Si entonces el juez trae una
+N que casa con c y no con a ni con d, hoy N se reencuentra en c y salen 2 líneas; con ids N no casa con ninguna
+enseñada, lleva id propio y salen 3 (`ids_lineas_de_mas` = 1). Está en una prueba, sin arreglar.
+Hay otros dos caminos ya declarados: dos ids que casan entre sí, que sólo pasa tras editar el texto o con dos rápidos a
+la vez; y lo que deja la edición.
+
+**Y el caso al revés, que el arquitecto no preguntó pero contradice «`ids_lineas_de_menos` tiene que dar 0 siempre»**:
+si la tarjeta que enseña un id es ANCHA y llegan dos estrechas distintas sin id que casan las dos con ella, las dos se
+colocan en ese id por la regla (b). Hoy saldrían las dos y la ancha se fundiría en una de ellas. Con las dos llegando
+juntas de una pasada vieja sin ids, sale una línea menos que hoy (`ids_lineas_de_menos` = 1); de una en una del juez,
+también hoy se reencontrarían en la ancha. Es la regla (b) tal como está escrita; Code no la ha tocado. Está en una
+prueba. Tampoco lo puede arreglar Code: es una decisión.
+⚠️ Los dos `lineas_*` son la diferencia neta de la pasada: una de más y una de menos en la misma pasada dan 0 y 0.
+
+### Las predicciones (Code, 13/12, 11:50, antes de ejecutar nada)
+
+**Primera pasada con ids**, en NOR-10 y en NOR-11:
+1. Las dos listas de pantalla, `[memoria]` y `[grupos]`, son las que habría dado el código de hoy con la misma
+   ventana y la misma salida del juez: las mismas tarjetas, textos, orden, problemas y frases.
+2. `[memoria-ids]`:
+   - `nuevos` = número de tarjetas de prosa que se enseñan;
+   - `cambio_por_edicion` = `alias_recortados` = `en_el_tope` = `alias_en_dos` = 0;
+   - `lineas_de_mas` = `lineas_de_menos` = 0;
+   - `por_cita_exacta` + `por_regla` = las contradicciones de prosa del juez que no salen como nuevas;
+   - `fallo` = 0.
+3. `SQL_CHG_16` sobre esa pasada:
+   - controles 4, 5 y 6 en OK;
+   - tantos ids como tarjetas;
+   - todos «por reglas».
+   El número de alias no lo predigo: depende de las variantes de las 50 pasadas, y las que se pueden contar con lo
+   archivado (el que más reúne, 5) no son la ventana entera.
+
+**Segunda pasada con ids** (sin editar ningún documento):
+4. Las mismas tarjetas que en la primera, con los mismos ids, más lo que el juez traiga de nuevo.
+5. `[memoria-ids]`:
+   - `nuevos` = `memoria.nuevos` de esa pasada;
+   - `cambio_por_edicion` = 0;
+   - `lineas_de_mas` = `lineas_de_menos` = 0.
+   Lo de la ventana ya tiene id o es alias, y lo del juez se compara con lo que se enseña, como hoy.
+6. `[grupos]`: las mismas cuentas que habría dado el código de hoy.
+
+**Lo que Code no predice**: que salga igual que el 11/12 a las 17:53 (NOR-10, 16 en 10; NOR-11, 11 en 6), que es la
+predicción del arquitecto. Depende de lo que traiga el juez ese día. Con lo de ahí arriba, la diferencia, si la hay,
+será del juez y no del identificador.
+
+### Las comprobaciones y los commits (leídos de git en el turno en que se escriben)
+
+- tsc a 0.
+- `npm test`: suite 2583, censos 4, arneses 318, todo en verde.
+- La build local, verde («Collecting page data»).
+- Las pruebas del identificador: 23 con textos inventados, más la repetición de lo real (4).
+- Mutantes del código: 25, los 25 en rojo, y el original en verde al final.
+- `SQL_CHG_16`: 7 pruebas en PGlite y la de los gemelos; 16 mutantes, los 16 en rojo.
+- Commits locales, sin push:
+  - `e8f9d202`, el código;
+  - `81015b3d`, `SQL_CHG_16`;
+  - `b6af1d20`, la corrección.
