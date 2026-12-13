@@ -37,6 +37,10 @@ export interface MarcaDeMemoria { encontradaPorElJuez: boolean; desde: string }
  *  `frase` (fase 2a): dónde empieza el grupo en el texto analizado y qué frase suya es ésta; los guardados antes no los traen. */
 export interface GrupoDeProsa { id: string; titulo: string; sitio?: number; frase?: number }
 
+/** 13/12/2026, fase 1 del identificador (`identidad-de-hallazgos.ts`): qué ERROR es la tarjeta, opaco; `alias`, las
+ *  huellas de sus citas exactas (no texto); `por`, quién lo decidió. Sin lector en la pantalla. */
+export interface IdentidadDelHallazgo { id: string; alias: string[]; por: 'reglas' }
+
 /** Etapas que cayeron a su fallback por fallo del LLM (F-71). Una entrada por
  *  caída, no por etapa: si el juicio cae 3 veces, hay 3 entradas. */
 export interface StageFailure {
@@ -211,6 +215,8 @@ export interface FinalAnalysis {
     /** 08/12/2026, fase 1 de los grupos: qué tarjetas se enseñan juntas. Campo propio, no `groupId` (ése junta filas
      *  de tabla en UNA emisión; éste cruza pasadas). Ausente en las filas de tabla y en lo guardado antes. */
     grupo?: GrupoDeProsa;
+    /** 13/12/2026: el identificador del error (sólo prosa del rápido con documento). Ausente en lo guardado antes. */
+    hallazgo?: IdentidadDelHallazgo;
   }>;
   /** Diferencias de enfoque o matiz confirmadas como no estrictamente incompatibles (solo modo exhaustivo). */
   minorInconsistencies?: Array<{

@@ -128,6 +128,10 @@ describe('el catálogo', () => {
     'memoria.quitados_sin_candidato',
     'memoria.fundidos_por_cita_corta',
     'memoria.fallo',
+    // 13/12/2026: el identificador del hallazgo, fase 1.
+    'memoria.ids_nuevos', 'memoria.ids_por_cita_exacta', 'memoria.ids_por_regla', 'memoria.ids_cambio_por_edicion',
+    'memoria.ids_alias_recortados', 'memoria.ids_en_el_tope', 'memoria.ids_alias_en_dos', 'memoria.ids_lineas_de_mas',
+    'memoria.ids_lineas_de_menos', 'memoria.ids_fallo',
     // 08/12/2026: los grupos de prosa.
     'grupos.sueltas_sin_comparar',
     'grupos.ids_heredados',

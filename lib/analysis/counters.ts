@@ -337,6 +337,10 @@ export const COUNTER_CATALOGUE = [
   'memoria.fundidos_por_cita_corta',
   // Por ANÁLISIS, 0 o 1: la memoria falló y el análisis salió sin ella (entonces no van los seis de arriba).
   'memoria.fallo',
+  // 13/12/2026, el identificador (`identidad-de-hallazgos.ts`, fase 1). Ver su contrato en claude/Contrato_Contadores.md.
+  'memoria.ids_nuevos', 'memoria.ids_por_cita_exacta', 'memoria.ids_por_regla', 'memoria.ids_cambio_por_edicion',
+  'memoria.ids_alias_recortados', 'memoria.ids_en_el_tope', 'memoria.ids_alias_en_dos', 'memoria.ids_lineas_de_mas',
+  'memoria.ids_lineas_de_menos', 'memoria.ids_fallo',
   // grupos — 08/12/2026 (`grupos-de-hallazgos.ts`, sólo el rápido). Ver su contrato en claude/Contrato_Contadores.md.
   'grupos.sueltas_sin_comparar', 'grupos.ids_heredados', 'grupos.fallo',
 ] as const satisfies readonly `${Stage}.${string}`[];

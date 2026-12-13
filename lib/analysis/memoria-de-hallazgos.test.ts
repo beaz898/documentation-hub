@@ -119,6 +119,11 @@ describe('recordar — la tarjeta estable, el orden y la fecha', () => {
     expect(r.contadores).toEqual({
       'memoria.recordados': 2, 'memoria.reencontrados': 1, 'memoria.nuevos': 1, 'memoria.quitados_por_frase': 0, 'memoria.quitados_sin_candidato': 0,
       'memoria.fundidos_por_cita_corta': 0,
+      // 13/12: el identificador, la primera vez. Tres líneas recordadas y una nueva del juez: cuatro ids; la del juez
+      // que casa con Caducidad A, colocada por la regla. Las mismas líneas que sin identificador.
+      'memoria.ids_nuevos': 4, 'memoria.ids_por_cita_exacta': 0, 'memoria.ids_por_regla': 1, 'memoria.ids_cambio_por_edicion': 0,
+      'memoria.ids_alias_recortados': 0, 'memoria.ids_en_el_tope': 0, 'memoria.ids_alias_en_dos': 0,
+      'memoria.ids_lineas_de_mas': 0, 'memoria.ids_lineas_de_menos': 0, 'memoria.ids_fallo': 0,
     });
   });
 
@@ -256,10 +261,16 @@ describe('el cableado (se lee el código)', () => {
 
 describe('la regla del 40 %, en un solo sitio', () => {
   it('los dos que la usan la importan de regla-del-tramo.ts y no la escriben', () => {
-    for (const f of ['lib/analysis/descarte-por-tramo.ts', 'lib/analysis/memoria-de-hallazgos.ts', 'lib/analysis/grupos-de-hallazgos.ts']) {
+    // Desde el 13/12 la memoria la usa a través de `lo-recordado.ts`, su pieza común con el identificador.
+    for (const f of ['lib/analysis/descarte-por-tramo.ts', 'lib/analysis/lo-recordado.ts', 'lib/analysis/grupos-de-hallazgos.ts']) {
       const src = readFileSync(f, 'utf8');
       expect(src, f).toContain("from './regla-del-tramo'");
       expect(src, f).not.toMatch(/0\.4\b|>= UMBRAL_DEL_TRAMO|< CITA_MINIMA_DEL_TRAMO/);
+    }
+    for (const f of ['lib/analysis/memoria-de-hallazgos.ts', 'lib/analysis/identidad-de-hallazgos.ts']) {
+      const src = readFileSync(f, 'utf8');
+      expect(src, f).not.toContain("from './regla-del-tramo'");
+      expect(src, f).not.toMatch(/0\.4\b|UMBRAL_DEL_TRAMO|CITA_MINIMA/);
     }
   });
 });
