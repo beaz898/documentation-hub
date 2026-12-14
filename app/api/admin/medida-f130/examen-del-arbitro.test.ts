@@ -3,12 +3,12 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { normalize } from '@/lib/analysis/normalize';
 import type { ConsultaDeRepartir } from './casos-del-arbitro';
-import { COLOCAR_POR_SITIO, REPARTIR_POR_SITIO, SITIOS } from './casos-por-sitio';
+import { COLOCAR_POR_GRUPO, GRUPOS, REPARTIR_POR_GRUPO } from './casos-de-la-puerta';
 import {
   ENUNCIADO, HUELLA, MOTIVOS_DE_LLAMADA, REPETICIONES, contar, leerColocacion, leerReparto, prepararColocar, prepararRepartir, semillaDelReloj, veredicto,
   type PreguntaPreparada, type Respuesta,
 } from './examen-del-arbitro';
-import { sitiosDe } from './la-regla-del-sitio';
+import { gruposDe } from './la-puerta';
 
 /** Respuestas falsas del árbitro: el examen se prueba sin llamar al modelo (arquitecto, 11/12). */
 const SEMILLA = 1_234_567;
@@ -33,12 +33,12 @@ const colocaBien: Colocador = (esperado, p) => JSON.stringify({ respuesta: esper
 function tanda(arbitro: Arbitro = perfecto, colocador: Colocador = colocaBien): Respuesta[] {
   const r: Respuesta[] = [];
   for (let vez = 1; vez <= REPETICIONES; vez++) {
-    REPARTIR_POR_SITIO.forEach((c, i) => {
+    REPARTIR_POR_GRUPO.forEach((c, i) => {
       const p = prepararRepartir(c, vez, i, SEMILLA);
       const l = leerReparto(arbitro(c, p, vez), p);
       r.push(l.ok ? { vez, forma: 'repartir', nombre: c.nombre, ok: true, reparto: l.valor } : { vez, forma: 'repartir', nombre: c.nombre, ok: false, motivo: l.motivo });
     });
-    COLOCAR_POR_SITIO.forEach((c, i) => {
+    COLOCAR_POR_GRUPO.forEach((c, i) => {
       const p = prepararColocar(c, vez, i, SEMILLA);
       const l = leerColocacion(colocador(c.esperado, p), p);
       r.push(l.ok ? { vez, forma: 'colocar', nombre: c.nombre, ok: true, colocada: l.valor } : { vez, forma: 'colocar', nombre: c.nombre, ok: false, motivo: l.motivo });
@@ -46,43 +46,47 @@ function tanda(arbitro: Arbitro = perfecto, colocador: Colocador = colocaBien): 
   }
   return r;
 }
-const cuenta = (r: Respuesta[]) => contar(REPARTIR_POR_SITIO, COLOCAR_POR_SITIO, r);
-const LLAMADAS = (REPARTIR_POR_SITIO.length + COLOCAR_POR_SITIO.length) * REPETICIONES;
-const consulta = (empieza: string) => REPARTIR_POR_SITIO.find(c => c.nombre.startsWith(empieza))!;
-const TODAS = [...SITIOS.flatMap(g => g.tarjetas), ...COLOCAR_POR_SITIO.flatMap(c => [...c.conocidos, c.llega])];
+const cuenta = (r: Respuesta[]) => contar(REPARTIR_POR_GRUPO, COLOCAR_POR_GRUPO, r);
+const LLAMADAS = (REPARTIR_POR_GRUPO.length + COLOCAR_POR_GRUPO.length) * REPETICIONES;
+const consulta = (empieza: string) => REPARTIR_POR_GRUPO.find(c => c.nombre.startsWith(empieza))!;
+const TODAS = [...GRUPOS.flatMap(g => g.tarjetas), ...COLOCAR_POR_GRUPO.flatMap(c => [...c.conocidos, c.llega])];
 
-describe('el enunciado A3', () => {
-  it('CONGELADO (director y arquitecto, 14/12) con su huella; cambiarlo lo decide el director', () => {
-    expect(HUELLA).toBe('2949a409b353dc6f');
+describe('el enunciado A4', () => {
+  it('CONGELADO (director, 14/12, 12:54) con su huella; cambiarlo lo decide el director', () => {
+    expect(HUELLA).toBe('d27167d9bacc7693');
     expect(createHash('sha256').update(ENUNCIADO).digest('hex').slice(0, 16)).toBe(HUELLA);
-    expect(ENUNCIADO.split('Ejemplos (inventados):')[1].match(/^- /gm)).toHaveLength(3);
+    expect(ENUNCIADO.split('Ejemplos (inventados):')[1].match(/^- /gm)).toHaveLength(2);
   });
-  it('cada ejemplo enseña tarjetas de un mismo sitio: por la regla, sus dos citas del analizado son un sitio (arquitecto, 14/12)', () => {
-    const ejemplo = (frase: string, citas: [string, string]) => {
-      for (const c of citas) expect(ENUNCIADO, c).toContain(`«${c}» ↔`);
-      const tarjetas = citas.map((c, i) => ({ id: `e${i}`, titulo: '', analizado: c, candidato: '', origen: 'inventado' }));
-      return sitiosDe(tarjetas, frase).sitios.length;
+  it('cada ejemplo pasa la puerta: sus citas se pisan 20 caracteres o más en los dos lados, de una sola frase cada lado (director, 14/12, 12:54)', () => {
+    const ejemplo = (frases: [string, string], citas: [string, string][]) => {
+      for (const [a, c] of citas) expect(ENUNCIADO, a).toContain(`«${a}» ↔ «${c}»`);
+      const tarjetas = citas.map(([a, c], i) => ({ id: `e${i}`, titulo: '', analizado: a, candidato: c, origen: 'inventado' }));
+      for (const t of tarjetas) expect([frases[0].includes(t.analizado), frases[1].includes(t.candidato)], t.analizado).toEqual([true, true]);
+      return gruposDe(tarjetas, ...frases).grupos.length;
     };
-    expect(ejemplo('Las vacunas se conservan entre 2 y 8 grados.', ['Las vacunas se conservan entre 2 y 8 grados', 'se conservan entre 2 y 8 grados'])).toBe(1);
-    expect(ejemplo('El aparcamiento del edificio cierra a las 22 h.', ['El aparcamiento del edificio cierra a las 22 h', 'El aparcamiento del edificio cierra a las 22 h'])).toBe(1);
-    expect(ejemplo('el jefe de turno convoca la reunión semanal y redacta el acta.', ['el jefe de turno convoca la reunión semanal', 'convoca la reunión semanal y redacta el acta'])).toBe(1);
-    // el control: la cita corta de antes (18 caracteres normalizados) no llegaba
-    expect(normalize('entre 2 y 8 grados').length).toBeLessThan(20);
-    expect(sitiosDe([{ id: 'a', titulo: '', analizado: 'Las vacunas se conservan entre 2 y 8 grados', candidato: '', origen: '' },
-      { id: 'b', titulo: '', analizado: 'entre 2 y 8 grados', candidato: '', origen: '' }], 'Las vacunas se conservan entre 2 y 8 grados.').sitios).toHaveLength(2);
+    expect(ejemplo(['Las vacunas se conservan entre 2 y 8 grados.', 'Las vacunas se guardan entre 4 y 10 grados en la nevera de la planta.'], [
+      ['Las vacunas se conservan entre 2 y 8 grados', 'Las vacunas se guardan entre 4 y 10 grados'], ['se conservan entre 2 y 8 grados', 'se guardan entre 4 y 10 grados en la nevera de la planta'],
+    ])).toBe(1);
+    expect(ejemplo(['el jefe de turno convoca la reunión semanal y redacta el acta.', 'la reunión semanal la convoca la dirección y el acta la redacta secretaría.'], [
+      ['el jefe de turno convoca la reunión semanal', 'la reunión semanal la convoca la dirección'], ['convoca la reunión semanal y redacta el acta', 'la convoca la dirección y el acta la redacta secretaría'],
+    ])).toBe(1);
+    // el control: la cita del otro documento de A3 («el acta la redacta secretaría») no pasaba la puerta
+    expect(gruposDe([{ id: 'a', titulo: '', analizado: 'el jefe de turno convoca la reunión semanal', candidato: 'la reunión semanal la convoca la dirección', origen: '' },
+      { id: 'b', titulo: '', analizado: 'convoca la reunión semanal y redacta el acta', candidato: 'el acta la redacta secretaría', origen: '' }],
+    'el jefe de turno convoca la reunión semanal y redacta el acta.', 'la reunión semanal la convoca la dirección y el acta la redacta secretaría.').grupos).toHaveLength(2);
+    // cada tarjeta de los ejemplos lleva su título
+    expect(ENUNCIADO.split('Ejemplos (inventados):')[1].match(/titulada «/g)).toHaveLength(4);
   });
-  it('dice que todas citan el mismo sitio; el mismo dato, da igual el recorte y que la cita del otro sea otra frase; la cláusula del título; en la duda, distintos', () => {
+  it('A3 con tres cambios y nada más: el mismo sitio de los dos documentos; fuera «la otra frase» y el aparcamiento; la cláusula del título; en la duda, distintos', () => {
     for (const frase of [
-      'Todas las tarjetas que se te enseñan citan el mismo sitio del documento analizado.',
-      'Da igual que una cite la frase entera y otra sólo un trozo, y da igual que la cita del otro documento sea otra frase.',
+      'Todas las tarjetas que se te enseñan citan el mismo sitio de los dos documentos: las mismas frases, recortadas de una manera u otra.',
+      'Da igual que una cite la frase entera y otra sólo un trozo.\n',
       'Son errores distintos si el dato es distinto, aunque citen la misma frase y aunque los valores coincidan',
       'un título distinto no basta para que sea otro error.',
       '- En la duda, distintos.',
-      'aunque la cita del otro documento sea otra frase.',
-      'errores distintos, aunque las dos citas salgan de la misma frase.',
+      'errores distintos, aunque las citas salgan de las mismas frases.',
     ]) expect(ENUNCIADO, frase).toContain(frase);
-    // la definición del 11/12 y el ejemplo de las visitas, fuera
-    for (const fuera of ['que el dato aparezca en otra frase', 'visitas']) expect(ENUNCIADO.includes(fuera), fuera).toBe(false);
+    for (const fuera of ['sea otra frase', 'aparcamiento', 'del documento analizado.', 'que el dato aparezca en otra frase', 'visitas']) expect(ENUNCIADO.includes(fuera), fuera).toBe(false);
   });
   it('ningún trozo de 25 caracteres de ninguna tarjeta del examen, ni sus palabras de dominio', () => {
     const e = normalize(ENUNCIADO);
@@ -90,9 +94,9 @@ describe('el enunciado A3', () => {
       for (let i = 0; i + 25 <= s.length; i++) expect(e.includes(s.slice(i, i + 25)), `${t.id}: ${s.slice(i, i + 25)}`).toBe(false);
     }
     for (const palabra of ['autoclave', 'contenedor', 'coordinador', 'clinica', 'residuo', 'retirada', 'firma', 'biblioteca', 'cocina', 'comedor',
-      'flota', 'pintura', 'acogida', 'museo', 'gimnasio', 'teletrabajo']) expect(e.includes(palabra), palabra).toBe(false);
+      'flota', 'pintura', 'acogida', 'termolabil', 'laboratorio', 'natacion', 'matricula', 'ropa de cama', 'expediente', 'aforo']) expect(e.includes(palabra), palabra).toBe(false);
     // y al revés: las palabras de los ejemplos no salen en los casos
-    for (const t of TODAS) for (const palabra of ['vacuna', 'aparcamiento', 'reunión', 'acta']) {
+    for (const t of TODAS) for (const palabra of ['vacuna', 'nevera', 'reunion', 'acta', 'secretaria', 'convoca']) {
       expect(normalize(`${t.titulo} ${t.analizado} ${t.candidato}`).split(' ').some(w => w.startsWith(palabra)), `${t.id}: ${palabra}`).toBe(false);
     }
   });
@@ -105,9 +109,9 @@ describe('el enunciado A3', () => {
     expect(p.match(/\n {4}Documento analizado: «/g)).toHaveLength(7);
     expect(p.match(/\n {4}Otro documento: «/g)).toHaveLength(7);
     expect(p.match(/^Grupo G1:$/gm)).toHaveLength(1);
-    const q = prepararColocar(COLOCAR_POR_SITIO[0], 3, 0, SEMILLA);
+    const q = prepararColocar(COLOCAR_POR_GRUPO[0], 3, 0, SEMILLA);
     expect(q.prompt.startsWith(ENUNCIADO)).toBe(true);
-    expect(q.prompt).toContain(`[NUEVA] Título: «${COLOCAR_POR_SITIO[0].llega.titulo}»`);
+    expect(q.prompt).toContain(`[NUEVA] Título: «${COLOCAR_POR_GRUPO[0].llega.titulo}»`);
   });
 });
 
@@ -132,11 +136,11 @@ describe('el barajado', () => {
 describe('la cuenta, con respuestas falsas', () => {
   it('el árbitro perfecto aprueba: todos los iguales, cero fusiones', () => {
     const c = cuenta(tanda());
-    expect(c.porForma.repartir.iguales).toEqual({ total: 32 * REPETICIONES, aciertos: 32 * REPETICIONES });
-    expect(c.porForma.repartir.distintos).toEqual({ total: 8 * REPETICIONES, fusiones: 0, sinEvaluar: 0 });
-    expect(c.porForma.colocar.iguales).toEqual({ total: 16 * REPETICIONES, aciertos: 16 * REPETICIONES });
-    expect(c.porForma.colocar.distintos).toEqual({ total: 16 * REPETICIONES, fusiones: 0, sinEvaluar: 0 });
-    expect([c.noPuntuan.length, c.aparte.length, c.aparte.every(x => x.juntas === 0)]).toEqual([10, 14, true]);
+    expect(c.porForma.repartir.iguales).toEqual({ total: 39 * REPETICIONES, aciertos: 39 * REPETICIONES });
+    expect(c.porForma.repartir.distintos).toEqual({ total: 11 * REPETICIONES, fusiones: 0, sinEvaluar: 0 });
+    expect(c.porForma.colocar.iguales).toEqual({ total: 19 * REPETICIONES, aciertos: 19 * REPETICIONES });
+    expect(c.porForma.colocar.distintos).toEqual({ total: 22 * REPETICIONES, fusiones: 0, sinEvaluar: 0 });
+    expect([c.noPuntuan.length, c.aparte.length, c.aparte.every(x => x.juntas === 0)]).toEqual([15, 1, true]);
     expect(c.llamadas.total).toBe(LLAMADAS);
     expect(veredicto(c)).toEqual({ veredicto: 'APRUEBA', motivos: [] });
     expect(c.mismosFlojos).toEqual([]);
@@ -157,24 +161,24 @@ describe('la cuenta, con respuestas falsas', () => {
     expect(veredicto(c).veredicto).toBe('NO APRUEBA');
   });
 
-  it('uno que separa el lugar del 10/12 en todas: 21 de 32 iguales fallan en cada vez, y no aprueba por la vara', () => {
+  it('uno que separa el lugar del 10/12 en todas: 21 de 39 iguales fallan en cada vez, y no aprueba por la vara', () => {
     const separa: Arbitro = (c, p) => {
       const r = repartoPerfecto(c, p);
       if (c.nombre === 'NOR-11 del 10/12 · el lugar') r.G1 = p.grupos.get('G1')!.etiquetas.map(l => [l]);
       return JSON.stringify(r);
     };
     const c = cuenta(tanda(separa));
-    expect(c.porForma.repartir.iguales).toEqual({ total: 320, aciertos: 110 });
+    expect(c.porForma.repartir.iguales).toEqual({ total: 390, aciertos: 180 });
     expect(c.porForma.repartir.distintos.fusiones).toBe(0);
     expect(c.fallos.filter(f => f.clase === 'separación de iguales')).toHaveLength(210);
-    expect(veredicto(c).motivos).toEqual(['repartir: iguales 110 de 320 (34.4 %, la vara es el 90 %)']);
+    expect(veredicto(c).motivos).toEqual(['repartir: iguales 180 de 390 (46.2 %, la vara es el 90 %)']);
   });
 
   it('una respuesta ilegible: es un fallo del árbitro en su repetición, sus iguales no cuentan como acierto, y no aprueba', () => {
     const roto: Arbitro = (c, p, vez) => (c.nombre === 'NOR-11 del 10/12 · el lugar' && vez === 2 ? 'No sabría decirlo.' : perfecto(c, p, vez));
     const c = cuenta(tanda(roto));
     expect(c.llamadas).toEqual({ total: LLAMADAS, fallidas: 0, ilegibles: 1, motivos: { no_es_un_objeto_json: 1 } });
-    expect(c.porForma.repartir.iguales).toEqual({ total: 320, aciertos: 299 });
+    expect(c.porForma.repartir.iguales).toEqual({ total: 390, aciertos: 369 });
     expect(c.porCaso.find(x => x.caso === 'NOR-11 del 10/12 · el lugar')!.respuestas[1]).toBe('vez 2: FALLO (no_es_un_objeto_json)');
     const v = veredicto(c);
     expect(v.veredicto).toBe('NO APRUEBA');
@@ -198,10 +202,10 @@ describe('la cuenta, con respuestas falsas', () => {
       return JSON.stringify({ respuesta: esperado === 'nuevo' ? (otro ? otro[0] : 'nuevo') : 'nuevo' });
     };
     const c = cuenta(tanda(perfecto, mal));
-    expect(c.porForma.colocar.distintos.fusiones).toBe(16 * REPETICIONES);
-    expect(c.porForma.colocar.iguales).toEqual({ total: 16 * REPETICIONES, aciertos: 0 });
-    expect(c.fallos.filter(f => f.clase === 'separación de iguales')).toHaveLength(16 * REPETICIONES);
-    expect(c.mismosFlojos).toHaveLength(16);
+    expect(c.porForma.colocar.distintos.fusiones).toBe(22 * REPETICIONES);
+    expect(c.porForma.colocar.iguales).toEqual({ total: 19 * REPETICIONES, aciertos: 0 });
+    expect(c.fallos.filter(f => f.clase === 'separación de iguales')).toHaveLength(19 * REPETICIONES);
+    expect(c.mismosFlojos).toHaveLength(19);
   });
 });
 
@@ -225,7 +229,7 @@ describe('el lector', () => {
     expect(motivo({ G1: [[]] })).toBe('forma');
   });
   it('colocar: «nuevo» en cualquier caja, un error que existe, y nada más', () => {
-    const q = prepararColocar(COLOCAR_POR_SITIO[0], 1, 0, SEMILLA);
+    const q = prepararColocar(COLOCAR_POR_GRUPO[0], 1, 0, SEMILLA);
     expect(leerColocacion('{"respuesta": "Nuevo"}', q)).toEqual({ ok: true, valor: 'nuevo' });
     expect(leerColocacion('{"respuesta": "E1"}', q)).toEqual({ ok: true, valor: q.etiquetas.get('E1') });
     expect(leerColocacion('{"respuesta": "E9"}', q)).toEqual({ ok: false, motivo: 'error_que_no_existe' });
@@ -241,12 +245,12 @@ describe('la ruta', () => {
     expect([autoriza < semilla, semilla < prepara, prepara < ensayo, ensayo < modelo]).toEqual([true, true, true, true]);
     expect(ruta.split('callLLM(').length - 1).toBe(1);
   });
-  it('un solo examen: los sitios y su colocar, con A3; sin enunciado ni forma en la URL; la semilla y la huella, en la salida y en el ensayo', () => {
-    expect(ruta).toContain('REPARTIR_POR_SITIO.forEach((c, i) => preguntas.push({ vez, p: prepararRepartir(c, vez, i, semilla) }));');
-    expect(ruta).toContain('COLOCAR_POR_SITIO.forEach((c, i) => preguntas.push({ vez, p: prepararColocar(c, vez, i, semilla) }));');
-    expect(ruta).toContain('const cuenta = contar(REPARTIR_POR_SITIO, COLOCAR_POR_SITIO, respuestas);');
+  it('un solo examen: los grupos y su colocar, con A4; sin enunciado ni forma en la URL; la semilla y la huella, en la salida y en el ensayo', () => {
+    expect(ruta).toContain('REPARTIR_POR_GRUPO.forEach((c, i) => preguntas.push({ vez, p: prepararRepartir(c, vez, i, semilla) }));');
+    expect(ruta).toContain('COLOCAR_POR_GRUPO.forEach((c, i) => preguntas.push({ vez, p: prepararColocar(c, vez, i, semilla) }));');
+    expect(ruta).toContain('const cuenta = contar(REPARTIR_POR_GRUPO, COLOCAR_POR_GRUPO, respuestas);');
     for (const fuera of ["get('enunciado')", "get('forma')", "get('sondeo')", 'ENUNCIADOS', 'FORMAS']) expect(ruta.includes(fuera), fuera).toBe(false);
-    expect(ruta).toContain('ENUNCIADO A3 (${HUELLA}), SEMILLA ${semilla}');
+    expect(ruta).toContain('ENUNCIADO A4 (${HUELLA}), SEMILLA ${semilla}');
     expect(ruta).toContain("medida, ensayo: 'sin llamar al modelo', semilla,");
     expect(ruta).toContain('medida, semilla, cuando:');
     expect(ruta).toContain('mismosConMenosDeOcho: cuenta.mismosFlojos,');

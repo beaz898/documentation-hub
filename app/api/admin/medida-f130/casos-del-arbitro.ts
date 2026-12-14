@@ -4,7 +4,7 @@
  * pasada. Cada tarjeta real dice de dónde sale; `casos-de-la-lista.test.ts` comprueba que su título y sus dos citas
  * están, tal cual, en su línea de `SQL_CHG_15` del archivo (`claude/Predicciones_34_Conflicto_Normativo.md`).
  * Las de las pasadas del 11/12, en `tarjetas-del-arbitro.ts`. LOS CASOS del examen «por sitio» (14/12), en
- * `casos-por-sitio.ts`; el examen por problema que vivía aquí (`REPARTIR`, `COLOCAR`) se retiró el 14/12, y sus
+ * `casos-de-la-puerta.ts`; el examen por problema que vivía aquí (`REPARTIR`, `COLOCAR`) se retiró el 14/12, y sus
  * resultados están archivados.
  */
 export interface Tarjeta { id: string; titulo: string; analizado: string; candidato: string; origen: string }
@@ -17,7 +17,7 @@ export interface GrupoDelExamen {
   /** Se enseñan aparte y no deciden el aprobado (la retirada de NOR-10, la etiqueta del 11/12 y el caso c). */
   aparte: Par[];
 }
-/** Una llamada de REPARTIR: un grupo, que es un sitio (`casos-por-sitio.ts`). */
+/** Una llamada de REPARTIR: un grupo de la puerta (`casos-de-la-puerta.ts`). */
 export interface ConsultaDeRepartir { nombre: string; grupos: GrupoDelExamen[] }
 /** Una llamada de COLOCAR: errores conocidos, cada uno con una tarjeta, y una que llega. `esperado`: el id de la
  *  tarjeta del error conocido que es, o «nuevo». */

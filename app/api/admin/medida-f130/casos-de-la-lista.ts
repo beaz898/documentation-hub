@@ -5,7 +5,7 @@ import { H10, H11, N10_MAS, N11_MAS } from './tarjetas-del-arbitro';
  * LAS LISTAS DE LAS PASADAS DEL 10/12 Y DEL 11/12 (idea del director, 11/12/2026), TEMPORAL como toda la carpeta. Cada
  * lista es TODA la lista de tarjetas de prosa del analizado contra UN MISMO candidato, con sus problemas (los guardados
  * en la pasada, `problema Pn` de `SQL_CHG_15`). Hoy son DATOS que leen dos pruebas: la repetición de lo real
- * (`lib/analysis/identidad-con-lo-real.test.ts`) y la de los sitios del examen (`casos-por-sitio.test.ts`, que
+ * (`lib/analysis/identidad-con-lo-real.test.ts`) y la de los grupos del examen (`casos-de-la-puerta.test.ts`, que
  * calcula los sitios lista a lista). `casos-de-la-lista.test.ts` comprueba su procedencia.
  * EL EXAMEN DE LA LISTA ENTERA (sus llamadas y su colocar) SE RETIRÓ el 14/12, con la definición «por sitio» del
  * director; sus resultados están archivados. Las etiquetas de abajo (`iguales`, `distintosDentro`, `aparte`) son las

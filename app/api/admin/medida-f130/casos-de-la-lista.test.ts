@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { aLaVez } from './a-la-vez';
 import { N10, N11, type Tarjeta } from './casos-del-arbitro';
 import { LISTAS_ENTERAS } from './casos-de-la-lista';
-import { COLOCAR_POR_SITIO, LISTAS_DEL_14_12, SITIOS } from './casos-por-sitio';
+import { COLOCAR_POR_GRUPO, GRUPOS, LISTAS_DEL_14_12 } from './casos-de-la-puerta';
 import { H10, H11, N10_MAS, N11_MAS, P11 } from './tarjetas-del-arbitro';
 
 /**
@@ -39,8 +39,8 @@ describe('la procedencia de cada tarjeta real', () => {
     // las listas del 14/12: un solo candidato cada una, el suyo, y el lugar es su problema P2 entero
     for (const l of LISTAS_DEL_14_12) expect([...new Set(l.tarjetas.map(t => dondeEsta(t).candidato.slice(0, 6)))], l.nombre).toEqual([/contra (CLI-1\d)/.exec(l.nombre)![1]]);
     expect(Object.values(P11).filter(t => dondeEsta(t).problema === 'P2').map(t => t.id)).toEqual(['P11-T2', 'P11-T5', 'P11-T12']);
-    // las del examen por sitio: reales, salvo las inventadas y la semirreal (que no sale de ninguna pasada)
-    for (const t of [...SITIOS.flatMap(g => g.tarjetas), ...COLOCAR_POR_SITIO.flatMap(c => [...c.conocidos, c.llega])]) {
+    // las del examen con la puerta: reales, salvo las inventadas y las semirreales (que no sale de ninguna pasada)
+    for (const t of [...GRUPOS.flatMap(g => g.tarjetas), ...COLOCAR_POR_GRUPO.flatMap(c => [...c.conocidos, c.llega])]) {
       if (t.origen !== 'inventado' && !t.origen.startsWith('semirreal:')) expect(REALES, t.id).toContain(t);
     }
   });

@@ -2,12 +2,13 @@ import { createHash } from 'node:crypto';
 import type { CasoDeColocar, ConsultaDeRepartir, Par, Tarjeta } from './casos-del-arbitro';
 
 /**
- * EL EXAMEN DEL ÁRBITRO «POR SITIO» (director, 14/12/2026), TEMPORAL. El enunciado, el barajado, el lector de las
- * respuestas y la cuenta. La ruta (`arbitro/route.ts`) sólo llama al modelo.
- * LA DEFINICIÓN (director, 14/12): EL MISMO ERROR ES EL MISMO DATO EN EL MISMO SITIO DEL DOCUMENTO ANALIZADO. El sitio
- * lo decide una regla (`la-regla-del-sitio.ts`), no la IA; al árbitro sólo se le pregunta por tarjetas del MISMO sitio,
- * y decide el dato. Dos formas: REPARTIR las tarjetas de un sitio (se puntúa por pares) y COLOCAR una tarjeta que llega
- * entre los errores conocidos de su sitio («es el E2» o «es nuevo»). Los casos, en `casos-por-sitio.ts`.
+ * EL EXAMEN DEL ÁRBITRO CON LA PUERTA (director, 14/12/2026, 12:54), TEMPORAL. El enunciado, el barajado, el lector de
+ * las respuestas y la cuenta. La ruta (`arbitro/route.ts`) sólo llama al modelo.
+ * LA DEFINICIÓN (director, 14/12): UN ERROR ES UN SITIO DEL ANALIZADO CONTRA UN SITIO DEL OTRO DOCUMENTO. La puerta
+ * (`la-puerta.ts`), una regla y no la IA, sólo separa: al árbitro sólo se le pregunta por tarjetas que comparten 20
+ * caracteres por posición en los dos lados, y decide si son variantes del mismo error o dos datos distintos. Dos formas:
+ * REPARTIR las tarjetas de un grupo (se puntúa por pares) y COLOCAR una tarjeta que llega entre los errores conocidos de
+ * su grupo («es el E2» o «es nuevo»). Los casos, en `casos-de-la-puerta.ts`.
  * Al árbitro le llegan el título y las dos citas de cada tarjeta, nada más.
  * La vara: 0 fusiones de distintos en todas las repeticiones y el 90 % o más de los iguales. Una respuesta ilegible es un
  * fallo del árbitro en su repetición: sus iguales cuentan como no acertados, sus distintos quedan sin evaluar, y la
@@ -22,21 +23,21 @@ export const VARA_DE_IGUALES = 0.9;
 /** 8 de 10: por debajo, un caso «el mismo» sale en la lista de flojos. */
 export const MINIMO_DE_UN_MISMO = 0.8;
 
-/** EL ENUNCIADO A3 (director y arquitecto, 14/12/2026), CONGELADO con su huella (`examen-del-arbitro.test.ts`). Es A con
- *  la definición «por sitio»: dice que todas las tarjetas citan el mismo sitio; da igual que la cita del otro documento
- *  sea otra frase; el ejemplo de las visitas se quita y entra uno de la misma frase contra dos del otro documento. */
-export const ENUNCIADO = `Eres el árbitro de un sistema que compara documentos. Cada tarjeta es una contradicción encontrada entre el documento analizado y otro documento: tiene un título y dos citas literales, una de cada documento. Todas las tarjetas que se te enseñan citan el mismo sitio del documento analizado.
+/** EL ENUNCIADO A4 (director, 14/12/2026, 12:54), CONGELADO con su huella (`examen-del-arbitro.test.ts`). Es A3 con tres
+ *  cambios y nada más: las tarjetas citan el mismo sitio DE LOS DOS DOCUMENTOS (las mismas frases, recortadas); fuera «y
+ *  da igual que la cita del otro documento sea otra frase»; y en los ejemplos, fuera el del aparcamiento, y el de la
+ *  reunión con títulos y con las citas del otro documento pisándose, de una sola frase. A3 (2949a409b353dc6f), archivado. */
+export const ENUNCIADO = `Eres el árbitro de un sistema que compara documentos. Cada tarjeta es una contradicción encontrada entre el documento analizado y otro documento: tiene un título y dos citas literales, una de cada documento. Todas las tarjetas que se te enseñan citan el mismo sitio de los dos documentos: las mismas frases, recortadas de una manera u otra.
 
 Tu trabajo es decidir qué tarjetas son EL MISMO ERROR.
-- Dos tarjetas son el mismo error si discuten el mismo dato: el mismo plazo, el mismo lugar, la misma persona para la misma tarea. Da igual que una cite la frase entera y otra sólo un trozo, y da igual que la cita del otro documento sea otra frase.
+- Dos tarjetas son el mismo error si discuten el mismo dato: el mismo plazo, el mismo lugar, la misma persona para la misma tarea. Da igual que una cite la frase entera y otra sólo un trozo.
 - Son errores distintos si el dato es distinto, aunque citen la misma frase y aunque los valores coincidan: quién convoca una reunión no es quién redacta su acta, aunque sea la misma persona.
 - El título lo escribe otro programa y cambia de una pasada a otra: puede llamar al mismo dato de otra manera. Decide por lo que contradicen las citas; un título distinto no basta para que sea otro error.
 - En la duda, distintos.
 
 Ejemplos (inventados):
 - Una tarjeta titulada «Temperatura de conservación de las vacunas», con «Las vacunas se conservan entre 2 y 8 grados» ↔ «Las vacunas se guardan entre 4 y 10 grados», y otra titulada «Grados a los que se guardan las dosis», con «se conservan entre 2 y 8 grados» ↔ «se guardan entre 4 y 10 grados en la nevera de la planta»: el mismo error, la temperatura de conservación.
-- «El aparcamiento del edificio cierra a las 22 h» ↔ «El aparcamiento cierra a medianoche», y otra tarjeta con «El aparcamiento del edificio cierra a las 22 h» ↔ «Las barreras del aparcamiento se bajan a las 24 h»: el mismo error, la hora de cierre, aunque la cita del otro documento sea otra frase.
-- «el jefe de turno convoca la reunión semanal» ↔ «la reunión semanal la convoca la dirección», y otra tarjeta con «convoca la reunión semanal y redacta el acta» ↔ «el acta la redacta secretaría»: errores distintos, aunque las dos citas salgan de la misma frase.`;
+- Una tarjeta titulada «Quién convoca la reunión semanal», con «el jefe de turno convoca la reunión semanal» ↔ «la reunión semanal la convoca la dirección», y otra titulada «Quién redacta el acta de la reunión», con «convoca la reunión semanal y redacta el acta» ↔ «la convoca la dirección y el acta la redacta secretaría»: errores distintos, aunque las citas salgan de las mismas frases.`;
 
 /** Los 16 primeros caracteres del sha256 del enunciado: la salida de cada pulsación dice cuál la escribió. */
 export const HUELLA = createHash('sha256').update(ENUNCIADO).digest('hex').slice(0, 16);
