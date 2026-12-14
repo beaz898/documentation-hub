@@ -116,7 +116,7 @@ export default function MedidaF130() {
       <p>EL EXAMEN DEL ÁRBITRO «POR SITIO» (director, 14/12): el enunciado A3, sólo tarjetas del mismo sitio. Primero el ensayo, que no gasta; después TRES PULSACIONES SEGUIDAS, cada una con su semilla del reloj, que la salida dice. Si una pulsación dice «NO CUENTA», se repite.</p>
       <p>
         <button disabled={ocupado} onClick={() => medir('arbitro?ensayo=1')}>Árbitro por sitio · ensayo (sin modelo, no gasta)</button>{' '}
-        <button disabled={ocupado} onClick={() => medir('arbitro')}>Árbitro por sitio · una pulsación: 510 llamadas (unos 0,15 $; 1,5 o 2 minutos)</button>
+        <button disabled={ocupado} onClick={() => medir('arbitro')}>Árbitro por sitio · una pulsación: 540 llamadas (unos 0,16 $; 1,5 o 2 minutos)</button>
       </p>
       <p>Copia todo lo que salga abajo y pégaselo a Claude Code.</p>
       <pre style={{ whiteSpace: 'pre-wrap', background: '#f4f4f4', padding: '1rem', minHeight: '10rem' }}>{salida}</pre>
