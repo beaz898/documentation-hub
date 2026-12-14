@@ -292,7 +292,7 @@ export default function AnalysisModal({ fileName, analysis, guardado, onConfirm,
               }
               return (
                 <CollapsibleSection
-                  title={t('duplicates')}
+                  title={t('overlapsSection')}
                   count={overlaps.length}
                   color="var(--info)"
                   defaultOpen={false}

@@ -111,7 +111,7 @@ export default function ChatPanel({
   const groupLabels: Record<ProblemType, string> = {
     contradiccion: t('contradictions'),
     inconsistencia_menor: t('inconsistencies'),
-    duplicidad: t('duplicates'),
+    duplicidad: t('duplicatesAndOverlaps'),
     ortografia: t('spelling'),
     ambiguedad: t('ambiguities'),
     sugerencia: t('suggestions'),

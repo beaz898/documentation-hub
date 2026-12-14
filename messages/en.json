@@ -144,6 +144,8 @@
     "contradictions": "Contradictions",
     "inconsistencies": "Minor Inconsistencies",
     "duplicates": "Duplicates",
+    "overlapsSection": "Overlaps",
+    "duplicatesAndOverlaps": "Duplicates and overlaps",
     "spelling": "Spelling",
     "ambiguities": "Ambiguities",
     "suggestions": "Suggestions",
