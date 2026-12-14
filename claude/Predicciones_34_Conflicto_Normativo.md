@@ -26863,3 +26863,34 @@ El push de la fase 2 (`82e8d38..a670335`) se hizo sin tocar Vercel: no hay `ANAL
 1 · tarjetas,14,0,T14 · recordada · problema P9 (de 1) · id H14 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Definición de trazabilidad» · id entero c575c0a6-9c0e-49a6-a215-6821f6394c6f
 1 · tarjetas,15,0,T15 · recordada · problema P1 (de 7) · id H15 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Responsable último de la esterilización y retirada de autoclaves» · id entero 6fd5be7c-1c26-4b07-99d4-453621e6e733
 1 · tarjetas,16,0,T16 · del juez · problema P10 (de 1) · id H16 · por reglas · alias 5 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Periodicidad del control biológico del autoclave» · id entero 666395cd-c3f6-440c-829c-7ae4ed914ec8
+
+
+### LA COMPROBACIÓN b) DE LA FASE 2: ENCENDIDO, PRIMERA PASADA DE NOR-11 (14/12/2026; leída por Code)
+
+**Un primer intento, a las 18:36, salió APAGADO** (`arbitro.encendido = 0`, 12 tarjetas, los mismos ids que en a)). Por el código sólo cabe una causa: cuando corrió el análisis, el servidor no veía `ANALYSIS_ARBITRO` con «1» exacto. La variable de Vercel todavía no había entrado en el despliegue. No es un fallo de la predicción, porque b) no llegó a probarse. El director lo corrigió en Vercel y repitió.
+
+**La pasada buena, de las 18:39, con `SQL_CHG_17` de NOR-11 a las 18:39 de la base. b) ACIERTA EN TODO LO QUE MIDE LA SQL:**
+- **De 12 a 10 tarjetas**, con 10 ids: `arbitro.lineas_de_menos = 2` y `lineas_de_mas = 0`.
+- **Un grupo de la puerta, preguntado, con 3 llamadas.** Ninguna fallida, cortada ni ilegible, y `arbitro.ms = 878`.
+- **El lugar, en una línea**, con el id de T12 (`184cf67f-a09d-486e-b045-67ad7386191d`):
+  - lleva `por arbitro`, 2 juntados y 14 alias (1 de T12, 6 de T2 y 7 de T5);
+  - va en la posición 2, la de la más antigua de las tres;
+  - los ids de T2 (`1c530875…`) y de T5 (`29262945…`) ya no se enseñan;
+  - los otros nueve ids son los de a).
+- **Los contadores:** `pares_iguales = 3`, `pares_distintos = 0`, `ids_juntados = 2`, `tarjetas_miradas = 12` y `por_cita_exacta = 4`. Las cuatro de cita exacta son tarjetas del juez con la misma cita exacta que un id: heredan el suyo sin preguntar.
+- **Los fallos, a cero:** `arbitro.fallo = 0`, `memoria.fallo = 0`, y los ocho controles en verde.
+- **Pendiente:** la lista de pantalla, para ver que la tarjeta que se enseña es la de T12. La SQL no lo puede ver, porque las tres llevan el mismo título.
+
+**La salida, bloques 0 y 1** (el 2, los contadores citados arriba; el 3, ocho controles en OK, con 66 rápidos suyos):
+
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · NOR-11, LA ÚLTIMA PASADA: 14/12/2026 18:39 · árbitro: encendido · 10 tarjetas en 6 problemas · 10 ids · por el árbitro: 1 · ids juntados: 2 · distintos apuntados: 0"
+1 · tarjetas,1,0,T1 · del juez · problema P1 (de 1) · id H1 · por reglas · alias 6 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Plazo máximo de almacenamiento intermedio de contenedores del grupo III» · id entero 7cf2ce9b-972e-4704-b64d-a3c735fb7674
+1 · tarjetas,2,0,T2 · del juez · problema P2 (de 1) · id H2 · por arbitro · alias 14 · juntados 2 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Ubicación del punto de retirada centralizado de residuos» · id entero 184cf67f-a09d-486e-b045-67ad7386191d
+1 · tarjetas,3,0,T3 · recordada · problema P3 (de 3) · id H3 · por reglas · alias 5 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Contenedor en el que se deposita el residuo biosanitario especial no punzante del grupo III» · id entero 1cac02b9-5981-4d1b-8134-1c5cc33dcd36
+1 · tarjetas,4,0,T4 · recordada · problema P3 (de 3) · id H4 · por reglas · alias 4 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Contenedor o bolsa donde se depositan los residuos del grupo III» · id entero 2377f825-a149-432a-8639-1d68b1749dbd
+1 · tarjetas,5,0,T5 · del juez · problema P3 (de 3) · id H5 · por reglas · alias 2 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Contenedor en el que se depositan los residuos del grupo III» · id entero 999b4cb1-9e46-4f16-8c53-c89338d122fc
+1 · tarjetas,6,0,T6 · del juez · problema P4 (de 2) · id H6 · por reglas · alias 5 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Quién revisa el cumplimiento del proceso en la clínica» · id entero d091b797-0beb-4fd6-89bd-ccd17ef91bd5
+1 · tarjetas,7,0,T7 · recordada · problema P4 (de 2) · id H7 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Quién verifica el cumplimiento de los criterios de residuos en la clínica» · id entero fd40cae3-1e08-4558-926a-1eecce43a3b1
+1 · tarjetas,8,0,T8 · recordada · problema P5 (de 1) · id H8 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Habilitación de personal procedente de otro centro para operar sin supervisión» · id entero 6913d32b-6c54-4fc0-a69c-97e48cb754e9
+1 · tarjetas,9,0,T9 · recordada · problema P6 (de 2) · id H9 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Fecha que figura en la etiqueta del contenedor y punto de partida del cómputo de retirada» · id entero 19459743-487e-4d8c-af64-2d77ba55c158
+1 · tarjetas,10,0,T10 · recordada · problema P6 (de 2) · id H10 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Dato que indica la etiqueta del contenedor (fecha de apertura o fecha de cierre)» · id entero d2492d60-03d2-4fc8-ac1f-ae20de6f1b54
