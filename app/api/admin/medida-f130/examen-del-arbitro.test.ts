@@ -51,8 +51,11 @@ const LLAMADAS = (REPARTIR_POR_GRUPO.length + COLOCAR_POR_GRUPO.length) * REPETI
 const consulta = (empieza: string) => REPARTIR_POR_GRUPO.find(c => c.nombre.startsWith(empieza))!;
 const TODAS = [...GRUPOS.flatMap(g => g.tarjetas), ...COLOCAR_POR_GRUPO.flatMap(c => [...c.conocidos, c.llega])];
 
-/** Los dos cambios literales de A5 sobre A4 (director, 14/12, 14:25), letra por letra. */
+/** Los cambios literales de A5 sobre A4, letra por letra: los dos del director (14/12, 14:25) y el retoque del
+ *  arquitecto (14/12, 15:15), la segunda tarjeta del ejemplo con las dos frases enteras. */
 const CAMBIOS_DE_A5: [string, string][] = [
+  ['con «convoca la reunión semanal y redacta el acta» ↔ «la convoca la dirección y el acta la redacta secretaría»',
+    'con «el jefe de turno convoca la reunión semanal y redacta el acta» ↔ «la reunión semanal la convoca la dirección y el acta la redacta secretaría»'],
   ['- El título lo escribe otro programa y cambia de una pasada a otra: puede llamar al mismo dato de otra manera. Decide por lo que contradicen las citas; un título distinto no basta para que sea otro error.',
     '- El título dice de qué dato habla la tarjeta. Lo escribe otro programa y cambia de una pasada a otra: puede llamar al mismo dato con otras palabras, y eso no basta para que sea otro error. Pero si dos tarjetas hablan de datos distintos, son errores distintos, aunque la cita de una incluya también el dato de la otra.'],
   ['errores distintos, aunque las citas salgan de las mismas frases.',
@@ -60,7 +63,7 @@ const CAMBIOS_DE_A5: [string, string][] = [
 ];
 
 describe('el enunciado A5', () => {
-  it('A4 CON DOS CAMBIOS Y NADA MÁS: deshechos los dos, sale A4 con su huella (d27167d9bacc7693)', () => {
+  it('A4 CON ESTOS TRES CAMBIOS Y NADA MÁS: deshechos, sale A4 con su huella (d27167d9bacc7693)', () => {
     let a4 = ENUNCIADO;
     for (const [viejo, nuevo] of CAMBIOS_DE_A5) {
       expect(a4.split(nuevo).length, nuevo).toBe(2);
@@ -68,8 +71,8 @@ describe('el enunciado A5', () => {
     }
     expect(createHash('sha256').update(a4).digest('hex').slice(0, 16)).toBe('d27167d9bacc7693');
   });
-  it('CONGELADO (director, 14/12, 14:25) con su huella; cambiarlo lo decide el director', () => {
-    expect(HUELLA).toBe('92ea1eee5079618b');
+  it('CONGELADO (director, 14/12, 14:25; retoque del arquitecto, 15:15) con su huella; cambiarlo lo decide el director', () => {
+    expect(HUELLA).toBe('e6c024a7196af12d');
     expect(createHash('sha256').update(ENUNCIADO).digest('hex').slice(0, 16)).toBe(HUELLA);
     expect(ENUNCIADO.split('Ejemplos (inventados):')[1].match(/^- /gm)).toHaveLength(2);
   });
@@ -84,8 +87,12 @@ describe('el enunciado A5', () => {
       ['Las vacunas se conservan entre 2 y 8 grados', 'Las vacunas se guardan entre 4 y 10 grados'], ['se conservan entre 2 y 8 grados', 'se guardan entre 4 y 10 grados en la nevera de la planta'],
     ])).toBe(1);
     expect(ejemplo(['el jefe de turno convoca la reunión semanal y redacta el acta.', 'la reunión semanal la convoca la dirección y el acta la redacta secretaría.'], [
-      ['el jefe de turno convoca la reunión semanal', 'la reunión semanal la convoca la dirección'], ['convoca la reunión semanal y redacta el acta', 'la convoca la dirección y el acta la redacta secretaría'],
+      ['el jefe de turno convoca la reunión semanal', 'la reunión semanal la convoca la dirección'], ['el jefe de turno convoca la reunión semanal y redacta el acta', 'la reunión semanal la convoca la dirección y el acta la redacta secretaría'],
     ])).toBe(1);
+    // el retoque del arquitecto (14/12, 15:15): la primera tarjeta queda entera dentro de la segunda, en los dos lados
+    const [primera, segunda] = [['el jefe de turno convoca la reunión semanal', 'la reunión semanal la convoca la dirección'],
+      ['el jefe de turno convoca la reunión semanal y redacta el acta', 'la reunión semanal la convoca la dirección y el acta la redacta secretaría']];
+    expect([segunda[0].includes(primera[0]), segunda[1].includes(primera[1])]).toEqual([true, true]);
     // el control: la cita del otro documento de A3 («el acta la redacta secretaría») no pasaba la puerta
     expect(gruposDe([{ id: 'a', titulo: '', analizado: 'el jefe de turno convoca la reunión semanal', candidato: 'la reunión semanal la convoca la dirección', origen: '' },
       { id: 'b', titulo: '', analizado: 'convoca la reunión semanal y redacta el acta', candidato: 'el acta la redacta secretaría', origen: '' }],
@@ -98,10 +105,10 @@ describe('el enunciado A5', () => {
       'Todas las tarjetas que se te enseñan citan el mismo sitio de los dos documentos: las mismas frases, recortadas de una manera u otra.',
       'Da igual que una cite la frase entera y otra sólo un trozo.\n',
       'Son errores distintos si el dato es distinto, aunque citen la misma frase y aunque los valores coincidan',
-      `${CAMBIOS_DE_A5[0][1]}\n- En la duda, distintos.`,
-      `${CAMBIOS_DE_A5[1][1]}`,
+      `${CAMBIOS_DE_A5[1][1]}\n- En la duda, distintos.`,
+      `${CAMBIOS_DE_A5[2][1]}`,
     ]) expect(ENUNCIADO, frase).toContain(frase);
-    expect(ENUNCIADO.endsWith(CAMBIOS_DE_A5[1][1])).toBe(true);
+    expect(ENUNCIADO.endsWith(CAMBIOS_DE_A5[2][1])).toBe(true);
     for (const fuera of ['sea otra frase', 'aparcamiento', 'del documento analizado.', 'que el dato aparezca en otra frase', 'visitas',
       'Decide por lo que contradicen las citas', 'de otra manera.', 'un título distinto no basta']) expect(ENUNCIADO.includes(fuera), fuera).toBe(false);
   });

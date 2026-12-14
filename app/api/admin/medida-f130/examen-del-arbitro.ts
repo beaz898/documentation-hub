@@ -26,7 +26,8 @@ export const MINIMO_DE_UN_MISMO = 0.8;
 /** EL ENUNCIADO A5 (director, 14/12/2026, 14:25), CONGELADO con su huella (`examen-del-arbitro.test.ts`). Es A4 con dos
  *  cambios literales y nada más: la cláusula del título (el título dice de qué dato habla; si dos tarjetas hablan de datos
  *  distintos, son errores distintos aunque la cita de una incluya el dato de la otra) y el final del ejemplo de la reunión
- *  («y aunque la segunda tarjeta cite también quién convoca»). A4 (d27167d9bacc7693) y A3 (2949a409b353dc6f), archivados. */
+ *  («y aunque la segunda tarjeta cite también quién convoca»). Y el retoque del arquitecto (14/12, 15:15): la segunda
+ *  tarjeta del ejemplo cita las dos frases enteras, para que la primera quede dentro de ella en los dos lados. A4 (d27167d9bacc7693) y A3 (2949a409b353dc6f), archivados. */
 export const ENUNCIADO = `Eres el árbitro de un sistema que compara documentos. Cada tarjeta es una contradicción encontrada entre el documento analizado y otro documento: tiene un título y dos citas literales, una de cada documento. Todas las tarjetas que se te enseñan citan el mismo sitio de los dos documentos: las mismas frases, recortadas de una manera u otra.
 
 Tu trabajo es decidir qué tarjetas son EL MISMO ERROR.
@@ -37,7 +38,7 @@ Tu trabajo es decidir qué tarjetas son EL MISMO ERROR.
 
 Ejemplos (inventados):
 - Una tarjeta titulada «Temperatura de conservación de las vacunas», con «Las vacunas se conservan entre 2 y 8 grados» ↔ «Las vacunas se guardan entre 4 y 10 grados», y otra titulada «Grados a los que se guardan las dosis», con «se conservan entre 2 y 8 grados» ↔ «se guardan entre 4 y 10 grados en la nevera de la planta»: el mismo error, la temperatura de conservación.
-- Una tarjeta titulada «Quién convoca la reunión semanal», con «el jefe de turno convoca la reunión semanal» ↔ «la reunión semanal la convoca la dirección», y otra titulada «Quién redacta el acta de la reunión», con «convoca la reunión semanal y redacta el acta» ↔ «la convoca la dirección y el acta la redacta secretaría»: errores distintos, aunque las citas salgan de las mismas frases y aunque la segunda tarjeta cite también quién convoca.`;
+- Una tarjeta titulada «Quién convoca la reunión semanal», con «el jefe de turno convoca la reunión semanal» ↔ «la reunión semanal la convoca la dirección», y otra titulada «Quién redacta el acta de la reunión», con «el jefe de turno convoca la reunión semanal y redacta el acta» ↔ «la reunión semanal la convoca la dirección y el acta la redacta secretaría»: errores distintos, aunque las citas salgan de las mismas frases y aunque la segunda tarjeta cite también quién convoca.`;
 
 /** Los 16 primeros caracteres del sha256 del enunciado: la salida de cada pulsación dice cuál la escribió. */
 export const HUELLA = createHash('sha256').update(ENUNCIADO).digest('hex').slice(0, 16);
