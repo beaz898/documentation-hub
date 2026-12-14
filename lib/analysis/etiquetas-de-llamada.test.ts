@@ -77,10 +77,10 @@ describe('las etiquetas de etapa de las llamadas al modelo', () => {
     .flatMap(f => llamadas(f).map(l => ({ fichero: f, ...l })));
   const reenvia = (l: { fichero: string; funcion: string }) => REENVIAN_LAS_OPCIONES_DEL_JUEZ.includes(`${l.fichero} · ${l.funcion}`);
 
-  it('las seis del análisis llevan etiqueta (control positivo: son exactamente las seis del censo)', () => {
+  it('las siete del análisis llevan etiqueta (control positivo: son exactamente las siete del censo; la del árbitro, 14/12/2026)', () => {
     const delAnalisis = todas.filter(l => l.fichero.startsWith('lib/analysis/'));
     expect(delAnalisis.map(l => l.fichero).sort()).toEqual([
-      'lib/analysis/double-check.ts', 'lib/analysis/judge.ts', 'lib/analysis/rerank.ts',
+      'lib/analysis/double-check.ts', 'lib/analysis/judge.ts', 'lib/analysis/preguntar-al-arbitro.ts', 'lib/analysis/rerank.ts',
       'lib/analysis/style-check.ts', 'lib/analysis/synthesize.ts', 'lib/analysis/verify-findings.ts',
     ]);
     expect(delAnalisis.filter(l => !reenvia(l) && !/\betiqueta\s*:/.test(l.argumentos)).map(l => l.fichero)).toEqual([]);

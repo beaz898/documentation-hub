@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { esElegibleParaCorpus, type EstadoDeAnalisis } from '@/lib/documents/estado';
 import { randomUUID } from 'node:crypto';
 import { mergeCounters, type PipelineCounters } from './counters';
+import { deshacerLoJuntado } from './deshacer-lo-juntado';
 import { decidirConIds } from './identidad-de-hallazgos';
 import { armar, decidirSinIds, esRecordable, prepararLoRecordado, type Contradiccion, type Decision, type PasadaRecordada } from './lo-recordado';
 import type { FinalAnalysis } from './tipos-del-analisis-publicado';
@@ -63,12 +64,15 @@ export function recordar(a: {
   ahora: string;
   nuevoId?: () => string;
 }): { discrepancies: Contradiccion[]; puentes: Contradiccion[]; contadores: PipelineCounters } {
-  const prep = prepararLoRecordado(a);
+  // Fase 2 (14/12/2026): lo que juntó el árbitro se deshace antes de decidir (`deshacer-lo-juntado.ts`). Sin
+  // `juntados` en la ventana, `memoria` es la misma: apagado y sin marcas del árbitro, todo como antes.
+  const memoria = deshacerLoJuntado(a.memoria).memoria;
+  const prep = prepararLoRecordado({ ...a, memoria });
   const sinIds = decidirSinIds(prep, a.nuevas, a.ahora);
   let elegida: Decision = sinIds;
   let ids: PipelineCounters;
   try {
-    const conIds = decidirConIds(prep, a.memoria, a.nuevas, a.ahora, a.nuevoId ?? randomUUID);
+    const conIds = decidirConIds(prep, memoria, a.nuevas, a.ahora, a.nuevoId ?? randomUUID);
     const lineas = (x: Decision) => x.lineas.length + x.nuevas.filter(d => d.origen !== 'diff_tabular').length;
     const c = conIds.cuentas;
     ids = {
@@ -125,7 +129,8 @@ export async function recordarSinTumbar(
   try {
     const memoria = await p.leerMemoria(documento);
     const ids = new Set<string>();
-    for (const d of [...memoria.flatMap(m => m.discrepancias.filter(esRecordable)), ...analysis.discrepancies]) {
+    // Los candidatos de lo que vuelve al deshacer lo juntado también hacen falta (fase 2).
+    for (const d of [...deshacerLoJuntado(memoria).memoria.flatMap(m => m.discrepancias.filter(esRecordable)), ...analysis.discrepancies]) {
       if (d.existingDocumentId && d.existingDocumentId !== documento) ids.add(d.existingDocumentId);
     }
     const candidatos = await p.leerCandidatos([...ids]);

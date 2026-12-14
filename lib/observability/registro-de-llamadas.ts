@@ -57,7 +57,7 @@ export const TOPE_DE_PETICIONES_CON_DETALLE = 200;
 /** La etapa del análisis (o de otra operación) que hizo la llamada. Sin etiqueta, `sin_etapa`. */
 export type EtapaDeLlamada =
   | 'rerank' | 'juez' | 'verificador' | 'double_check' | 'sintesis' | 'estilo'
-  | 'chat' | 'mejora' | 'agente' | 'sin_etapa';
+  | 'chat' | 'mejora' | 'agente' | 'arbitro' | 'sin_etapa';
 
 export interface EtiquetaDeLlamada {
   etapa: EtapaDeLlamada;
