@@ -26768,3 +26768,41 @@ Se escriben antes del push y no se tocan después; lo que salga se compara con e
 - **Las tres:** como si no hubiera ninguna. 10 líneas.
 - Cuáles cuentan como descartadas lo decide la regla de la pantalla (la huella y el tramo). ⚠️ T12 lleva la misma cita del analizado que T2, así que, si el director descarta T2, conviene mirar si la pantalla marca también T12: D2 se aplica a las que marque la pantalla.
 - Si los descartes no se pueden leer, en esa pasada no se pregunta nada (`arbitro.sin_descartes = 1`) y salen las 12.
+
+
+### LA RESPUESTA DEL ARQUITECTO A LA FASE 2 (14/12/2026, 18:25): CONFORME. SE SUBE Y SE COMPRUEBA EN PRODUCCIÓN
+
+**Conforme** con lo construido, con las pruebas y con las decisiones de Code:
+- sobrevive el id de la tarjeta que se enseña;
+- 4 grupos por pasada;
+- lo decidido se lee de toda la ventana;
+- fuera el tope de 12 s;
+- con el árbitro encendido no van los `memoria.ids_*`.
+
+**Lo que no le cuadraba a Code, resuelto:**
+- **D2 se queda como está.** El grupo de la puerta se pregunta entero, con la descartada dentro; sus pares se ignoran y no se apuntan.
+- **Si la pantalla marca T12 al descartar T2, D2 va con esa marca.** Es lo coherente.
+- **A la deuda:** la lectura duplicada de los textos, y el tamaño de `route.ts` y de `counters.ts` (§5 de `claude/Estado_Y_Pendientes_14-10-2026.md`).
+
+⚠️ **Dos cifras de Code, corregidas** (medidas con `wc -l` el 14/12 a las 18:21):
+- `route.ts` tiene **976** líneas: 962 antes del cableado y 14 añadidas. El informe dijo «976 y ahora 15 más», cuando el 976 ya llevaba las nuevas, y de ahí salió el «991» de la respuesta.
+- `counters.ts` tiene **414**, no 413.
+
+⚠️ **EL AVISO, ESCRITO AQUÍ POR ENCARGO DEL ARQUITECTO.** Si el camino encendido lanza, esa pasada publica lo de apagado, y lo de apagado DESHACE lo juntado. Así, la lista puede pasar de 10 a 12 y volver a 10 en la siguiente pasada. Se ve en `arbitro.fallo = 1`. En esta versión se queda así.
+
+**Subir:**
+- El director puede subir con la frase literal: todos los commits locales, con `SQL_CHG_17`.
+- Ninguna SQL se ejecuta hasta que Vercel termine.
+
+**La comprobación, por partes.** El director pega cada salida a Code, y Code la compara con las predicciones archivadas, sin cambiarlas.
+- **Hoy:**
+  - **a) Apagado, sin tocar Vercel:** un rápido de NOR-11 y uno de NOR-10, y `SQL_CHG_17` de cada uno. Si algo no coincide con a), SE PARA: el director no enciende nada.
+  - **b) Encendido**, con los pasos de Vercel: un rápido de NOR-11, `SQL_CHG_17` de NOR-11 y la lista de pantalla.
+- **Mañana:** NOR-10 encendido, la segunda pasada (c), apagar (d), volver a encender (e) y la prueba de «No es error» con D2.
+
+En cada lectura se dice:
+- qué predicción acierta y cuál falla;
+- los contadores `arbitro.*`;
+- si la lista de pantalla dice lo mismo que la SQL.
+
+**Límites:** Code no lanza análisis; sin push sin la frase literal; las predicciones no se tocan.
