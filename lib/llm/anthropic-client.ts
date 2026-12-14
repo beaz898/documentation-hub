@@ -60,6 +60,12 @@ export interface CallOptions {
    *  (`lib/observability/registro-de-llamadas.ts`). NO VIAJA A LA API: `buildPayload` y
    *  `buildHeaders` no lo leen, y la prueba de cuerpo lo vigila byte a byte. */
   etiqueta?: EtiquetaDeLlamada;
+  /** Fase 2 del identificador (14/12/2026), sólo en `callAnthropicText` y `callAnthropicJson`: cuántos intentos, de 1 a `MAX_RETRIES`. Hoy sólo el árbitro pide 1,
+   *  porque tiene su propio tope de tiempo. Sin él, los de siempre. NO VIAJA A LA API. */
+  intentos?: number;
+  /** Fase 2 (14/12/2026): la señal que corta la petición en curso; cortada, no se reintenta. Sin ella, el `fetch`
+   *  va como siempre, sin el campo. NO VIAJA A LA API: va en el `init` del `fetch`, no en el cuerpo. */
+  signal?: AbortSignal;
 }
 
 /** F-128: el modelo de una llamada, decidido en UN sitio (antes eran cinco copias de la misma
@@ -159,13 +165,19 @@ async function callAnthropicRaw(
   payload: Record<string, unknown>,
   headers: Record<string, string>,
   datosDeLaLlamada: DatosDeLaLlamada,
+  control: Pick<CallOptions, 'intentos' | 'signal'> = {},
 ): Promise<RawResult> {
   let lastError = 'unknown';
+  const pedidos = control.intentos;
+  const intentos = typeof pedidos === 'number' && Number.isFinite(pedidos) ? Math.max(1, Math.min(MAX_RETRIES, Math.floor(pedidos))) : MAX_RETRIES;
+  const { signal } = control;
   // 28/10/2026: cada intento se apunta con lo que lleva el cuerpo, que es el mismo en todos los intentos
   const parametros = parametrosEnviados(payload);
   const datos: DatosDeLaLlamada = { ...datosDeLaLlamada, parametros };
 
-  for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+  for (let attempt = 0; attempt < intentos; attempt++) {
+    // Fase 2 (14/12/2026): cortada la señal, no hay más intentos (antes de la espera: tampoco se espera).
+    if (signal?.aborted) break;
     // 3.1.1: la espera de ANTES de esta petición —el backoff entre intentos; en el primero, la que traiga
     // la llamada (el limitador, o la pausa de la vuelta 2)— y su comienzo, para que la suma de las
     // entradas reconstruya el reloj de pared. Lo que se apunta no altera nada de lo que se manda.
@@ -182,6 +194,7 @@ async function callAnthropicRaw(
         method: 'POST',
         headers,
         body: JSON.stringify(payload),
+        ...(signal ? { signal } : {}),
       });
       estado = res.status;
       if (!res.ok) {
@@ -234,6 +247,7 @@ async function callAnthropicTextWithTokens(
     buildPayload(prompt, opts),
     buildHeaders(opts),
     { etiqueta: opts.etiqueta, modelo: modeloDe(opts), ...vuelta },
+    { intentos: opts.intentos, signal: opts.signal },
   );
   // F-122 P5: todos los bloques de texto, no sólo el primero (texto-de-la-respuesta.ts).
   const text = leerTextoDeLaRespuesta(body, `${via} · ${modeloDe(opts)}`);
