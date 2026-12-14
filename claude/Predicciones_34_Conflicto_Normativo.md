@@ -27094,3 +27094,141 @@ El director borró `ANALYSIS_ARBITRO` en Vercel, volvió a desplegar y lanzó un
 1 · tarjetas,7,0,T7 · recordada · problema P4 (de 3) · id H7 · por arbitro · alias 1 · juntados 0 · distintos 1 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Quién verifica el cumplimiento de los criterios de residuos en la clínica» · id entero fd40cae3-1e08-4558-926a-1eecce43a3b1
 1 · tarjetas,11,0,T11 · del juez · problema P4 (de 3) · id H11 · por arbitro · alias 1 · juntados 0 · distintos 1 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Quién verifica el cumplimiento del proceso en cada clínica» · id entero 3779c16c-874b-4f30-a820-a73c69ea5e83
 (las otras 8, con los mismos ids de b); T6 en el problema P4, que pasa de 2 a 3)
+
+
+### LA RESPUESTA DEL ARQUITECTO (14/12/2026, 19:30): e) Y EL FALLO DE T7. MEDIR EN SECO «UNA DENTRO DE LA OTRA», SIN CONSTRUIR
+
+**Lo que dice.**
+- **La lectura.** Conforme con e): el deshacer y el volver a juntar funcionan.
+- **El fallo de T7.** Es real, y es del diseño que él defendió («todo lo que pasa la puerta lo decide el árbitro»). Es T3 con T14 otra vez, ahora en producción.
+- **Hoy.** Nada del producto, y la prueba de «No es error» se aplaza.
+- **La idea.**
+  - **a) Una dentro de la otra, por regla:** si las dos citas de una tarjeta están, por posición y normalizadas, dentro de las dos de la otra (o son las mismas), es el mismo error, y se enseña la más completa.
+  - **b) Se pisan, pero ninguna contiene a la otra:** decide el árbitro.
+  - **c) No pasan la puerta:** distintas.
+  - **La a) manda sobre un «distintos» guardado.**
+- **El encargo.**
+  - Medirlo en seco sobre todo lo guardado.
+  - Un plan corto, sin construir: la regla a), `absorbidas`, los votos por par, el defecto de marca, las predicciones y lo que decide el director.
+  - La primera línea del informe: si la regla a) junta algo que no debe.
+
+### LA MEDIDA EN SECO DE CODE (14/12/2026, sin modelo; herramienta de un solo uso en el scratchpad, `herramientas/una-dentro.test.ts`, huella 235ebab8579f)
+
+⚠️ **PRIMERA LÍNEA: SÍ, LA REGLA a) JUNTA LO QUE NO DEBE.** En lo real no junta nada mal, pero en el examen hace **seis fusiones malas**.
+- **Una directa: el ejemplo de la reunión del propio enunciado A5.** «Quién convoca» está entera dentro de «quién redacta el acta» en los dos lados, y son DISTINTAS.
+- **Cinco por la cadena de una tarjeta ancha** que contiene a dos estrechas DISTINTAS: el semirreal (T3 con T2), la flota, las pinturas, la piscina y el caso a) (el plazo con la firma). La ancha contiene a las dos, así que la regla las junta a las tres.
+- **Por qué es una fusión mala aunque «no esconda nada».** La que se queda contiene los dos datos, pero un título sólo nombra uno. Es lo que el director decidió con el comedor: dos líneas, cada una con su título.
+
+**Lo que hace `normalize` con el punto final: lo quita.** Quita toda la puntuación (`normalizarConPosiciones`, `coincidencia-de-cita.ts`), así que «…de su propia área.» y «…de su propia área» son la misma cita normalizada.
+
+**T7 y su variante de las 19:17 (T11).**
+- **Candidato:** IDÉNTICAS normalizadas; sólo las separaba el punto.
+- **Analizado:** la de T11 está dentro de la de T7, a la que le falta el final, «del área de almacenamiento intermedio y de los gabinetes».
+- **Es un par a)**, con 153 y 129 caracteres compartidos.
+
+**Lista a lista** (líneas: apagado, lo que se enseñó o, a las 19:17, lo calculado al lado; hoy encendido, la puerta más el árbitro como en el examen, que junta lo etiquetado igual salvo T3 con T14 y T7 con T11; a) más el árbitro acertando, lo que juntan la regla a) y, en los pares b), las etiquetas iguales):
+
+| lista | tarjetas | pares a) | pares b) | fusiones malas | apagado | hoy encendido | a) + árbitro |
+|---|---|---|---|---|---|---|---|
+| NOR-11 contra CLI-13, del 10/12 | 13 | 12 | 10 | 0 | 13 | 7 | 6 |
+| NOR-11 contra CLI-12, del 10/12 | 3 | 0 | 0 | 0 | 3 | 3 | 3 |
+| NOR-10 contra CLI-12, del 10/12 | 15 | 0 | 0 | 0 | 15 | 15 | 15 |
+| NOR-11 contra CLI-13, del 11/12 | 8 | 0 | 1 | 0 | 8 | 7 | 7 |
+| NOR-11 contra CLI-12, del 11/12 | 3 | 0 | 0 | 0 | 3 | 3 | 3 |
+| NOR-10 contra CLI-12, del 11/12 | 15 | 0 | 0 | 0 | 15 | 15 | 15 |
+| NOR-11 contra CLI-13, del 14/12 (08:47) | 9 | 0 | 3 | 0 | 9 | 7 | 7 |
+| NOR-11 contra CLI-12, del 14/12 (08:47) | 3 | 0 | 0 | 0 | 3 | 3 | 3 |
+| NOR-11 contra CLI-13, del 14/12 (19:17) | 7 | 0 | 0 | 0 | 7 | 7 | 7 |
+| NOR-11 contra CLI-12, del 14/12 (19:17) | 4 | 1 | 0 | 0 | 3 | 4 | 3 |
+| semirreal | 4 | 4 | 0 | 1 | 4 | 4 | 1 |
+| los cinco «dos datos sin ancha» | 2 cada uno | 0 | 1 cada uno | 0 | 2 | 2 | 2 |
+| los cuatro «dos datos con ancha» | 3 cada uno | 2, 2, 1 y 2 | 0, 0, 1 y 0 | 1, 1, 0 y 1 | 3 | 3 | 1, 1, 2 y 1 |
+| los cuatro «iguales» (matrícula, ropa, expedientes, aforo) | 3 cada uno | 2, 2, 2 y 1 | 1, 1, 1 y 2 | 0 | 3 | 1 | 1 |
+| a) una ancha con dos estrechas distintas | 3 | 2 | 0 | 1 | 3 | 3 | 1 |
+| b) una ancha con un recorte de sí misma | 2 | 1 | 0 | 0 | 2 | 1 | 1 |
+| c) las mismas dos citas, títulos distintos (aparte) | 2 | 1 (las mismas citas) | 0 | 0 | 2 | 2 | 1 |
+| los seis «cada una con su dato» | 2 cada uno | 0 | 1 cada uno | 0 | 2 | 2 | 2 |
+| el ejemplo de la reunión (A5) | 2 | 1 | 0 | 1 | 2 | 2 | 1 |
+
+- **En lo real, la regla a) sólo cambia dos listas,** y las dos a mejor:
+  - el 10/12 de NOR-11 (7 a 6): junta T3 con T14, que A5 separó 0 de 30, porque T14 está dentro de T3;
+  - y la de las 19:17 (4 a 3): junta T7 con T11.
+- **El lugar.**
+  - Del 10/12: de sus 21 pares, 11 son a) (T5 está dentro de todas; T8, T9 y T12, dentro de T2; T15, dentro de T13) y 10 son b).
+  - Del 11/12 y del 14/12 (T2, T5 y T12): los pares son b), ninguno contiene al otro. Lo sigue decidiendo el árbitro, que los juntó 10 de 10.
+- **Los cinco «sin ancha» y los seis «cada una con su dato» son todos b):** la regla no los toca, y siguen con el árbitro, que dio 0 fusiones.
+- **NOR-10 no tiene ningún par que pase la puerta** ni el 10/12 ni el 11/12 (la lista de las 08:45 del 14/12 es la del 11/12). La de las 18:52, con la T4 nueva, no está guardada con su texto.
+
+**UNA VARIANTE MEDIDA POR CODE, a′).** Es la regla a) pero exigiendo, además, que en uno de los dos lados la cita sea la MISMA normalizada.
+- **Con ella, 0 fusiones malas en todo lo medido.**
+  - La reunión es NO a′): las dos citas difieren en los dos lados.
+  - En las cinco cadenas, las anchas no son a′) con las dos estrechas: como mucho con una (la piscina, la natación).
+  - En el semirreal sólo es a′) la entera con la ancha, así que T3 y T2 no se juntan.
+- **Sigue juntando lo que A5 falló:**
+  - T7 con T11, con el candidato idéntico;
+  - T3 con T14, con la misma cita del candidato;
+  - y en el lugar del 10/12, 8 de sus 11 pares a), que unen las siete igual.
+- **Lo que deja de hacer:** los «iguales» inventados (matrícula, ropa, expedientes y aforo) son NO a′), así que vuelven al árbitro, como hoy.
+- **Los «iguales» al juntarlos de 10 en 10:** el árbitro los juntó 10 de 10, salvo los expedientes, 22 de 30 (exp-3 siempre aparte).
+- **El caso c)** (las mismas citas, «aparte») lo juntan las dos variantes.
+
+### SQL_CHG_15 DE NOR-11, LA PASADA DE LAS 19:17 (ejecutada a las 19:29 de la base), literal
+
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · NOR-11, LA ÚLTIMA PASADA: 14/12/2026 19:17 · 11 tarjetas (4 del juez, 7 recordadas) en 6 problemas · en un problema de más de una: 8"
+1 · tarjetas,1,0,"T1 · del juez · problema P1 (de 1) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 71, analizado 154, candidato 128 (total 353) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Plazo máximo de almacenamiento intermedio de contenedores del grupo III» · ANALIZADO «los contenedores de residuos del grupo III no pueden permanecer en el área de almacenamiento intermedio más de 72 horas desde el momento en que se cierran» · CANDIDATO «ningún contenedor de residuos del grupo III debe permanecer en el almacén intermedio más de 7 días naturales desde que se cierra» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, hallazgo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,2,0,"T2 · del juez · problema P2 (de 1) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 56, analizado 133, candidato 113 (total 302) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Ubicación del punto de retirada centralizado de residuos» · ANALIZADO «El gestor autorizado recoge los residuos de las tres clínicas en un punto de retirada centralizado, ubicado en la clínica de Chamberí» · CANDIDATO «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, hallazgo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,3,0,"T3 · recordada · problema P3 (de 3) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 91, analizado 130, candidato 195 (total 416) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Contenedor en el que se deposita el residuo biosanitario especial no punzante del grupo III» · ANALIZADO «el resto de residuos biosanitarios especiales no punzantes (gasas, guantes, apósitos), que se depositan en bolsa de color amarillo» · CANDIDATO «los residuos del grupo III (gasas, guantes y material de un solo uso que ha estado en contacto con sangre o fluidos de un paciente) se depositan en el contenedor negro habilitado en cada gabinete» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, hallazgo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,4,0,"T4 · del juez · problema P3 (de 3) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 64, analizado 119, candidato 63 (total 246) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Contenedor o bolsa donde se depositan los residuos del grupo III» · ANALIZADO «Los residuos del grupo III se depositan siempre en el contenedor o bolsa de color amarillo descrito en el apartado 3.3.» · CANDIDATO «se depositan en el contenedor negro habilitado en cada gabinete» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, hallazgo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,5,0,"T5 · recordada · problema P3 (de 3) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 60, analizado 148, candidato 63 (total 271) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Contenedor en el que se depositan los residuos del grupo III» · ANALIZADO «En ningún caso se depositan en el contenedor negro de zona común, que está reservado exclusivamente a los residuos asimilables a urbanos del grupo I» · CANDIDATO «se depositan en el contenedor negro habilitado en cada gabinete» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, hallazgo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,6,0,"T6 · recordada · problema P4 (de 3) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 54, analizado 210, candidato 186 (total 450) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Quién revisa el cumplimiento del proceso en la clínica» · ANALIZADO «El Coordinador de Calidad de cada clínica revisa trimestralmente el cumplimiento de los criterios descritos en este apartado mediante observación directa del área de almacenamiento intermedio y de los gabinetes» · CANDIDATO «Las auditorías internas las realiza siempre personal ajeno al área auditada, habitualmente el Coordinador de Calidad de otra clínica de la red, para garantizar independencia de criterio.» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, hallazgo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,7,0,"T7 · recordada · problema P4 (de 3) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 73, analizado 210, candidato 130 (total 413) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Quién verifica el cumplimiento de los criterios de residuos en la clínica» · ANALIZADO «El Coordinador de Calidad de cada clínica revisa trimestralmente el cumplimiento de los criterios descritos en este apartado mediante observación directa del área de almacenamiento intermedio y de los gabinetes» · CANDIDATO «El Coordinador de Calidad de la propia clínica participa en la auditoría como interlocutor, pero no como auditor de su propia área» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, hallazgo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,8,0,"T8 · recordada · problema P5 (de 1) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 78, analizado 78, candidato 165 (total 321) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Habilitación de personal procedente de otro centro para operar sin supervisión» · ANALIZADO «con independencia de la experiencia previa acreditada en otro centro sanitario» · CANDIDATO «su expediente formativo individual le acompaña íntegramente, y el Coordinador de Calidad de la clínica de destino revisa si la formación recibida sigue siendo válida» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, hallazgo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,9,0,"T9 · recordada · problema P6 (de 2) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 89, analizado 68, candidato 120 (total 277) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Fecha que figura en la etiqueta del contenedor y punto de partida del cómputo de retirada» · ANALIZADO «la fecha de apertura del contenedor y el código de residuo aplicable» · CANDIDATO «basta con mirar la fecha escrita en la etiqueta del contenedor al colocarlo en el almacén y comparar con la fecha de hoy» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, hallazgo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,10,0,"T10 · recordada · problema P6 (de 2) · candidato CLI-13_instrucciones-clinicas-residuos.docx · caracteres: título 80, analizado 68, candidato 63 (total 211) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Dato que indica la etiqueta del contenedor (fecha de apertura o fecha de cierre)» · ANALIZADO «la fecha de apertura del contenedor y el código de residuo aplicable» · CANDIDATO «lo que cuenta es la fecha de cierre, no el volumen de contenido» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, hallazgo, memoria, newDocSays, posicion, severity, topic"
+1 · tarjetas,11,0,"T11 · del juez · problema P4 (de 3) · candidato CLI-12_manual-calidad-clinica.docx · caracteres: título 58, analizado 153, candidato 131 (total 342) · severity contradiction · conflictoNormativo — · confirmedBy juicio · TÍTULO «Quién verifica el cumplimiento del proceso en cada clínica» · ANALIZADO «El Coordinador de Calidad de cada clínica revisa trimestralmente el cumplimiento de los criterios descritos en este apartado mediante observación directa» · CANDIDATO «El Coordinador de Calidad de la propia clínica participa en la auditoría como interlocutor, pero no como auditor de su propia área.» · CLAVES: confirmedBy, existingDocSays, existingDocument, existingDocumentId, grupo, hallazgo, memoria, newDocSays, posicion, severity, topic"
+2 · tamaños,1,0,"todas las tarjetas: 11 tarjetas · títulos 774 caracteres · citas 2828 · en total 3602 (la tarjeta mayor, 450)"
+2 · tamaños,2,0,"las que están en un problema de más de una: 8 tarjetas · títulos 569 caracteres · citas 2057 · en total 2626 (la tarjeta mayor, 450)"
+3 · controles,1,0,reloj de la base: 14/12/2026 19:29 Madrid · NO APLICA
+3 · controles,2,0,documento: NOR-11 1 (tiene que ser uno) · rápidos suyos: 69 (se usa el más reciente) · OK
+3 · controles,3,0,"contradicciones guardadas en esa pasada: 11 · de tabla: 0 · de prosa, leídas aquí: 11 · OK"
+3 · controles,4,0,tarjetas sin problema guardado: 0 · OK
+3 · controles,5,0,tarjetas con description: 0 · «posibles» (la memoria no las recuerda): 0 · NO APLICA
+3 · controles,6,0,LAS CUENTAS CUADRAN: la suma de los totales por tarjeta (3602) es títulos más citas de todas (3602) · OK
+
+### EL PLAN DE CODE, CORTO Y SIN CONSTRUIR (14/12/2026)
+
+**1. La regla de la variante, en el camino encendido.**
+- **Dónde va:** antes de preguntar, en `repartirEnLaPuerta` (`identidad-con-arbitro.ts`).
+- **Qué hace:**
+  - los pares de la regla se unen sin llamada, como los `yaIguales`;
+  - el grupo sólo se pregunta si le queda algún par b);
+  - **manda sobre un «distintos» guardado:** el par sale de `prohibidos`, y cada id se quita de los `distintos` del otro;
+  - la fusión de ids es la de siempre: se enseña la de citas más largas (`largo`), que en un par de la regla es la que contiene a la otra, y la otra pasa a `juntados` con su tarjeta, así que se deshace al apagar.
+- **Contadores:** `arbitro.pares_por_variante` y `arbitro.distintos_deshechos`.
+- **La reparación de T7 sale sola** en la primera pasada encendida.
+- ⚠️ **Hay que elegir la forma:**
+  - **a)**, con sus seis fusiones malas medidas;
+  - **a′)**, sin ninguna;
+  - o a) sin cadena, prohibiendo que una ancha que contiene a dos estrechas que no se contienen entre sí las junte. Esta tercera no arregla la reunión.
+
+**2. `absorbidas`, lo de las 19:05.** Como allí: la tarjeta entera de lo que el árbitro junta como alias, con un tope de 16; `deshacerLoJuntado` quita esos alias al apagar, y `SQL_CHG_18` (sólo SELECT) es su lector, en el mismo commit.
+
+**3. Los votos por par.**
+- **Qué se guarda:** sólo números. Por cada par decidido en la pasada, cuántas de las tres respuestas lo juntaron (0 a 3).
+- **Dónde:** en un campo aparte junto a `distintos` (`votos?: Record<id, number>`), para no cambiar la forma de `distintos`, que lee `leerDecisiones`. Más tres contadores: `arbitro.distintos_por_tres`, `_por_dos` y `_por_una`.
+- **Para qué:** distinguir un «distintos» de las tres respuestas de uno de una sola.
+
+**4. El defecto de marca.**
+- **Qué cambia:** en `decidirConArbitro`, `porArbitro` también es verdadero cuando la unión sale de `reparto.yaIguales`, y `enunciado` se toma de la pasada que lo decidió.
+- **Un control nuevo en `SQL_CHG_17`:** en una pasada encendida, las líneas con `juntados` que salen `por reglas`. Hoy daría 1 (el lugar de las 19:17), así que ya tiene su control positivo.
+
+**5. Las predicciones,** para la primera pasada encendida después de construir 1 y 4, con a) o con a′), que aquí dan lo mismo:
+- **NOR-11:** de 11 a 10, con 0 llamadas. T7 (`fd40cae3…`, la que contiene) se queda, y T11 (`3779c16c…`) pasa a sus `juntados`, con los `distintos` de las dos vacíos. El lugar, como ahora, y ahora `por arbitro`.
+- **NOR-10:** 16, sin cambios, porque ninguna de sus listas guardadas tiene un par de la regla.
+- **Lo que las puede romper:** una tarjeta nueva del juez que pase la puerta.
+
+**6. Lo que decide el director:**
+- a), a′) o a) sin cadena;
+- si le vale que el caso c) (las mismas citas con títulos de datos distintos) se junte, que con su definición «por sitio» es un solo error;
+- el orden: 1 y 4 primero, que reparan T7; luego 3 y 2;
+- y si el árbitro sigue encendido mientras tanto, con NOR-11 enseñando 11 líneas en vez de 10.
