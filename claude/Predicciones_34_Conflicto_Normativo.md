@@ -25,7 +25,7 @@
 >   PANTALLA: un puente unía también las frases. Arreglado y SUBIDO; a las 17:53-17:56 P-E1 a P-E3 ACIERTAN. Sondeos del árbitro hechos (por problema 29 de 33,
 >   la lista entera 33 de 33; cero fusiones); las dos pulsaciones, el 12/12 (21:50 y 21:56):
 >   NO APRUEBAN, sólo por colocar (83,3 % y 80,0 %), y casi todos los fallos son T14 del contenedor del 10/12; cero fusiones.
->   Ese enunciado, RETIRADO (director, 12/12); los candidatos A y B y más casos de colocar, SUBIDOS (12/12) y conformes con el arquitecto. Primera tanda (12/12, 23:55, a 13/12, 00:05): A APRUEBA las dos formas; B NO APRUEBA ninguna (por problema, iguales; la lista entera, 27 fusiones, todas con T13 de NOR-10). Segundo día de A (13/12, 09:50 y 09:52): APRUEBA las dos formas. Propuesta del arquitecto: el A; B, descartado. Falta un día, sólo de A; hasta entonces no se toca el examen ni se sube nada. El plan de la fase 1 (el identificador), ARCHIVADO SIN CONSTRUIR (bloque «EL PLAN DE LA FASE 1…»), con cinco decisiones del director. El examen, SUBIDO y sin pulsar; esta Fase 1 CONSTRUIDA EN LOCAL (13/12, 10:15 a 11:50), con la corrección del arquitecto de las 11:30 (no se coloca a través de una variante) y las predicciones archivadas ANTES de ejecutar nada; sin push hasta acabar el examen; SQL_CHG_16 PENDIENTE DE EJECUTAR (después del push). Tercer día de A (14/12, 08:12 y 08:14): APRUEBA las dos formas, cero fusiones; el examen, ACABADO. El arquitecto (14/12), conforme con la corrección de la fase 1; la fase 1 se sube con lo demás, cuando el director diga la frase. Fase 1 SUBIDA (14/12); su primera pasada en producción (08:27 y 08:29), BIEN: las listas, idénticas a las del 11/12, y SQL_CHG_16 EJECUTADA con todo en OK; FALTAN la segunda pasada y el registro de Vercel. El plan de la fase 2 (el árbitro tras un interruptor apagado), ARCHIVADO SIN CONSTRUIR, con cinco decisiones del director (D-A a D-E). Segunda pasada con ids (14/12, 08:45 y 08:47): MISMOS IDS y mismos textos en las 27 tarjetas; NOR-11 trae del juez una más en el lugar (T12, id nuevo); sigue sin llegar el registro de Vercel. Las cinco decisiones de la fase 2, enteras, archivadas; propuesta: el árbitro EN SOMBRA y la pantalla, un paso aparte (toca el frontend).
+>   Ese enunciado, RETIRADO (director, 12/12); los candidatos A y B y más casos de colocar, SUBIDOS (12/12) y conformes con el arquitecto. Primera tanda (12/12, 23:55, a 13/12, 00:05): A APRUEBA las dos formas; B NO APRUEBA ninguna (por problema, iguales; la lista entera, 27 fusiones, todas con T13 de NOR-10). Segundo día de A (13/12, 09:50 y 09:52): APRUEBA las dos formas. Propuesta del arquitecto: el A; B, descartado. Falta un día, sólo de A; hasta entonces no se toca el examen ni se sube nada. El plan de la fase 1 (el identificador), ARCHIVADO SIN CONSTRUIR (bloque «EL PLAN DE LA FASE 1…»), con cinco decisiones del director. El examen, SUBIDO y sin pulsar; esta Fase 1 CONSTRUIDA EN LOCAL (13/12, 10:15 a 11:50), con la corrección del arquitecto de las 11:30 (no se coloca a través de una variante) y las predicciones archivadas ANTES de ejecutar nada; sin push hasta acabar el examen; SQL_CHG_16 PENDIENTE DE EJECUTAR (después del push). Tercer día de A (14/12, 08:12 y 08:14): APRUEBA las dos formas, cero fusiones; el examen, ACABADO. El arquitecto (14/12), conforme con la corrección de la fase 1; la fase 1 se sube con lo demás, cuando el director diga la frase. Fase 1 SUBIDA (14/12); su primera pasada en producción (08:27 y 08:29), BIEN: las listas, idénticas a las del 11/12, y SQL_CHG_16 EJECUTADA con todo en OK; FALTAN la segunda pasada y el registro de Vercel. El plan de la fase 2 (el árbitro tras un interruptor apagado), ARCHIVADO SIN CONSTRUIR, con cinco decisiones del director (D-A a D-E). Segunda pasada con ids (14/12, 08:45 y 08:47): MISMOS IDS y mismos textos en las 27 tarjetas; NOR-11 trae del juez una más en el lugar (T12, id nuevo); sigue sin llegar el registro de Vercel. Las cinco decisiones de la fase 2, enteras, archivadas; propuesta: el árbitro EN SOMBRA y la pantalla, un paso aparte (toca el frontend). Decisiones del director del 14/12 (09:15 y 09:51): el mismo error es el mismo dato EN EL MISMO SITIO del analizado; el sitio lo decide una regla (20 caracteres compartidos por posición, encadenado) y el árbitro sólo el dato. El examen «por sitio» con el enunciado A3 (c76aad5b01cb9f8d), CONSTRUIDO SIN PULSAR; falta la tarjeta nueva del 14/12, cuya cita no está archivada. «Duplicidades» → «solapamientos», PARADO: en el modal de mejora no son lo mismo.
 >   tarde, con los 5 casos que faltaban y la «lista entera» (idea del director), CONSTRUIDA SIN SUBIR (bloque «LAS DOS PASADAS DESPUÉS…»). ⚠️ Una contradicción NO tiene explicación (`description` es de los solapamientos): el plan la daba por existente.**
 >   Bloques «PLAN: LAS CITAS CORTAS», «LA OPCIÓN B», «LA OPCIÓN B EN PRODUCCIÓN…», «SALIDA DE SQL_CHG_14…» y «DECISIONES DEL
 >   DIRECTOR (11/12/2026)…», al final.
@@ -25942,3 +25942,160 @@ Hay dos cosas del 11/12 que hay que tener delante (nota del arquitecto, punto 3)
    - el director decide si el número que se ve es de problemas o de errores.
 4. **Los botones y los descartes:** D-B en su forma (c). Si el descarte pasara a ser por error y no por tarjeta, sería una identidad nueva para los descartes, y la regla de esta casa obliga a retirar la vieja en el mismo paso. Eso es la fase de los descartes (D2 del 13/12), no ésta.
 5. Frontend y backend en commits separados, cada uno con su build verde.
+
+
+## LAS DECISIONES DEL DIRECTOR DEL 14/12 (09:15 Y 09:51): EL EXAMEN «POR SITIO», CONSTRUIDO SIN PULSAR; «DUPLICIDADES», PARADO
+
+### El encargo, literal
+
+```
+DECISIONES DEL DIRECTOR (14/12, 09:15 y 09:51) Y ENCARGO: EL EXAMEN «POR SITIO» Y UN NOMBRE EN PANTALLA
+
+0. LO DE ANTES
+- La fase 1 queda comprobada en producción. El registro de Vercel ya no hace falta para eso.
+- El plan de la fase 2 se replantea con lo de abajo. No construyas nada de la fase 2 todavía.
+
+1. LA DEFINICIÓN CAMBIA (director, 14/12)
+- EL MISMO ERROR = EL MISMO DATO EN EL MISMO SITIO DEL DOCUMENTO ANALIZADO. Si el mismo dato está escrito
+  en otra frase del analizado, es otro error: otro sitio que corregir. La cita del otro documento puede
+  ser otra frase.
+- Sigue igual: dos datos distintos en la misma frase son dos errores. En la duda, distintos.
+- Sustituye a la del 11/12 («da igual que el dato aparezca en otra frase del documento»).
+- Sus casos: el lugar de NOR-11, UN error. El contenedor, TRES (tres frases), dentro de un problema; T14
+  es T3. El 2.1 de NOR-10, como estaba.
+- Confirmado por el director a las 09:51 con el ejemplo del contenedor: tres líneas, una por frase,
+  dentro del mismo problema, todas a la vista desde el primer análisis.
+- Quedan sin efecto «la lista entera» (14/12) y la pregunta D-A. Con esta definición las repetidas son
+  recortes del mismo sitio: una línea por error, y la absorbida no se enseña.
+
+2. QUIÉN DECIDE QUÉ
+- EL SITIO LO DECIDE UNA REGLA, no la IA: dos tarjetas del mismo candidato son del mismo sitio si sus
+  citas del analizado comparten texto por posición; encadenado. La medida, con el visto bueno del
+  director: al menos 20 caracteres normalizados seguidos (el mínimo que ya existe). Con el 40 % no vale:
+  L1 y L2 comparten el 39,8 %. Si al aplicarla a los casos reales ves que junta sitios que no son el
+  mismo, o que separa alguno que sí, PARA y dímelo.
+- LA IA DECIDE EL DATO, y sólo entre tarjetas del mismo sitio. Nunca se le pregunta por tarjetas de
+  sitios distintos: son errores distintos por regla.
+
+3. EL EXAMEN, REHECHO «POR SITIO»
+- Los grupos de repartir son los sitios. Calcúlalos con la regla sobre los textos del corpus y déjalos
+  escritos; una prueba los vigila.
+- Colocar: los conocidos son los errores del mismo sitio que la tarjeta que llega. Una tarjeta sin
+  conocidos en su sitio no se pregunta.
+- Etiquetas de los casos reales:
+  - El lugar (el 10/12, el 11/12 y la tarjeta nueva del 14/12): un error.
+  - T3 y T14 del contenedor: un error. T4 y T6 son otros sitios y no entran.
+  - Quién revisa (T7 y T10, y las del 11/12): un error.
+  - La retirada de NOR-10 (T2, T9, T12 y T15, con la misma cita del analizado): no puntúa; aparte.
+  - La etiqueta del 11/12: aparte, como estaba.
+- Dentro de un sitio casi no hay pares distintos reales, y es lo único que ahora se puede fundir mal.
+  Añade:
+  - Semirreal: la frase entera del 2.1 (tu «ENTERA») con T3 (firma) y T2 (retirada). T3 y T2, distintas.
+    La entera no puntúa.
+  - Inventados, de otros dominios, al menos cinco: una frase con dos datos y sus tarjetas, con y sin una
+    tarjeta ancha. Distintas.
+  - Inventados, al menos tres: la misma frase del analizado contra dos frases del otro documento, el
+    mismo dato. Iguales.
+  - Se quedan a), b) y c).
+- El enunciado nuevo (A3), con su huella:
+  - Dice que todas las tarjetas que se le enseñan citan el mismo sitio del documento analizado.
+  - El mismo error: el mismo dato. Da igual el recorte y da igual que la cita del otro documento sea otra
+    frase.
+  - Distintos: otro dato, aunque sea la misma frase y aunque los valores coincidan.
+  - La cláusula del título y «en la duda, distintos», como en A.
+  - Ejemplos inventados: las vacunas (un recorte con dos títulos: el mismo); uno de la misma frase contra
+    dos del otro documento (el mismo); la reunión y el acta (distintos). El de las visitas se quita.
+  - Nada de los ejemplos puede salir de los casos.
+- La vara, la misma: 0 fusiones, y el 90 % de los iguales en repartir y en colocar. La lista de los «el
+  mismo» con menos de 8 de 10 se queda.
+- TRES PULSACIONES SEGUIDAS, no tres días (director, 14/12): no hay constancia de que la variación venga
+  del tiempo. Lo que viste es que el mismo orden da la misma respuesta. Por eso cada pulsación baraja con
+  una semilla distinta, sacada del reloj, y la salida dice cuál.
+- Un botón de pulsación y uno de ensayo. Quita los de A y B.
+- Las formas «por problema» y «lista entera» y sus resultados quedan archivados. No se pulsan más.
+
+4. APARTE Y PEQUEÑO: «DUPLICIDADES» Y «SOLAPAMIENTOS» (petición del director, 14/12)
+- En el modal del documento (el resumen del análisis, antes de «Mejorar con IA») y en el modal de mejora
+  se llaman «duplicidades». En la bandeja de revisión, «solapamientos». El director quiere un solo nombre.
+- Primero comprueba que son lo mismo (los solapamientos del análisis) y que «duplicidad» no se usa en
+  otro sitio para el duplicado exacto. Si no son lo mismo, PARA y dímelo.
+- Si lo son: «solapamiento» y «solapamientos» en todo lo que ve el usuario.
+- Sólo textos de pantalla. No toques los prompts del modelo ni los nombres de los campos.
+- Commit aparte, sólo de frontend. Dime en qué pantallas cambia, para que el director lo mire.
+
+5. LÍMITES E INFORME
+- Sin lanzar análisis. Ruta, botón y frontend en commits separados. Sin push hasta la frase del director.
+- El informe: los sitios que salen de la regla en los casos reales, con sus tarjetas y etiquetas; cuántos
+  pares de cada clase; el enunciado A3 entero; el tiempo y el coste por pulsación; las pantallas del
+  punto 4; las cifras de las comprobaciones y los commits.
+- Empieza con una línea que diga si el director puede subir o si antes tiene que verlo el arquitecto.
+```
+
+### Lo que hizo Code (14/12, de 09:53 a 10:19)
+
+**La regla, aplicada a los casos reales: no junta ni separa nada que contradiga las etiquetas del director.** Lista a lista (pasada + candidato), con los textos de `corpus-pruebas/`. Lo compartido es por posición en el texto normalizado del analizado (`compararLado`):
+
+| Lista | Sitios de varias tarjetas | Lo que comparten | Etiqueta |
+|---|---|---|---|
+| NOR-11/CLI-13, 10/12 | el lugar: T2, T5, T8, T9, T12, T13, T15 | de 33 a 70 | un error |
+| NOR-11/CLI-13, 10/12 | T3 + T14 | 39 (T14 entera dentro de T3) | un error |
+| NOR-11/CLI-12, 10/12 | quién revisa: T7 + T10 | 210 (la misma cita) | un error |
+| NOR-10/CLI-12, 10/12 | la retirada: T2, T9, T12, T15 | 133 (la misma cita) | aparte |
+| NOR-11/CLI-13, 11/12 | el lugar: T2 + T5 | 33 (el 39,8 % de la corta) | un error |
+| NOR-11/CLI-13, 11/12 | la etiqueta: T10 + T11 | 68 (la misma cita) | aparte |
+| NOR-11/CLI-12, 11/12 | quién revisa: T7 + T8 | 210 | un error |
+| NOR-10/CLI-12, 11/12 | la retirada: T2, T9, T12, T15 | 133 | aparte |
+
+- Todo lo demás queda en sitios de una tarjeta, que no se preguntan. Entre ellas, T4 y T6 del contenedor del 10/12, las tres del contenedor del 11/12, y el responsable, la firma y las excepciones del 2.1. Ninguna cita queda sin ubicar.
+- **El semirreal:** la frase entera del 2.1 está en NOR-10, y comparte 58 caracteres con la firma (T3) y 133 con la retirada (T2). Las tres quedan en un sitio; el responsable (T1) y las excepciones (T6) quedan cada uno en el suyo.
+- **Falta la tarjeta nueva del 14/12 (T12 del lugar, 08:47):** la lista de pantalla no repite su cita del analizado y `SQL_CHG_16` no la imprime. Hace falta la salida de `SQL_CHG_15` NOR-11 sobre la pasada de las 08:47 (sólo SELECT).
+
+**Los casos.**
+- 21 sitios y una llamada por sitio:
+  - los 8 reales;
+  - el semirreal;
+  - 6 inventados con dos datos: salas de estudio, menú y alérgenos, y comidas y cenas, sin ancha; flota, pinturas y curso de acogida (el mismo valor para los dos datos), con ancha;
+  - 3 inventados con la misma frase contra dos frases del otro documento: el museo, el gimnasio y el teletrabajo;
+  - a), b) y c).
+- Cada inventado lleva su documento, y la prueba comprueba que la regla lo deja en un solo sitio.
+- **Pares:** 29 iguales, 8 distintos, 14 aparte y 10 que no puntúan (los de la entera y los de las anchas).
+- **Colocar:** 14 «el mismo» y 16 «nuevo», generados dentro del sitio.
+- **Una pulsación:** 510 llamadas y 1.483.390 caracteres de prompt.
+
+**El enunciado A3**, huella `c76aad5b01cb9f8d`:
+
+```
+Eres el árbitro de un sistema que compara documentos. Cada tarjeta es una contradicción encontrada entre el documento analizado y otro documento: tiene un título y dos citas literales, una de cada documento. Todas las tarjetas que se te enseñan citan el mismo sitio del documento analizado.
+
+Tu trabajo es decidir qué tarjetas son EL MISMO ERROR.
+- Dos tarjetas son el mismo error si discuten el mismo dato: el mismo plazo, el mismo lugar, la misma persona para la misma tarea. Da igual que una cite la frase entera y otra sólo un trozo, y da igual que la cita del otro documento sea otra frase.
+- Son errores distintos si el dato es distinto, aunque citen la misma frase y aunque los valores coincidan: quién convoca una reunión no es quién redacta su acta, aunque sea la misma persona.
+- El título lo escribe otro programa y cambia de una pasada a otra: puede llamar al mismo dato de otra manera. Decide por lo que contradicen las citas; un título distinto no basta para que sea otro error.
+- En la duda, distintos.
+
+Ejemplos (inventados):
+- Una tarjeta titulada «Temperatura de conservación de las vacunas», con «Las vacunas se conservan entre 2 y 8 grados» ↔ «Las vacunas se guardan entre 4 y 10 grados», y otra titulada «Grados a los que se guardan las dosis», con «entre 2 y 8 grados» ↔ «se guardan entre 4 y 10 grados en la nevera de la planta»: el mismo error, la temperatura de conservación.
+- «El aparcamiento del edificio cierra a las 22 h» ↔ «El aparcamiento cierra a medianoche», y otra tarjeta con «El aparcamiento del edificio cierra a las 22 h» ↔ «Las barreras del aparcamiento se bajan a las 24 h»: el mismo error, la hora de cierre, aunque la cita del otro documento sea otra frase.
+- «el jefe de turno convoca la reunión semanal» ↔ «la reunión semanal la convoca la dirección», y otra tarjeta con «convoca la reunión semanal y redacta el acta» ↔ «el acta la redacta secretaría»: errores distintos, aunque las dos citas salgan de la misma frase.
+```
+
+**El tiempo y el coste de una pulsación (estimados, no medidos):**
+- **Entrada:** de 593.000 a 610.000 tokens, con los 0,40 y 0,41 tokens por carácter medidos el 14/12. Son unos 0,06 $.
+- **Salida:** unos 185.000 tokens, a 363 por llamada (la media del examen). Son unos 0,09 $.
+- **En total, unos 0,15 $** por pulsación, y unos 0,45 $ las tres.
+- **Tiempo:** de 1,5 a 2 minutos, a 10 llamadas a la vez y de 1,7 a 2,2 s por llamada. La ruta deja de lanzar llamadas a los 200 s.
+
+**El punto 4, PARADO: no son lo mismo.**
+- **En el modal del documento** (`components/AnalysisModal.tsx:286-296`), «Duplicidades» (`analysis.duplicates`) cuenta y enseña sólo `analysis.overlaps`. Ésos sí son los solapamientos de la bandeja (`components/review/ReviewDocumentRow.tsx:59`).
+- **En el modal de mejora**, el tipo `duplicidad` junta los solapamientos y, además, la tarjeta «Posible duplicado de "…"» del documento entero cuando `isDuplicate` (`components/improvement/problems.ts:147-171`). La sección «Duplicidades» y la etiqueta «Duplicidad» (`ImprovementModal.tsx:96`, `ChatPanel.tsx:114` y `:123`) cubren las dos cosas. La cabecera de `SolapamientosPorDocumento.tsx:3` lo dice: «Los solapamientos (y el duplicado)».
+- **«duplicidad» se usa también para el documento casi idéntico:** «Añadirlo al corpus crearía duplicidad» (`messages/es.json:233`, en `AnalysisModal.tsx:449`).
+- No se ha tocado el frontend.
+
+**Las comprobaciones:**
+- **Doce mutantes**, los doce en rojo, y el original en verde: el mínimo ±1, el 40 % en lugar de los caracteres, la unión sin encadenar, colocar con las que no puntúan, un sitio sin conocidos, quitar un inventado, una estrecha que deja de pisarse, la semilla fija, «en la duda, el mismo», y la semilla fuera del ensayo y fuera de la salida.
+- **La carpeta:** 13 ficheros y 123 pruebas.
+- **tsc:** 0 errores.
+- **`npm test`:** 189 ficheros y 2.578 pruebas, y los arneses 2/4 y 47/318.
+- **La build local:** sale 0.
+
+**Los commits, en local y sin push:** `8f6964c3` (la ruta y el examen) y `fa0f71e8` (la página: dos botones en lugar de ocho).
