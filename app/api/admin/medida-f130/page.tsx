@@ -113,10 +113,10 @@ export default function MedidaF130() {
         <button disabled={ocupado} onClick={() => medir('claridad?brazo=r&pareja=35&sondeo=1')}>Secundaria R · sondeo: UNA tirada</button>{' '}
         <button disabled={ocupado} onClick={() => medir('claridad?brazo=r&pareja=35')}>Secundaria R · las 42 tiradas (unos 0,03 $)</button>
       </p>
-      <p>EL EXAMEN DEL ÁRBITRO CON LA PUERTA (director, 14/12, 12:54): el enunciado A4, sólo tarjetas que comparten 20 caracteres por posición en los dos documentos. Primero el ensayo, que no gasta; después TRES PULSACIONES SEGUIDAS, cada una con su semilla del reloj, que la salida dice. Si una pulsación dice «NO CUENTA», se repite.</p>
+      <p>EL EXAMEN DEL ÁRBITRO CON LA PUERTA (director, 14/12, 12:54; A5 desde las 14:25): el enunciado A5, sólo tarjetas que comparten 20 caracteres por posición en los dos documentos. Primero el ensayo, que no gasta; después TRES PULSACIONES SEGUIDAS, cada una con su semilla del reloj, que la salida dice. Si una pulsación dice «NO CUENTA», se repite.</p>
       <p>
         <button disabled={ocupado} onClick={() => medir('arbitro?ensayo=1')}>Árbitro con la puerta · ensayo (sin modelo, no gasta)</button>{' '}
-        <button disabled={ocupado} onClick={() => medir('arbitro')}>Árbitro con la puerta · una pulsación: 620 llamadas (unos 0,15 $; 1,5 o 2 minutos)</button>
+        <button disabled={ocupado} onClick={() => medir('arbitro')}>Árbitro con la puerta · una pulsación: 800 llamadas (unos 0,16 $, estimado; unos 2 minutos)</button>
       </p>
       <p>Copia todo lo que salga abajo y pégaselo a Claude Code.</p>
       <pre style={{ whiteSpace: 'pre-wrap', background: '#f4f4f4', padding: '1rem', minHeight: '10rem' }}>{salida}</pre>
