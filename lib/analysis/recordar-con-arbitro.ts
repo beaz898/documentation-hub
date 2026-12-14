@@ -37,7 +37,8 @@ export async function recordarConArbitro(a: {
   let marcadas = new Set<string>();
   let sinDescartes = 0;
   try {
-    const flags = await a.descartadas(prepa.miembros.map(m => m.d));
+    // Con su posición de ahora, para que el tramo los reconozca como en la pantalla.
+    const flags = await a.descartadas(prepa.miembros.map(m => ({ ...m.d, posicion: m.p })));
     marcadas = new Set(prepa.miembros.filter((_, i) => flags[i] === true).map(m => m.clave));
   } catch (e) {
     console.warn(`[arbitro] no se pudieron saber los descartes (${e instanceof Error ? e.name : 'error'}): en esta pasada no se pregunta`);

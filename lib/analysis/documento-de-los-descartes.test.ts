@@ -45,9 +45,12 @@ describe('el reparto en analyze-v2 (se lee el código)', () => {
     expect(ruta).toContain('enRevision: documentoEnRevision, pedido: body.documentoDeLosDescartes, propietarioComprobado: documentoPropietario,');
   });
 
-  it('decide el marcado y sólo el marcado', () => {
+  it('decide el marcado y sólo el marcado (y, desde el 14/12, los descartes que mira el árbitro, que son los mismos: D2)', () => {
     expect(ruta).toContain('documentoEnRevision: descartesDe.documento,');
     expect(ruta).toContain('analizado: descartesDe.documento ? { id: descartesDe.documento, texto: stripSegmentationMarkers(text) } : undefined,');
-    expect(ruta.split('descartesDe.').length - 1).toBe(4);
+    // 4 del marcado y 3 del árbitro, en las mismas dos líneas de arriba, repetidas una vez cada una.
+    expect(ruta.split('documentoEnRevision: descartesDe.documento,').length - 1).toBe(2);
+    expect(ruta.split('analizado: descartesDe.documento ? { id: descartesDe.documento, texto: stripSegmentationMarkers(text) } : undefined,').length - 1).toBe(2);
+    expect(ruta.split('descartesDe.').length - 1).toBe(7);
   });
 });

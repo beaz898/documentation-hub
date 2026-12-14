@@ -230,6 +230,8 @@ abierto después del contrato:
   **El identificador del hallazgo (13/12/2026, fase 1; `identidad-de-hallazgos.ts`).** Cada tarjeta de prosa que se
   enseña lleva `hallazgo: { id, alias, por: 'reglas' }`; `alias` son huellas (sha-256 de la cita exacta, 16
   hexadecimales). Los diez se emiten siempre que corre la memoria, también a cero; con `ids_fallo` = 1 sólo va ése.
+  ⚠️ Desde el 14/12/2026, CON EL ÁRBITRO ENCENDIDO Y SIN FALLO NO VA NINGUNO: describirían la decisión de apagado, que
+  no es la que se publica. Lo que se publica lo cuentan los `arbitro.*` (abajo).
   | Contador | Qué cuenta |
   |---|---|
   | `memoria.ids_nuevos` | Tarjeta que se enseña con un id que nace en esta pasada (la primera vez, todas) |
@@ -242,6 +244,34 @@ abierto después del contrato:
   | `memoria.ids_lineas_de_mas` | Tarjetas de prosa que se enseñan CON identificador por encima de las que se enseñarían SIN él (dos ids conocidos que casan no se funden). La vigilancia de «no pueden salir más líneas que hoy» |
   | `memoria.ids_lineas_de_menos` | Lo contrario. Desde el 13/12 (11:30) nada se coloca por casar sólo con una variante, pero sigue pudiendo contar: dos tarjetas sin id que hoy saldrían cada una por su lado y casan las dos con la tarjeta ancha que enseña un id van a ese id. Vigilancia. ⚠️ Los dos `lineas_*` son la diferencia neta de la pasada: una de más y una de menos en la misma pasada dan 0 y 0 |
   | `memoria.ids_fallo` | Por ANÁLISIS, 0 o 1: el identificador lanzó y salió la decisión de antes, sin ids |
+- **`arbitro` — abierta el 14/12/2026 (fase 2 del identificador, director; `contadores-del-arbitro.ts`).** El árbitro
+  decide qué tarjetas de la puerta son el mismo error (`identidad-con-arbitro.ts`), sólo con `ANALYSIS_ARBITRO=1`. Sólo
+  el rápido con documento, dentro de la memoria. `arbitro.encendido` (0 o 1) va siempre que corre la memoria. Apagado,
+  sólo ése. Encendido, `arbitro.fallo` (0 o 1): con 1 salió lo de apagado, con sus contadores, y no va ninguno más; con 0
+  van todos los de la tabla, también a cero, y los seis `memoria.*` de arriba describen la decisión del árbitro.
+  | Contador | Qué cuenta |
+  |---|---|
+  | `arbitro.tarjetas_miradas` | Tarjetas que van a la puerta: la que enseña cada id conocido, las recordadas sin id y las del juez sin id (las de cita idéntica, una) |
+  | `arbitro.grupos_de_la_puerta` | Grupos de la puerta de dos o más, por candidato |
+  | `arbitro.grupos_preguntados` | Los que se preguntaron (tres llamadas cada uno): con algún par sin decidir, como mucho 4 |
+  | `arbitro.grupos_sin_respuesta` | Preguntados en que alguna de las tres falló, se cortó o no se pudo leer: no se juntó nada nuevo y sus pares siguen sin decidir |
+  | `arbitro.grupos_sin_lanzar_por_tope` | Con pares sin decidir y sin preguntar por el tope de 4: van a la pasada siguiente |
+  | `arbitro.no_junta_por_descarte` | Pares con una tarjeta descartada y otra no (D2): ni se preguntan ni se juntan |
+  | `arbitro.sin_descartes` | 0 o 1: no se pudieron saber los descartes y en esta pasada no se preguntó nada |
+  | `arbitro.llamadas` | Llamadas al modelo hechas (tres por grupo preguntado) |
+  | `arbitro.llamadas_fallidas` / `_por_tiempo` / `_ilegibles` | De ellas: las que lanzaron, las cortadas a los 8 s y las que no se pudieron leer |
+  | `arbitro.ms` | Lo que tardó la etapa de las llamadas, en milisegundos |
+  | `arbitro.ids_juntados` | Ids que dejan de enseñarse porque el árbitro (ahora o antes) los juntó con otro; pasan a `juntados` |
+  | `arbitro.alias_por_arbitro` | Tarjetas sin id que se juntan con un id conocido: pasan a ser alias suyos |
+  | `arbitro.ids_nuevos` | Ids que nacen en esta pasada |
+  | `arbitro.pares_iguales` / `_distintos` | Pares sin decidir de los grupos con respuesta, que quedan decididos así. Un par decidido no se vuelve a preguntar |
+  | `arbitro.contra_lo_recordado` | Pares que el árbitro juntaba y no se juntaron porque estaba decidido distintos o es de D2 |
+  | `arbitro.por_cita_exacta` / `alias_en_dos` / `cambio_por_edicion` | Lo mismo que los `memoria.ids_*` del mismo nombre, en la decisión del árbitro |
+  | `arbitro.juntados_recortados` / `distintos_recortados` | Quitados por pasar de 16 juntados o de 64 distintos por id (los más antiguos) |
+  | `arbitro.alias_recortados` / `en_el_tope` | Como los `memoria.ids_*` del mismo nombre (tope 64) |
+  | `arbitro.lineas_de_mas` / `_de_menos` | Tarjetas de prosa que se enseñan encendido por encima o por debajo de las que se enseñarían apagado, en la misma pasada. Diferencia neta |
+
+  Ninguno lleva texto del cliente ni ids. Se leen con `SQL_CHG_17`, que comprueba que lista los mismos que el código.
 - **`grupos` — abierta el 08/12/2026 (los grupos de prosa, fase 1, director: sólo el servidor, sin cambio visible).**
   Cómo se agruparon las contradicciones de prosa que se van a devolver (`grupos-de-hallazgos.ts`, llamada en
   `/api/analyze-v2` después de la memoria y antes del portero, del marcado y del guardado). Sólo el rápido, con o sin

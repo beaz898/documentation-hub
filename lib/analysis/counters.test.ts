@@ -136,6 +136,15 @@ describe('el catálogo', () => {
     'grupos.sueltas_sin_comparar',
     'grupos.ids_heredados',
     'grupos.fallo',
+    // 14/12/2026: el árbitro (fase 2 del identificador), escritos a mano aquí aunque vivan en contadores-del-arbitro.ts.
+    'arbitro.encendido', 'arbitro.fallo',
+    'arbitro.tarjetas_miradas', 'arbitro.grupos_de_la_puerta', 'arbitro.grupos_preguntados', 'arbitro.grupos_sin_respuesta',
+    'arbitro.grupos_sin_lanzar_por_tope', 'arbitro.no_junta_por_descarte', 'arbitro.sin_descartes',
+    'arbitro.llamadas', 'arbitro.llamadas_fallidas', 'arbitro.llamadas_por_tiempo', 'arbitro.llamadas_ilegibles', 'arbitro.ms',
+    'arbitro.ids_juntados', 'arbitro.alias_por_arbitro', 'arbitro.ids_nuevos', 'arbitro.pares_iguales', 'arbitro.pares_distintos',
+    'arbitro.contra_lo_recordado', 'arbitro.por_cita_exacta', 'arbitro.alias_en_dos', 'arbitro.cambio_por_edicion',
+    'arbitro.juntados_recortados', 'arbitro.distintos_recortados', 'arbitro.alias_recortados', 'arbitro.en_el_tope',
+    'arbitro.lineas_de_mas', 'arbitro.lineas_de_menos',
     ]);
   });
 
@@ -145,7 +154,7 @@ describe('el catálogo', () => {
     // La lista va DUPLICADA del tipo Stage a proposito, con el mismo criterio
     // que el canario del catalogo: anadir una etapa tiene que pasar por aqui.
     // Derivarla exportando Stage la haria automatica y dejaria de avisar.
-    const etapas = ['diff.tablas', 'diff.vision', 'diff.clave', 'diff.celdas', 'diff.clasificacion', 'seleccion', 'verificador', 'juez', 'ubicacion', 'descartes', 'memoria', 'grupos', 'averia'];
+    const etapas = ['diff.tablas', 'diff.vision', 'diff.clave', 'diff.celdas', 'diff.clasificacion', 'seleccion', 'verificador', 'juez', 'ubicacion', 'descartes', 'memoria', 'grupos', 'arbitro', 'averia'];
     for (const name of COUNTER_CATALOGUE) {
       expect(etapas.some(e => name.startsWith(`${e}.`)), `"${name}" sin apellido de etapa`).toBe(true);
     }

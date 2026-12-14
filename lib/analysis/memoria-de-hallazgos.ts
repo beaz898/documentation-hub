@@ -2,9 +2,12 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { esElegibleParaCorpus, type EstadoDeAnalisis } from '@/lib/documents/estado';
 import { randomUUID } from 'node:crypto';
 import { mergeCounters, type PipelineCounters } from './counters';
+import { contadoresDelEncendido, lineaDelArbitro } from './contadores-del-arbitro';
 import { deshacerLoJuntado } from './deshacer-lo-juntado';
 import { decidirConIds } from './identidad-de-hallazgos';
 import { armar, decidirSinIds, esRecordable, prepararLoRecordado, type Contradiccion, type Decision, type PasadaRecordada } from './lo-recordado';
+import type { LlamarAlArbitro } from './preguntar-al-arbitro';
+import { recordarConArbitro } from './recordar-con-arbitro';
 import type { FinalAnalysis } from './tipos-del-analisis-publicado';
 
 export { esRecordable, type Contradiccion, type PasadaRecordada } from './lo-recordado';
@@ -121,6 +124,8 @@ export async function recordarSinTumbar(
     puentes?: Contradiccion[];
     /** El de los ids nuevos del identificador; sin él, `randomUUID`. */
     nuevoId?: () => string;
+    /** El árbitro (fase 2), sólo si su interruptor está encendido (`interruptorDelArbitro`). Sin él, todo como hoy. */
+    arbitro?: { llamar: LlamarAlArbitro; descartadas: (tarjetas: Contradiccion[]) => Promise<boolean[]> };
   },
 ): Promise<FinalAnalysis> {
   // Un duplicado (exacto por el hash, o el juez con `duplicado_exacto`) no lleva memoria: su respuesta es otra.
@@ -139,8 +144,32 @@ export async function recordarSinTumbar(
     console.log(`[memoria] recordados=${c['memoria.recordados']} | reencontrados=${c['memoria.reencontrados']} | nuevos=${c['memoria.nuevos']} | quitados_por_frase=${c['memoria.quitados_por_frase']} | quitados_sin_candidato=${c['memoria.quitados_sin_candidato']} | fundidos_por_cita_corta=${c['memoria.fundidos_por_cita_corta']}`);
     console.log(c['memoria.ids_fallo'] === 1 ? '[memoria-ids] fallo=1'
       : `[memoria-ids] nuevos=${c['memoria.ids_nuevos']} | por_cita_exacta=${c['memoria.ids_por_cita_exacta']} | por_regla=${c['memoria.ids_por_regla']} | cambio_por_edicion=${c['memoria.ids_cambio_por_edicion']} | alias_recortados=${c['memoria.ids_alias_recortados']} | en_el_tope=${c['memoria.ids_en_el_tope']} | alias_en_dos=${c['memoria.ids_alias_en_dos']} | lineas_de_mas=${c['memoria.ids_lineas_de_mas']} | lineas_de_menos=${c['memoria.ids_lineas_de_menos']}`);
+    if (p.arbitro) {
+      // ENCENDIDO: lo de apagado ya está calculado y es lo que sale si el árbitro lanza (`arbitro.fallo: 1`).
+      try {
+        const e = await recordarConArbitro({ nuevas: analysis.discrepancies, memoria, documento, analizado: p.analizado, candidatos, ahora: p.ahora, nuevoId: p.nuevoId, ...p.arbitro });
+        const prosa = (ds: Contradiccion[]) => ds.filter(d => d.origen !== 'diff_tabular').length;
+        const del = contadoresDelEncendido(e.cuentas, { encendido: prosa(e.discrepancies), apagado: prosa(r.discrepancies) });
+        console.log(lineaDelArbitro(del));
+        const d = e.decision;
+        p.puentes?.push(...d.puentes);
+        return {
+          ...analysis, discrepancies: e.discrepancies,
+          pipelineCounters: mergeCounters(analysis.pipelineCounters, {
+            'memoria.recordados': d.lineas.filter(x => !x.reencontrado).length, 'memoria.reencontrados': d.lineas.filter(x => x.reencontrado).length,
+            'memoria.nuevos': d.nuevas.length, 'memoria.quitados_por_frase': e.preparado.quitadosPorFrase,
+            'memoria.quitados_sin_candidato': e.preparado.quitadosSinCandidato, 'memoria.fundidos_por_cita_corta': d.fundidosPorLaCorta,
+            'memoria.fallo': 0, ...del,
+          }),
+        };
+      } catch (e) {
+        console.warn(`[arbitro] falló (${e instanceof Error ? e.name : 'error'}): sale lo de apagado`);
+        p.puentes?.push(...r.puentes);
+        return { ...analysis, discrepancies: r.discrepancies, pipelineCounters: mergeCounters(analysis.pipelineCounters, { ...c, 'memoria.fallo': 0, 'arbitro.encendido': 1, 'arbitro.fallo': 1 }) };
+      }
+    }
     p.puentes?.push(...r.puentes);
-    return { ...analysis, discrepancies: r.discrepancies, pipelineCounters: mergeCounters(analysis.pipelineCounters, { ...c, 'memoria.fallo': 0 }) };
+    return { ...analysis, discrepancies: r.discrepancies, pipelineCounters: mergeCounters(analysis.pipelineCounters, { ...c, 'memoria.fallo': 0, 'arbitro.encendido': 0 }) };
   } catch (e) {
     console.warn(`[memoria] falló (${e instanceof Error ? e.name : 'error'}): el análisis sale sin memoria`);
     return { ...analysis, pipelineCounters: mergeCounters(analysis.pipelineCounters, { 'memoria.fallo': 1 }) };

@@ -15,6 +15,8 @@ import { checkUploadLock } from '@/lib/upload-lock';
 import { saveAnalysisResult } from '@/lib/persist-analysis';
 import { leerDescartesConCitas, leerTextosActuales, lineaDelReconocimiento, marcarSinTumbar } from '@/lib/analysis/marcar-descartes-del-rapido';
 import { leerCandidatosDelCorpus, leerMemoria, recordarSinTumbar, type Contradiccion } from '@/lib/analysis/memoria-de-hallazgos';
+import { interruptorDelArbitro, llamarAlModelo } from '@/lib/analysis/preguntar-al-arbitro';
+import { descartadasParaElArbitro, leerTextosOLanzar } from '@/lib/analysis/descartes-para-el-arbitro';
 import { agruparSinTumbar } from '@/lib/analysis/grupos-de-hallazgos';
 import { conLoRecordado, lineaDeLoRecordado } from '@/lib/analysis/resumen-con-lo-recordado';
 import { mergeCounters } from '@/lib/analysis/counters';
@@ -641,6 +643,18 @@ export async function POST(req: NextRequest) {
       analizado: stripSegmentationMarkers(text),
       ahora: new Date().toISOString(),
       puentes,
+      // EL ÁRBITRO (fase 2, 14/12/2026): sólo con ANALYSIS_ARBITRO=1. Sin crédito de más: va dentro de lo ya cobrado.
+      // Hasta 8 s más (las llamadas van a la vez, `preguntar-al-arbitro.ts`), dentro de `maxDuration`. Los descartes, con
+      // el documento de los descartes y el texto que se acaba de analizar, como el marcado de abajo, pero fallando cerrado.
+      arbitro: interruptorDelArbitro() ? {
+        llamar: llamarAlModelo,
+        descartadas: descartadasParaElArbitro({
+          documentoEnRevision: descartesDe.documento,
+          leerDescartes: () => leerDescartesConCitas(supabase, orgId),
+          leerTextos: ids => leerTextosOLanzar(supabase, orgId, ids),
+          analizado: descartesDe.documento ? { id: descartesDe.documento, texto: stripSegmentationMarkers(text) } : undefined,
+        }),
+      } : undefined,
     });
     // Los grupos de prosa (08/12/2026, `grupos-de-hallazgos.ts`): con todo lo recordado y antes de guardar. NO LANZA.
     const analysis = await agruparSinTumbar(recordado, {
