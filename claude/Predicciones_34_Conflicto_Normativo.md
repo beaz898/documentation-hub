@@ -26806,3 +26806,60 @@ En cada lectura se dice:
 - si la lista de pantalla dice lo mismo que la SQL.
 
 **Límites:** Code no lanza análisis; sin push sin la frase literal; las predicciones no se tocan.
+
+
+### LA COMPROBACIÓN a) DE LA FASE 2: DESPLEGADO Y APAGADO (14/12/2026; leída por Code a las 18:3x)
+
+El push de la fase 2 (`82e8d38..a670335`) se hizo sin tocar Vercel: no hay `ANALYSIS_ARBITRO`. El director lanzó un rápido de cada documento (NOR-11 a las 18:28 y NOR-10 a las 18:29) y ejecutó `SQL_CHG_17` de los dos a las 18:30, hora de la base.
+
+**LA PREDICCIÓN a) ACIERTA, ENTERA.**
+- **NOR-11:** 12 tarjetas y 12 ids. Son los mismos 12 de la pasada de las 08:47, en el mismo orden.
+- **NOR-10:** 16 tarjetas y 16 ids. Son los mismos 16 de la de las 08:45, en el mismo orden.
+- **En las dos:**
+  - el titular dice «árbitro: apagado», con 0 por el árbitro, 0 juntados y 0 distintos;
+  - `arbitro.encendido = 0` y ningún otro `arbitro.*`;
+  - `memoria.fallo = 0`;
+  - los ocho controles en verde.
+- **Cómo se comparó** (herramienta de un solo uso en el scratchpad): lee los bloques de `SQL_CHG_16` archivados (08:27, 08:29, 08:45 y 08:47) y toma el último de cada documento.
+- **Los ids del lugar en esta pasada,** para leer b):
+  - T2: `1c530875-a1bf-4fca-b5c8-d185a5257af8`, alias 6;
+  - T5: `29262945-95d8-499c-8761-ebf211f57be7`, alias 7;
+  - T12: `184cf67f-a09d-486e-b045-67ad7386191d`, alias 1.
+
+  Si el árbitro junta las tres, la predicción b) dice que sobrevive el de T12.
+
+**La salida de NOR-11, tal como la pegó el director** (bloques 0 y 1; en el 2, `arbitro.encendido = 0` y los otros 28 `arbitro.*` «— (no va)»; el 3, ocho controles en OK):
+
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · NOR-11, LA ÚLTIMA PASADA: 14/12/2026 18:28 · árbitro: apagado · 12 tarjetas en 6 problemas · 12 ids · por el árbitro: 0 · ids juntados: 0 · distintos apuntados: 0"
+1 · tarjetas,1,0,T1 · del juez · problema P1 (de 1) · id H1 · por reglas · alias 6 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Plazo máximo de almacenamiento intermedio de contenedores del grupo III» · id entero 7cf2ce9b-972e-4704-b64d-a3c735fb7674
+1 · tarjetas,2,0,T2 · del juez · problema P2 (de 3) · id H2 · por reglas · alias 6 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Ubicación del punto de retirada centralizado de residuos» · id entero 1c530875-a1bf-4fca-b5c8-d185a5257af8
+1 · tarjetas,3,0,T3 · recordada · problema P3 (de 3) · id H3 · por reglas · alias 5 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Contenedor en el que se deposita el residuo biosanitario especial no punzante del grupo III» · id entero 1cac02b9-5981-4d1b-8134-1c5cc33dcd36
+1 · tarjetas,4,0,T4 · recordada · problema P3 (de 3) · id H4 · por reglas · alias 4 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Contenedor o bolsa donde se depositan los residuos del grupo III» · id entero 2377f825-a149-432a-8639-1d68b1749dbd
+1 · tarjetas,5,0,T5 · recordada · problema P2 (de 3) · id H5 · por reglas · alias 7 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Ubicación del punto de retirada centralizado de residuos» · id entero 29262945-95d8-499c-8761-ebf211f57be7
+1 · tarjetas,6,0,T6 · del juez · problema P3 (de 3) · id H6 · por reglas · alias 2 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Contenedor en el que se depositan los residuos del grupo III» · id entero 999b4cb1-9e46-4f16-8c53-c89338d122fc
+1 · tarjetas,7,0,T7 · del juez · problema P4 (de 2) · id H7 · por reglas · alias 5 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Quién revisa el cumplimiento del proceso en la clínica» · id entero d091b797-0beb-4fd6-89bd-ccd17ef91bd5
+1 · tarjetas,8,0,T8 · recordada · problema P4 (de 2) · id H8 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Quién verifica el cumplimiento de los criterios de residuos en la clínica» · id entero fd40cae3-1e08-4558-926a-1eecce43a3b1
+1 · tarjetas,9,0,T9 · recordada · problema P5 (de 1) · id H9 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Habilitación de personal procedente de otro centro para operar sin supervisión» · id entero 6913d32b-6c54-4fc0-a69c-97e48cb754e9
+1 · tarjetas,10,0,T10 · recordada · problema P6 (de 2) · id H10 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Fecha que figura en la etiqueta del contenedor y punto de partida del cómputo de retirada» · id entero 19459743-487e-4d8c-af64-2d77ba55c158
+1 · tarjetas,11,0,T11 · recordada · problema P6 (de 2) · id H11 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Dato que indica la etiqueta del contenedor (fecha de apertura o fecha de cierre)» · id entero d2492d60-03d2-4fc8-ac1f-ae20de6f1b54
+1 · tarjetas,12,0,T12 · recordada · problema P2 (de 3) · id H12 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Ubicación del punto de retirada centralizado de residuos» · id entero 184cf67f-a09d-486e-b045-67ad7386191d
+
+**La de NOR-10** (bloques 0 y 1; el 2 y el 3, como en NOR-11, con «rápidos suyos: 107»):
+
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · NOR-10, LA ÚLTIMA PASADA: 14/12/2026 18:29 · árbitro: apagado · 16 tarjetas en 10 problemas · 16 ids · por el árbitro: 0 · ids juntados: 0 · distintos apuntados: 0"
+1 · tarjetas,1,0,T1 · del juez · problema P1 (de 7) · id H1 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Responsable último de la esterilización del instrumental en cada clínica» · id entero 07e53b22-1d19-499c-adb4-0d2bef327920
+1 · tarjetas,2,0,T2 · del juez · problema P1 (de 7) · id H2 · por reglas · alias 8 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Quién decide la retirada de servicio de un autoclave que no supera un control biológico» · id entero cb4b2533-2c56-40b3-8e43-43234004f311
+1 · tarjetas,3,0,T3 · recordada · problema P1 (de 7) · id H3 · por reglas · alias 2 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Quién firma los registros de auditoría trimestral y autoriza excepciones al protocolo» · id entero 23148a00-c3c3-4d0e-aa8b-28ef9d6acb54
+1 · tarjetas,4,0,T4 · del juez · problema P2 (de 1) · id H4 · por reglas · alias 3 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Plazo de caducidad de esterilidad del material envasado en bolsa mixta» · id entero c68340b3-5ed0-4490-aa42-4e651aba8c25
+1 · tarjetas,5,0,T5 · recordada · problema P3 (de 1) · id H5 · por reglas · alias 3 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Interlocutor ante una inspección sanitaria» · id entero a2c5ce79-2ca6-4d8f-b565-510ce57ff946
+1 · tarjetas,6,0,T6 · recordada · problema P1 (de 7) · id H6 · por reglas · alias 2 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Autorización de excepciones al procedimiento de esterilización» · id entero f77cfd90-274d-4bff-b083-c8275a1390b4
+1 · tarjetas,7,0,T7 · recordada · problema P4 (de 1) · id H7 · por reglas · alias 4 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Composición del comité de calidad de la red» · id entero 00bcab40-e4b9-412b-89be-80624d995728
+1 · tarjetas,8,0,T8 · recordada · problema P5 (de 1) · id H8 · por reglas · alias 3 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Código del protocolo de gestión de residuos sanitarios» · id entero 73c7c0a0-020b-48ed-9710-522cb8bb9b09
+1 · tarjetas,9,0,T9 · recordada · problema P1 (de 7) · id H9 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Autoridad para retirar un autoclave que no supera el control biológico en caso de discrepancia» · id entero 131500a9-377a-4df4-84d1-ecdc4786e681
+1 · tarjetas,10,0,T10 · recordada · problema P6 (de 1) · id H10 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Objetivo del indicador de trazabilidad documental» · id entero d45f4017-fb4c-4cae-8951-663ed2fc93bf
+1 · tarjetas,11,0,T11 · recordada · problema P7 (de 1) · id H11 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Tratamiento de un resultado positivo del control biológico» · id entero 8606a06a-15ea-4ed7-b310-63e9eb3b1c4b
+1 · tarjetas,12,0,T12 · recordada · problema P1 (de 7) · id H12 · por reglas · alias 2 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Firma de registros de auditoría trimestral y retirada de autoclaves» · id entero 1baa5a87-6ec1-4863-ba25-dd9f7c3e11c3
+1 · tarjetas,13,0,T13 · recordada · problema P8 (de 1) · id H13 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Figura del Coordinador de Calidad frente al Director Clínico» · id entero ae824588-45b9-4f89-8148-359fba196c9d
+1 · tarjetas,14,0,T14 · recordada · problema P9 (de 1) · id H14 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Definición de trazabilidad» · id entero c575c0a6-9c0e-49a6-a215-6821f6394c6f
+1 · tarjetas,15,0,T15 · recordada · problema P1 (de 7) · id H15 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Responsable último de la esterilización y retirada de autoclaves» · id entero 6fd5be7c-1c26-4b07-99d4-453621e6e733
+1 · tarjetas,16,0,T16 · del juez · problema P10 (de 1) · id H16 · por reglas · alias 5 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Periodicidad del control biológico del autoclave» · id entero 666395cd-c3f6-440c-829c-7ae4ed914ec8
