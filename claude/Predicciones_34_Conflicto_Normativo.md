@@ -26726,3 +26726,45 @@ Valen si el juez no trae nada nuevo, si no hay otro rápido antes y, para NOR-11
   Antes de decidir, si se quiere, el director puede mirar en la bandeja si alguna de las tres tarjetas del lugar de NOR-11 está descartada. Si lo está y sale (i), la tabla del punto 7 no se cumple y NOR-11 se queda como hoy.
 
 **Lo que no se hace en esta fase:** la pantalla, los descartes por tramo, los problemas, el juez y el exhaustivo, el 40 % y el mínimo de 20, y las medidas, que se quedan como están e importan de `lib/` lo que se mueve.
+
+
+### LAS PREDICCIONES DE LA FASE 2, ANTES DE SUBIR (Code, 14/12/2026, 18:08; encargo del director de las 16:45)
+
+Se escriben antes del push y no se tocan después; lo que salga se compara con esto. Dependen de lo construido en los commits 1 a 4 de la fase 2 (`lib/analysis/identidad-con-arbitro.ts`, `preguntar-al-arbitro.ts`, `recordar-con-arbitro.ts`, `deshacer-lo-juntado.ts`, `decisiones-del-arbitro.ts`), y se leen con `SQL_CHG_17` (los dos gemelos). La secuencia entera está ensayada con un árbitro FALSO sobre las tarjetas archivadas del 14/12 (`lib/analysis/identidad-con-arbitro-real.test.ts`): NOR-11, las 12 de las 08:47; NOR-10, las 15 contra CLI-12 de la lista que el archivo da por idéntica a la de las 08:45. La 16.ª de NOR-10, contra CLI-13, está sola en su candidato y no puede hacer grupo. Lo que pone el árbitro de verdad, y lo que traiga el juez nuevo, no está ensayado: va como condicional.
+
+**Lo que hay que tener presente al leerlas.** Cada pasada es un rápido nuevo, así que el juez vuelve a correr. Una tarjeta suya con la misma cita exacta que un id no se pregunta: hereda el id (`arbitro.por_cita_exacta`). Una con cita nueva que pase la puerta con el lugar entra en su grupo y hace que se pregunte (tres llamadas más). Una fuera de toda puerta sale con id nuevo, sin preguntar. Las cifras de abajo son las de las tarjetas recordadas; si el juez trae alguna de cita nueva, se dice aparte.
+
+**a) Desplegado y apagado** (sin `ANALYSIS_ARBITRO`, o con cualquier valor que no sea exactamente `1`):
+- NOR-11: las 12 recordadas, con los mismos ids de la pasada de las 08:47.
+- NOR-10: las 16, con los mismos ids de la de las 08:45.
+- Contadores: `arbitro.encendido = 0` y ningún otro `arbitro.*`; los `memoria.ids_*` como en la fase 1.
+- `SQL_CHG_17`: «árbitro: apagado · por el árbitro: 0 · ids juntados: 0», con los ocho controles en verde.
+- Por qué: sin `juntados` en la ventana, el deshacer devuelve la misma ventana (el mismo objeto). Probado con todas las listas reales guardadas.
+
+**b) Encendido, primera pasada:**
+- **NOR-11 contra CLI-13:** un grupo de la puerta, el lugar (T2, T5 y T12), y 3 llamadas.
+  - Si las tres respuestas lo juntan: de 12 a 10. La línea del lugar enseña T12 (la de citas más largas) con el id que T12 ya tenía; T2 y T5 van en sus `juntados`. Contadores: `por arbitro`, `arbitro.llamadas = 3`, `arbitro.ids_juntados = 2`, `arbitro.pares_iguales = 3`, `arbitro.lineas_de_menos = 2`.
+  - Si alguna de las tres separa algo: lo que no juntan las tres queda decidido distinto, con su `distintos`, y no se vuelve a preguntar nunca.
+  - Si alguna falla, se corta a los 8 s o no se puede leer: siguen las 12 sin decidir (`arbitro.grupos_sin_respuesta = 1`), y se pregunta otra vez en la pasada siguiente.
+- **NOR-11 contra CLI-12** (3 tarjetas): ningún grupo, nada cambia.
+- **NOR-10:** ningún grupo de la puerta, 0 llamadas, las 16 igual. Contadores: `arbitro.llamadas = 0` y `arbitro.grupos_de_la_puerta = 0`.
+- **El tiempo:** como mucho 8 s más en NOR-11, porque las tres llamadas van a la vez. NOR-10, nada.
+
+**c) Encendido, segunda pasada:** lo mismo que b), con 0 llamadas, porque todos los pares del lugar quedaron decididos en b). Lo único que puede hacer preguntar otra vez es una tarjeta del juez con cita nueva que entre en la puerta. Si en b) el grupo se quedó sin respuesta, aquí se pregunta: 3 llamadas.
+
+**d) Apagado otra vez:**
+- NOR-11 vuelve a 12, con los ids de antes: T12 con el suyo, y T2 y T5 con los que tenían, sacados de los `juntados`.
+- Todas las tarjetas, `por reglas`.
+- `SQL_CHG_17`: «árbitro: apagado · ids juntados: 0».
+- NOR-10, igual que siempre.
+
+**e) Encendido otra vez:** lo de b), **sin llamadas**: 10 en NOR-11 y 16 en NOR-10.
+- Por qué: lo que el árbitro decidió se lee de todas las pasadas de la ventana (las 50 últimas), y la de b) sigue en ella.
+- Si la pasada encendida hubiera salido de la ventana, se volvería a preguntar: 3 llamadas.
+
+**Si alguna de las tres del lugar está descartada** (D2: un par con una descartada y otra que no ni se junta ni se apunta):
+- **Una sola** (por ejemplo, T2): las otras dos se juntan y la descartada queda aparte. Resultado: 11 líneas, 3 llamadas y `arbitro.no_junta_por_descarte = 2`.
+- **Dos** (T2 y T5): las dos descartadas se juntan entre sí, y T12 queda aparte. 11 líneas.
+- **Las tres:** como si no hubiera ninguna. 10 líneas.
+- Cuáles cuentan como descartadas lo decide la regla de la pantalla (la huella y el tramo). ⚠️ T12 lleva la misma cita del analizado que T2, así que, si el director descarta T2, conviene mirar si la pantalla marca también T12: D2 se aplica a las que marque la pantalla.
+- Si los descartes no se pueden leer, en esa pasada no se pregunta nada (`arbitro.sin_descartes = 1`) y salen las 12.
