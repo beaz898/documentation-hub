@@ -2,63 +2,52 @@ import { createHash } from 'node:crypto';
 import type { CasoDeColocar, ConsultaDeRepartir, Par, Tarjeta } from './casos-del-arbitro';
 
 /**
- * EL EXAMEN DEL ÁRBITRO (fase 0; director y arquitecto, 11/12/2026), TEMPORAL. El enunciado, el barajado, el lector de
- * las respuestas y la cuenta. La ruta (`arbitro/route.ts`) sólo llama al modelo. Al árbitro le llegan el título y las
- * dos citas de cada tarjeta (con el enunciado B, sólo las dos citas), nada más. Dos formas: REPARTIR un grupo entero (se puntúa por pares) y COLOCAR una tarjeta
- * que llega entre errores conocidos («es el E2» o «es nuevo»).
+ * EL EXAMEN DEL ÁRBITRO «POR SITIO» (director, 14/12/2026), TEMPORAL. El enunciado, el barajado, el lector de las
+ * respuestas y la cuenta. La ruta (`arbitro/route.ts`) sólo llama al modelo.
+ * LA DEFINICIÓN (director, 14/12): EL MISMO ERROR ES EL MISMO DATO EN EL MISMO SITIO DEL DOCUMENTO ANALIZADO. El sitio
+ * lo decide una regla (`la-regla-del-sitio.ts`), no la IA; al árbitro sólo se le pregunta por tarjetas del MISMO sitio,
+ * y decide el dato. Dos formas: REPARTIR las tarjetas de un sitio (se puntúa por pares) y COLOCAR una tarjeta que llega
+ * entre los errores conocidos de su sitio («es el E2» o «es nuevo»). Los casos, en `casos-por-sitio.ts`.
+ * Al árbitro le llegan el título y las dos citas de cada tarjeta, nada más.
  * La vara: 0 fusiones de distintos en todas las repeticiones y el 90 % o más de los iguales. Una respuesta ilegible es un
  * fallo del árbitro en su repetición: sus iguales cuentan como no acertados, sus distintos quedan sin evaluar, y la
  * pulsación no aprueba (no puede certificar el cero de fusiones). UNA LLAMADA FALLIDA (red, tiempo) NO ES UN SUSPENSO
  * (arquitecto, 11/12 por la tarde): la pulsación NO CUENTA y se repite, y las fallidas se cuentan aparte.
- * La misma cuenta y la misma vara para las dos formas del examen, por problema y la lista entera; no se suman.
+ * EL BARAJADO (director, 14/12): cada pulsación con una semilla distinta, sacada del reloj, que la salida dice; tres
+ * pulsaciones seguidas. Las formas «por problema» y «la lista entera», con los enunciados A y B, quedan archivadas
+ * (`claude/Predicciones_34_Conflicto_Normativo.md`) y se retiraron del código el 14/12.
  */
 export const REPETICIONES = 10;
-export const SEMILLA = 11_12_2026;
 export const VARA_DE_IGUALES = 0.9;
 /** 8 de 10: por debajo, un caso «el mismo» sale en la lista de flojos. */
 export const MINIMO_DE_UN_MISMO = 0.8;
 
-/** Los dos enunciados candidatos (arquitecto y director, 12/12/2026), medidos lado a lado con los mismos casos, la misma
- *  cuenta y la misma vara. El del 11/12 (a89766db267b9856) se retiró: su tercer ejemplo enseñaba a separar por el título.
- *  A, «EL TÍTULO NO MANDA»: el título va en la tarjeta, y el enunciado dice que no decide. B, «SIN TÍTULOS»: A sin nada
- *  del título, y las tarjetas sólo con sus dos citas. Cada uno, CONGELADO con su huella (`examen-del-arbitro.test.ts`). */
-export type Enunciado = 'A' | 'B';
-export const ENUNCIADOS: Record<Enunciado, string> = {
-  A: `Eres el árbitro de un sistema que compara documentos. Cada tarjeta es una contradicción encontrada entre el documento analizado y otro documento: tiene un título y dos citas literales, una de cada documento.
+/** EL ENUNCIADO A3 (director y arquitecto, 14/12/2026), CONGELADO con su huella (`examen-del-arbitro.test.ts`). Es A con
+ *  la definición «por sitio»: dice que todas las tarjetas citan el mismo sitio; da igual que la cita del otro documento
+ *  sea otra frase; el ejemplo de las visitas se quita y entra uno de la misma frase contra dos del otro documento. */
+export const ENUNCIADO = `Eres el árbitro de un sistema que compara documentos. Cada tarjeta es una contradicción encontrada entre el documento analizado y otro documento: tiene un título y dos citas literales, una de cada documento. Todas las tarjetas que se te enseñan citan el mismo sitio del documento analizado.
 
 Tu trabajo es decidir qué tarjetas son EL MISMO ERROR.
-- Dos tarjetas son el mismo error si discuten el mismo dato: el mismo plazo, el mismo lugar, la misma persona para la misma tarea. Da igual que una cite la frase entera y otra sólo un trozo, y da igual que el dato aparezca en otra frase del documento.
-- Son errores distintos si el dato es distinto, aunque las citas salgan de la misma frase y aunque los valores coincidan: quién convoca una reunión no es quién redacta su acta, aunque sea la misma persona.
+- Dos tarjetas son el mismo error si discuten el mismo dato: el mismo plazo, el mismo lugar, la misma persona para la misma tarea. Da igual que una cite la frase entera y otra sólo un trozo, y da igual que la cita del otro documento sea otra frase.
+- Son errores distintos si el dato es distinto, aunque citen la misma frase y aunque los valores coincidan: quién convoca una reunión no es quién redacta su acta, aunque sea la misma persona.
 - El título lo escribe otro programa y cambia de una pasada a otra: puede llamar al mismo dato de otra manera. Decide por lo que contradicen las citas; un título distinto no basta para que sea otro error.
 - En la duda, distintos.
 
 Ejemplos (inventados):
 - Una tarjeta titulada «Temperatura de conservación de las vacunas», con «Las vacunas se conservan entre 2 y 8 grados» ↔ «Las vacunas se guardan entre 4 y 10 grados», y otra titulada «Grados a los que se guardan las dosis», con «entre 2 y 8 grados» ↔ «se guardan entre 4 y 10 grados en la nevera de la planta»: el mismo error, la temperatura de conservación.
-- «Las visitas son de 16 a 18 h» ↔ «El horario de visitas es de 17 a 20 h», y otra tarjeta con «No se admiten visitas después de las 18 h» ↔ «El horario de visitas es de 17 a 20 h»: el mismo error, el horario de visitas.
-- «el jefe de turno convoca la reunión semanal» ↔ «la reunión semanal la convoca la dirección», y otra tarjeta con «y redacta el acta» ↔ «el acta la redacta secretaría»: errores distintos, aunque las dos citas salgan de la misma frase.`,
-  B: `Eres el árbitro de un sistema que compara documentos. Cada tarjeta es una contradicción encontrada entre el documento analizado y otro documento: tiene dos citas literales, una de cada documento.
-
-Tu trabajo es decidir qué tarjetas son EL MISMO ERROR.
-- Dos tarjetas son el mismo error si discuten el mismo dato: el mismo plazo, el mismo lugar, la misma persona para la misma tarea. Da igual que una cite la frase entera y otra sólo un trozo, y da igual que el dato aparezca en otra frase del documento.
-- Son errores distintos si el dato es distinto, aunque las citas salgan de la misma frase y aunque los valores coincidan: quién convoca una reunión no es quién redacta su acta, aunque sea la misma persona.
-- En la duda, distintos.
-
-Ejemplos (inventados):
-- «Las vacunas se conservan entre 2 y 8 grados» ↔ «Las vacunas se guardan entre 4 y 10 grados», y otra tarjeta con «entre 2 y 8 grados» ↔ «se guardan entre 4 y 10 grados en la nevera de la planta»: el mismo error, la temperatura de conservación.
-- «Las visitas son de 16 a 18 h» ↔ «El horario de visitas es de 17 a 20 h», y otra tarjeta con «No se admiten visitas después de las 18 h» ↔ «El horario de visitas es de 17 a 20 h»: el mismo error, el horario de visitas.
-- «el jefe de turno convoca la reunión semanal» ↔ «la reunión semanal la convoca la dirección», y otra tarjeta con «y redacta el acta» ↔ «el acta la redacta secretaría»: errores distintos, aunque las dos citas salgan de la misma frase.`,
-};
+- «El aparcamiento del edificio cierra a las 22 h» ↔ «El aparcamiento cierra a medianoche», y otra tarjeta con «El aparcamiento del edificio cierra a las 22 h» ↔ «Las barreras del aparcamiento se bajan a las 24 h»: el mismo error, la hora de cierre, aunque la cita del otro documento sea otra frase.
+- «el jefe de turno convoca la reunión semanal» ↔ «la reunión semanal la convoca la dirección», y otra tarjeta con «convoca la reunión semanal y redacta el acta» ↔ «el acta la redacta secretaría»: errores distintos, aunque las dos citas salgan de la misma frase.`;
 
 /** Los 16 primeros caracteres del sha256 del enunciado: la salida de cada pulsación dice cuál la escribió. */
-export const huellaDe = (e: Enunciado) => createHash('sha256').update(ENUNCIADOS[e]).digest('hex').slice(0, 16);
+export const HUELLA = createHash('sha256').update(ENUNCIADO).digest('hex').slice(0, 16);
 
-const REPARTIR_TAREA = `Te doy uno o varios grupos de tarjetas. Reparte las tarjetas de CADA grupo en errores: cada tarjeta, en exactamente un error; un error puede tener una sola tarjeta. Las tarjetas de grupos distintos no se mezclan.
-Responde sólo con un objeto JSON, sin nada más, con cada grupo y sus errores como listas de letras. Por ejemplo: {"G1": [["A", "C"], ["B"]], "G2": [["D"], ["E"]]}`;
+const REPARTIR_TAREA = `Te doy un grupo de tarjetas. Reparte sus tarjetas en errores: cada tarjeta, en exactamente un error; un error puede tener una sola tarjeta.
+Responde sólo con un objeto JSON, sin nada más, con el grupo y sus errores como listas de letras. Por ejemplo: {"G1": [["A", "C"], ["B"]]}`;
 
 const COLOCAR_TAREA = `Ya se conocen los errores de abajo, cada uno con una tarjeta. Llega una tarjeta nueva. ¿Es el mismo error que alguno de los conocidos, o es un error nuevo?
 Responde sólo con un objeto JSON, sin nada más: {"respuesta": "E2"} si es el error E2, o {"respuesta": "nuevo"} si no es ninguno de los conocidos.`;
 
-/** Un generador con semilla (mulberry32): el mismo orden en cada pulsación para la misma repetición. */
+/** Un generador con semilla (mulberry32). */
 export function azar(semilla: number): () => number {
   let s = semilla >>> 0;
   return () => {
@@ -74,10 +63,11 @@ export function barajar<T>(xs: readonly T[], r: () => number): T[] {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
+/** La semilla de una pulsación, del reloj: los milisegundos, en 32 bits. */
+export const semillaDelReloj = (ms: number) => ms % 4294967296;
 
-const enTexto = (e: Enunciado, etiqueta: string, t: Tarjeta) => e === 'B'
-  ? `[${etiqueta}] Documento analizado: «${t.analizado}»\n    Otro documento: «${t.candidato}»`
-  : `[${etiqueta}] Título: «${t.titulo}»\n    Documento analizado: «${t.analizado}»\n    Otro documento: «${t.candidato}»`;
+const enTexto = (etiqueta: string, t: Tarjeta) =>
+  `[${etiqueta}] Título: «${t.titulo}»\n    Documento analizado: «${t.analizado}»\n    Otro documento: «${t.candidato}»`;
 
 export interface PreguntaPreparada {
   forma: 'repartir' | 'colocar';
@@ -85,16 +75,15 @@ export interface PreguntaPreparada {
   prompt: string;
   /** La etiqueta que vio el modelo (A, B… o E1, E2…) → el id de la tarjeta. */
   etiquetas: Map<string, string>;
-  /** Repartir: G1, G2… → el nombre del grupo y sus etiquetas. */
+  /** Repartir: G1 → el nombre del grupo y sus etiquetas. */
   grupos: Map<string, { nombre: string; etiquetas: string[] }>;
 }
 
 const LETRAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-const semillaDe = (vez: number, indice: number, forma: number) => SEMILLA + vez * 7919 + indice * 104729 + forma;
+const semillaDe = (semilla: number, vez: number, indice: number, forma: number) => semilla + vez * 7919 + indice * 104729 + forma;
 
-/** El mismo barajado con los dos enunciados: A y B se comparan pregunta a pregunta. */
-export function prepararRepartir(c: ConsultaDeRepartir, vez: number, indice: number, e: Enunciado): PreguntaPreparada {
-  const r = azar(semillaDe(vez, indice, 1));
+export function prepararRepartir(c: ConsultaDeRepartir, vez: number, indice: number, semilla: number): PreguntaPreparada {
+  const r = azar(semillaDe(semilla, vez, indice, 1));
   const etiquetas = new Map<string, string>();
   const grupos = new Map<string, { nombre: string; etiquetas: string[] }>();
   let n = 0;
@@ -102,16 +91,16 @@ export function prepararRepartir(c: ConsultaDeRepartir, vez: number, indice: num
     const clave = `G${k + 1}`;
     const suyas = barajar(g.tarjetas, r).map(t => { const l = LETRAS[n++]; etiquetas.set(l, t.id); return [l, t] as const; });
     grupos.set(clave, { nombre: g.nombre, etiquetas: suyas.map(([l]) => l) });
-    return `Grupo ${clave}:\n${suyas.map(([l, t]) => enTexto(e, l, t)).join('\n')}`;
+    return `Grupo ${clave}:\n${suyas.map(([l, t]) => enTexto(l, t)).join('\n')}`;
   });
-  return { forma: 'repartir', nombre: c.nombre, etiquetas, grupos, prompt: `${ENUNCIADOS[e]}\n\n${REPARTIR_TAREA}\n\n${bloques.join('\n\n')}` };
+  return { forma: 'repartir', nombre: c.nombre, etiquetas, grupos, prompt: `${ENUNCIADO}\n\n${REPARTIR_TAREA}\n\n${bloques.join('\n\n')}` };
 }
 
-export function prepararColocar(c: CasoDeColocar, vez: number, indice: number, e: Enunciado): PreguntaPreparada {
-  const r = azar(semillaDe(vez, indice, 2));
+export function prepararColocar(c: CasoDeColocar, vez: number, indice: number, semilla: number): PreguntaPreparada {
+  const r = azar(semillaDe(semilla, vez, indice, 2));
   const etiquetas = new Map<string, string>();
-  const conocidos = barajar(c.conocidos, r).map((t, k) => { etiquetas.set(`E${k + 1}`, t.id); return enTexto(e, `E${k + 1}`, t); });
-  const prompt = `${ENUNCIADOS[e]}\n\n${COLOCAR_TAREA}\n\nErrores conocidos:\n${conocidos.join('\n')}\n\nTarjeta nueva:\n${enTexto(e, 'NUEVA', c.llega)}`;
+  const conocidos = barajar(c.conocidos, r).map((t, k) => { etiquetas.set(`E${k + 1}`, t.id); return enTexto(`E${k + 1}`, t); });
+  const prompt = `${ENUNCIADO}\n\n${COLOCAR_TAREA}\n\nErrores conocidos:\n${conocidos.join('\n')}\n\nTarjeta nueva:\n${enTexto('NUEVA', c.llega)}`;
   return { forma: 'colocar', nombre: c.nombre, etiquetas, grupos: new Map(), prompt };
 }
 

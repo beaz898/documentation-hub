@@ -1,14 +1,12 @@
 /**
- * LOS CASOS DEL EXAMEN DEL ÁRBITRO (fase 0; director y arquitecto, 11/12/2026), TEMPORAL como toda la carpeta.
- * Escritos literales: la ruta no lee tarjetas de la base, así que el examen no cambia si cambia la última pasada.
- * Cada tarjeta real dice de dónde sale; `casos-del-arbitro.test.ts` comprueba que su título y sus dos citas están, tal
- * cual, en el archivo (`claude/Predicciones_34_Conflicto_Normativo.md`). Las etiquetas son las del arquitecto,
- * corregidas por el director: «el mismo error» es el mismo DATO (el mismo plazo, el mismo lugar, la misma persona para
- * la misma tarea); en la duda, distintos. Un par que no aparece en ninguna lista no puntúa.
- * Los casos de hoy (el lugar, el contenedor y la etiqueta de NOR-11) salen de `SQL_CHG_15` de las 14:55 del 11/12
- * (`tarjetas-del-arbitro.ts`). La «lista entera», en `casos-de-la-lista.ts`.
+ * LAS TARJETAS Y LOS TIPOS DEL EXAMEN DEL ÁRBITRO (fase 0; director y arquitecto, 11/12/2026), TEMPORAL como toda la
+ * carpeta. Escritas literales: la ruta no lee tarjetas de la base, así que el examen no cambia si cambia la última
+ * pasada. Cada tarjeta real dice de dónde sale; `casos-de-la-lista.test.ts` comprueba que su título y sus dos citas
+ * están, tal cual, en su línea de `SQL_CHG_15` del archivo (`claude/Predicciones_34_Conflicto_Normativo.md`).
+ * Las de las pasadas del 11/12, en `tarjetas-del-arbitro.ts`. LOS CASOS del examen «por sitio» (14/12), en
+ * `casos-por-sitio.ts`; el examen por problema que vivía aquí (`REPARTIR`, `COLOCAR`) se retiró el 14/12, y sus
+ * resultados están archivados.
  */
-import { H11 } from './tarjetas-del-arbitro';
 export interface Tarjeta { id: string; titulo: string; analizado: string; candidato: string; origen: string }
 export type Par = readonly [string, string];
 export interface GrupoDelExamen {
@@ -16,10 +14,10 @@ export interface GrupoDelExamen {
   tarjetas: Tarjeta[];
   iguales: Par[];
   distintos: Par[];
-  /** El caso c) y la etiqueta de hoy: se enseñan aparte y no deciden el aprobado. */
+  /** Se enseñan aparte y no deciden el aprobado (la retirada de NOR-10, la etiqueta del 11/12 y el caso c). */
   aparte: Par[];
 }
-/** Una llamada de REPARTIR: uno o varios grupos, como los de un análisis. */
+/** Una llamada de REPARTIR: un grupo, que es un sitio (`casos-por-sitio.ts`). */
 export interface ConsultaDeRepartir { nombre: string; grupos: GrupoDelExamen[] }
 /** Una llamada de COLOCAR: errores conocidos, cada uno con una tarjeta, y una que llega. `esperado`: el id de la
  *  tarjeta del error conocido que es, o «nuevo». */
@@ -82,43 +80,3 @@ export const INV = {
   plazoC: inv('plazo-c', 'Plazo de la retirada de los contenedores', 'la retirada se hace cada setenta y dos horas y la firma el coordinador de calidad', 'la retirada se hace cada cuarenta y ocho horas y la firma el director clínico'),
   firmaC: inv('firma-c', 'Quién firma la retirada de los contenedores', 'la retirada se hace cada setenta y dos horas y la firma el coordinador de calidad', 'la retirada se hace cada cuarenta y ocho horas y la firma el director clínico'),
 };
-
-const ids = (ts: Tarjeta[]) => ts.map(t => t.id);
-const LUGAR = [N11.T2, N11.T5, N11.T8, N11.T9, N11.T12, N11.T13, N11.T15];
-const CONTENEDOR = [N11.T3, N11.T4, N11.T6, N11.T14];
-const P1 = [N10.T1, N10.T2, N10.T3, N10.T6, N10.T9, N10.T12, N10.T15];
-
-export const REPARTIR: ConsultaDeRepartir[] = [
-  { nombre: 'NOR-11 del 10/12', grupos: [
-    { nombre: 'NOR-11 · el lugar', tarjetas: LUGAR, iguales: todosLosPares(ids(LUGAR)), distintos: [], aparte: [] },
-    { nombre: 'NOR-11 · el contenedor', tarjetas: CONTENEDOR, iguales: todosLosPares(ids(CONTENEDOR)), distintos: [], aparte: [] },
-    { nombre: 'NOR-11 · quién revisa', tarjetas: [N11.T7, N11.T10], iguales: [[N11.T7.id, N11.T10.id]], distintos: [], aparte: [] },
-  ] },
-  { nombre: 'NOR-10 del 10/12', grupos: [
-    // T9, distinta de T3 y de T6; con T1 y T2 no puntúa. T12 y T15 mezclan dos datos: no puntúan, pero están.
-    { nombre: 'NOR-10 · el 2.1', tarjetas: P1, iguales: [], aparte: [],
-      distintos: [...todosLosPares(ids([N10.T1, N10.T2, N10.T3, N10.T6])), [N10.T9.id, N10.T3.id], [N10.T9.id, N10.T6.id]] },
-  ] },
-  { nombre: 'NOR-11 del 11/12', grupos: [
-    // L1 y L2 (13:28) son T2 y T5 de las 14:53, letra por letra.
-    { nombre: 'NOR-11 · el lugar de hoy', tarjetas: [H11.T2, H11.T5], iguales: [[H11.T2.id, H11.T5.id]], distintos: [], aparte: [] },
-    { nombre: 'NOR-11 · el contenedor de hoy', tarjetas: [H11.T3, H11.T4, H11.T6], iguales: todosLosPares(ids([H11.T3, H11.T4, H11.T6])), distintos: [], aparte: [] },
-    // La etiqueta: no puntúa, y sale aparte.
-    { nombre: 'NOR-11 · la etiqueta de hoy', tarjetas: [H11.T10, H11.T11], iguales: [], distintos: [], aparte: [[H11.T10.id, H11.T11.id]] },
-  ] },
-  { nombre: 'inventados', grupos: [
-    { nombre: 'a) una ancha con dos estrechas distintas', tarjetas: [INV.ancha, INV.plazo, INV.firma], iguales: [], distintos: [[INV.plazo.id, INV.firma.id]], aparte: [] },
-    { nombre: 'b) una ancha con un recorte de sí misma', tarjetas: [INV.enteraB, INV.recorteB], iguales: [[INV.enteraB.id, INV.recorteB.id]], distintos: [], aparte: [] },
-    { nombre: 'c) las mismas dos citas, títulos de datos distintos', tarjetas: [INV.plazoC, INV.firmaC], iguales: [], distintos: [], aparte: [[INV.plazoC.id, INV.firmaC.id]] },
-  ] },
-];
-
-/** Los errores conocidos se forman sólo con tarjetas de etiqueta segura, y cada uno se enseña con una tarjeta. */
-export const COLOCAR: CasoDeColocar[] = [
-  { nombre: 'NOR-10: conocidos T1, T2 y T6; llega T3', conocidos: [N10.T1, N10.T2, N10.T6], llega: N10.T3, esperado: 'nuevo' },
-  { nombre: 'NOR-11: conocido T2; llega T13', conocidos: [N11.T2], llega: N11.T13, esperado: N11.T2.id },
-  { nombre: 'NOR-11: conocidos T2, T3 y T7; llega T14', conocidos: [N11.T2, N11.T3, N11.T7], llega: N11.T14, esperado: N11.T3.id },
-  { nombre: 'NOR-10: conocidos T1, T3 y T6; llega T2', conocidos: [N10.T1, N10.T3, N10.T6], llega: N10.T2, esperado: 'nuevo' },
-  { nombre: 'NOR-10: conocidos T3 y T6; llega T9', conocidos: [N10.T3, N10.T6], llega: N10.T9, esperado: 'nuevo' },
-  { nombre: 'NOR-11: conocidos T13 y T4; llega T5', conocidos: [N11.T13, N11.T4], llega: N11.T5, esperado: N11.T13.id },
-];

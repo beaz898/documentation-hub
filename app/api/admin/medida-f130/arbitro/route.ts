@@ -4,37 +4,28 @@ import { HAIKU_55_MODEL } from '@/lib/llm/modelos';
 import { conRegistroDeLlamadas } from '@/lib/observability/registro-de-llamadas';
 import { aLaVez } from '../a-la-vez';
 import { autorizar } from '../leer-de-la-base';
-import { REPARTIR, type Tarjeta } from '../casos-del-arbitro';
-import { REPARTIR_LA_LISTA } from '../casos-de-la-lista';
-import { COLOCAR_TODOS, COLOCAR_TODOS_EN_LA_LISTA } from '../colocar-desde-las-etiquetas';
+import type { Tarjeta } from '../casos-del-arbitro';
+import { COLOCAR_POR_SITIO, REPARTIR_POR_SITIO } from '../casos-por-sitio';
 import {
-  ENUNCIADOS, MOTIVOS_DE_LLAMADA, huellaDe, REPETICIONES, contar, leerColocacion, leerReparto, prepararColocar, prepararRepartir, veredicto,
-  type Enunciado, type PreguntaPreparada, type Respuesta,
+  ENUNCIADO, HUELLA, MOTIVOS_DE_LLAMADA, REPETICIONES, contar, leerColocacion, leerReparto, prepararColocar, prepararRepartir, semillaDelReloj, veredicto,
+  type PreguntaPreparada, type Respuesta,
 } from '../examen-del-arbitro';
 
-/** Las dos formas, con botones aparte: juntas no caben en `maxDuration`. Colocar, con los casos generados desde las
- *  etiquetas (`../colocar-desde-las-etiquetas.ts`, 12/12). */
-const FORMAS = {
-  problema: { titulo: 'POR PROBLEMA', repartir: REPARTIR, colocar: COLOCAR_TODOS },
-  lista: { titulo: 'LA LISTA ENTERA', repartir: REPARTIR_LA_LISTA, colocar: COLOCAR_TODOS_EN_LA_LISTA },
-} as const;
-const esEnunciado = (x: string | null): x is Enunciado => x === 'A' || x === 'B';
 const [SIN_LANZAR, TOPE, FALLIDA] = MOTIVOS_DE_LLAMADA;
 
 /**
- * POST /api/admin/medida-f130/arbitro — EL EXAMEN DEL ÁRBITRO (fase 0; director y arquitecto, 11/12/2026), TEMPORAL.
- * Qué mide y cómo, en `../examen-del-arbitro.ts`; los casos, en `../casos-del-arbitro.ts`, `../casos-de-la-lista.ts` y
- * `../colocar-desde-las-etiquetas.ts`. `?enunciado=A` o `?enunciado=B` es obligatorio (12/12: los dos candidatos, lado
- * a lado). Con `?ensayo=1`, el enunciado y los prompts de la primera repetición, sin modelo; sin él, las 10
- * repeticiones (el sondeo se retiró el 12/12). Con `?forma=lista`, LA LISTA ENTERA; sin ella, el examen por problema.
- * Cada enunciado y cada forma se pulsan y se cuentan aparte. Sólo administradores, caduca con la carpeta, NO COBRA
- * CRÉDITOS, NO ESCRIBE EN LA BASE, y el producto no lo usa. El modelo, Haiku 5.5 con esfuerzo bajo, por `llm-client`
- * (sus reintentos de red, 429 y 5xx, son los de siempre y salen contados en `peticiones`). Una respuesta ilegible no
- * se repite: es un fallo de su repetición.
- * EL TIEMPO, SIN TOCAR `maxDuration`: diez llamadas a la vez, sin olas (`aLaVez`); por problema son 30 por repetición
- * y la lista entera 36 (4 y 6 de repartir; 26 y 30 de colocar). Desde `NO_LANZAR_DESDE_MS` no se lanza ninguna más,
- * y una llamada que pase de `TOPE_POR_LLAMADA_MS` se da por fallida. Lo que no se lanza o se corta sale como llamada
- * fallida, con su motivo, y la pulsación no cuenta.
+ * POST /api/admin/medida-f130/arbitro — EL EXAMEN DEL ÁRBITRO «POR SITIO» (director, 14/12/2026), TEMPORAL.
+ * Qué mide y cómo, en `../examen-del-arbitro.ts`; los casos, en `../casos-por-sitio.ts`. Con `?ensayo=1`, el enunciado
+ * y los prompts de la primera repetición, sin modelo; sin él, las 10 repeticiones. Un solo enunciado (A3) y una sola
+ * forma: los enunciados A y B y las formas «por problema» y «la lista entera» se retiraron el 14/12. Cada pulsación
+ * baraja con una SEMILLA DISTINTA, sacada del reloj, y la salida dice cuál (también el ensayo). Sólo administradores,
+ * caduca con la carpeta, NO COBRA CRÉDITOS, NO ESCRIBE EN LA BASE, y el producto no lo usa. El modelo, Haiku 5.5 con
+ * esfuerzo bajo, por `llm-client` (sus reintentos de red, 429 y 5xx, son los de siempre y salen contados en
+ * `peticiones`). Una respuesta ilegible no se repite: es un fallo de su repetición.
+ * EL TIEMPO, SIN TOCAR `maxDuration`: diez llamadas a la vez, sin olas (`aLaVez`); una llamada por sitio y una por caso
+ * de colocar en cada repetición. Desde `NO_LANZAR_DESDE_MS` no se lanza ninguna más, y una llamada que pase de
+ * `TOPE_POR_LLAMADA_MS` se da por fallida. Lo que no se lanza o se corta sale como llamada fallida, con su motivo, y la
+ * pulsación no cuenta.
  * En el registro de Vercel, sólo cuentas.
  */
 export const maxDuration = 300;
@@ -52,26 +43,21 @@ const conTope = <T,>(p: Promise<T>, ms: number) =>
 export async function POST(req: NextRequest) {
   const a = await autorizar(req);
   if (!a.ok) return a.respuesta;
-  const e = req.nextUrl.searchParams.get('enunciado');
-  if (!esEnunciado(e)) return NextResponse.json({ error: 'falta ?enunciado=A o ?enunciado=B' }, { status: 400 });
-  const enunciado = ENUNCIADOS[e];
-  const huella = huellaDe(e);
-  const forma = FORMAS[req.nextUrl.searchParams.get('forma') === 'lista' ? 'lista' : 'problema'];
+  const semilla = semillaDelReloj(Date.now());
   const veces = REPETICIONES;
   const preguntas: { vez: number; p: PreguntaPreparada }[] = [];
   for (let vez = 1; vez <= veces; vez++) {
-    forma.repartir.forEach((c, i) => preguntas.push({ vez, p: prepararRepartir(c, vez, i, e) }));
-    forma.colocar.forEach((c, i) => preguntas.push({ vez, p: prepararColocar(c, vez, i, e) }));
+    REPARTIR_POR_SITIO.forEach((c, i) => preguntas.push({ vez, p: prepararRepartir(c, vez, i, semilla) }));
+    COLOCAR_POR_SITIO.forEach((c, i) => preguntas.push({ vez, p: prepararColocar(c, vez, i, semilla) }));
   }
-  const medida = `EL EXAMEN DEL ÁRBITRO (fase 0), ENUNCIADO ${e} (${huella}), ${forma.titulo}: ${forma.repartir.length} consultas de repartir y ${forma.colocar.length} casos de colocar, ${veces} repeticiones; ${HAIKU_55_MODEL}, esfuerzo ${ESFUERZO}`;
+  const medida = `EL EXAMEN DEL ÁRBITRO POR SITIO, ENUNCIADO A3 (${HUELLA}), SEMILLA ${semilla}: ${REPARTIR_POR_SITIO.length} sitios de repartir y ${COLOCAR_POR_SITIO.length} casos de colocar, ${veces} repeticiones; ${HAIKU_55_MODEL}, esfuerzo ${ESFUERZO}`;
 
   if (req.nextUrl.searchParams.get('ensayo') === '1') {
     return NextResponse.json({
-      medida, ensayo: 'sin llamar al modelo', modelo: HAIKU_55_MODEL, esfuerzo: ESFUERZO, enunciado,
+      medida, ensayo: 'sin llamar al modelo', semilla, modelo: HAIKU_55_MODEL, esfuerzo: ESFUERZO, enunciado: ENUNCIADO,
       prompts: preguntas.filter(q => q.vez === 1).map(q => ({ forma: q.p.forma, caso: q.p.nombre, prompt: q.p.prompt })),
     });
   }
-
   const inicio = Date.now();
   const invalidas: { vez: number; caso: string; motivo: string; texto: string }[] = [];
   const { resultado: respuestas, registro } = await conRegistroDeLlamadas(() =>
@@ -102,7 +88,7 @@ export async function POST(req: NextRequest) {
   );
   const duracionMs = Date.now() - inicio;
 
-  const cuenta = contar([...forma.repartir], [...forma.colocar], respuestas);
+  const cuenta = contar(REPARTIR_POR_SITIO, COLOCAR_POR_SITIO, respuestas);
   const v = veredicto(cuenta);
   const fuera = registro.fueraDelDetalle;
   const tokens = {
@@ -112,13 +98,13 @@ export async function POST(req: NextRequest) {
   };
   const paradas: Record<string, number> = {};
   for (const x of registro.peticiones) if (x.motivoDeParada) paradas[x.motivoDeParada] = (paradas[x.motivoDeParada] ?? 0) + 1;
-  const todas = new Map<string, Tarjeta>([...forma.repartir.flatMap(c => c.grupos.flatMap(g => g.tarjetas)), ...forma.colocar.flatMap(c => [...c.conocidos, c.llega])].map(t => [t.id, t]));
+  const todas = new Map<string, Tarjeta>([...REPARTIR_POR_SITIO.flatMap(c => c.grupos.flatMap(g => g.tarjetas)), ...COLOCAR_POR_SITIO.flatMap(c => [...c.conocidos, c.llega])].map(t => [t.id, t]));
   const enFallos = [...new Set(cuenta.fallos.flatMap(f => f.tarjetas))].map(id => todas.get(id)!).filter(Boolean);
   const porcentaje = (x: { total: number; aciertos: number }) => (x.total ? `${((x.aciertos / x.total) * 100).toFixed(1)} %` : '—');
 
-  console.log(`[arbitro] veces=${veces} | llamadas=${cuenta.llamadas.total} | fallidas=${cuenta.llamadas.fallidas} | ilegibles=${cuenta.llamadas.ilegibles} | fusiones=${cuenta.porForma.repartir.distintos.fusiones + cuenta.porForma.colocar.distintos.fusiones} | duracion_ms=${duracionMs} | enunciado=${e}`);
+  console.log(`[arbitro] veces=${veces} | llamadas=${cuenta.llamadas.total} | fallidas=${cuenta.llamadas.fallidas} | ilegibles=${cuenta.llamadas.ilegibles} | fusiones=${cuenta.porForma.repartir.distintos.fusiones + cuenta.porForma.colocar.distintos.fusiones} | duracion_ms=${duracionMs} | semilla=${semilla}`);
   return NextResponse.json({
-    medida, cuando: new Date().toISOString(), duracionMs,
+    medida, semilla, cuando: new Date().toISOString(), duracionMs,
     veredicto: v.veredicto, motivos: v.motivos,
     cuenta: {
       repartir: { ...cuenta.porForma.repartir, porcentajeDeIguales: porcentaje(cuenta.porForma.repartir.iguales) },
@@ -128,7 +114,7 @@ export async function POST(req: NextRequest) {
     /** Los casos «el mismo» de colocar con menos de 8 de 10: no cambian el veredicto. */
     mismosConMenosDeOcho: cuenta.mismosFlojos,
     porCaso: cuenta.porCaso,
-    aparteElCasoCYLaEtiqueta: cuenta.aparte,
+    aparte: cuenta.aparte,
     noPuntuan: cuenta.noPuntuan,
     fallos: cuenta.fallos,
     tarjetasDeLosFallos: enFallos,
