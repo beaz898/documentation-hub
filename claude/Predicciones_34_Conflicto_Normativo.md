@@ -27011,3 +27011,40 @@ Se sigue con d) y e), y no se sube nada hasta el final.
   - Un contador en `contadores-del-arbitro.ts` y su línea en `claude/Contrato_Contadores.md`.
   - `SQL_CHG_18`, con su arnés de PGlite y sus mutantes, más las pruebas y los mutantes del código.
   - **Del tamaño del commit 3 sin el árbitro**, de medio día a un día, con su build y su suite.
+
+
+### LA COMPROBACIÓN d) DE LA FASE 2: APAGADO OTRA VEZ (14/12/2026; NOR-10 a las 19:10 y NOR-11 a las 19:11, `SQL_CHG_17` a las 19:11 de la base; leída por Code)
+
+El director borró `ANALYSIS_ARBITRO` en Vercel, volvió a desplegar y lanzó un rápido de cada documento.
+
+**d) ACIERTA.**
+
+- **NOR-11 vuelve a 12, con los ids de antes.** Son los mismos 12 de a):
+  - T12 conserva el suyo, `184cf67f…`;
+  - T2 y T5 vuelven con los que tenían, `1c530875…` y `29262945…`, sacados de los `juntados`.
+- **Todo, por las reglas.** Las 12 tarjetas, `por reglas`. El titular dice «árbitro: apagado · por el árbitro: 0 · ids juntados: 0», y sólo va `arbitro.encendido = 0`.
+- **Sin fallos.** `memoria.fallo = 0` y los ocho controles en verde.
+
+**Lo que d) no predecía, y se anota:**
+
+- **El orden.** Las tres del lugar ya no están en los puestos 2, 5 y 12 de a), sino en el 2, el 11 y el 12. La línea del lugar conserva el puesto 2 y lleva el id de T12; las dos que vuelven van detrás.
+- **Los alias de `1c530875…` pasan de 6 a 7.** Esta vez la escribió el juez, así que lo más probable es que el juez la volviera a escribir con otra cita y la fase 1 la fundiera en su id por regla. Sin verificar: `SQL_CHG_17` no enseña los `memoria.ids_*`.
+  - `29262945…` sigue con 7 y `184cf67f…` con 1, los que tenía cada uno.
+
+**NOR-10, igual que siempre.** Los mismos 16 ids de a), en el mismo orden, todos `por reglas`, con `memoria.fallo = 0` y los ocho controles en verde. **T4 conserva 4 alias** con el árbitro apagado: es lo que la respuesta b) a la nota de las 19:05 dedujo del código (el alias que puso el árbitro se queda al apagar), visto ahora en la base.
+
+**Los bloques 0 y 1 de NOR-11, como los pegó el director** (los contadores y controles, citados arriba; NOR-10, idéntica a a) salvo la hora, «rápidos suyos: 109», el alias 4 de T4, y T4, T7 y T16 «del juez»):
+
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · NOR-11, LA ÚLTIMA PASADA: 14/12/2026 19:11 · árbitro: apagado · 12 tarjetas en 6 problemas · 12 ids · por el árbitro: 0 · ids juntados: 0 · distintos apuntados: 0"
+1 · tarjetas,1,0,T1 · del juez · problema P1 (de 1) · id H1 · por reglas · alias 6 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Plazo máximo de almacenamiento intermedio de contenedores del grupo III» · id entero 7cf2ce9b-972e-4704-b64d-a3c735fb7674
+1 · tarjetas,2,0,T2 · recordada · problema P2 (de 3) · id H2 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Ubicación del punto de retirada centralizado de residuos» · id entero 184cf67f-a09d-486e-b045-67ad7386191d
+1 · tarjetas,3,0,T3 · recordada · problema P3 (de 3) · id H3 · por reglas · alias 5 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Contenedor en el que se deposita el residuo biosanitario especial no punzante del grupo III» · id entero 1cac02b9-5981-4d1b-8134-1c5cc33dcd36
+1 · tarjetas,4,0,T4 · del juez · problema P3 (de 3) · id H4 · por reglas · alias 4 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Contenedor o bolsa donde se depositan los residuos del grupo III» · id entero 2377f825-a149-432a-8639-1d68b1749dbd
+1 · tarjetas,5,0,T5 · recordada · problema P3 (de 3) · id H5 · por reglas · alias 2 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Contenedor en el que se depositan los residuos del grupo III» · id entero 999b4cb1-9e46-4f16-8c53-c89338d122fc
+1 · tarjetas,6,0,T6 · recordada · problema P4 (de 2) · id H6 · por reglas · alias 5 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Quién revisa el cumplimiento del proceso en la clínica» · id entero d091b797-0beb-4fd6-89bd-ccd17ef91bd5
+1 · tarjetas,7,0,T7 · recordada · problema P4 (de 2) · id H7 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Quién verifica el cumplimiento de los criterios de residuos en la clínica» · id entero fd40cae3-1e08-4558-926a-1eecce43a3b1
+1 · tarjetas,8,0,T8 · recordada · problema P5 (de 1) · id H8 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Habilitación de personal procedente de otro centro para operar sin supervisión» · id entero 6913d32b-6c54-4fc0-a69c-97e48cb754e9
+1 · tarjetas,9,0,T9 · recordada · problema P6 (de 2) · id H9 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Fecha que figura en la etiqueta del contenedor y punto de partida del cómputo de retirada» · id entero 19459743-487e-4d8c-af64-2d77ba55c158
+1 · tarjetas,10,0,T10 · recordada · problema P6 (de 2) · id H10 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Dato que indica la etiqueta del contenedor (fecha de apertura o fecha de cierre)» · id entero d2492d60-03d2-4fc8-ac1f-ae20de6f1b54
+1 · tarjetas,11,0,T11 · del juez · problema P2 (de 3) · id H11 · por reglas · alias 7 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Ubicación del punto de retirada centralizado de residuos» · id entero 1c530875-a1bf-4fca-b5c8-d185a5257af8
+1 · tarjetas,12,0,T12 · recordada · problema P2 (de 3) · id H12 · por reglas · alias 7 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Ubicación del punto de retirada centralizado de residuos» · id entero 29262945-95d8-499c-8761-ebf211f57be7
