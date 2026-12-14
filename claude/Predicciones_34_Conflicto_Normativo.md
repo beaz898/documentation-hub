@@ -26138,3 +26138,51 @@ bloque,o1,o2,texto
 3 · controles,5,0,tarjetas con description: 0 · «posibles» (la memoria no las recuerda): 0 · NO APLICA
 3 · controles,6,0,LAS CUENTAS CUADRAN: la suma de los totales por tarjeta (3805) es títulos más citas de todas (3805) · OK
 ```
+
+## EL EXAMEN «POR SITIO» EN PRODUCCIÓN (14/12, 11:03-11:11): EL ENSAYO Y TRES PULSACIONES, LAS TRES APRUEBAN; Y UN PENDIENTE DE PANTALLA
+
+**El pendiente (arquitecto, 12:00; director, 14/12).** Los «duplicidad» del chat del modal de mejora («Resolver duplicidad: …», «Para resolver la duplicidad con…», «Resolver todas las duplicidades…», `improvement.duplicateMissingRef`, y «Duplicidades» del saludo y del reanálisis por `SECCION` → `analysis.duplicates`) y la etiqueta `TYPE_META.duplicidad.label` («Duplicidad», que va al prompt por `buildProblemsSummary`) SE QUEDAN como están. Cambiarlos es un paso aparte, con su prueba del chat de mejora, porque cambia lo que lee el modelo: el chat manda su historial a `/api/improve` (`components/improvement/useImprovementChat.ts:56-58`). PENDIENTE.
+
+**Comprobado por Code.** El ensayo (semilla 1949868146) lleva el enunciado A3 con la cita «se conservan entre 2 y 8 grados», la huella 2949a409b353dc6f, 22 sitios de repartir y 32 casos de colocar; sus 54 prompts son los del repositorio. Las tres pulsaciones llevan la misma huella y tres semillas distintas: 1949893971, 1949996655 y 1950178844. 540 llamadas cada una, ninguna fallida ni ilegible.
+
+| | P1 | P2 | P3 |
+|---|---|---|---|
+| repartir, iguales | 308 de 320 (96,3 %) | 304 (95,0 %) | 307 (95,9 %) |
+| repartir, fusiones de distintos (80) | 0 | 0 | 0 |
+| colocar, iguales | 150 de 160 (93,8 %) | 151 (94,4 %) | 149 (93,1 %) |
+| colocar, fusiones de distintos (160) | 0 | 0 | 0 |
+| coste medido | 0,1234 $ | 0,1252 $ | 0,1248 $ |
+| duración | 73 s | 75 s | 73 s |
+
+**Los iguales, sitio a sitio (repartir; pares × 10):**
+
+| Sitio | Pares | P1 | P2 | P3 |
+|---|---|---|---|---|
+| el lugar, 10/12 | 21 | 210/210 | 210/210 | 210/210 |
+| el lugar, 11/12 | 1 | 10/10 | 10/10 | 10/10 |
+| el lugar, 14/12 | 3 | 28/30 | 28/30 | 28/30 |
+| T3 con T14, 10/12 | 1 | 8/10 | 7/10 | 7/10 |
+| quién revisa, 10/12 | 1 | 10/10 | 10/10 | 10/10 |
+| quién revisa, 11/12 | 1 | 10/10 | 10/10 | 10/10 |
+| el museo | 1 | 10/10 | 7/10 | 9/10 |
+| el gimnasio | 1 | 10/10 | 10/10 | 10/10 |
+| el teletrabajo | 1 | 2/10 | 2/10 | 3/10 |
+| b) | 1 | 10/10 | 10/10 | 10/10 |
+
+En el lugar del 14/12, el fallo es siempre el mismo y una vez por pulsación: T5 sale sola, y T2 con T12 (la misma cita del analizado) van juntas las 30 veces.
+
+**Colocar, sitio a sitio.** Todos 10 de 10 salvo el teletrabajo (0, 1 y 0 de 10, el único «el mismo» con menos de 8 en las tres) y T14 con T3 en P3 (9 de 10).
+
+**El teletrabajo.** «dos días por semana» contra «un día a la semana» y contra «más de cuatro días al mes»: el árbitro las separa casi siempre. La etiqueta dice que son el mismo dato (los días de teletrabajo), pero el otro documento da dos límites que no son la misma medida (por semana y por mes). Es el único caso que falla de verdad, y es inventado nuestro.
+
+**Lo que no decide el aprobado pero se verá en pantalla.**
+- La retirada de NOR-10 (T2 decide, T9 prevalece, T12 firma y decide, T15 el responsable último; la misma cita del analizado): el árbitro la reparte distinto cada vez, de una línea a cuatro. Juntas las cuatro: 0, 1 y 1 veces de 10 el 10/12; 0, 0 y 1 el 11/12. Las cuatro separadas: 1, 1 y 2 el 10/12; 1, 1 y 0 el 11/12. El par que más junta es T2 con T9 (7, 8 y 7 el 10/12; 6, 2 y 9 el 11/12).
+- La etiqueta del 11/12 (T10 con T11): juntas 5, 5 y 5 de 10.
+- c) (las mismas dos citas, títulos de datos distintos): juntas 6, 7 y 9 de 10.
+- Sin puntuar: la frase entera con la firma (T3), 4, 7 y 8; con la retirada (T2), 3, 2 y 0.
+
+**Un límite declarado que se ve en la salida.** `motivosDeParada` cuenta 200 `end_turn` de 540 peticiones porque el registro sólo guarda con detalle las 200 primeras (`TOPE_DE_PETICIONES_CON_DETALLE`, `lib/observability/registro-de-llamadas.ts:55`); las otras 340 se agregan en `fueraDelDetalle` sin su motivo de parada. Los tokens sí son de las 540. Ninguna respuesta ilegible en las tres.
+
+**El botón** dice «unos 0,16 $; 1,5 o 2 minutos». Lo medido: 0,12 $ y unos 75 s.
+
+Las cuatro salidas las pegó el director en la conversación con Code; aquí van las cifras, leídas de ellas, y no las salidas enteras.
