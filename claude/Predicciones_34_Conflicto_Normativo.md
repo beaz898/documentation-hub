@@ -26352,3 +26352,7 @@ Ejemplos (inventados):
 - **Lo que haría falta:** partir una tarjeta en tantas como apariciones tenga su cita en el analizado, cada una con su posición. La identidad tendría que llevar la posición, y no sólo el texto de las citas.
 - **El riesgo:** una cita corta que se repite en contextos distintos («Director Clínico», una cabecera) daría líneas que no son errores.
 - **Lo medido:** de las 69 tarjetas reales de NOR-10 y NOR-11, ninguna tiene una cita del analizado que aparezca más de una vez. El caso no se ha dado en el corpus y no tiene control positivo real.
+
+**Arquitecto, 14/12, 13:45.** Conforme: hoy sale una línea por frase, no por sitio; queda para después del examen y no se construye nada. Con la cuenta pedida delante: cero tarjetas de 69, así que no hay lista.
+
+**PENDIENTE, sin tocar ahora:** si el juez devuelve la misma tarjeta (las mismas dos citas) dos veces en una pasada, esa pasada enseña dos líneas iguales con dos ids; en la siguiente, la memoria las junta por la cita exacta y el segundo id desaparece.
