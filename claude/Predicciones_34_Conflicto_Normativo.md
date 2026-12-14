@@ -26481,3 +26481,248 @@ SR-entera con SR-ancha, juntas 10 de 10 en las tres.
 **c).** Separadas 30 de 30, como con A4.
 
 **La comparación, en una línea.** Mejora todo lo que es fundir: de 55 fusiones a 0, y la ancha casi nunca se lleva una estrecha. Empeora lo que es juntar iguales cuyos títulos nombran cosas distintas: T3 con T14, de 14/30 a 0/30 al repartir y de 30/30 a 8/30 al colocar. Los expedientes, algo peor al repartir (22/30 frente a 25/30) y algo mejor al colocar (60/60 frente a 59/60).
+
+### RESPUESTA DEL ARQUITECTO (14/12, 16:25): A5 CUMPLE; T3 CON T14 SE QUEDA COMO ESTÁ; UNA PULSACIÓN MÁS Y EL PLAN DE LA FASE 2
+
+Lo que dice, en corto (el texto llegó pegado por el director a Code):
+- **0. La lectura.** Conforme: cero fusiones en las tres pulsaciones, también en los cinco «sin ancha» y en los seis «cada una con su dato». La segunda NO APRUEBA por una ilegible, y la regla no se cambia. Va una CUARTA pulsación: si trae alguna fusión, se para y no se sigue con el plan.
+- **1. T3 con T14.** Siguen siendo el mismo error: la etiqueta no cambia y el enunciado no se retoca más. Es el coste que el director aceptó antes de pulsar: prefiere dos líneas donde cabía una a una fusión. **A5 (`e6c024a7196af12d`) queda CONGELADO como el enunciado del producto.**
+- **2. El plan de la fase 2, sin construir nada.** Sustituye al plan del 14/12 por la mañana (el bloque «EL PLAN DE LA FASE 2: EL ÁRBITRO DETRÁS DE UN INTERRUPTOR APAGADO», más arriba).
+  - **Fijo (director):**
+    - un interruptor, apagado por defecto; apagado, el producto hace exactamente lo de hoy;
+    - encendido, para las tarjetas de prosa que llevan id:
+      - a) la puerta: del mismo candidato y 20 caracteres normalizados seguidos o más, compartidos por posición en los dos lados; si no, errores distintos, sin preguntar;
+      - b) las citas idénticas en los dos lados (el alias exacto de hoy): el mismo error, sin preguntar;
+      - c) lo demás que pasa la puerta lo decide el árbitro (Haiku 5.5, esfuerzo bajo, A5, sólo el título y las dos citas);
+      - d) el 40 % y la opción C dejan de decidir la identidad; los problemas y los descartes por tramo no cambian;
+    - coste conocido: un recorte que hoy junta la opción C puede salir en dos líneas (T3 con T14); los alias que ya existen se quedan.
+  - **Propuesta del arquitecto** («dime si algo no encaja con el código»):
+    - tres llamadas en paralelo, con órdenes distintos; se junta sólo lo que juntan las tres; en la duda, distintos;
+    - una llamada fallida, cortada por tiempo o ilegible: no se junta nada en esa pasada, y se vuelve a preguntar en la siguiente; un «distintos» sí se recuerda y no se vuelve a preguntar;
+    - topes: 8 s por llamada, 12 s la etapa y un máximo de llamadas por pasada; lo que no quepa, a la pasada siguiente;
+    - al juntar, se enseña la tarjeta más completa (las citas más largas), y desde ahí no cambia;
+    - el enunciado vive en `lib/analysis`, congelado con su huella y su prueba; el producto no importa nada de `medida-f130`;
+    - en los registros, sólo códigos y cuentas; contadores nuevos junto a `memoria.ids_*`.
+  - **Abierto:** cómo se funden dos ids que ya existen, dónde se guarda un «distintos», cómo se deshace, qué pasa la primera vez, los ficheros y pruebas, las predicciones con su consulta, y como mucho tres decisiones del director.
+- **3. Límites.** No se construye nada del producto, no se lanza ningún análisis; sólo documentación, en local y sin push.
+
+### LA CUARTA PULSACIÓN CON A5 (14/12, 15:21:27 UTC; lectura de Code sobre la salida que el director pegó a Code)
+
+Semilla 1965282864, 74.795 ms, 0,1382 $, huella `e6c024a7196af12d` (la congelada).
+
+- **Veredicto: NO APRUEBA, sólo por una respuesta ilegible:** la matrícula, vez 5. El árbitro escribió primero un párrafo en inglés y después el JSON `{"G1": [["A","B","C"]]}`. Leída a mano, junta bien los tres iguales. Es la misma clase de ilegible que la de la segunda pulsación (texto pegado al JSON).
+- **Fusiones: 0 al repartir** (170 pares distintos, ninguno sin evaluar) **y 0 al colocar** (340). **No hay que parar: se sigue con el plan.**
+- **Iguales:** al repartir, 375 de 390 (96,2 %); al colocar, 183 de 190 (96,3 %).
+  - T3 con T14: al repartir 0 de 10; al colocar 4 de 10 (veces 4, 7, 8 y 9).
+  - Los expedientes: al repartir 9 de 10 (exp-3 aparte en la vez 10); al colocar 19 de 20 (el caso de exp-3, «nuevo» en la vez 10).
+  - Todo lo demás, bien.
+- **La ancha con una estrecha:** 0 en todos (el semirreal, la flota, las pinturas, la acogida, la piscina y a)). SR-entera con SR-ancha, juntas 10 de 10.
+- **c):** separadas 10 de 10.
+- **Por debajo de 8 de 10 (`mismosConMenosDeOcho`):** sólo el contenedor, T3 con T14 (0 de 10 al repartir y 4 de 10 al colocar).
+
+**A5 en cuatro pulsaciones, sumadas:**
+- 0 fusiones;
+- 2 ilegibles de 3.200 llamadas, las dos con texto pegado al JSON;
+- T3 con T14: 0 de 40 al repartir y 12 de 40 al colocar;
+- los expedientes: 31 de 40 al repartir y 79 de 80 al colocar;
+- el lugar del 10/12, del 11/12 y del 14/12, bien en las cuatro.
+
+## EL PLAN DE LA FASE 2, VERSIÓN DE LAS 16:25: EL ÁRBITRO EN EL PRODUCTO DETRÁS DE UN INTERRUPTOR (Code, 14/12/2026; SÓLO EL PLAN, SIN CONSTRUIR)
+
+Sustituye al plan de la mañana. Todo lo que dice del código lo ha leído Code hoy, con su fichero y su línea. La puerta sobre las listas de hoy se ha calculado en seco, sin modelo: es una herramienta de un solo uso en el scratchpad, que aplica `gruposDe` a las listas archivadas del 11/12 y del 14/12 sobre los textos de corpus-pruebas/.
+
+### 0. Lo que Code ha comprobado y cambia el plan
+
+1. **El tope de 8 s no se puede cumplir con `callLLM` tal como está.** El cliente reintenta hasta 5 veces, con esperas de 2, 5, 10, 15 y 20 s (`lib/llm/anthropic-client.ts:29-31`). `CallOptions` no acepta una señal de corte (`:39-62`), y la petición es un `fetch` (`:181`). Un tope puesto por fuera, con una carrera como la del examen, deja la llamada viva: sigue reintentando y cobrando aunque ya nadie espere la respuesta. **Hace falta un cambio pequeño en el cliente:** dos opciones nuevas, `intentos` y `signal`, que llegan al `fetch`. No cambian el cuerpo de la petición, y lo vigila la prueba byte a byte que ya existe (`cuerpo-byte-a-byte.test.ts`). Va en su propio commit, antes que nada.
+2. **El examen midió una pregunta por grupo.** 800 llamadas en una pulsación son 10 veces 27 repartos y 53 colocaciones, así que cada reparto llevaba un solo grupo. En el producto tiene que ser igual: **una pregunta por grupo de la puerta, tres veces.** Meter varios grupos en una sola pregunta no está medido.
+3. **El producto sólo necesita «repartir».** El grupo de la puerta ya contiene las tarjetas que enseñan los ids conocidos, así que colocar una tarjeta nueva es repartirla junto con ellas. Con una sola forma hay un solo lector y una sola cosa que congelar. Lo medido de repartir con A5: 0 fusiones en cuatro pulsaciones, y T3 con T14, 0 de 40 (siempre separadas: el coste aceptado). **Colocar no se usa.**
+4. **«Apagado, exactamente lo de hoy» y «al apagar, vuelve lo de antes» sólo son verdad a la vez si el camino apagado aprende a leer lo que el árbitro juntó.**
+   - Sobre datos que el árbitro no ha tocado nunca, apagado da lo de hoy, campo a campo. Es lo que se prueba.
+   - Sobre datos que sí tocó, apagado los deshace (punto 4, más abajo).
+   - Es el único cambio en el camino de la fase 1.
+5. **Nadie lee hoy `hallazgo.id` fuera del identificador.** El censo es un grep del campo en `lib/`, `app/` y `components/`: sólo `identidad-de-hallazgos.ts:57`. Los grupos van por `grupo.id` (`grupos-de-hallazgos.ts:96`), y los descartes, por la huella y por tramo. Así que **juntar dos ids no toca ni los problemas ni los descartes**: lo único que cambia es qué tarjeta se enseña.
+6. **«Solventada» no es un estado guardado.** «Solventar» propone una edición en el modal (`ImprovementModal.tsx:338`). Después de editar, una tarjeta cuya cita ya no está en el texto no se queda: o sale de la memoria (`memoria.quitados_por_frase`), o se enseña otra variante del mismo id (`memoria.ids_cambio_por_edicion`). La puerta sólo agrupa tarjetas con las dos citas en el texto de ahora. **Una línea solventada no puede entrar en un reparto**, así que no hay nada que decidir.
+7. **Dos ficheros pasan de 400 líneas.**
+   - `tipos-del-analisis-publicado.ts` tiene 398. `IdentidadDelHallazgo` (`:42`, hoy con `por: 'reglas'` como único valor) sale a un fichero propio.
+   - `counters.ts` tiene 410, ya por encima del límite. Los contadores nuevos van con su catálogo en un fichero aparte, y la partición de `counters.ts` queda anotada en la deuda.
+8. **`memoria.ids_lineas_de_menos` cambia de significado** si se sigue comparando con la decisión sin ids: cada id que junta el árbitro es una línea de menos. Encendido, la comparación se hace contra la decisión apagada, y entonces `lineas_de_menos` tiene que ser igual a `arbitro.ids_juntados`. Es un contador que se comprueba a sí mismo.
+
+### 1. Lo que hace, encendido, en cada pasada
+
+Corre en el mismo sitio que la fase 1: dentro de `recordarSinTumbar`, que no lanza (`memoria-de-hallazgos.ts`). Lo llama la ruta en `app/api/analyze-v2/route.ts:637`. Sólo el rápido con documento.
+
+1. **Los conocidos, como en la fase 1.** Cada id enseña su tarjeta de la pasada más reciente.
+2. **La cita exacta, como hoy (b del director).** Una tarjeta cuya huella está en los alias de un id es de ese id, sin preguntar. La huella es el sha-256 de `claveDeLaCita`: el candidato y las dos citas normalizadas.
+3. **La puerta (a).** Sobre las tarjetas que se enseñan de los ids conocidos y las desconocidas que quedan, por candidato. Es `gruposDe`, que pasa de `medida-f130/la-puerta.ts` a `lib/analysis/la-puerta.ts`; la medida la importa de ahí. Encadenada, como en el examen.
+   - Una desconocida sola en su grupo es un id nuevo, sin preguntar.
+   - **El 40 % y la opción C ya no deciden nada aquí (d).** Ni `elegir` entre desconocidas ni `casaCon` al colocar: ninguno de los dos se llama encendido. Siguen decidiendo los problemas (`llegaElLado`) y los descartes por tramo, que no se tocan.
+4. **Qué grupo se pregunta.** Sólo el que tiene algún par sin decidir. Un par está decidido si sus dos tarjetas son del mismo id, o si sus dos ids constan como distintos (punto 3). Un grupo con todos sus pares decididos no se pregunta.
+5. **El árbitro (c).**
+   - Tres llamadas por grupo, en paralelo, con tres órdenes distintos de las tarjetas.
+   - El prompt es el del examen: A5, la tarea de repartir y cada tarjeta con su título y sus dos citas. No va el nombre del documento, ni el id, ni el grupo.
+   - Se junta un par sólo si lo juntan las tres. La intersección de tres repartos es otro reparto, así que no hay cierre que hacer.
+   - Si una de las tres falla, se corta por tiempo o no se puede leer, ese grupo no junta nada en esa pasada y no se recuerda nada de él. Se vuelve a preguntar en la siguiente.
+6. **Lo que queda.**
+   - Un bloque sin ningún id conocido es un id nuevo.
+   - Un bloque con un solo id conocido: sus desconocidas pasan a ser alias de ese id.
+   - Un bloque con dos o más ids conocidos los funde (punto 2). **Salvo que dos de ellos consten como distintos:** entonces, en la duda, distintos. Los ids se quedan como estaban, y sus desconocidas salen como un id nuevo, que consta como distinto de los demás del bloque. Lo cuenta `arbitro.contra_lo_recordado`.
+   - Todo par del grupo que las tres respuestas válidas no juntaron se apunta como distinto.
+7. **Los topes.**
+   - 8 s por llamada, cortada de verdad con `signal` y con un solo intento.
+   - 12 s la etapa.
+   - Como mucho 4 grupos por pasada, es decir, 12 llamadas. Los demás grupos, en el orden de la lista, a la pasada siguiente, y entretanto sus tarjetas salen como en el punto 5: sin juntar nada.
+   - Es la tanda de 10 a la vez del examen, con margen.
+
+### 2. Cómo se funden dos ids que ya existen
+
+**El id que sobrevive es el más antiguo de los que se juntan**, el de fecha `desde` más antigua; a igualdad, el primero de la lista. Así la línea conserva su sitio y su problema, como hace hoy `pegar` (`lo-recordado.ts`).
+
+**La tarjeta que se enseña es la de citas más largas** de todas las del bloque (`largo`, la suma de las dos citas normalizadas). Desde ahí no cambia: en las pasadas siguientes manda la regla 1 de la fase 1, la tarjeta del id en la pasada más reciente.
+
+**Los alias.**
+- Son la unión de los alias de los ids que se juntan y de las desconocidas del bloque.
+- Delante va la huella de la tarjeta que se enseña.
+- El tope de 64 se aplica con `cerrar`, como hoy: si se pasa, salen primero los que entraron antes, nunca el de la tarjeta que se enseña, y se cuenta en `memoria.ids_en_el_tope`.
+- En NOR-11 los alias suman hoy 40, y el id que más tiene, 7 (`SQL_CHG_16`, 08:50): juntar los tres ids del lugar no llega a 64.
+
+**Las marcas nuevas en `hallazgo`.** Sólo ids opacos, huellas y fechas; ningún texto del cliente salvo lo que se decida en D1:
+- **`por: 'arbitro'`** en todo id que haya pasado por un reparto. `SQL_CHG_16` ya lee `hallazgo->>'por'` (`SQL_CHG_16_los_ids_NOR-11.sql:55`).
+- **`enunciado`:** la huella de lo que lo decidió.
+- **`juntados`:** los ids absorbidos, cada uno con sus alias propios y la fecha. Su contenido exacto es la decisión D1. Tope de 16 por id, con contador.
+
+**La línea descartada («No es error»).** Los descartes no van por el id: se marcan después sobre la tarjeta que se enseña (`marcarSinTumbar`, `route.ts:722`). Al juntar un id descartado con uno que no lo está, el peligro es de un solo sentido:
+- si la tarjeta que se enseña es la descartada, desaparece de la pantalla un error que el usuario no ha descartado;
+- al revés, sale pendiente algo que ya estaba descartado, que es el error benigno.
+
+Es la decisión D2.
+
+### 3. Dónde se guarda un «distintos»
+
+**En el propio id, en `hallazgo.distintos`:** la lista de los ids que el árbitro declaró distintos de éste. Va en los dos, así que el par se ve desde cualquiera de los lados.
+- No lleva texto del cliente: son ids opacos (`randomUUID`).
+- No hace falta tabla nueva ni SQL: viaja en el jsonb de cada pasada junto con los alias, y vive lo que viva el id.
+- Tope de 64, con contador (`arbitro.distintos_recortados`). Si alguna vez recorta, ese par se puede volver a preguntar: cuesta tres llamadas, pero no rompe nada.
+- Las desconocidas que el árbitro separa salen con id propio, y sus pares quedan apuntados como distintos desde la primera pasada.
+
+### 4. Cómo se deshace al apagar
+
+Apagado, el camino de la fase 1 lee `juntados`. Cada id absorbido vuelve con sus alias propios, quitados del superviviente, y con su tarjeta. Esa tarjeta se comprueba contra el texto de ahora como cualquier otra recordada, y si sus citas ya no están, no sale. Lo que no se deshace: los «distintos» no juntaban nada, así que apagado se ignoran. El problema de pantalla tampoco cambia, porque va por `grupo.id`.
+
+**De dónde sale la tarjeta absorbida es la decisión D1.** Con una línea por error, la tarjeta absorbida deja de guardarse en las pasadas siguientes, porque se guarda lo que se enseña (`armar`, `lo-recordado.ts`). Sólo queda en las pasadas de antes, y la memoria lee las 50 más recientes (`MAX_PASADAS_RECORDADAS`, `memoria-de-hallazgos.ts`).
+
+### 5. La primera vez que se enciende, con lo que hay guardado
+
+Calculado en seco con la puerta sobre las listas de la última pasada (14/12, 08:45 y 08:47). La lista de NOR-10 de las 08:45 es idéntica a la del 11/12 («Lo que leyó Code», 09:05, y la primera pasada con ids):
+
+| Documento y candidato | Tarjetas | Grupos de la puerta con más de una | Llamadas |
+|---|---|---|---|
+| NOR-11 contra CLI-13 | 9 | uno: el lugar, T2 + T5 + T12, tres ids | 3 |
+| NOR-11 contra CLI-12 | 3 | ninguno | 0 |
+| NOR-10 contra CLI-12 | 15 | ninguno | 0 |
+| NOR-10 contra CLI-13 | 1 | — | 0 |
+
+- **En NOR-11, 3 llamadas.** En el examen, cada llamada tardó de media lo que dan 74,8 s para 800 a 10 a la vez, es decir, del orden de 1 s; el sondeo del 11/12 dio 12 llamadas en 12,8 s. Así que las tres en paralelo **alargan el rápido de 1 a 3 s, nunca más de 12.**
+- **En NOR-10, 0 llamadas y nada de tiempo**, salvo el cálculo de la puerta, que no llama a nadie.
+- **El margen:** `analyze-v2` tiene `maxDuration` 120 (`route.ts:49`; `vercel.json` no la cambia), y los rápidos del 11/12 tardaron 52,5 s (NOR-11) y 37,4 s (NOR-10).
+- **El coste:** 3 llamadas cortas, a unos 0,0005 $ cada una por las cifras del examen; menos de 0,002 $.
+- **La contradicción de antes, resuelta por la puerta:** el contenedor de NOR-11 (T3, T4 y T6) comparte el candidato y nada del analizado, así que la puerta lo separa sin preguntar y siguen siendo tres ids y tres líneas. La etiqueta (T10 con T11) y quién revisa (T7 con T8), igual.
+
+### 6. Ficheros, pruebas y mutantes
+
+**Los commits, en este orden, con la suite a fichero, tsc a 0 y la build verde entre uno y otro:**
+1. **El cliente:** `intentos` y `signal` en `lib/llm/anthropic-client.ts`. La prueba byte a byte, igual.
+2. **Mover sin cambiar nada:**
+   - a `lib/analysis/enunciado-del-arbitro.ts` (nuevo, unas 90 líneas) van `ENUNCIADO`, la tarea de repartir, la forma de cada tarjeta y `leerReparto`;
+   - a `lib/analysis/la-puerta.ts` (nuevo, unas 50) va la puerta;
+   - la medida los importa de `lib/`.
+
+   La prueba de la huella va con el producto: `e6c024a7196af12d` para el enunciado y otra huella congelada para el prompt entero (enunciado, tarea y forma de la tarjeta). El examen sigue diciendo lo mismo. Se añade otra prueba, que nada de `lib/` ni de la ruta importe `medida-f130`, con su control positivo, como `costura-del-juez.test.ts`.
+3. **La decisión, pura:** `lib/analysis/identidad-con-arbitro.ts` (nuevo, unas 220 líneas). Recibe lo preparado y devuelve qué grupos hay que preguntar, con sus prompts y sus etiquetas. Después recibe las respuestas y aplica la intersección, la fusión, los distintos y los juntados. La fase 1 (`identidad-de-hallazgos.ts`, 158) sólo cambia para deshacer los `juntados` cuando está apagado. `IdentidadDelHallazgo` sale a su propio fichero.
+4. **La llamada y el cableado:**
+   - `lib/analysis/preguntar-al-arbitro.ts` (nuevo, unas 80): Haiku 5.5, esfuerzo `low`, sin temperatura, con los topes y la tanda en paralelo;
+   - el interruptor `ANALYSIS_ARBITRO`, que vale sólo si es exactamente «1» y falla cerrado, como `interruptorParejaEntera`;
+   - `recordarSinTumbar` pasa a tres pasos (preguntas, llamadas, respuestas), con el árbitro inyectado;
+   - los contadores, con su contrato en `claude/Contrato_Contadores.md`.
+
+   La ruta sólo cambia si D2 sale (i): entonces lee los descartes antes que la memoria.
+5. **El archivo.**
+
+**Los contadores**, todos junto a `memoria.ids_*`:
+- `arbitro.apagado`;
+- `arbitro.tarjetas_miradas` y `arbitro.grupos_de_la_puerta`: el denominador, para que un cero diga que se buscó;
+- `arbitro.grupos_preguntados`, `arbitro.grupos_sin_lanzar_por_tope` y `arbitro.llamadas`;
+- `arbitro.fallidas`, `arbitro.por_tiempo` y `arbitro.ilegibles`;
+- `arbitro.ids_juntados`, `arbitro.alias_por_arbitro`, `arbitro.ids_nuevos_por_arbitro` y `arbitro.pares_distintos_apuntados`;
+- `arbitro.contra_lo_recordado`, `arbitro.distintos_recortados` y `arbitro.juntados_recortados`;
+- `arbitro.no_junta_por_descarte`, sólo con D2 (i);
+- `arbitro.ms`.
+
+Una línea de registro, sólo con números: `[arbitro] encendido=1 | grupos=… | preguntados=… | llamadas=… | juntados=… | fallidas=… | ilegibles=… | por_tiempo=… | ms=…`.
+
+**Las pruebas, sin modelo, con un árbitro falso inyectado:**
+- **Apagado y sin `juntados`:** las pruebas de la fase 1 (las sintéticas, las 4 de lo real y las de la memoria) dan lo mismo, comparando la salida entera campo a campo.
+- **Apagado con `juntados`:** vuelve cada id absorbido con sus alias; si la tarjeta no está en el texto, no vuelve.
+- **La puerta decide:** un par fuera de la puerta no se pregunta nunca. Lo comprueba una prueba sobre los prompts construidos, con el control de que uno de 20 caracteres sí entra y uno de 19 no.
+- **Las citas idénticas no se preguntan.**
+- **Las tres tienen que coincidir:** con dos que juntan y una que no, no se junta.
+- **Las fallas:** una fallida, ilegible o cortada no junta nada y no apunta ningún distinto; a la pasada siguiente se pregunta otra vez.
+- **Lo ya decidido:** un grupo con todos sus pares decididos no se pregunta; un par apuntado como distinto no se funde aunque las tres lo junten (`contra_lo_recordado`).
+- **Los topes:** el de 4 grupos, por encima y por debajo, y el de tiempo, con un falso que no contesta.
+- **La fusión:**
+  - sobrevive el id más antiguo;
+  - se enseña la tarjeta de citas más largas;
+  - los alias, unidos, con el tope;
+  - en la pasada siguiente, los mismos ids y 0 llamadas.
+- **Candidatos distintos:** nunca van en la misma pregunta.
+- **La repetición de lo real:** las listas del 11/12 y del 14/12 con el falso que contesta lo que contestó el examen: el lugar del 14/12 en un id, y nada más se junta.
+
+**Los mutantes**, con el original al final y las huellas en la salida:
+- el interruptor encendido con cualquier valor;
+- la puerta con 19;
+- la puerta con un solo lado;
+- juntar con dos de tres;
+- un fallo que apunta distintos;
+- un fallo que junta;
+- olvidar los distintos;
+- sobrevive el más nuevo;
+- enseñar la más corta;
+- apagado ignorando `juntados`;
+- el 40 % volviendo a decidir encendido;
+- el tope de tiempo inerte.
+
+### 7. Las predicciones para la primera pasada encendida (antes de construir nada)
+
+Valen si el juez no trae nada nuevo, si no hay otro rápido antes y, para NOR-11, si D2 no lo impide (punto 2).
+
+| | NOR-11 | NOR-10 |
+|---|---|---|
+| Llamadas | 3 (un grupo, el lugar) | 0 |
+| Tarjetas en pantalla | de 12 a **10** | **16**, sin cambios |
+| Ids | de 12 a **10**: T2, T5 y T12 en uno solo, `por: 'arbitro'`; los otros 9, como estaban | **16**, todos `por: 'reglas'` |
+| Problemas | **6**, sin cambios (el lugar ya era uno) | **10**, sin cambios |
+| Líneas del lugar | 1; la tarjeta que se enseña, **T12** (su cita del analizado es la de T2 y la del candidato, la de T5: las más largas) | — |
+| `arbitro.*` | `grupos_de_la_puerta` 1, `llamadas` 3, `ids_juntados` 2, `pares_distintos_apuntados` 0 | `tarjetas_miradas` 16, `grupos_de_la_puerta` 0, `llamadas` 0 |
+| Tiempo de más | de 1 a 3 s | 0 |
+
+- **El id que sobrevive en el lugar** es el más antiguo de T2 y T5; T12 nació el 14/12 a las 08:47. Cuál de los dos es más antiguo no lo sabe Code: lo dice la consulta.
+- **Por qué se espera que junte:** el lugar del 14/12 salió junto 10 de 10 en cada una de las cuatro pulsaciones de A5. Con tres llamadas que tienen que coincidir, Code espera que junte; si no, salen tres líneas, como hoy. Es una sola pregunta, y es el riesgo de la primera vez.
+- **La segunda pasada encendida:** 0 llamadas en los dos documentos, los mismos ids y `arbitro.ids_juntados` 0.
+
+**Cómo lo comprobará el director, con una consulta que sólo lee.**
+- `SQL_CHG_16`, la misma y ya ejecutada (sólo SELECT), da las tarjetas, los ids, los problemas, los alias y la columna `por`.
+- Lo que no da son los contadores `arbitro.*`: su lista es la de la fase 1 (`:72`). Para eso hará falta un gemelo, `SQL_CHG_17`, sólo SELECT, que se escribe al construir y nace PENDIENTE DE EJECUTAR. Lee la última pasada de NOR-11 y la de NOR-10, con la cuenta de cada id y sus `juntados`, y los contadores `arbitro.*`.
+- Con eso el director ve en una salida si se cumple la tabla.
+
+### 8. Las decisiones del director
+
+- **D1. Al apagar, ¿de dónde vuelve la tarjeta absorbida?**
+  - **(a) `juntados` guarda la tarjeta entera** (el título, las dos citas y el candidato) del id absorbido, y se vuelve a guardar en cada pasada mientras el id viva. Deshacer funciona siempre. El texto ya estaba en el mismo jsonb de pasadas anteriores, y su lector es deshacer. Tope de 16 por id. **La recomienda Code.**
+  - **(b) `juntados` guarda sólo ids y alias.** Deshacer recupera la tarjeta si sigue en alguna de las 50 pasadas que lee la memoria; después, el id vuelve sin tarjeta y no sale. Es más corto, pero el deshacer caduca.
+- **D2. Juntar una línea descartada («No es error») con una que no lo está:**
+  - **(i) No se pregunta ese par.** Se separa antes de llamar, y se cuenta en `arbitro.no_junta_por_descarte`. Obliga a leer los descartes antes que la memoria: una lectura más por rápido, que ya existe (`leerDescartesConCitas`). El coste son dos líneas donde podía haber una, el mismo que se aceptó con T3 y T14. **La recomienda Code: falla cerrada.**
+  - **(ii) Se junta y se enseña la pendiente**, aunque no sea la más completa. Rompe «se enseña la más completa».
+  - **(iii) Se junta y se enseña la más completa, esté como esté.** Puede esconder detrás de un descarte un error que el usuario no ha descartado.
+
+  Antes de decidir, si se quiere, el director puede mirar en la bandeja si alguna de las tres tarjetas del lugar de NOR-11 está descartada. Si lo está y sale (i), la tabla del punto 7 no se cumple y NOR-11 se queda como hoy.
+
+**Lo que no se hace en esta fase:** la pantalla, los descartes por tramo, los problemas, el juez y el exhaustivo, el 40 % y el mínimo de 20, y las medidas, que se quedan como están e importan de `lib/` lo que se mueve.
