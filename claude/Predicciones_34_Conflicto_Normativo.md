@@ -26962,3 +26962,52 @@ El director adelantó a hoy dos lecturas que estaban para mañana: la segunda pa
 0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · NOR-10, LA ÚLTIMA PASADA: 14/12/2026 18:52 · árbitro: encendido · 16 tarjetas en 10 problemas · 16 ids · por el árbitro: 1 · ids juntados: 0 · distintos apuntados: 0"
 1 · tarjetas,4,0,T4 · del juez · problema P2 (de 1) · id H4 · por arbitro · alias 4 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Plazo de caducidad de esterilidad del material envasado en bolsa mixta» · id entero c68340b3-5ed0-4490-aa42-4e651aba8c25
 (las otras 15, con los mismos ids, títulos y alias de a); T8 pasa de recordada a «del juez»)
+
+
+### NOTA DEL ARQUITECTO (14/12/2026, 19:05): CONFORME CON c) Y CON LA LECTURA DE NOR-10. EL HUECO DEL ALIAS
+
+**La nota, resumida.** Conforme con c). La predicción de NOR-10 falla y se queda fallada; el comportamiento es el del diseño. Pide apuntado un hueco: de una tarjeta sin id que el árbitro junta como alias sólo queda la huella, no se ve qué texto juntó y no se deshace al apagar (D1 (a) pedía deshacer siempre). Sin construir nada hoy, quiere tres respuestas para el informe final:
+- a) si es así;
+- b) qué pasa con ese alias con el árbitro apagado;
+- c) cómo se guardaría y qué costaría.
+
+Se sigue con d) y e), y no se sube nada hasta el final.
+
+**La lista de pantalla de NOR-10 (pasada de las 18:52), leída por Code: 16 entradas, las mismas 16 de `SQL_CHG_17`.**
+- «Plazo de caducidad de esterilidad del material envasado en bolsa mixta» (T4) sale UNA vez, con las citas de siempre: «mantiene su esterilidad durante un máximo de 6 meses…» y «…un periodo máximo de 12 meses desde su esterilización».
+- El texto que el juez escribió esta vez no se enseña. Es lo que el diseño quiere: la tarjeta que enseña un id conocido no cambia.
+
+**Las respuestas de Code, leídas del código (14/12/2026):**
+
+**a) Es así: del texto sólo queda la huella.**
+- **Dónde se decide.** En `decidirConArbitro` (`identidad-con-arbitro.ts`), una tarjeta sin id que el árbitro junta a un conocido entra en la rama `desconocidos`. Allí sólo se hace esto:
+  - su huella va a `nuevosAlias` (`aliasPorArbitro += 1`);
+  - la tarjeta va a `puentes`;
+  - y, si viene de la ventana, `pegar` le pasa al superviviente su fecha y su puesto.
+- **Los `puentes` no se guardan.** Sirven para agrupar en esa misma pasada (`agruparSinTumbar`, `app/api/analyze-v2/route.ts`) y no entran en el jsonb.
+- **El registro de llamadas no guarda contenido** (`lib/observability/registro-de-llamadas.ts`: «aquí no va ni una palabra del contenido»).
+- **La huella es un sha-256 de 16 hexadecimales**, así que no se puede volver al texto.
+- **Lo único que sigue guardado** son las citas del analizado y del candidato, dentro de sus documentos, pero sin la marca de cuál era.
+
+**b) Con el árbitro apagado, el alias se queda.**
+- `deshacerLoJuntado` sólo actúa sobre los `juntados`: devuelve el hallazgo tal cual si no tiene `juntados`, y si los tiene sólo quita los alias que traían ellos.
+- La fase 1 (`identidad-de-hallazgos.ts`) lee los alias guardados y reescribe `por` a `reglas`, pero conserva los alias.
+- **La consecuencia:** si el juez vuelve a escribir exactamente esa cita con el árbitro apagado, la fase 1 se la da a T4 por cita exacta. La decisión del árbitro sigue viva, sin la marca de que fue suya.
+- **En el caso de hoy no cambia nada que se vea.** `lineas_de_menos = 0` en la pasada de las 18:52 quiere decir que la fase 1, calculada al lado en la misma pasada, también dejó 16 líneas. Las reglas habrían absorbido esa tarjeta igual, aunque la SQL no dice en cuál.
+
+**c) Cómo se guardaría, y lo que cuesta.**
+- **El campo.** Uno nuevo en `IdentidadDelHallazgo`, `absorbidas?: { huella, cuando, tarjeta: TarjetaJuntada }[]`, con la misma forma que `juntados` pero sin id, porque la tarjeta nunca tuvo uno.
+  - Se escribe en la rama `desconocidos`, junto a `aliasPorArbitro`.
+  - Lleva un tope de 16, el de `TOPE_DE_JUNTADOS`; fuera las más viejas, y un contador `arbitro.absorbidas_recortadas`.
+  - Se arrastra de pasada en pasada como los `juntados`.
+- **Al apagar.** `deshacerLoJuntado` quitaría de los alias las huellas de `absorbidas` y borraría el campo. La tarjeta no vuelve como línea, porque nunca fue una; la fase 1 la decide de nuevo por sus reglas.
+- **Al volver a encender, se pregunta otra vez:** 3 llamadas por grupo. Lo decidido para una tarjeta sin id no queda en `distintos` ni en `juntados`.
+- **El lector del texto.** Es la auditoría: un `SQL_CHG_18`, sólo SELECT, que enseñe cada absorbida junto a la tarjeta que se queda. Por la regla de los datos del cliente (ninguna copia sin lector), entra en el mismo commit; si no, el texto sería una copia sin lector.
+- **El tamaño.** Una tarjeta, del orden de 1 a 2 KB, así que 32 KB por id como mucho con el tope lleno. Se copia en cada pasada, como los `juntados`. Hoy, con 1 absorbida en NOR-10, es despreciable.
+  - ⚠️ **El riesgo de llenarlo:** un juez que reescribe la misma tarjeta con otras palabras en cada pasada añade una por pasada. La cita exacta lo frena sólo cuando repite literal.
+- **El trabajo.**
+  - Sin SQL de esquema, porque es jsonb.
+  - El tipo, unas 10 líneas en `identidad-con-arbitro.ts` (339 hoy) y unas 5 en `deshacer-lo-juntado.ts`.
+  - Un contador en `contadores-del-arbitro.ts` y su línea en `claude/Contrato_Contadores.md`.
+  - `SQL_CHG_18`, con su arnés de PGlite y sus mutantes, más las pruebas y los mutantes del código.
+  - **Del tamaño del commit 3 sin el árbitro**, de medio día a un día, con su build y su suite.
