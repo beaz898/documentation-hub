@@ -26258,3 +26258,97 @@ Las líneas de cada lista en una pasada sin ids (`elegir` sobre todas las tarjet
   - No hay ninguno en lo guardado.
 
 El 40 % y el suelo de 20 siguen sin tocarse en el producto. Esto es sólo la medida; lo decide el director.
+
+## EL DIRECTOR RECUPERA EL ÁRBITRO (14/12/2026, 12:54): LA DECISIÓN DE LAS 12:20, REVOCADA; EL EXAMEN, REHECHO CON LA PUERTA EN LOS DOS LADOS
+
+**Lo que cambia.** La decisión de las 12:20 («la IA no entra en el producto»), justo encima, queda REVOCADA por el director. Salió de una mala explicación del arquitecto: la «moneda al aire» era de UNA clase de caso, la misma frase del analizado contra frases distintas del otro documento, y venía de su enunciado, no del árbitro. Los bloques de las 12:45 y de las 12:55 (añadir la regla al 40 %, fundir ids) no llegaron a pegarse. No se borra nada de lo de arriba.
+
+**El diseño que quiere el director (sin construir en el producto).**
+- Su miedo: que un umbral (el 40 %, o 20 caracteres) meta en el mismo saco dos errores que no lo son, en documentos que aún no hemos visto. Que deje dos líneas donde cabía una le importa menos.
+- LA PUERTA, por regla, SÓLO SEPARA y nunca junta. Dos tarjetas PUEDEN ser el mismo error sólo si son del mismo candidato y sus citas comparten por posición 20 caracteres normalizados seguidos o más EN LOS DOS LADOS. Si no, son errores distintos y no se pregunta a nadie.
+- Las citas idénticas en los dos lados son el mismo error, sin preguntar.
+- Todo lo demás que pasa la puerta lo decide EL ÁRBITRO: variante del mismo error, o dos datos distintos en las mismas frases. En la duda, distintos.
+- Con el árbitro encendido, el 40 % y la opción C dejan de decidir la identidad. Con el árbitro apagado, todo como hoy. Los problemas (el bloque en pantalla) y los descartes no cambian.
+
+### EL EXAMEN CON LA PUERTA (Code, 14/12/2026; sin modelo y sin tocar `lib/analysis`)
+
+**La puerta** está en `app/api/admin/medida-f130/la-puerta.ts`, que sustituye a `la-regla-del-sitio.ts`. Los grupos están escritos en `casos-de-la-puerta.ts` y en `inventados-de-la-puerta.ts`. `casos-de-la-puerta.test.ts` los vuelve a calcular con la puerta sobre los textos de corpus-pruebas/, lista a lista, y tienen que salir ésos, ni más ni menos.
+
+**Los grupos reales: cuatro, los que esperaba el director.**
+
+| Lista | Grupo | Lo que comparten, analizado / candidato |
+|---|---|---|
+| NOR-11 / CLI-13, 10/12 | el lugar: T2, T5, T8, T9, T12, T13 y T15 | de 33 a 70 / de 36 a 112, los 21 pares |
+| NOR-11 / CLI-13, 10/12 | el contenedor: T3 con T14 | 39 / 63 |
+| NOR-11 / CLI-13, 11/12 | el lugar: T2 con T5 | 33 / 36 |
+| NOR-11 / CLI-13, 14/12 | el lugar: T2, T5 y T12 | 33, 132 y 33 / 36, 36 y 112 |
+
+**Lo que ya no forma grupo.** Comparten el analizado y nada del candidato, así que ya no se preguntan:
+- la etiqueta (T10 y T11, el 11/12 y el 14/12): 68 / 0;
+- la retirada de NOR-10 (T2, T9 y T15): 133 / 0. T12 comparte con ellas 133 / 12, por «quien decide»;
+- quién revisa (T7 con T10 el 10/12, T7 con T8 el 11/12): 210 / 0.
+
+En el contenedor, T4 y T6 comparten con T3 el candidato (63) y nada del analizado.
+
+**El semirreal no pasaba la puerta.** La frase entera del 2.1 junta con T3 (58 / 58), pero no con T2, porque con la cita del candidato de T12 comparte 12 caracteres («quien decide»). Entra una variante ANCHA EN LOS DOS LADOS, marcada como semirreal (`SR-ancha`): la frase entera del 2.1 contra la frase entera de CLI-12, «…quien firma los registros de auditoría trimestral del área y quien decide, con criterio técnico… la retirada de servicio de un autoclave que no supere un control biológico». Con ella, el grupo es la entera, la ancha, T3 y T2, y T3 y T2 son distintas.
+
+**Los inventados.** Cada uno lleva sus dos documentos, una frase cada uno, y la puerta lo deja en un solo grupo.
+- **Retirados:** el museo, el gimnasio y el teletrabajo. Con la definición del director son dos errores, y la puerta los separa.
+- **Distintos, nueve.** Las dos frases llevan dos datos cada una, y las tarjetas las recortan pisándose en los dos lados.
+  - Cinco sin ancha, en los que las dos estrechas pasan la puerta por sí solas: las salas, el menú y los alérgenos (el mismo valor), comidas y cenas, los termolábiles, y ordinarios y urgentes (el mismo valor).
+  - Cuatro con ancha: la flota, las pinturas, la acogida (el mismo valor) y la natación (el mismo valor).
+- **Iguales, cuatro:** la matrícula, la ropa de cama, los expedientes y el aforo. Cada uno con tres recortes de la misma pareja de frases y títulos distintos, cortados por delante, por detrás y por los dos lados.
+- **a), b) y c)**, como estaban: pasan la puerta.
+
+**Las cuentas.**
+- 21 grupos, una llamada cada uno: 39 pares iguales, 11 distintos, 1 aparte (c) y 15 que no puntúan.
+- Colocar, 41 casos: 19 «el mismo» y 22 «nuevo».
+- Una pulsación son 620 llamadas, con 10 repeticiones. El botón dice «unos 0,15 $; 1,5 o 2 minutos», estimado a partir de la pulsación del 14/12 (540 llamadas, 0,12 $ y unos 75 s); no está medido.
+
+**EL ENUNCIADO A4** (huella `d27167d9bacc7693`; A3 era `2949a409b353dc6f`). Es A3 con tres cambios:
+1. «citan el mismo sitio del documento analizado» pasa a «citan el mismo sitio de los dos documentos: las mismas frases, recortadas de una manera u otra»;
+2. se quita «y da igual que la cita del otro documento sea otra frase»;
+3. en los ejemplos, se queda el de las vacunas y se quita el del aparcamiento. El de la reunión lleva ahora un título en cada tarjeta y las citas del otro documento se pisan: salen de una sola frase, «la reunión semanal la convoca la dirección y el acta la redacta secretaría».
+
+⚠️ Hay un cuarto retoque, que se dice para que lo vea el arquitecto: el final del ejemplo de la reunión pasa de «aunque las dos citas salgan de la misma frase» a «aunque las citas salgan de las mismas frases», porque ahora son cuatro citas de dos frases. Una prueba comprueba que cada ejemplo pasa la puerta. Su control: con la cita de A3, «el acta la redacta secretaría», el ejemplo de la reunión no la pasaba. Otra prueba comprueba que nada de los ejemplos sale de los casos.
+
+```
+Eres el árbitro de un sistema que compara documentos. Cada tarjeta es una contradicción encontrada entre el documento analizado y otro documento: tiene un título y dos citas literales, una de cada documento. Todas las tarjetas que se te enseñan citan el mismo sitio de los dos documentos: las mismas frases, recortadas de una manera u otra.
+
+Tu trabajo es decidir qué tarjetas son EL MISMO ERROR.
+- Dos tarjetas son el mismo error si discuten el mismo dato: el mismo plazo, el mismo lugar, la misma persona para la misma tarea. Da igual que una cite la frase entera y otra sólo un trozo.
+- Son errores distintos si el dato es distinto, aunque citen la misma frase y aunque los valores coincidan: quién convoca una reunión no es quién redacta su acta, aunque sea la misma persona.
+- El título lo escribe otro programa y cambia de una pasada a otra: puede llamar al mismo dato de otra manera. Decide por lo que contradicen las citas; un título distinto no basta para que sea otro error.
+- En la duda, distintos.
+
+Ejemplos (inventados):
+- Una tarjeta titulada «Temperatura de conservación de las vacunas», con «Las vacunas se conservan entre 2 y 8 grados» ↔ «Las vacunas se guardan entre 4 y 10 grados», y otra titulada «Grados a los que se guardan las dosis», con «se conservan entre 2 y 8 grados» ↔ «se guardan entre 4 y 10 grados en la nevera de la planta»: el mismo error, la temperatura de conservación.
+- Una tarjeta titulada «Quién convoca la reunión semanal», con «el jefe de turno convoca la reunión semanal» ↔ «la reunión semanal la convoca la dirección», y otra titulada «Quién redacta el acta de la reunión», con «convoca la reunión semanal y redacta el acta» ↔ «la convoca la dirección y el acta la redacta secretaría»: errores distintos, aunque las citas salgan de las mismas frases.
+```
+
+**La vara**, sin cambios: 0 fusiones; el 90 % de los iguales en repartir y en colocar; la lista de «el mismo» con menos de 8 de 10. Tres pulsaciones seguidas, con semilla del reloj. **El arquitecto lo ve antes de subir**: el enunciado es nuevo.
+
+### LA PREGUNTA DEL DIRECTOR: LA MISMA FRASE LITERAL EN DOS SITIOS DEL ANALIZADO (Code, 14/12; leído en el código y comprobado en seco, sin construir nada)
+
+**Cómo se probó.** Una herramienta de un solo uso, en el scratchpad y no en el repositorio, con el código del producto. El analizado lleva la misma frase en el apartado B y en el J: «La reunión de coordinación de la semana se celebra siempre el lunes por la mañana». El otro documento dice, una vez, «…el martes por la mañana».
+
+**a) El juez.** Devuelve sólo el texto de las dos citas, sin posición (`newDocSays` y `existingDocSays`). Nada le impide devolver dos veces la misma tarjeta. Entre el juez y la memoria no he encontrado ningún filtro que las junte (búsqueda en `pipeline.ts`, `judge.ts`, `llm-boundary.ts`, `verify-findings.ts`, `memoria-de-hallazgos.ts` e `identidad-de-hallazgos.ts`).
+
+**b) Ubicar la cita.** `ubicarCita` devuelve TODAS las apariciones, aquí las dos, y `posicion` guarda las dos. Quien necesita un solo sitio coge la primera:
+- los problemas: `grupos-de-hallazgos.ts`, el menor inicio;
+- el verificador: el trozo que da `verifyQuote`.
+
+**c) La memoria y los ids.**
+- Una tarjeta del juez da una línea con un id.
+- Si el juez la devuelve dos veces en la misma pasada, salen DOS líneas con dos ids. No es una por sitio: son la misma cita, que apunta a las dos apariciones.
+- En la pasada siguiente, la memoria junta las dos por la cita exacta (`claveDeLaCita`) y queda una línea, con el primer id. El segundo id desaparece.
+
+**d) Lo que ve el usuario.**
+- Una línea, no dos.
+- Si corrige el sitio B y reanaliza, la cita sigue en J. La línea sigue, con el mismo id, tanto si el juez la vuelve a dar como si no.
+- Sólo desaparece cuando corrige los dos sitios.
+
+**e) Lo que haría falta para una línea por aparición, y sus riesgos.**
+- **Lo que haría falta:** partir una tarjeta en tantas como apariciones tenga su cita en el analizado, cada una con su posición. La identidad tendría que llevar la posición, y no sólo el texto de las citas.
+- **El riesgo:** una cita corta que se repite en contextos distintos («Director Clínico», una cabecera) daría líneas que no son errores.
+- **Lo medido:** de las 69 tarjetas reales de NOR-10 y NOR-11, ninguna tiene una cita del analizado que aparezca más de una vez. El caso no se ha dado en el corpus y no tiene control positivo real.
