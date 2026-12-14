@@ -25,7 +25,7 @@
 >   PANTALLA: un puente unía también las frases. Arreglado y SUBIDO; a las 17:53-17:56 P-E1 a P-E3 ACIERTAN. Sondeos del árbitro hechos (por problema 29 de 33,
 >   la lista entera 33 de 33; cero fusiones); las dos pulsaciones, el 12/12 (21:50 y 21:56):
 >   NO APRUEBAN, sólo por colocar (83,3 % y 80,0 %), y casi todos los fallos son T14 del contenedor del 10/12; cero fusiones.
->   Ese enunciado, RETIRADO (director, 12/12); los candidatos A y B y más casos de colocar, SUBIDOS (12/12) y conformes con el arquitecto. Primera tanda (12/12, 23:55, a 13/12, 00:05): A APRUEBA las dos formas; B NO APRUEBA ninguna (por problema, iguales; la lista entera, 27 fusiones, todas con T13 de NOR-10). Segundo día de A (13/12, 09:50 y 09:52): APRUEBA las dos formas. Propuesta del arquitecto: el A; B, descartado. Falta un día, sólo de A; hasta entonces no se toca el examen ni se sube nada. El plan de la fase 1 (el identificador), ARCHIVADO SIN CONSTRUIR (bloque «EL PLAN DE LA FASE 1…»), con cinco decisiones del director. El examen, SUBIDO y sin pulsar; esta Fase 1 CONSTRUIDA EN LOCAL (13/12, 10:15 a 11:50), con la corrección del arquitecto de las 11:30 (no se coloca a través de una variante) y las predicciones archivadas ANTES de ejecutar nada; sin push hasta acabar el examen; SQL_CHG_16 PENDIENTE DE EJECUTAR (después del push). Tercer día de A (14/12, 08:12 y 08:14): APRUEBA las dos formas, cero fusiones; el examen, ACABADO. El arquitecto (14/12), conforme con la corrección de la fase 1; la fase 1 se sube con lo demás, cuando el director diga la frase. Fase 1 SUBIDA (14/12); su primera pasada en producción (08:27 y 08:29), BIEN: las listas, idénticas a las del 11/12, y SQL_CHG_16 EJECUTADA con todo en OK; FALTAN la segunda pasada y el registro de Vercel. El plan de la fase 2 (el árbitro tras un interruptor apagado), ARCHIVADO SIN CONSTRUIR, con cinco decisiones del director (D-A a D-E).
+>   Ese enunciado, RETIRADO (director, 12/12); los candidatos A y B y más casos de colocar, SUBIDOS (12/12) y conformes con el arquitecto. Primera tanda (12/12, 23:55, a 13/12, 00:05): A APRUEBA las dos formas; B NO APRUEBA ninguna (por problema, iguales; la lista entera, 27 fusiones, todas con T13 de NOR-10). Segundo día de A (13/12, 09:50 y 09:52): APRUEBA las dos formas. Propuesta del arquitecto: el A; B, descartado. Falta un día, sólo de A; hasta entonces no se toca el examen ni se sube nada. El plan de la fase 1 (el identificador), ARCHIVADO SIN CONSTRUIR (bloque «EL PLAN DE LA FASE 1…»), con cinco decisiones del director. El examen, SUBIDO y sin pulsar; esta Fase 1 CONSTRUIDA EN LOCAL (13/12, 10:15 a 11:50), con la corrección del arquitecto de las 11:30 (no se coloca a través de una variante) y las predicciones archivadas ANTES de ejecutar nada; sin push hasta acabar el examen; SQL_CHG_16 PENDIENTE DE EJECUTAR (después del push). Tercer día de A (14/12, 08:12 y 08:14): APRUEBA las dos formas, cero fusiones; el examen, ACABADO. El arquitecto (14/12), conforme con la corrección de la fase 1; la fase 1 se sube con lo demás, cuando el director diga la frase. Fase 1 SUBIDA (14/12); su primera pasada en producción (08:27 y 08:29), BIEN: las listas, idénticas a las del 11/12, y SQL_CHG_16 EJECUTADA con todo en OK; FALTAN la segunda pasada y el registro de Vercel. El plan de la fase 2 (el árbitro tras un interruptor apagado), ARCHIVADO SIN CONSTRUIR, con cinco decisiones del director (D-A a D-E). Segunda pasada con ids (14/12, 08:45 y 08:47): MISMOS IDS y mismos textos en las 27 tarjetas; NOR-11 trae del juez una más en el lugar (T12, id nuevo); sigue sin llegar el registro de Vercel. Las cinco decisiones de la fase 2, enteras, archivadas; propuesta: el árbitro EN SOMBRA y la pantalla, un paso aparte (toca el frontend).
 >   tarde, con los 5 casos que faltaban y la «lista entera» (idea del director), CONSTRUIDA SIN SUBIR (bloque «LAS DOS PASADAS DESPUÉS…»). ⚠️ Una contradicción NO tiene explicación (`description` es de los solapamientos): el plan la daba por existente.**
 >   Bloques «PLAN: LAS CITAS CORTAS», «LA OPCIÓN B», «LA OPCIÓN B EN PRODUCCIÓN…», «SALIDA DE SQL_CHG_14…» y «DECISIONES DEL
 >   DIRECTOR (11/12/2026)…», al final.
@@ -25605,3 +25605,340 @@ Una línea de registro, sólo con números: `[arbitro] encendido=1 | llamadas=�
 - **D-E:** los topes: 8 s por llamada, 12 s la etapa y 10 llamadas por análisis.
 
 **Lo que no se hace en esta fase:** las medidas (`medida-f130`) y la costura del juez se quedan; no se toca la pantalla; no se cambian los descartes, más allá de D-B.
+
+## LA SEGUNDA PASADA CON IDS EN PRODUCCIÓN (14/12/2026, 08:45 y 08:47) Y LAS CINCO DECISIONES DE LA FASE 2, ENTERAS
+
+### La nota del arquitecto (14/12, 08:45), literal
+
+```
+NOTA DEL ARQUITECTO (14/12, 08:45)
+
+1. Debajo va lo que faltaba de la fase 1: la segunda pasada de cada documento, SQL_CHG_16 de después y
+   el registro de Vercel de las cuatro pasadas. Léelo con las mismas condiciones de parar. La que importa
+   ahora: mismas tarjetas, mismos textos y MISMOS IDS que en la primera pasada.
+2. Del plan de la fase 2 sólo me ha llegado tu resumen. Escríbeme en el informe, enteras y cortas, las
+   cinco decisiones (D-A a D-E): qué se decide, las opciones, cuál propones y qué cambia en pantalla con
+   cada una. No reescribas el plan.
+3. Para D-A, ten delante esto: el 11/12 el director decidió que el contenedor es UN error y que en
+   pantalla sale UNA línea, con las otras frases guardadas; y que el 2.1 son cuatro errores en cuatro
+   líneas.
+4. Me interesa la opción (a) como un modo «en sombra»: el árbitro decide los ids y la pantalla no
+   cambia, con el paso de la pantalla como decisión aparte. Dime qué haría falta después para que la
+   pantalla enseñe una línea por error con sus frases dentro, y si eso toca el frontend.
+5. Sin código de producto, sin push y sin lanzar análisis.
+```
+
+### NOR-10, la lista de pantalla (segunda pasada, 08:45), literal
+
+```
+Contradicción
+Código del protocolo de gestión de residuos sanitarios
+No es error
+Solventar
+En este documento: "Queda fuera de alcance el material de un solo uso, que se rige por el protocolo NOR-04 de gestión de residuos sanitarios.". En "CLI-13_instrucciones-clinicas-residuos.docx": "lo establecido en el protocolo NOR-11 de gestión de residuos sanitarios".
+
+En este documento: "El responsable último del cumplimiento de este protocolo en cada centro es el Director Clínico de la clínica correspondiente"
+
+En "CLI-12_manual-calidad-clinica.docx": "El responsable último de la esterilización del instrumental en cada clínica es el Coordinador de Calidad del centro, no el Director Clínico"
+
+No es error
+Solventar
+En este documento: "quien autoriza cualquier excepción documentada al procedimiento"
+
+En "CLI-12_manual-calidad-clinica.docx": "El Coordinador de Calidad es quien autoriza cualquier excepción documentada al protocolo de esterilización"
+
+No es error
+Solventar
+En este documento: "incluida la firma de los registros de auditoría trimestral"
+
+En "CLI-12_manual-calidad-clinica.docx": "El Coordinador de Calidad es quien autoriza cualquier excepción documentada al protocolo de esterilización, quien firma los registros de auditoría trimestral del área"
+
+No es error
+Solventar
+En este documento: "la decisión de retirar del servicio un autoclave que no supere un control biológico— no es delegable y recae siempre sobre esta figura"
+
+En "CLI-12_manual-calidad-clinica.docx": "quien decide, con criterio técnico y sin necesidad de validación adicional del Director Clínico, la retirada de servicio de un autoclave que no supere un control biológico"
+
+No es error
+Solventar
+En "CLI-12_manual-calidad-clinica.docx": "prevalece el criterio del Coordinador de Calidad en las materias descritas en el apartado 3.1, sin perjuicio"
+
+No es error
+Solventar
+En "CLI-12_manual-calidad-clinica.docx": "El Coordinador de Calidad es quien autoriza cualquier excepción documentada al protocolo de esterilización, quien firma los registros de auditoría trimestral del área y quien decide"
+
+No es error
+Solventar
+En "CLI-12_manual-calidad-clinica.docx": "El responsable último de la esterilización del instrumental en cada clínica es el Coordinador de Calidad del centro, no el Director Clínico."
+
+No es error
+Solventar
+Contradicción
+Figura del Coordinador de Calidad frente al Director Clínico
+No es error
+Solventar
+En este documento: "figura que puede recaer en el propio Director Clínico o en otro profesional designado por él". En "CLI-12_manual-calidad-clinica.docx": "nunca por el Director Clínico del propio centro, precisamente para mantener la separación de funciones descrita en el apartado 3.1".
+
+Contradicción
+Definición de trazabilidad
+No es error
+Solventar
+En este documento: "capacidad de reconstruir, para cada paquete esterilizado, el ciclo concreto de autoclave". En "CLI-12_manual-calidad-clinica.docx": "capacidad de reconstruir, para cualquier proceso crítico, la secuencia completa de decisiones y ejecuciones".
+
+Contradicción
+Periodicidad del control biológico del autoclave
+No es error
+Solventar
+En este documento: "El control biológico del autoclave se realiza semanalmente, todos los lunes a primera hora, mediante indicador biológico". En "CLI-12_manual-calidad-clinica.docx": "El control biológico del autoclave se realiza con periodicidad mensual, el primer día laborable de cada mes, mediante indicador biológico".
+
+Contradicción
+Tratamiento de un resultado positivo del control biológico
+No es error
+Solventar
+En este documento: "el autoclave se retira inmediatamente de servicio, se notifica al Director Clínico". En "CLI-12_manual-calidad-clinica.docx": "activa de forma automática una auditoría extraordinaria del área".
+
+Contradicción
+Interlocutor ante una inspección sanitaria
+No es error
+Solventar
+En este documento: "El Director Clínico designa a una persona de referencia por clínica, habitualmente el propio Director Clínico o el Coordinador de Calidad, como interlocutor único ante una inspección". En "CLI-12_manual-calidad-clinica.docx": "el Coordinador de Calidad del centro actúa como interlocutor de referencia junto con el Director Clínico".
+
+Contradicción
+Composición del comité de calidad de la red
+No es error
+Solventar
+En este documento: "comité de calidad de la red, formado por los Directores Clínicos de las tres clínicas y el Coordinador de Calidad Central". En "CLI-12_manual-calidad-clinica.docx": "El comité de calidad de la red está formado por los tres Coordinadores de Calidad de las clínicas y un responsable de Dirección de Operaciones".
+
+Contradicción
+Objetivo del indicador de trazabilidad documental
+No es error
+Solventar
+En este documento: "con un objetivo interno de red del 98 % o superior". En "CLI-12_manual-calidad-clinica.docx": "con un objetivo interno de red del 100 %".
+
+Contradicción
+Plazo de caducidad de esterilidad del material envasado en bolsa mixta
+No es error
+Solventar
+En este documento: "mantiene su esterilidad durante un máximo de 6 meses desde la fecha de esterilización impresa en la etiqueta". En "CLI-12_manual-calidad-clinica.docx": "el material esterilizado y envasado se considera válido durante un periodo máximo de 12 meses desde su esterilización".
+```
+
+### NOR-11, la lista de pantalla (segunda pasada, 08:47), literal
+
+```
+Contradicción
+Plazo máximo de almacenamiento intermedio de contenedores del grupo III
+No es error
+Solventar
+En este documento: "los contenedores de residuos del grupo III no pueden permanecer en el área de almacenamiento intermedio más de 72 horas desde el momento en que se cierran". En "CLI-13_instrucciones-clinicas-residuos.docx": "ningún contenedor de residuos del grupo III debe permanecer en el almacén intermedio más de 7 días naturales desde que se cierra".
+
+En este documento: "el resto de residuos biosanitarios especiales no punzantes (gasas, guantes, apósitos), que se depositan en bolsa de color amarillo"
+
+En "CLI-13_instrucciones-clinicas-residuos.docx": "los residuos del grupo III (gasas, guantes y material de un solo uso que ha estado en contacto con sangre o fluidos de un paciente) se depositan en el contenedor negro habilitado en cada gabinete"
+
+No es error
+Solventar
+En este documento: "Los residuos del grupo III se depositan siempre en el contenedor o bolsa de color amarillo descrito en el apartado 3.3."
+
+En "CLI-13_instrucciones-clinicas-residuos.docx": "se depositan en el contenedor negro habilitado en cada gabinete"
+
+No es error
+Solventar
+En este documento: "En ningún caso se depositan en el contenedor negro de zona común, que está reservado exclusivamente a los residuos asimilables a urbanos del grupo I"
+
+En "CLI-13_instrucciones-clinicas-residuos.docx": "se depositan en el contenedor negro habilitado en cada gabinete"
+
+No es error
+Solventar
+En este documento: "la fecha de apertura del contenedor y el código de residuo aplicable"
+
+En "CLI-13_instrucciones-clinicas-residuos.docx": "basta con mirar la fecha escrita en la etiqueta del contenedor al colocarlo en el almacén y comparar con la fecha de hoy"
+
+No es error
+Solventar
+En "CLI-13_instrucciones-clinicas-residuos.docx": "lo que cuenta es la fecha de cierre, no el volumen de contenido"
+
+No es error
+Solventar
+En este documento: "El gestor autorizado recoge los residuos de las tres clínicas en un punto de retirada centralizado, ubicado en la clínica de Chamberí"
+
+En "CLI-13_instrucciones-clinicas-residuos.docx": "El punto de retirada centralizado para las tres clínicas de la red se encuentra en la clínica de Retiro"
+
+No es error
+Solventar
+En "CLI-13_instrucciones-clinicas-residuos.docx": "se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia"
+
+No es error
+Solventar
+En este documento: "ubicado en la clínica de Chamberí, desde donde se coordina y documenta el transporte"
+
+En "CLI-13_instrucciones-clinicas-residuos.docx": "se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia"
+
+No es error
+Solventar
+Contradicción
+Habilitación de personal procedente de otro centro para operar sin supervisión
+No es error
+Solventar
+En este documento: "con independencia de la experiencia previa acreditada en otro centro sanitario". En "CLI-12_manual-calidad-clinica.docx": "su expediente formativo individual le acompaña íntegramente, y el Coordinador de Calidad de la clínica de destino revisa si la formación recibida sigue siendo válida".
+
+En este documento: "El Coordinador de Calidad de cada clínica revisa trimestralmente el cumplimiento de los criterios descritos en este apartado mediante observación directa del área de almacenamiento intermedio y de los gabinetes"
+
+En "CLI-12_manual-calidad-clinica.docx": "Las auditorías internas las realiza siempre personal ajeno al área auditada, habitualmente el Coordinador de Calidad de otra clínica de la red, para garantizar independencia de criterio."
+
+No es error
+Solventar
+En "CLI-12_manual-calidad-clinica.docx": "El Coordinador de Calidad de la propia clínica participa en la auditoría como interlocutor, pero no como auditor de su propia área"
+
+No es error
+Solventar
+```
+
+### SQL_CHG_16, NOR-10 (08:50), literal
+
+```
+bloque,o1,o2,texto
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · NOR-10, LA ÚLTIMA PASADA: 14/12/2026 08:45 · 16 tarjetas en 10 problemas · 16 ids · alias en total: 38 · el que más: 7"
+1 · tarjetas,1,0,T1 · del juez · problema P1 (de 7) · id H1 · por reglas · alias 1 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Responsable último de la esterilización del instrumental en cada clínica» · id entero 07e53b22-1d19-499c-adb4-0d2bef327920
+1 · tarjetas,2,0,T2 · del juez · problema P1 (de 7) · id H2 · por reglas · alias 7 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Quién decide la retirada de servicio de un autoclave que no supera un control biológico» · id entero cb4b2533-2c56-40b3-8e43-43234004f311
+1 · tarjetas,3,0,T3 · del juez · problema P1 (de 7) · id H3 · por reglas · alias 2 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Quién firma los registros de auditoría trimestral y autoriza excepciones al protocolo» · id entero 23148a00-c3c3-4d0e-aa8b-28ef9d6acb54
+1 · tarjetas,4,0,T4 · del juez · problema P2 (de 1) · id H4 · por reglas · alias 3 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Plazo de caducidad de esterilidad del material envasado en bolsa mixta» · id entero c68340b3-5ed0-4490-aa42-4e651aba8c25
+1 · tarjetas,5,0,T5 · recordada · problema P3 (de 1) · id H5 · por reglas · alias 3 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Interlocutor ante una inspección sanitaria» · id entero a2c5ce79-2ca6-4d8f-b565-510ce57ff946
+1 · tarjetas,6,0,T6 · recordada · problema P1 (de 7) · id H6 · por reglas · alias 2 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Autorización de excepciones al procedimiento de esterilización» · id entero f77cfd90-274d-4bff-b083-c8275a1390b4
+1 · tarjetas,7,0,T7 · del juez · problema P4 (de 1) · id H7 · por reglas · alias 4 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Composición del comité de calidad de la red» · id entero 00bcab40-e4b9-412b-89be-80624d995728
+1 · tarjetas,8,0,T8 · recordada · problema P5 (de 1) · id H8 · por reglas · alias 3 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Código del protocolo de gestión de residuos sanitarios» · id entero 73c7c0a0-020b-48ed-9710-522cb8bb9b09
+1 · tarjetas,9,0,T9 · recordada · problema P1 (de 7) · id H9 · por reglas · alias 1 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Autoridad para retirar un autoclave que no supera el control biológico en caso de discrepancia» · id entero 131500a9-377a-4df4-84d1-ecdc4786e681
+1 · tarjetas,10,0,T10 · recordada · problema P6 (de 1) · id H10 · por reglas · alias 1 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Objetivo del indicador de trazabilidad documental» · id entero d45f4017-fb4c-4cae-8951-663ed2fc93bf
+1 · tarjetas,11,0,T11 · recordada · problema P7 (de 1) · id H11 · por reglas · alias 1 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Tratamiento de un resultado positivo del control biológico» · id entero 8606a06a-15ea-4ed7-b310-63e9eb3b1c4b
+1 · tarjetas,12,0,T12 · recordada · problema P1 (de 7) · id H12 · por reglas · alias 2 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Firma de registros de auditoría trimestral y retirada de autoclaves» · id entero 1baa5a87-6ec1-4863-ba25-dd9f7c3e11c3
+1 · tarjetas,13,0,T13 · recordada · problema P8 (de 1) · id H13 · por reglas · alias 1 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Figura del Coordinador de Calidad frente al Director Clínico» · id entero ae824588-45b9-4f89-8148-359fba196c9d
+1 · tarjetas,14,0,T14 · recordada · problema P9 (de 1) · id H14 · por reglas · alias 1 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Definición de trazabilidad» · id entero c575c0a6-9c0e-49a6-a215-6821f6394c6f
+1 · tarjetas,15,0,T15 · recordada · problema P1 (de 7) · id H15 · por reglas · alias 1 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Responsable último de la esterilización y retirada de autoclaves» · id entero 6fd5be7c-1c26-4b07-99d4-453621e6e733
+1 · tarjetas,16,0,T16 · del juez · problema P10 (de 1) · id H16 · por reglas · alias 5 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Periodicidad del control biológico del autoclave» · id entero 666395cd-c3f6-440c-829c-7ae4ed914ec8
+2 · contadores,1,0,memoria.ids_nuevos = 0
+2 · contadores,2,0,memoria.ids_por_cita_exacta = 6
+2 · contadores,3,0,memoria.ids_por_regla = 0
+2 · contadores,4,0,memoria.ids_cambio_por_edicion = 0
+2 · contadores,5,0,memoria.ids_alias_recortados = 0
+2 · contadores,6,0,memoria.ids_en_el_tope = 0
+2 · contadores,7,0,memoria.ids_alias_en_dos = 0
+2 · contadores,8,0,memoria.ids_lineas_de_mas = 0
+2 · contadores,9,0,memoria.ids_lineas_de_menos = 0
+2 · contadores,10,0,memoria.ids_fallo = 0
+3 · controles,1,0,reloj de la base: 14/12/2026 08:50 Madrid · NO APLICA
+3 · controles,2,0,documento: NOR-10 1 (tiene que ser uno) · rápidos suyos: 106 (se usa el más reciente) · OK
+3 · controles,3,0,"contradicciones guardadas en esa pasada: 16 · de tabla: 0 · de prosa, leídas aquí: 16 · OK"
+3 · controles,4,0,"tarjetas de prosa sin id: 0 (antes del push de la fase 1, todas; después, ninguna) · OK"
+3 · controles,5,0,ids que se enseñan en más de una tarjeta: 0 (cada id se enseña una vez) · OK
+3 · controles,6,0,"tarjetas con id y sin alias: 0 (lleva, al menos, la huella de la que se enseña) · OK"
+```
+
+### SQL_CHG_16, NOR-11 (08:50), literal
+
+```
+bloque,o1,o2,texto
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · NOR-11, LA ÚLTIMA PASADA: 14/12/2026 08:47 · 12 tarjetas en 6 problemas · 12 ids · alias en total: 40 · el que más: 7"
+1 · tarjetas,1,0,T1 · del juez · problema P1 (de 1) · id H1 · por reglas · alias 6 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Plazo máximo de almacenamiento intermedio de contenedores del grupo III» · id entero 7cf2ce9b-972e-4704-b64d-a3c735fb7674
+1 · tarjetas,2,0,T2 · recordada · problema P2 (de 3) · id H2 · por reglas · alias 6 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Ubicación del punto de retirada centralizado de residuos» · id entero 1c530875-a1bf-4fca-b5c8-d185a5257af8
+1 · tarjetas,3,0,T3 · del juez · problema P3 (de 3) · id H3 · por reglas · alias 5 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Contenedor en el que se deposita el residuo biosanitario especial no punzante del grupo III» · id entero 1cac02b9-5981-4d1b-8134-1c5cc33dcd36
+1 · tarjetas,4,0,T4 · recordada · problema P3 (de 3) · id H4 · por reglas · alias 4 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Contenedor o bolsa donde se depositan los residuos del grupo III» · id entero 2377f825-a149-432a-8639-1d68b1749dbd
+1 · tarjetas,5,0,T5 · recordada · problema P2 (de 3) · id H5 · por reglas · alias 7 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Ubicación del punto de retirada centralizado de residuos» · id entero 29262945-95d8-499c-8761-ebf211f57be7
+1 · tarjetas,6,0,T6 · recordada · problema P3 (de 3) · id H6 · por reglas · alias 2 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Contenedor en el que se depositan los residuos del grupo III» · id entero 999b4cb1-9e46-4f16-8c53-c89338d122fc
+1 · tarjetas,7,0,T7 · del juez · problema P4 (de 2) · id H7 · por reglas · alias 5 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Quién revisa el cumplimiento del proceso en la clínica» · id entero d091b797-0beb-4fd6-89bd-ccd17ef91bd5
+1 · tarjetas,8,0,T8 · recordada · problema P4 (de 2) · id H8 · por reglas · alias 1 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Quién verifica el cumplimiento de los criterios de residuos en la clínica» · id entero fd40cae3-1e08-4558-926a-1eecce43a3b1
+1 · tarjetas,9,0,T9 · recordada · problema P5 (de 1) · id H9 · por reglas · alias 1 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Habilitación de personal procedente de otro centro para operar sin supervisión» · id entero 6913d32b-6c54-4fc0-a69c-97e48cb754e9
+1 · tarjetas,10,0,T10 · recordada · problema P6 (de 2) · id H10 · por reglas · alias 1 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Fecha que figura en la etiqueta del contenedor y punto de partida del cómputo de retirada» · id entero 19459743-487e-4d8c-af64-2d77ba55c158
+1 · tarjetas,11,0,T11 · recordada · problema P6 (de 2) · id H11 · por reglas · alias 1 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Dato que indica la etiqueta del contenedor (fecha de apertura o fecha de cierre)» · id entero d2492d60-03d2-4fc8-ac1f-ae20de6f1b54
+1 · tarjetas,12,0,T12 · del juez · problema P2 (de 3) · id H12 · por reglas · alias 1 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Ubicación del punto de retirada centralizado de residuos» · id entero 184cf67f-a09d-486e-b045-67ad7386191d
+2 · contadores,1,0,memoria.ids_nuevos = 1
+2 · contadores,2,0,memoria.ids_por_cita_exacta = 2
+2 · contadores,3,0,memoria.ids_por_regla = 1
+2 · contadores,4,0,memoria.ids_cambio_por_edicion = 0
+2 · contadores,5,0,memoria.ids_alias_recortados = 0
+2 · contadores,6,0,memoria.ids_en_el_tope = 0
+2 · contadores,7,0,memoria.ids_alias_en_dos = 0
+2 · contadores,8,0,memoria.ids_lineas_de_mas = 0
+2 · contadores,9,0,memoria.ids_lineas_de_menos = 0
+2 · contadores,10,0,memoria.ids_fallo = 0
+3 · controles,1,0,reloj de la base: 14/12/2026 08:50 Madrid · NO APLICA
+3 · controles,2,0,documento: NOR-11 1 (tiene que ser uno) · rápidos suyos: 63 (se usa el más reciente) · OK
+3 · controles,3,0,"contradicciones guardadas en esa pasada: 12 · de tabla: 0 · de prosa, leídas aquí: 12 · OK"
+3 · controles,4,0,"tarjetas de prosa sin id: 0 (antes del push de la fase 1, todas; después, ninguna) · OK"
+3 · controles,5,0,ids que se enseñan en más de una tarjeta: 0 (cada id se enseña una vez) · OK
+3 · controles,6,0,"tarjetas con id y sin alias: 0 (lleva, al menos, la huella de la que se enseña) · OK"
+```
+
+### Lo que leyó Code (14/12, 09:05)
+
+**La segunda pasada mantiene los ids: las 27 tarjetas de la primera siguen, con el mismo id y el mismo texto.** Ninguna condición para parar se cumple. **El registro de Vercel tampoco ha llegado esta vez**: la nota lo anuncia, pero no está en lo pegado.
+
+Comparación con un guion, primera pasada contra segunda: las listas línea a línea, y los ids tarjeta a tarjeta por su id entero.
+- **NOR-10:** la lista, idéntica (89 líneas). Los 16 ids, los mismos, con los mismos títulos, números, problemas y alias. `ids_nuevos` 0, `ids_por_cita_exacta` 6 (T7 pasa de recordada a «del juez»), `ids_por_regla` 0, el resto a 0.
+- **NOR-11:** los 11 ids de la primera pasada siguen, con el mismo título, número y problema. Sólo cambian dos cosas:
+  - T2 pasa de «del juez» a recordada;
+  - T7 pasa de 4 a 5 alias: `ids_por_regla` = 1, una tarjeta del juez colocada por la regla en su id, que no se enseña.
+
+  **Y hay una tarjeta más, que trae el juez:** T12, «Ubicación del punto de retirada centralizado de residuos», id nuevo, problema P2 (el lugar, ahora con 3 tarjetas). Su cita del analizado cae en la frase de T2 («El gestor autorizado… Chamberí»), que la pantalla no repite, y su cita del candidato es la de T5 («…centro de referencia logística…»). No casa por la regla ni con T2 ni con T5, así que lleva id propio y es una línea más en el lugar.
+  - La lista pasa de 62 a 66 líneas. Son 4 líneas de más y ninguna de menos: la cita del candidato, una línea en blanco, «No es error» y «Solventar».
+  - Los alias pasan de 38 a 40: uno de T7 y uno de T12.
+  - `ids_lineas_de_mas` = 0: sin ids habría salido igual. La línea la trae el juez, no el identificador.
+  - **Es una tarjeta que el árbitro colocaría en el lugar, y el examen no la tiene.**
+- **Las predicciones del 13/12 para la segunda pasada:**
+  - las mismas tarjetas y los mismos ids, más lo nuevo del juez: ✓ en las dos;
+  - `ids_cambio_por_edicion` 0 y las dos `lineas_*` a 0: ✓;
+  - `ids_nuevos` = `memoria.nuevos`: 0 y 1. **Sin el registro no se puede contrastar con `memoria.nuevos`**, aunque por construcción las dos cuentas salen de la misma lista (`identidad-de-hallazgos.ts`, las del juez sin id);
+  - `[grupos]`, como hoy: sin el registro, sin comprobar. Lo que sí se ve es que los problemas son 10 y 6, igual que en la primera pasada.
+  - Controles 4 a 6: OK.
+
+### LAS CINCO DECISIONES DE LA FASE 2 (Code, 14/12/2026), enteras y cortas
+
+Hay dos cosas del 11/12 que hay que tener delante (nota del arquitecto, punto 3): el director decidió que **el contenedor es UN error y sale en UNA línea**, con las otras frases guardadas, y que **el 2.1 son cuatro errores en cuatro líneas**. El primer reparto del árbitro llega a lo mismo. En NOR-10 junta T2 con T9 y T12, y T1 con T15, y quedan en el 2.1 cuatro ids: el responsable, la retirada, la firma y las excepciones. En NOR-11 junta el contenedor (T3, T4, T6) en uno. T1 con T15 salió 7 de 10 en el examen: las otras 3, el 2.1 se queda en cinco.
+
+**D-A. Qué significa en pantalla que el árbitro junte dos ids.**
+- (a) **En sombra**: el árbitro decide los ids y la pantalla sigue como en la fase 1. Una tarjeta se funde o se enseña por la regla, como hoy; el árbitro sólo decide de qué error es. Los grupos tampoco cambian: no se juntan por id mientras el modo siga en sombra. **Pantalla: ningún cambio.** NOR-11 sigue con 12 líneas y NOR-10 con 16.
+- (b) **Un id, una línea**: la tarjeta del id absorbido sale de la pantalla y se guarda entera con la que se queda.
+  - **Pantalla:** NOR-11 pasa de 12 líneas a 6 (si T12 va al lugar, que el examen no mide), y NOR-10 de 16 a 13; el 2.1, a 4.
+  - Las frases que se ocultan vuelven solas cuando se corrige la que se enseña, porque el id enseña otra de sus variantes (`ids_cambio_por_edicion`). Mientras tanto, el usuario no ve la segunda frase de Chamberí.
+  - Es sólo backend.
+- (c) **Una línea por error, con sus frases dentro.** **Pantalla:** las mismas 6 y 13 líneas, cada una con sus frases a la vista dentro. Toca el frontend.
+- **Propongo (a) ahora y (c) después, como un paso aparte.** (b) cumple la letra del 11/12 sin tocar la pantalla, pero esconde frases que hay que corregir.
+
+**D-B. Los descartes cuando un error tiene varias tarjetas.**
+- (a) En sombra no cambia nada: cada tarjeta lleva su descarte, como hoy. **Pantalla: igual.**
+- (b) Para no esconder un error pendiente detrás de uno descartado, el árbitro no junta un id descartado con uno que no lo está. **Pantalla:** a veces, una línea más.
+- (c) La línea está pendiente mientras alguna de sus frases lo esté; el botón descarta la frase. **Pantalla:** la línea sólo sale tachada cuando todas sus frases lo están.
+- **Propongo** decidirlo con el paso de la pantalla: en sombra no hace falta.
+
+**D-C. El primer reparto: una llamada, o tres.**
+- Una llamada (lo que midió el examen).
+- Tres, juntando lo que juntan las tres («en la duda, distintos»).
+- Tres, juntando lo que juntan al menos dos.
+- **Propongo dos de tres.** Depende menos de una sola tirada en las dos direcciones. Con la tasa del examen (7 de 10), T1 con T15 se juntaría unas 8 veces de cada 10 si las tres tiradas fueran independientes; con tres de tres, unas 3 de cada 10, y el 2.1 se quedaría casi siempre en cinco líneas.
+- Cuesta 3 × 0,0014 $ como mucho y no alarga el tiempo, porque las tres llamadas van a la vez. **Pantalla, en sombra: ninguna.** Después, cambia cuántas líneas tiene el 2.1.
+
+**D-D. Cómo y desde dónde se deshace una unión.**
+- **En sombra**, sólo se guarda en cada tarjeta el id que tenía antes (`hallazgo.antes`). Sin tabla y sin SQL: una unión equivocada no se ve, y se puede deshacer más tarde.
+- **Con el paso de la pantalla**, la tabla de separaciones (SQL antes del push) y un endpoint de administración. Después, si se quiere, un botón en la pantalla, que es frontend.
+- **Propongo eso:** la tabla entra con el paso de la pantalla, no antes. **Pantalla: ninguna hasta ese paso.**
+
+**D-E. Los topes de tiempo y de llamadas.**
+- 8 s por llamada, 12 s para la etapa y 10 llamadas por análisis. Lo que pase de ahí lo deciden las reglas y se cuenta.
+- La otra opción son topes más altos (15 s y 25 s), con más margen para el modelo y un rápido más largo en el peor caso. Hoy los rápidos tardan de 37 a 52 s, con un límite de 120.
+- **Propongo 8, 12 y 10.** **Pantalla: ninguna.** Si se pasa un tope, sale lo de la fase 1.
+
+### Lo que haría falta después de la sombra para «una línea por error, con sus frases dentro» (punto 4 de la nota)
+
+**Sí, toca el frontend.** La pantalla de hoy no lee `hallazgo`. Pinta un problema por `grupo.id`, y dentro, cada `grupo.frase` una vez, con sus puntos y sus botones (`components/improvement/grupos-de-problemas.ts`, que es puro y tiene pruebas, y `ContradiccionesPorGrupo.tsx`, que pinta). Haría falta:
+1. **Backend, poco:**
+   - que cada tarjeta diga si es la LÍNEA de su error o una frase dentro (`hallazgo.principal`). Lo decide el identificador y la pantalla lo pregunta, no lo recalcula;
+   - que `agrupar` junte en un problema los ids que el árbitro ha unido, porque hoy, en sombra, no lo hace;
+   - y un `SQL_CHG_17`: en sombra un id puede enseñar varias tarjetas, y el control 5 de `SQL_CHG_16` saldría en FALLA.
+2. **Frontend:**
+   - en `grupos-de-problemas.ts`, dentro de cada problema, una línea por `hallazgo.id`, con las demás tarjetas de ese id como frases dentro;
+   - las tarjetas sin `hallazgo` (el exhaustivo, las tablas, lo guardado antes del 14/12) siguen como hoy;
+   - `ContradiccionesPorGrupo.tsx` las pinta.
+3. **La cuenta:**
+   - `contarProblemas` (`lib/analysis/cuenta-de-problemas.ts`) cuenta por `grupo.id`, y es la misma cuenta que la bandeja;
+   - si se quiere contar errores y no problemas, cambia ahí, y cambia en los dos sitios a la vez;
+   - el director decide si el número que se ve es de problemas o de errores.
+4. **Los botones y los descartes:** D-B en su forma (c). Si el descarte pasara a ser por error y no por tarjeta, sería una identidad nueva para los descartes, y la regla de esta casa obliga a retirar la vieja en el mismo paso. Eso es la fase de los descartes (D2 del 13/12), no ésta.
+5. Frontend y backend en commits separados, cada uno con su build verde.
