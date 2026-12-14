@@ -23,21 +23,21 @@ export const VARA_DE_IGUALES = 0.9;
 /** 8 de 10: por debajo, un caso «el mismo» sale en la lista de flojos. */
 export const MINIMO_DE_UN_MISMO = 0.8;
 
-/** EL ENUNCIADO A4 (director, 14/12/2026, 12:54), CONGELADO con su huella (`examen-del-arbitro.test.ts`). Es A3 con tres
- *  cambios y nada más: las tarjetas citan el mismo sitio DE LOS DOS DOCUMENTOS (las mismas frases, recortadas); fuera «y
- *  da igual que la cita del otro documento sea otra frase»; y en los ejemplos, fuera el del aparcamiento, y el de la
- *  reunión con títulos y con las citas del otro documento pisándose, de una sola frase. A3 (2949a409b353dc6f), archivado. */
+/** EL ENUNCIADO A5 (director, 14/12/2026, 14:25), CONGELADO con su huella (`examen-del-arbitro.test.ts`). Es A4 con dos
+ *  cambios literales y nada más: la cláusula del título (el título dice de qué dato habla; si dos tarjetas hablan de datos
+ *  distintos, son errores distintos aunque la cita de una incluya el dato de la otra) y el final del ejemplo de la reunión
+ *  («y aunque la segunda tarjeta cite también quién convoca»). A4 (d27167d9bacc7693) y A3 (2949a409b353dc6f), archivados. */
 export const ENUNCIADO = `Eres el árbitro de un sistema que compara documentos. Cada tarjeta es una contradicción encontrada entre el documento analizado y otro documento: tiene un título y dos citas literales, una de cada documento. Todas las tarjetas que se te enseñan citan el mismo sitio de los dos documentos: las mismas frases, recortadas de una manera u otra.
 
 Tu trabajo es decidir qué tarjetas son EL MISMO ERROR.
 - Dos tarjetas son el mismo error si discuten el mismo dato: el mismo plazo, el mismo lugar, la misma persona para la misma tarea. Da igual que una cite la frase entera y otra sólo un trozo.
 - Son errores distintos si el dato es distinto, aunque citen la misma frase y aunque los valores coincidan: quién convoca una reunión no es quién redacta su acta, aunque sea la misma persona.
-- El título lo escribe otro programa y cambia de una pasada a otra: puede llamar al mismo dato de otra manera. Decide por lo que contradicen las citas; un título distinto no basta para que sea otro error.
+- El título dice de qué dato habla la tarjeta. Lo escribe otro programa y cambia de una pasada a otra: puede llamar al mismo dato con otras palabras, y eso no basta para que sea otro error. Pero si dos tarjetas hablan de datos distintos, son errores distintos, aunque la cita de una incluya también el dato de la otra.
 - En la duda, distintos.
 
 Ejemplos (inventados):
 - Una tarjeta titulada «Temperatura de conservación de las vacunas», con «Las vacunas se conservan entre 2 y 8 grados» ↔ «Las vacunas se guardan entre 4 y 10 grados», y otra titulada «Grados a los que se guardan las dosis», con «se conservan entre 2 y 8 grados» ↔ «se guardan entre 4 y 10 grados en la nevera de la planta»: el mismo error, la temperatura de conservación.
-- Una tarjeta titulada «Quién convoca la reunión semanal», con «el jefe de turno convoca la reunión semanal» ↔ «la reunión semanal la convoca la dirección», y otra titulada «Quién redacta el acta de la reunión», con «convoca la reunión semanal y redacta el acta» ↔ «la convoca la dirección y el acta la redacta secretaría»: errores distintos, aunque las citas salgan de las mismas frases.`;
+- Una tarjeta titulada «Quién convoca la reunión semanal», con «el jefe de turno convoca la reunión semanal» ↔ «la reunión semanal la convoca la dirección», y otra titulada «Quién redacta el acta de la reunión», con «convoca la reunión semanal y redacta el acta» ↔ «la convoca la dirección y el acta la redacta secretaría»: errores distintos, aunque las citas salgan de las mismas frases y aunque la segunda tarjeta cite también quién convoca.`;
 
 /** Los 16 primeros caracteres del sha256 del enunciado: la salida de cada pulsación dice cuál la escribió. */
 export const HUELLA = createHash('sha256').update(ENUNCIADO).digest('hex').slice(0, 16);
@@ -167,9 +167,9 @@ export function contar(consultas: ConsultaDeRepartir[], casos: CasoDeColocar[], 
   const noPuntuan: Juntas[] = [];
   const aparte: Juntas[] = [];
   const porCaso: { caso: string; respuestas: string[] }[] = [];
-  /** Los casos «el mismo» de colocar con menos de 8 aciertos de 10: no cambian el veredicto; están para que ninguno se
-   *  esconda en el total (arquitecto, 12/12). */
-  const mismosFlojos: { caso: string; aciertos: number; de: number }[] = [];
+  /** Los «el mismo» con menos de 8 aciertos de 10: los casos de colocar (arquitecto, 12/12) y, desde el 14/12 (director,
+   *  14:25), cada par igual de repartir, juntos o no. No cambian el veredicto; están para que ninguno se esconda en el total. */
+  const mismosFlojos: { forma: 'repartir' | 'colocar'; caso: string; par?: Par; aciertos: number; de: number }[] = [];
   const motivos: Record<string, number> = {};
   const fila = (lista: Juntas[], caso: string, par: Par) => {
     let f = lista.find(x => x.caso === caso && x.par[0] === par[0] && x.par[1] === par[1]);
@@ -183,19 +183,22 @@ export function contar(consultas: ConsultaDeRepartir[], casos: CasoDeColocar[], 
     const puntuan = [...g.iguales, ...g.distintos, ...g.aparte].map(([a, b]) => `${a}|${b}`);
     const libres = g.tarjetas.flatMap((t, i) => g.tarjetas.slice(i + 1).map(u => [t.id, u.id] as const))
       .filter(([a, b]) => !puntuan.includes(`${a}|${b}`) && !puntuan.includes(`${b}|${a}`));
+    const porPar = g.iguales.map(par => ({ par, aciertos: 0, de: 0 }));
     for (const r of respuestas.filter(x => x.forma === 'repartir' && x.nombre === c.nombre)) {
       const f = porForma.repartir;
       if (!r.ok) {
         linea.respuestas.push(`vez ${r.vez}: FALLO (${r.motivo})`);
         f.iguales.total += g.iguales.length;
+        for (const x of porPar) x.de += 1;
         f.distintos.sinEvaluar += g.distintos.length;
         continue;
       }
       const rep = (r as { reparto: Map<string, string[][]> }).reparto.get(g.nombre)!;
       linea.respuestas.push(`vez ${r.vez}: ${rep.map(e => e.join('+')).join(' | ')}`);
-      for (const par of g.iguales) {
-        f.iguales.total += 1;
-        if (juntas(rep, par)) f.iguales.aciertos += 1;
+      for (const x of porPar) {
+        const par = x.par;
+        f.iguales.total += 1; x.de += 1;
+        if (juntas(rep, par)) { f.iguales.aciertos += 1; x.aciertos += 1; }
         else fallos.push({ vez: r.vez, caso: g.nombre, clase: 'separación de iguales', tarjetas: [...par] });
       }
       for (const par of g.distintos) {
@@ -205,6 +208,7 @@ export function contar(consultas: ConsultaDeRepartir[], casos: CasoDeColocar[], 
       for (const par of g.aparte) { const x = fila(aparte, g.nombre, par); x.de += 1; if (juntas(rep, par)) x.juntas += 1; }
       for (const par of libres) { const x = fila(noPuntuan, g.nombre, par); x.de += 1; if (juntas(rep, par)) x.juntas += 1; }
     }
+    for (const x of porPar) if (x.de > 0 && x.aciertos < MINIMO_DE_UN_MISMO * x.de) mismosFlojos.push({ forma: 'repartir', caso: g.nombre, par: x.par, aciertos: x.aciertos, de: x.de });
   }
 
   for (const c of casos) {
@@ -233,7 +237,7 @@ export function contar(consultas: ConsultaDeRepartir[], casos: CasoDeColocar[], 
       } else f.distintos.total += 1;
       if (esIgual && dada !== 'nuevo' && dada !== c.esperado) f.distintos.total += 1;
     }
-    if (esIgual && de > 0 && aciertos < MINIMO_DE_UN_MISMO * de) mismosFlojos.push({ caso: c.nombre, aciertos, de });
+    if (esIgual && de > 0 && aciertos < MINIMO_DE_UN_MISMO * de) mismosFlojos.push({ forma: 'colocar', caso: c.nombre, aciertos, de });
   }
 
   for (const r of respuestas) if (!r.ok) {

@@ -152,6 +152,59 @@ lista.push(
   { grupo: grupo('c) las mismas dos citas, títulos de datos distintos', [INV.plazoC, INV.firmaC], { aparte: [par(INV.plazoC, INV.firmaC)] }), analizado: `${INV.plazoC.analizado}.`, candidato: `${INV.plazoC.candidato}.` },
 );
 
+// ── Cada una con su dato (director, 14/12, 14:25), al final para no mover los índices de los demás ──
+// Dos tarjetas que se pisan, en los dos lados, por un tramo sin ningún dato; cada una lleva fuera del tramo un dato
+// que la otra no cita, y ninguna cita está dentro de la otra (`casos-de-la-puerta.test.ts`). Si el árbitro las juntara,
+// la que quedara no enseñaría el dato de la otra. Distintas; en las dos primeras, el mismo valor en los dos datos.
+/** El tramo que comparten las dos tarjetas de cada caso, el mismo en los dos documentos. */
+export const TRAMO_DE_CADA_UNA: Record<string, string> = {};
+function conSuDato(nombre: string, analizado: string, candidato: string, tramo: string, tarjetas: [Tarjeta, Tarjeta]) {
+  TRAMO_DE_CADA_UNA[nombre] = tramo;
+  dosDatos(nombre, analizado, candidato, tarjetas);
+}
+conSuDato('inventado · cada una con su dato, el mismo valor: la asamblea y el presupuesto',
+  'El sábado se celebra la asamblea anual de la cooperativa agrícola y el sábado se vota el presupuesto.',
+  'El domingo se celebra la asamblea anual de la cooperativa agrícola y el domingo se vota el presupuesto.',
+  'la asamblea anual de la cooperativa agrícola', [
+    inv('cooperativa-asamblea', 'Día de la asamblea anual de la cooperativa', 'El sábado se celebra la asamblea anual de la cooperativa agrícola', 'El domingo se celebra la asamblea anual de la cooperativa agrícola'),
+    inv('cooperativa-presupuesto', 'Día en que se vota el presupuesto de la cooperativa', 'la asamblea anual de la cooperativa agrícola y el sábado se vota el presupuesto', 'la asamblea anual de la cooperativa agrícola y el domingo se vota el presupuesto'),
+  ]);
+conSuDato('inventado · cada una con su dato, el mismo valor: las calderas y los radiadores',
+  'Dos veces al mes se revisan las calderas del sótano de la residencia y dos veces al mes se purgan los radiadores.',
+  'Una vez al mes se revisan las calderas del sótano de la residencia y una vez al mes se purgan los radiadores.',
+  'las calderas del sótano de la residencia', [
+    inv('calderas-revision', 'Cada cuánto se revisan las calderas', 'Dos veces al mes se revisan las calderas del sótano de la residencia', 'Una vez al mes se revisan las calderas del sótano de la residencia'),
+    inv('calderas-radiadores', 'Cada cuánto se purgan los radiadores', 'las calderas del sótano de la residencia y dos veces al mes se purgan los radiadores', 'las calderas del sótano de la residencia y una vez al mes se purgan los radiadores'),
+  ]);
+conSuDato('inventado · cada una con su dato: la hora y la parada del autobús escolar',
+  'A las siete y media el autobús escolar del colegio público para en la plaza de la iglesia.',
+  'A las ocho el autobús escolar del colegio público para en la gasolinera de la entrada.',
+  'el autobús escolar del colegio público', [
+    inv('autobus-hora', 'Hora de paso del autobús escolar', 'A las siete y media el autobús escolar del colegio público', 'A las ocho el autobús escolar del colegio público'),
+    inv('autobus-parada', 'Dónde para el autobús escolar', 'el autobús escolar del colegio público para en la plaza de la iglesia', 'el autobús escolar del colegio público para en la gasolinera de la entrada'),
+  ]);
+conSuDato('inventado · cada una con su dato: el día y el destino del ferry',
+  'Los lunes sale el primer ferry de la isla hacia el puerto viejo.',
+  'Los miércoles sale el primer ferry de la isla hacia el muelle de pescadores.',
+  'sale el primer ferry de la isla', [
+    inv('ferry-dia', 'Día de salida del primer ferry', 'Los lunes sale el primer ferry de la isla', 'Los miércoles sale el primer ferry de la isla'),
+    inv('ferry-destino', 'Destino del primer ferry de la isla', 'sale el primer ferry de la isla hacia el puerto viejo', 'sale el primer ferry de la isla hacia el muelle de pescadores'),
+  ]);
+conSuDato('inventado · cada una con su dato: cada cuánto y con qué se desparasita',
+  'Cada tres meses se desparasita a los perros del refugio municipal con pastillas.',
+  'Cada mes se desparasita a los perros del refugio municipal con pipetas.',
+  'se desparasita a los perros del refugio municipal', [
+    inv('refugio-frecuencia', 'Cada cuánto se desparasita a los perros del refugio', 'Cada tres meses se desparasita a los perros del refugio municipal', 'Cada mes se desparasita a los perros del refugio municipal'),
+    inv('refugio-producto', 'Con qué se desparasita a los perros del refugio', 'se desparasita a los perros del refugio municipal con pastillas', 'se desparasita a los perros del refugio municipal con pipetas'),
+  ]);
+conSuDato('inventado · cada una con su dato: la hora límite y el precio de la consigna',
+  'Hasta las doce de la noche se puede dejar el equipaje en la consigna de la estación de tren por dos euros.',
+  'Hasta las diez de la noche se puede dejar el equipaje en la consigna de la estación de tren por tres euros.',
+  'se puede dejar el equipaje en la consigna de la estación', [
+    inv('consigna-hora', 'Hora límite para dejar el equipaje en la consigna', 'Hasta las doce de la noche se puede dejar el equipaje en la consigna de la estación', 'Hasta las diez de la noche se puede dejar el equipaje en la consigna de la estación'),
+    inv('consigna-precio', 'Precio de la consigna de la estación', 'se puede dejar el equipaje en la consigna de la estación de tren por dos euros', 'se puede dejar el equipaje en la consigna de la estación de tren por tres euros'),
+  ]);
+
 export const INVENTADOS: GrupoDelExamen[] = lista.map(x => x.grupo);
 /** Los dos documentos de cada inventado, para que la prueba les aplique la puerta. */
 export const DOCUMENTOS_INVENTADOS: Record<string, { analizado: string; candidato: string }> =

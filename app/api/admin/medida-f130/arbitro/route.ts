@@ -16,8 +16,8 @@ const [SIN_LANZAR, TOPE, FALLIDA] = MOTIVOS_DE_LLAMADA;
 /**
  * POST /api/admin/medida-f130/arbitro — EL EXAMEN DEL ÁRBITRO CON LA PUERTA (director, 14/12/2026, 12:54), TEMPORAL.
  * Qué mide y cómo, en `../examen-del-arbitro.ts`; los casos, en `../casos-de-la-puerta.ts`. Con `?ensayo=1`, el enunciado
- * y los prompts de la primera repetición, sin modelo; sin él, las 10 repeticiones. Un solo enunciado (A4) y una sola
- * forma: los enunciados A, B y A3 y las formas «por problema» y «la lista entera» se retiraron el 14/12. Cada pulsación
+ * y los prompts de la primera repetición, sin modelo; sin él, las 10 repeticiones. Un solo enunciado (A5, desde el 14/12
+ * a las 14:25) y una sola forma: los enunciados A, B, A3 y A4 y las formas «por problema» y «la lista entera» se retiraron el 14/12. Cada pulsación
  * baraja con una SEMILLA DISTINTA, sacada del reloj, y la salida dice cuál (también el ensayo). Sólo administradores,
  * caduca con la carpeta, NO COBRA CRÉDITOS, NO ESCRIBE EN LA BASE, y el producto no lo usa. El modelo, Haiku 5.5 con
  * esfuerzo bajo, por `llm-client` (sus reintentos de red, 429 y 5xx, son los de siempre y salen contados en
@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     REPARTIR_POR_GRUPO.forEach((c, i) => preguntas.push({ vez, p: prepararRepartir(c, vez, i, semilla) }));
     COLOCAR_POR_GRUPO.forEach((c, i) => preguntas.push({ vez, p: prepararColocar(c, vez, i, semilla) }));
   }
-  const medida = `EL EXAMEN DEL ÁRBITRO CON LA PUERTA, ENUNCIADO A4 (${HUELLA}), SEMILLA ${semilla}: ${REPARTIR_POR_GRUPO.length} grupos de repartir y ${COLOCAR_POR_GRUPO.length} casos de colocar, ${veces} repeticiones; ${HAIKU_55_MODEL}, esfuerzo ${ESFUERZO}`;
+  const medida = `EL EXAMEN DEL ÁRBITRO CON LA PUERTA, ENUNCIADO A5 (${HUELLA}), SEMILLA ${semilla}: ${REPARTIR_POR_GRUPO.length} grupos de repartir y ${COLOCAR_POR_GRUPO.length} casos de colocar, ${veces} repeticiones; ${HAIKU_55_MODEL}, esfuerzo ${ESFUERZO}`;
 
   if (req.nextUrl.searchParams.get('ensayo') === '1') {
     return NextResponse.json({

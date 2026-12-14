@@ -51,9 +51,25 @@ const LLAMADAS = (REPARTIR_POR_GRUPO.length + COLOCAR_POR_GRUPO.length) * REPETI
 const consulta = (empieza: string) => REPARTIR_POR_GRUPO.find(c => c.nombre.startsWith(empieza))!;
 const TODAS = [...GRUPOS.flatMap(g => g.tarjetas), ...COLOCAR_POR_GRUPO.flatMap(c => [...c.conocidos, c.llega])];
 
-describe('el enunciado A4', () => {
-  it('CONGELADO (director, 14/12, 12:54) con su huella; cambiarlo lo decide el director', () => {
-    expect(HUELLA).toBe('d27167d9bacc7693');
+/** Los dos cambios literales de A5 sobre A4 (director, 14/12, 14:25), letra por letra. */
+const CAMBIOS_DE_A5: [string, string][] = [
+  ['- El título lo escribe otro programa y cambia de una pasada a otra: puede llamar al mismo dato de otra manera. Decide por lo que contradicen las citas; un título distinto no basta para que sea otro error.',
+    '- El título dice de qué dato habla la tarjeta. Lo escribe otro programa y cambia de una pasada a otra: puede llamar al mismo dato con otras palabras, y eso no basta para que sea otro error. Pero si dos tarjetas hablan de datos distintos, son errores distintos, aunque la cita de una incluya también el dato de la otra.'],
+  ['errores distintos, aunque las citas salgan de las mismas frases.',
+    'errores distintos, aunque las citas salgan de las mismas frases y aunque la segunda tarjeta cite también quién convoca.'],
+];
+
+describe('el enunciado A5', () => {
+  it('A4 CON DOS CAMBIOS Y NADA MÁS: deshechos los dos, sale A4 con su huella (d27167d9bacc7693)', () => {
+    let a4 = ENUNCIADO;
+    for (const [viejo, nuevo] of CAMBIOS_DE_A5) {
+      expect(a4.split(nuevo).length, nuevo).toBe(2);
+      a4 = a4.split(nuevo).join(viejo);
+    }
+    expect(createHash('sha256').update(a4).digest('hex').slice(0, 16)).toBe('d27167d9bacc7693');
+  });
+  it('CONGELADO (director, 14/12, 14:25) con su huella; cambiarlo lo decide el director', () => {
+    expect(HUELLA).toBe('92ea1eee5079618b');
     expect(createHash('sha256').update(ENUNCIADO).digest('hex').slice(0, 16)).toBe(HUELLA);
     expect(ENUNCIADO.split('Ejemplos (inventados):')[1].match(/^- /gm)).toHaveLength(2);
   });
@@ -77,16 +93,17 @@ describe('el enunciado A4', () => {
     // cada tarjeta de los ejemplos lleva su título
     expect(ENUNCIADO.split('Ejemplos (inventados):')[1].match(/titulada «/g)).toHaveLength(4);
   });
-  it('A3 con tres cambios y nada más: el mismo sitio de los dos documentos; fuera «la otra frase» y el aparcamiento; la cláusula del título; en la duda, distintos', () => {
+  it('lo que tiene y lo que no: el mismo sitio de los dos documentos; la cláusula nueva del título; en la duda, distintos; fuera la otra frase, el aparcamiento y «decide por lo que contradicen las citas»', () => {
     for (const frase of [
       'Todas las tarjetas que se te enseñan citan el mismo sitio de los dos documentos: las mismas frases, recortadas de una manera u otra.',
       'Da igual que una cite la frase entera y otra sólo un trozo.\n',
       'Son errores distintos si el dato es distinto, aunque citen la misma frase y aunque los valores coincidan',
-      'un título distinto no basta para que sea otro error.',
-      '- En la duda, distintos.',
-      'errores distintos, aunque las citas salgan de las mismas frases.',
+      `${CAMBIOS_DE_A5[0][1]}\n- En la duda, distintos.`,
+      `${CAMBIOS_DE_A5[1][1]}`,
     ]) expect(ENUNCIADO, frase).toContain(frase);
-    for (const fuera of ['sea otra frase', 'aparcamiento', 'del documento analizado.', 'que el dato aparezca en otra frase', 'visitas']) expect(ENUNCIADO.includes(fuera), fuera).toBe(false);
+    expect(ENUNCIADO.endsWith(CAMBIOS_DE_A5[1][1])).toBe(true);
+    for (const fuera of ['sea otra frase', 'aparcamiento', 'del documento analizado.', 'que el dato aparezca en otra frase', 'visitas',
+      'Decide por lo que contradicen las citas', 'de otra manera.', 'un título distinto no basta']) expect(ENUNCIADO.includes(fuera), fuera).toBe(false);
   });
   it('ningún trozo de 25 caracteres de ninguna tarjeta del examen, ni sus palabras de dominio', () => {
     const e = normalize(ENUNCIADO);
@@ -94,7 +111,8 @@ describe('el enunciado A4', () => {
       for (let i = 0; i + 25 <= s.length; i++) expect(e.includes(s.slice(i, i + 25)), `${t.id}: ${s.slice(i, i + 25)}`).toBe(false);
     }
     for (const palabra of ['autoclave', 'contenedor', 'coordinador', 'clinica', 'residuo', 'retirada', 'firma', 'biblioteca', 'cocina', 'comedor',
-      'flota', 'pintura', 'acogida', 'termolabil', 'laboratorio', 'natacion', 'matricula', 'ropa de cama', 'expediente', 'aforo']) expect(e.includes(palabra), palabra).toBe(false);
+      'flota', 'pintura', 'acogida', 'termolabil', 'laboratorio', 'natacion', 'matricula', 'ropa de cama', 'expediente', 'aforo',
+      'cooperativa', 'caldera', 'radiador', 'autobus', 'ferry', 'refugio', 'desparasit', 'consigna', 'equipaje']) expect(e.includes(palabra), palabra).toBe(false);
     // y al revés: las palabras de los ejemplos no salen en los casos
     for (const t of TODAS) for (const palabra of ['vacuna', 'nevera', 'reunion', 'acta', 'secretaria', 'convoca']) {
       expect(normalize(`${t.titulo} ${t.analizado} ${t.candidato}`).split(' ').some(w => w.startsWith(palabra)), `${t.id}: ${palabra}`).toBe(false);
@@ -137,9 +155,9 @@ describe('la cuenta, con respuestas falsas', () => {
   it('el árbitro perfecto aprueba: todos los iguales, cero fusiones', () => {
     const c = cuenta(tanda());
     expect(c.porForma.repartir.iguales).toEqual({ total: 39 * REPETICIONES, aciertos: 39 * REPETICIONES });
-    expect(c.porForma.repartir.distintos).toEqual({ total: 11 * REPETICIONES, fusiones: 0, sinEvaluar: 0 });
+    expect(c.porForma.repartir.distintos).toEqual({ total: 17 * REPETICIONES, fusiones: 0, sinEvaluar: 0 });
     expect(c.porForma.colocar.iguales).toEqual({ total: 19 * REPETICIONES, aciertos: 19 * REPETICIONES });
-    expect(c.porForma.colocar.distintos).toEqual({ total: 22 * REPETICIONES, fusiones: 0, sinEvaluar: 0 });
+    expect(c.porForma.colocar.distintos).toEqual({ total: 34 * REPETICIONES, fusiones: 0, sinEvaluar: 0 });
     expect([c.noPuntuan.length, c.aparte.length, c.aparte.every(x => x.juntas === 0)]).toEqual([15, 1, true]);
     expect(c.llamadas.total).toBe(LLAMADAS);
     expect(veredicto(c)).toEqual({ veredicto: 'APRUEBA', motivos: [] });
@@ -172,6 +190,9 @@ describe('la cuenta, con respuestas falsas', () => {
     expect(c.porForma.repartir.distintos.fusiones).toBe(0);
     expect(c.fallos.filter(f => f.clase === 'separación de iguales')).toHaveLength(210);
     expect(veredicto(c).motivos).toEqual(['repartir: iguales 180 de 390 (46.2 %, la vara es el 90 %)']);
+    // los flojos miran también repartir (director, 14/12, 14:25): los 21 pares del lugar, 0 de 10 cada uno
+    expect(c.mismosFlojos).toHaveLength(21);
+    expect(c.mismosFlojos.every(x => x.forma === 'repartir' && x.caso === 'NOR-11 del 10/12 · el lugar' && x.aciertos === 0 && x.de === REPETICIONES && x.par !== undefined)).toBe(true);
   });
 
   it('una respuesta ilegible: es un fallo del árbitro en su repetición, sus iguales no cuentan como acierto, y no aprueba', () => {
@@ -202,10 +223,11 @@ describe('la cuenta, con respuestas falsas', () => {
       return JSON.stringify({ respuesta: esperado === 'nuevo' ? (otro ? otro[0] : 'nuevo') : 'nuevo' });
     };
     const c = cuenta(tanda(perfecto, mal));
-    expect(c.porForma.colocar.distintos.fusiones).toBe(22 * REPETICIONES);
+    expect(c.porForma.colocar.distintos.fusiones).toBe(34 * REPETICIONES);
     expect(c.porForma.colocar.iguales).toEqual({ total: 19 * REPETICIONES, aciertos: 0 });
     expect(c.fallos.filter(f => f.clase === 'separación de iguales')).toHaveLength(19 * REPETICIONES);
     expect(c.mismosFlojos).toHaveLength(19);
+    expect(c.mismosFlojos.every(x => x.forma === 'colocar')).toBe(true);
   });
 });
 
@@ -245,12 +267,12 @@ describe('la ruta', () => {
     expect([autoriza < semilla, semilla < prepara, prepara < ensayo, ensayo < modelo]).toEqual([true, true, true, true]);
     expect(ruta.split('callLLM(').length - 1).toBe(1);
   });
-  it('un solo examen: los grupos y su colocar, con A4; sin enunciado ni forma en la URL; la semilla y la huella, en la salida y en el ensayo', () => {
+  it('un solo examen: los grupos y su colocar, con A5; sin enunciado ni forma en la URL; la semilla y la huella, en la salida y en el ensayo', () => {
     expect(ruta).toContain('REPARTIR_POR_GRUPO.forEach((c, i) => preguntas.push({ vez, p: prepararRepartir(c, vez, i, semilla) }));');
     expect(ruta).toContain('COLOCAR_POR_GRUPO.forEach((c, i) => preguntas.push({ vez, p: prepararColocar(c, vez, i, semilla) }));');
     expect(ruta).toContain('const cuenta = contar(REPARTIR_POR_GRUPO, COLOCAR_POR_GRUPO, respuestas);');
     for (const fuera of ["get('enunciado')", "get('forma')", "get('sondeo')", 'ENUNCIADOS', 'FORMAS']) expect(ruta.includes(fuera), fuera).toBe(false);
-    expect(ruta).toContain('ENUNCIADO A4 (${HUELLA}), SEMILLA ${semilla}');
+    expect(ruta).toContain('ENUNCIADO A5 (${HUELLA}), SEMILLA ${semilla}');
     expect(ruta).toContain("medida, ensayo: 'sin llamar al modelo', semilla,");
     expect(ruta).toContain('medida, semilla, cuando:');
     expect(ruta).toContain('mismosConMenosDeOcho: cuenta.mismosFlojos,');

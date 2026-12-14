@@ -6,7 +6,9 @@ import { LISTAS_ENTERAS } from './casos-de-la-lista';
 import {
   ANCHA_EN_LOS_DOS, COLOCAR_POR_GRUPO, DOCUMENTOS_INVENTADOS, ENTERA, GRUPOS, GRUPOS_REALES, INVENTADOS, LISTAS_DEL_14_12, REPARTIR_POR_GRUPO, SEMIRREAL, colocarEn, erroresDe,
 } from './casos-de-la-puerta';
+import { TRAMO_DE_CADA_UNA } from './inventados-de-la-puerta';
 import { MINIMO_DE_LA_PUERTA, enCadaLado, gruposDe } from './la-puerta';
+import { normalize } from '@/lib/analysis/normalize';
 import { H11, P11 } from './tarjetas-del-arbitro';
 
 /**
@@ -137,6 +139,37 @@ describe('el semirreal y los inventados', () => {
       expect(new Set(g.tarjetas.map(t => t.analizado)).size, g.nombre).toBe(g.tarjetas.length);
     }
   });
+  it('CADA UNA CON SU DATO (director, 14/12, 14:25): seis o más, distintas; se pisan por un tramo sin dato, cada una lleva su dato fuera y ninguna cita está dentro de la otra', () => {
+    const casos = INVENTADOS.filter(g => g.nombre.startsWith('inventado · cada una con su dato'));
+    expect(casos.length).toBeGreaterThanOrEqual(6);
+    expect(Object.keys(TRAMO_DE_CADA_UNA).sort()).toEqual(casos.map(g => g.nombre).sort());
+    expect(new Set(Object.values(TRAMO_DE_CADA_UNA)).size).toBe(casos.length);
+    const mismoValor = (g: GrupoDelExamen) => g.nombre.includes('el mismo valor');
+    expect(casos.filter(mismoValor).length).toBeGreaterThanOrEqual(2);
+    for (const g of casos) {
+      const d = DOCUMENTOS_INVENTADOS[g.nombre];
+      const tramo = normalize(TRAMO_DE_CADA_UNA[g.nombre]);
+      expect([g.tarjetas.length, g.iguales.length, g.distintos.length, erroresDe(g).length], g.nombre).toEqual([2, 0, 1, 2]);
+      // el tramo está en los dos documentos, así que no lleva ningún valor que los contradiga
+      expect([normalize(d.analizado).includes(tramo), normalize(d.candidato).includes(tramo), tramo.length >= MINIMO_DE_LA_PUERTA], g.nombre).toEqual([true, true, true]);
+      // lo que comparten por posición, en cada lado, es el tramo y nada más: pasan la puerta
+      const [x, y] = g.tarjetas;
+      expect(enCadaLado(x, y, d.analizado, d.candidato), g.nombre).toEqual({ analizado: tramo.length, candidato: tramo.length });
+      const restos: string[] = [];
+      for (const lado of ['analizado', 'candidato'] as const) {
+        const [cx, cy] = [normalize(x[lado]), normalize(y[lado])];
+        expect([cx.includes(cy), cy.includes(cx)], `${g.nombre}, ${lado}: ninguna dentro de la otra`).toEqual([false, false]);
+        for (const [suya, otra] of [[cx, cy], [cy, cx]]) {
+          expect(suya.includes(tramo), `${g.nombre}, ${lado}`).toBe(true);
+          const resto = suya.replace(tramo, '').trim();
+          expect([resto.length > 0, otra.includes(resto)], `${g.nombre}, ${lado}: «${resto}», fuera del tramo y no en la otra`).toEqual([true, false]);
+          if (lado === 'analizado') restos.push(resto);
+        }
+      }
+      // el mismo valor en los dos datos: las dos primeras palabras del dato de la primera salen en el de la segunda
+      expect(restos[1].includes(restos[0].split(' ').slice(0, 2).join(' ')), `${g.nombre}: el mismo valor`).toBe(mismoValor(g));
+    }
+  });
   it('los de «la misma frase contra dos del otro», retirados; a), b) y c), dentro', () => {
     for (const fuera of ['museo', 'gimnasio', 'teletrabajo']) expect(GRUPOS.some(g => g.nombre.includes(fuera)), fuera).toBe(false);
     for (const n of ['a)', 'b)', 'c)']) expect(INVENTADOS.filter(g => g.nombre.startsWith(n)), n).toHaveLength(1);
@@ -148,13 +181,15 @@ describe('los casos', () => {
     const en = (ps: readonly (readonly [string, string])[]) => ps.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
     return en(g.iguales) ? 'igual' : en(g.distintos) ? 'distinto' : en(g.aparte) ? 'aparte' : 'no puntúa';
   };
-  it('cuántos: 21 grupos, una llamada cada uno; 39 iguales, 11 distintos, 1 aparte y 15 que no puntúan; colocar 19 «el mismo» y 22 «nuevo»', () => {
+  it('cuántos: 27 grupos, una llamada cada uno; 39 iguales, 17 distintos, 1 aparte y 15 que no puntúan; colocar 19 «el mismo» y 34 «nuevo»', () => {
     expect(REPARTIR_POR_GRUPO.map(c => c.grupos.length)).toEqual(GRUPOS.map(() => 1));
-    expect(GRUPOS).toHaveLength(21);
+    expect(GRUPOS).toHaveLength(27);
     const pares = GRUPOS.reduce((s, g) => s + (g.tarjetas.length * (g.tarjetas.length - 1)) / 2, 0);
     const [i, d, a] = [GRUPOS.flatMap(g => g.iguales).length, GRUPOS.flatMap(g => g.distintos).length, GRUPOS.flatMap(g => g.aparte).length];
-    expect([i, d, a, pares - i - d - a]).toEqual([39, 11, 1, 15]);
-    expect([COLOCAR_POR_GRUPO.filter(c => c.esperado !== 'nuevo').length, COLOCAR_POR_GRUPO.filter(c => c.esperado === 'nuevo').length]).toEqual([19, 22]);
+    expect([i, d, a, pares - i - d - a]).toEqual([39, 17, 1, 15]);
+    expect([COLOCAR_POR_GRUPO.filter(c => c.esperado !== 'nuevo').length, COLOCAR_POR_GRUPO.filter(c => c.esperado === 'nuevo').length]).toEqual([19, 34]);
+    // los que ya había, en el mismo sitio: los seis nuevos van al final
+    expect(GRUPOS.slice(0, 21).some(g => g.nombre.includes('cada una con su dato'))).toBe(false);
     expect(new Set(GRUPOS.map(g => g.nombre)).size).toBe(GRUPOS.length);
     for (const g of GRUPOS) expect(new Set(g.tarjetas).size, g.nombre).toBe(g.tarjetas.length);
   });
