@@ -26356,3 +26356,62 @@ Ejemplos (inventados):
 **Arquitecto, 14/12, 13:45.** Conforme: hoy sale una línea por frase, no por sitio; queda para después del examen y no se construye nada. Con la cuenta pedida delante: cero tarjetas de 69, así que no hay lista.
 
 **PENDIENTE, sin tocar ahora:** si el juez devuelve la misma tarjeta (las mismas dos citas) dos veces en una pasada, esa pasada enseña dos líneas iguales con dos ids; en la siguiente, la memoria las junta por la cita exacta y el segundo id desaparece.
+
+### LAS TRES PULSACIONES DEL EXAMEN CON LA PUERTA Y EL ENUNCIADO A4 (14/12, 12:47-12:52 UTC; lectura de Code sobre las salidas que el director pegó a Code)
+
+**Qué se midió.** Tres pulsaciones del examen del árbitro, con A4 (`d27167d9bacc7693`) y la puerta, y un ensayo sin modelo. Semillas 1956039029, 1956140597 y 1956317533, distintas; el ensayo (1956511561) se pulsó unos tres minutos después de la tercera. 21 grupos de repartir y 41 casos de colocar, 10 repeticiones: 620 peticiones por pulsación, sin fallidas, sin reintentos y sin ilegibles. Coste: 0,125, 0,126 y 0,127 $; entre 81 y 84 segundos. El «end_turn: 200» no son respuestas que falten: el registro sólo guarda con detalle las 200 primeras peticiones (`TOPE_DE_PETICIONES_CON_DETALLE`, `lib/observability/registro-de-llamadas.ts:55`).
+
+**El ensayo, contra el repositorio.** La huella es el sha256 del `ENUNCIADO` (`examen-del-arbitro.ts:43`). 21 prompts de repartir y 41 de colocar, como en el repositorio. Tres citas del ensayo, buscadas en los ficheros de casos: están las tres.
+
+**El veredicto: NO APRUEBA las tres**, sólo por las fusiones. Iguales: repartir 380, 379 y 385 de 390 (97,4 %, 97,2 % y 98,7 %); colocar 189, 190 y 190 de 190.
+
+**Las fusiones: 6 al repartir y 49 al colocar, todas en cinco inventados de «dos datos sin ancha».** Ninguna en los grupos reales, en el semirreal ni en los cuatro casos con ancha.
+
+| caso | repartir | colocar, en el sentido que falla | colocar, en el otro sentido |
+|---|---|---|---|
+| cocina (menú / alérgenos) | 2, 2, 1 → 5/30 | ya se conoce el menú, llega alérgenos: 8, 7, 10 → 25/30 | 0/30 |
+| comedor (comidas / cenas) | 1, 0, 0 → 1/30 | ya se conocen las cenas, llegan las comidas: 4, 6, 4 → 14/30 | 0/30 |
+| laboratorio (ordinarios / urgentes) | 0 | ya se conocen los urgentes, llegan los ordinarios: 1, 1, 5 → 7/30 | 0/30 |
+| salas (antelación / duración) | 0 | ya se conoce la duración, llega la antelación: 2, 0, 0 → 2/30 | 0/30 |
+| farmacia (revisión / desecho) | 0 | ya se conoce el desecho, llega la revisión: 0, 1, 0 → 1/30 | 0/30 |
+
+Las tarjetas enteras:
+- **cocina.** Menú, «Quién elabora el menú semanal»: «El jefe de cocina elabora el menú semanal» ↔ «La dietista del centro elabora el menú semanal». Alérgenos, «Quién firma la hoja de alérgenos»: «jefe de cocina elabora el menú semanal y firma la hoja de alérgenos» ↔ «dietista del centro elabora el menú semanal y firma la hoja de alérgenos». Al colocar, el árbitro respondió «INV-cocina-menu».
+- **comedor.** Comidas, «Horario de comidas del comedor de personal»: «El comedor de personal sirve comidas de 13 a 16 h» ↔ «El comedor de personal sirve comidas de 12 a 15 h». Cenas, «Horario de cenas del comedor»: «personal sirve comidas de 13 a 16 h y cenas de 20 a 22 h» ↔ «personal sirve comidas de 12 a 15 h y cenas de 21 a 23 h». Al colocar: «INV-comedor-cenas».
+- **laboratorio.** Ordinarios, «Plazo de entrega de los análisis ordinarios»: «El laboratorio entrega los análisis ordinarios en dos días» ↔ «El laboratorio entrega los análisis ordinarios en cinco días». Urgentes, «Plazo de entrega de los análisis urgentes»: «entrega los análisis ordinarios en dos días y los urgentes en dos horas» ↔ «entrega los análisis ordinarios en cinco días y los urgentes en cuatro horas». Al colocar: «INV-laboratorio-urgentes».
+- **salas.** Antelación, «Antelación de la reserva de las salas de estudio»: «Las salas de estudio de la biblioteca municipal se reservan con dos días de antelación» ↔ «Las salas de estudio se reservan con una semana de antelación». Duración, «Duración máxima de la reserva de una sala»: «se reservan con dos días de antelación y por un máximo de tres horas» ↔ «se reservan con una semana de antelación y por un máximo de dos horas». Al colocar: «INV-salas-duracion».
+- **farmacia.** Revisión, «Día de revisión de los medicamentos termolábiles»: «Los medicamentos termolábiles se revisan cada lunes» ↔ «Los medicamentos termolábiles se revisan cada viernes». Desecho, «Cuándo se desecha un termolábil abierto»: «termolábiles se revisan cada lunes y se desechan a los treinta días de abrirse» ↔ «termolábiles se revisan cada viernes y se desechan a los quince días de abrirse». Al colocar: «INV-farmacia-desecho».
+
+**Lo que vio Code, como hipótesis.** En los cinco, la tarjeta del segundo dato cita también el primero, con sus valores. En cuatro, la fusión llega cuando se conoce la de las citas largas y llega la del primer dato, que cabe dentro. A4 decía «Decide por lo que contradicen las citas; un título distinto no basta», y leído al pie de la letra empuja a fundir. La cocina va al revés, y es de «el mismo valor».
+
+**Los iguales, grupo a grupo.**
+
+| grupo | repartir (juntos de 10) | colocar |
+|---|---|---|
+| el lugar, 10/12 (7 tarjetas) | 10, 10, 10 | todo bien |
+| el lugar, 11/12 | 10, 10, 10 | 10/10 |
+| el lugar, 14/12 | 10, 10, 10 | 20/20 |
+| el contenedor, T3 con T14 | 4, 5, 5 → 14/30 | 10/10 en las tres |
+| matrícula, ropa de cama, aforo y b) | 10, 10, 10 | todo bien |
+| expedientes | 8, 7, 10 → 25/30 | un «nuevo» (vez 5 de la primera; llega exp-3) |
+
+- **El contenedor.** T3, «Contenedor donde se depositan los residuos del grupo III no punzantes (gasas, guantes, apósitos)»: «que se depositan en bolsa de color amarillo dentro del contenedor correspondiente de cada gabinete» ↔ «se depositan en el contenedor negro habilitado en cada gabinete». T14, «Color del envase de los residuos del grupo III no punzantes (gasas, guantes, apósitos)»: «se depositan en bolsa de color amarillo» ↔ la misma del otro documento.
+- **Expedientes.** La que se queda aparte es siempre exp-3, «Conservación de expedientes»: «Los expedientes cerrados se conservan en el archivo» ↔ «Los expedientes cerrados se guardan en el archivo durante diez años». En el analizado no está el dato.
+- «mismosConMenosDeOcho» salió vacío en las tres, pero sólo miraba colocar. Con la vara de 8 de 10 en repartir, el contenedor (4, 5 y 5) quedaría por debajo en las tres, y los expedientes en la segunda.
+
+**La ancha con una estrecha (no puntúa).** Semirreal: 2, 4 y 3 de 10 → 9/30, siempre con una sola estrecha; T2 con T3, nunca. Flota 6/30; pinturas 1/30; acogida 19/30, siempre con «imparte»; piscina 2/30; a) 1/30. La ancha nunca arrastra a las dos estrechas.
+
+**c).** Las separa 30 de 30: decide por el título con las dos citas idénticas. En el diseño no cambia nada (las citas idénticas son el mismo error por regla), pero el árbitro pesa el título.
+
+### DECISIÓN DEL DIRECTOR (14/12, 14:25): EL COMEDOR SE QUEDA EN DOS LÍNEAS; A5 Y CASOS NUEVOS
+
+Sustituye a los bloques de las 14:10 y de las 14:20, que no llegaron a Code.
+
+- **Lo decidido.** Al director le valen las dos lecturas del comedor, y pregunta si juntarlo todo en la de las cenas puede dar error. Puede: se titula «Horario de cenas» y llevaría dentro las comidas, así que el título no diría todo lo que hay que corregir. **Dos líneas, cada una con su título.** Las etiquetas de los cinco «dos datos sin ancha» se quedan como estaban: DISTINTAS.
+- **El enunciado A5: A4 con dos cambios literales y nada más.**
+  - La cláusula del título: «El título dice de qué dato habla la tarjeta. Lo escribe otro programa y cambia de una pasada a otra: puede llamar al mismo dato con otras palabras, y eso no basta para que sea otro error. Pero si dos tarjetas hablan de datos distintos, son errores distintos, aunque la cita de una incluya también el dato de la otra.»
+  - El final del ejemplo de la reunión: «errores distintos, aunque las citas salgan de las mismas frases y aunque la segunda tarjeta cite también quién convoca.»
+  - Huella nueva, congelada; nada de los ejemplos sale de los casos.
+- **Casos nuevos, «cada una con su dato»**: al menos seis, distintas, de dominios distintos. Las dos tarjetas se pisan 20 caracteres o más en los dos lados por un tramo sin ningún dato, y cada una lleva fuera de ese tramo un dato que la otra no cita. Ninguna cita está dentro de la otra, en ningún lado. Al menos dos, con el mismo valor en los dos datos. Es el caso que más teme el director: si el árbitro las juntara, la que queda no enseñaría el dato de la otra.
+- **Lo demás, igual**: casos, etiquetas, puerta y vara. «mismosConMenosDeOcho» mira también repartir, sin cambiar la vara. El botón, con su cuenta nueva.
+- **Subir.** El director puede subir sin pasar por el arquitecto si el enunciado lleva sólo esos dos cambios, letra por letra; las etiquetas que ya había no se han tocado; los casos nuevos pasan la puerta y su prueba; y pruebas, tsc y build (que sale 0) están en verde. Después, el ensayo y tres pulsaciones, con la misma lectura y la comparación con A4 caso a caso, sobre todo T3 con T14 y los expedientes.
