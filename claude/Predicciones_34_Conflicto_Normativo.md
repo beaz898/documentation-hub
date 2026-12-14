@@ -26923,3 +26923,42 @@ Contradicción · Ubicación del punto de retirada centralizado de residuos · �
 Contradicción · Habilitación de personal procedente de otro centro para operar sin supervisión · «con independencia de la experiencia previa acreditada en otro centro sanitario» / «su expediente formativo individual le acompaña íntegramente, …»
 · «El Coordinador de Calidad de cada clínica revisa trimestralmente el cumplimiento …» / «Las auditorías internas las realiza siempre personal ajeno al área auditada, …»
 · (sólo CLI-12) «El Coordinador de Calidad de la propia clínica participa en la auditoría como interlocutor, pero no como auditor de su propia área»
+
+
+### LA COMPROBACIÓN c) Y NOR-10 ENCENDIDO (14/12/2026, 18:52 y 18:53; `SQL_CHG_17` a las 18:54 de la base; leída por Code)
+
+El director adelantó a hoy dos lecturas que estaban para mañana: la segunda pasada encendida de NOR-11 (c) y la primera encendida de NOR-10, que predecía b).
+
+**c) NOR-11, segunda pasada encendida (18:53): ACIERTA.**
+- **Tarjetas:** 10, con los mismos 10 ids de las 18:39 y en el mismo orden. El lugar sigue en `184cf67f…`, por el árbitro, con 2 juntados y 14 alias.
+- **Ninguna llamada:**
+  - `arbitro.grupos_de_la_puerta = 0`;
+  - `llamadas = 0`;
+  - `ms = 0`.
+- **Lo que ya estaba juntado se mantiene:** `lineas_de_menos = 2`, y `ids_juntados = 0` porque no se ha juntado nada nuevo. `tarjetas_miradas` = 10, porque las juntadas ya no se guardan aparte; `por_cita_exacta = 3`.
+- **Sin fallos:** `fallo = 0`, `memoria.fallo = 0` y los ocho controles en verde.
+
+**NOR-10, primera pasada encendida (18:52): la predicción de b) FALLA.** Decía «ningún grupo de la puerta, 0 llamadas, las 16 igual» y «NOR-10, nada» de tiempo. Salió esto:
+- **1 grupo de la puerta, preguntado, con 3 llamadas, en 555 ms.** Ninguna fallida, cortada ni ilegible.
+- **Las tres respuestas dijeron «iguales»:** `pares_iguales = 1` y `alias_por_arbitro = 1`. `ids_juntados = 0` e `ids_nuevos = 0`.
+- **Las 16 tarjetas y los 16 ids de las 08:45 y de a), en el mismo orden**, con `lineas_de_menos = 0` y `lineas_de_mas = 0`.
+- **El único cambio está en T4,** «Plazo de caducidad de esterilidad del material envasado en bolsa mixta» (`c68340b3…`): pasa a `por arbitro` y gana un alias (de 3 a 4).
+- **`tarjetas_miradas = 17`:** una más que las 16 que se enseñan.
+- **Sin fallos:** `fallo = 0`, `memoria.fallo = 0` y los ocho controles en verde.
+
+**Por qué falla, leído de los contadores:**
+- **La predicción se calculó en seco sobre la lista guardada de las 08:45,** y esa lista no tenía ningún grupo.
+- **En la pasada de las 18:52, el juez escribió T4 con una cita que no coincide exactamente con ninguna guardada.** Comparte con la T4 recordada el candidato y 20 o más caracteres de los dos lados, así que la puerta las agrupa.
+- **El árbitro dijo «iguales» las tres veces,** y la tarjeta nueva entró en el id de T4 como un alias más. No hay id nuevo ni línea nueva.
+- **Es el caso que c) sí preveía** («lo único que puede hacer preguntar otra vez es una tarjeta del juez con cita nueva que entre en la puerta»), y que la línea de NOR-10 de b) no recogía.
+- **Lo que la SQL no deja ver:** el texto de la cita nueva de T4. Se ve en la lista de pantalla de NOR-10, que no está pegada.
+- **La predicción no se toca.** Queda como fallada, y la causa, escrita aquí.
+
+**Los bloques 0 y 1 de las dos salidas, como las pegó el director** (los contadores y controles, citados arriba):
+
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · NOR-11, LA ÚLTIMA PASADA: 14/12/2026 18:53 · árbitro: encendido · 10 tarjetas en 6 problemas · 10 ids · por el árbitro: 1 · ids juntados: 2 · distintos apuntados: 0"
+(las 10 tarjetas, con los mismos ids, títulos y alias de las 18:39; T3 pasa de recordada a «del juez», y T5 y T6 de «del juez» a recordada)
+
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · NOR-10, LA ÚLTIMA PASADA: 14/12/2026 18:52 · árbitro: encendido · 16 tarjetas en 10 problemas · 16 ids · por el árbitro: 1 · ids juntados: 0 · distintos apuntados: 0"
+1 · tarjetas,4,0,T4 · del juez · problema P2 (de 1) · id H4 · por arbitro · alias 4 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Plazo de caducidad de esterilidad del material envasado en bolsa mixta» · id entero c68340b3-5ed0-4490-aa42-4e651aba8c25
+(las otras 15, con los mismos ids, títulos y alias de a); T8 pasa de recordada a «del juez»)
