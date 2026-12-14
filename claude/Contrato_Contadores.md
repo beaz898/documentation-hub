@@ -262,7 +262,7 @@ abierto después del contrato:
   | `arbitro.llamadas_fallidas` / `_por_tiempo` / `_ilegibles` | De ellas: las que lanzaron, las cortadas a los 8 s y las que no se pudieron leer |
   | `arbitro.ms` | Lo que tardó la etapa de las llamadas, en milisegundos |
   | `arbitro.ids_juntados` | Ids que dejan de enseñarse porque el árbitro (ahora o antes) los juntó con otro; pasan a `juntados` |
-  | `arbitro.alias_por_arbitro` | Tarjetas sin id que se juntan con un id conocido: pasan a ser alias suyos |
+  | `arbitro.alias_por_arbitro` | Tarjetas sin id que el árbitro junta con un id conocido: pasan a ser alias suyos. Desde el 14/12, 19:50, sin las que juntó la variante (van en `juntadas_por_variante`) |
   | `arbitro.ids_nuevos` | Ids que nacen en esta pasada |
   | `arbitro.pares_iguales` / `_distintos` | Pares sin decidir de los grupos con respuesta, que quedan decididos así. Un par decidido no se vuelve a preguntar |
   | `arbitro.contra_lo_recordado` | Pares que el árbitro juntaba y no se juntaron porque estaba decidido distintos o es de D2 |
@@ -270,6 +270,10 @@ abierto después del contrato:
   | `arbitro.juntados_recortados` / `distintos_recortados` | Quitados por pasar de 16 juntados o de 64 distintos por id (los más antiguos) |
   | `arbitro.alias_recortados` / `en_el_tope` | Como los `memoria.ids_*` del mismo nombre (tope 64) |
   | `arbitro.lineas_de_mas` / `_de_menos` | Tarjetas de prosa que se enseñan encendido por encima o por debajo de las que se enseñarían apagado, en la misma pasada. Diferencia neta |
+  | `arbitro.juntadas_por_variante` | **14/12, 19:50.** Uniones que hizo la regla de la variante (`variante-por-regla.ts`), por regla y sin preguntar: tarjetas con id y sin él. El juntado lleva `regla: 'variante'`, y apagar no lo deshace |
+  | `arbitro.distintos_anulados` | Pares de dos ids con un «distintos» guardado que la variante deja en la misma línea. Una vez juntados, ese «distintos» ya no cuenta, y la pasada siguiente da 0 |
+  | `arbitro.variante_por_cadena` | Tarjetas que la variante pone en una línea sin ser variante directa de la que se enseña: entran por la cadena |
+  | `arbitro.votos_0` … `_3` | De los pares preguntados en un grupo con las tres respuestas, cuántos salieron juntos en 0, 1, 2 y 3 de ellas. Se junta sólo con 3 |
 
   Ninguno lleva texto del cliente ni ids. Se leen con `SQL_CHG_17`, que comprueba que lista los mismos que el código.
 - **`grupos` — abierta el 08/12/2026 (los grupos de prosa, fase 1, director: sólo el servidor, sin cambio visible).**

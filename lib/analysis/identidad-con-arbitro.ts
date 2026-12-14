@@ -2,6 +2,7 @@ import { HUELLA_DE_LA_PREGUNTA, type TarjetaDelArbitro } from './enunciado-del-a
 import { huellaDeLaCita, TOPE_DE_ALIAS } from './identidad-de-hallazgos';
 import type { IdentidadDelHallazgo, JuntadoAlHallazgo } from './identidad-del-hallazgo';
 import { gruposDeLaPuerta, type LadosDeLaTarjeta } from './la-puerta';
+import { esVariante, piezasDeLaVariante } from './variante-por-regla';
 import {
   claveDeLaCita, elegir, esRecordable, largo, lineaDe, pegar,
   type Contradiccion, type Decision, type Linea, type PasadaRecordada, type Preparado,
@@ -18,6 +19,9 @@ import type { PosicionDelHallazgo } from './posicion-de-las-citas';
  *   3. LA PUERTA (a): por candidato, sobre las que enseñan los conocidos y las desconocidas (`la-puerta.ts`). Fuera de la
  *      puerta, errores distintos sin preguntar. EL 40 % Y LA OPCIÓN C YA NO DECIDEN AQUÍ (d): ni `elegir` entre
  *      desconocidas ni colocar con `esElMismo`. (`elegir` sólo escoge qué variante enseña un id editado, como hoy.)
+ *   3′. LA VARIANTE, POR REGLA (a′, director, 14/12, 19:45; `variante-por-regla.ts`), antes del árbitro: lo que junta no
+ *      se pregunta, manda sobre un «distintos» guardado y al árbitro le llega como una sola tarjeta (la cabeza de su
+ *      pieza, la de citas más largas). D2 vale entre dos ids. El juntado lleva `regla: 'variante'`: apagar no lo deshace.
  *   4. EL ÁRBITRO (c), sólo en los grupos de la puerta con algún par SIN DECIDIR (`decisiones-del-arbitro.ts`). D2 DEL
  *      DIRECTOR: un par con una tarjeta descartada y otra que no NO SE PREGUNTA y no se junta (quedan dos líneas). Como
  *      mucho `TOPE_DE_GRUPOS` grupos por pasada; el resto, a la siguiente.
@@ -29,7 +33,8 @@ import type { PosicionDelHallazgo } from './posicion-de-las-citas';
  *      tarjeta el suyo). Los demás pasan a `juntados` con su tarjeta entera (D1 (a)), y sus alias al superviviente. La
  *      línea conserva la fecha más antigua y el sitio y el grupo de la primera, como `pegar`. Una desconocida que se
  *      junta con un conocido es un alias suyo: la tarjeta que enseña el conocido no cambia.
- * Todo id que pasó por un reparto con respuesta queda `por: 'arbitro'`, con la huella de la pregunta.
+ * Todo id que pasó por un reparto con respuesta queda `por: 'arbitro'`, con la huella de la pregunta; y lo que se vuelve
+ * a juntar por una decisión suya o lleva juntados suyos, con la pregunta con que se juntaron (la marca de e), 19:17).
  */
 export const TOPE_DE_GRUPOS = 4;
 export const TOPE_DE_JUNTADOS = 16;
@@ -143,9 +148,13 @@ export interface Reparto {
   prohibidos: Set<string>;
   /** Pares ya decididos iguales (dos conocidos que el árbitro ya juntó). */
   yaIguales: Array<[string, string]>;
-  /** Los pares sin decidir de cada grupo que se pregunta. */
+  /** Pares de la variante (`variante-por-regla.ts`): se juntan por regla, sin preguntar. */
+  porVariante: Array<[string, string]>;
+  /** La pregunta con que el árbitro juntó un id (`DecisionesDelArbitro.enunciadoDe`), para la marca de la línea. */
+  enunciadoDe: (id: string) => string | undefined;
+  /** Los pares sin decidir de cada grupo que se pregunta, entre las cabezas de sus piezas de la variante. */
   sinDecidir: Map<string, Array<[string, string]>>;
-  cuentas: { gruposDeLaPuerta: number; noJuntaPorDescarte: number; gruposSinLanzarPorTope: number };
+  cuentas: { gruposDeLaPuerta: number; noJuntaPorDescarte: number; gruposSinLanzarPorTope: number; distintosAnulados: number; porCadena: number };
 }
 
 export const parDe = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
@@ -157,30 +166,59 @@ export function repartirEnLaPuerta(prepa: Preparacion, decisiones: DecisionesDel
     const c = m.d.existingDocumentId ?? '';
     porCandidato.set(c, [...(porCandidato.get(c) ?? []), m]);
   }
-  const r: Reparto = { grupos: [], preguntas: [], prohibidos: new Set(), yaIguales: [], sinDecidir: new Map(), cuentas: { gruposDeLaPuerta: 0, noJuntaPorDescarte: 0, gruposSinLanzarPorTope: 0 } };
+  const r: Reparto = {
+    grupos: [], preguntas: [], prohibidos: new Set(), yaIguales: [], porVariante: [], sinDecidir: new Map(), enunciadoDe: decisiones.enunciadoDe,
+    cuentas: { gruposDeLaPuerta: 0, noJuntaPorDescarte: 0, gruposSinLanzarPorTope: 0, distintosAnulados: 0, porCadena: 0 },
+  };
   const idDe = (m: Miembro) => (m.conocido !== undefined ? prepa.bloques[m.conocido].id : undefined);
+  const d2 = (x: Miembro, y: Miembro) => descartadas.has(x.clave) !== descartadas.has(y.clave)
+    && (r.prohibidos.add(parDe(x.clave, y.clave)), r.cuentas.noJuntaPorDescarte += 1, true);
   for (const ms of porCandidato.values()) {
     for (const g of gruposDeLaPuerta(ms.map(ladosDe))) {
       if (g.length < 2) continue;
       const suyos = g.map(i => ms[i]);
       const clave = `g${r.grupos.length + 1}`;
       r.cuentas.gruposDeLaPuerta += 1;
-      const sinDecidir: Array<[string, string]> = [];
-      for (let a = 0; a < suyos.length; a++) for (let b = a + 1; b < suyos.length; b++) {
-        const [x, y] = [suyos[a], suyos[b]];
-        if (descartadas.has(x.clave) !== descartadas.has(y.clave)) { r.prohibidos.add(parDe(x.clave, y.clave)); r.cuentas.noJuntaPorDescarte += 1; continue; }
+      // LA VARIANTE (a′), por regla y antes de nada, y manda sobre un «distintos» guardado. D2 vale entre dos ids, y entre
+      // dos que no son variante, como hasta ahora. Una variante con una sin id no mira los descartes: es lo mismo que hoy
+      // la cita exacta, que da una tarjeta a su id sin mirarlos. Pero la cadena no salta un D2 entre dos ids: se une como
+      // se unirá al decidir, mirando los prohibidos.
+      const pares = suyos.flatMap((x, a) => suyos.slice(a + 1).map(y => {
+        const variante = esVariante(ladosDe(x), ladosDe(y));
+        const cerrado = (variante ? !!(idDe(x) && idDe(y)) : true) && d2(x, y);
+        return { x, y, variante: variante && !cerrado, cerrado };
+      }));
+      const piezas = piezasDeLaVariante(
+        suyos.map(m => m.clave), pares.filter(q => q.variante).map(q => [q.x.clave, q.y.clave] as const),
+        k => largo(suyos.find(m => m.clave === k)!.d), (a, b) => r.prohibidos.has(parDe(a, b)),
+      );
+      r.porVariante.push(...piezas.pares);
+      r.cuentas.porCadena += piezas.porCadena;
+      // Entre piezas, como hasta ahora, y se pregunta el par de sus cabezas. Dentro, un «distintos» guardado se anula.
+      const entre = new Map<string, { par: [string, string]; cerrado: boolean; abierto: boolean }>();
+      for (const { x, y, cerrado } of pares) {
         const [ix, iy] = [idDe(x), idDe(y)];
+        if (piezas.pieza(x.clave) === piezas.pieza(y.clave)) {
+          if (ix && iy && decisiones.decidido(ix, iy) === 'distintos') r.cuentas.distintosAnulados += 1;
+          continue;
+        }
+        const cabezas: [string, string] = [piezas.cabezaDe(x.clave), piezas.cabezaDe(y.clave)];
+        const e = entre.get(parDe(...cabezas)) ?? { par: cabezas, cerrado: false, abierto: false };
+        entre.set(parDe(...cabezas), e);
+        if (cerrado || r.prohibidos.has(parDe(x.clave, y.clave))) { e.cerrado = true; continue; }
         const ya = ix && iy ? decisiones.decidido(ix, iy) : undefined;
-        if (ya === 'distintos') r.prohibidos.add(parDe(x.clave, y.clave));
-        else if (ya === 'iguales') r.yaIguales.push([x.clave, y.clave]);
-        else sinDecidir.push([x.clave, y.clave]);
+        if (ya === 'distintos') { r.prohibidos.add(parDe(x.clave, y.clave)); e.cerrado = true; }
+        else if (ya === 'iguales') { r.yaIguales.push([x.clave, y.clave]); e.cerrado = true; }
+        else e.abierto = true;
       }
+      const sinDecidir = [...entre.values()].filter(e => e.abierto && !e.cerrado).map(e => e.par);
       const preguntar = sinDecidir.length > 0 && r.preguntas.length < TOPE_DE_GRUPOS;
       if (sinDecidir.length > 0 && !preguntar) r.cuentas.gruposSinLanzarPorTope += 1;
       r.grupos.push({ clave, miembros: suyos.map(m => m.clave), preguntar });
       if (preguntar) {
         r.sinDecidir.set(clave, sinDecidir);
-        r.preguntas.push({ clave, tarjetas: suyos.map(m => ({ id: m.clave, titulo: m.d.topic, analizado: m.d.newDocSays, candidato: m.d.existingDocSays })) });
+        const cabezas = suyos.filter(m => piezas.cabezaDe(m.clave) === m.clave);
+        r.preguntas.push({ clave, tarjetas: cabezas.map(m => ({ id: m.clave, titulo: m.d.topic, analizado: m.d.newDocSays, candidato: m.d.existingDocSays })) });
       }
     }
   }
@@ -190,6 +228,8 @@ export function repartirEnLaPuerta(prepa: Preparacion, decisiones: DecisionesDel
 export interface CuentasDelArbitro {
   idsJuntados: number; aliasPorArbitro: number; idsNuevos: number; paresIguales: number; paresDistintos: number;
   contraLoRecordado: number; juntadosRecortados: number; distintosRecortados: number; aliasRecortados: number; enElTope: number;
+  /** Tarjetas que juntó la regla de la variante (con id y sin él): las uniones que hizo. */
+  juntadasPorVariante: number;
 }
 
 /** Pasos 5 y 6: con las respuestas (la intersección de las tres por grupo, o `null`), quién es quién. */
@@ -197,7 +237,7 @@ export function decidirConArbitro(
   prep: Preparado, prepa: Preparacion, reparto: Reparto, respuestas: ReadonlyMap<string, string[][] | null>,
   nuevas: readonly Contradiccion[], ahora: string, nuevoId: () => string,
 ): Decision & { cuentas: CuentasDelArbitro } {
-  const c: CuentasDelArbitro = { idsJuntados: 0, aliasPorArbitro: 0, idsNuevos: 0, paresIguales: 0, paresDistintos: 0, contraLoRecordado: 0, juntadosRecortados: 0, distintosRecortados: 0, aliasRecortados: 0, enElTope: 0 };
+  const c: CuentasDelArbitro = { idsJuntados: 0, aliasPorArbitro: 0, idsNuevos: 0, paresIguales: 0, paresDistintos: 0, contraLoRecordado: 0, juntadosRecortados: 0, distintosRecortados: 0, aliasRecortados: 0, enElTope: 0, juntadasPorVariante: 0 };
   const raiz = new Map(prepa.miembros.map(m => [m.clave, m.clave]));
   const buscar = (x: string): string => (raiz.get(x) === x ? x : buscar(raiz.get(x)!));
   const unir = (a: string, b: string): boolean => {
@@ -209,6 +249,17 @@ export function decidirConArbitro(
     raiz.set(rb, ra);
     return true;
   };
+  // Primero la variante (por regla), con su propia cuenta de quién va con quién: lo que junte después el árbitro no lo es.
+  const raizV = new Map(prepa.miembros.map(m => [m.clave, m.clave]));
+  const buscarV = (x: string): string => (raizV.get(x) === x ? x : buscarV(raizV.get(x)!));
+  for (const [a, b] of reparto.porVariante) {
+    const antes = buscar(a) !== buscar(b);
+    if (!unir(a, b)) continue;
+    if (antes) c.juntadasPorVariante += 1;
+    raizV.set(buscarV(b), buscarV(a));
+  }
+  // Lo ya decidido igual: al juntarlo, el que no se enseña queda en `juntados` sin la marca de la variante, y por eso
+  // la línea sale por el árbitro, con su pregunta (abajo, `suyos`).
   for (const [a, b] of reparto.yaIguales) unir(a, b);
   const conRespuesta = new Set<string>();
   for (const g of reparto.grupos) {
@@ -230,7 +281,9 @@ export function decidirConArbitro(
   const deLaVivo = (vivo: number) => prep.vivos[vivo];
 
   for (const ms of finales.values()) {
-    const conocidos = ms.filter(m => m.conocido !== undefined).map(m => prepa.bloques[m.conocido!]);
+    const conocidosM = ms.filter(m => m.conocido !== undefined);
+    const conocidos = conocidosM.map(m => prepa.bloques[m.conocido!]);
+    const claveDe = (b: (typeof conocidos)[number]) => conocidosM[conocidos.indexOf(b)].clave;
     const desconocidos = ms.filter(m => m.conocido === undefined);
     const marcas = conocidos.map(b => b.marcas);
     let id: string;
@@ -245,11 +298,13 @@ export function decidirConArbitro(
       id = enseña.id;
       const h0 = huellaDeLaCita(linea.d);
       previos = [h0, ...enseña.previos.filter(h => h !== h0)];
+      const piezaDeLaQueSeEnseña = buscarV(claveDe(enseña));
       for (const o of conocidos) {
         if (o === enseña) continue;
         c.idsJuntados += 1;
         const { hallazgo: _h, memoria: _m, posicion: _p, ...tarjeta } = o.linea.d;
-        juntados.push({ id: o.id, alias: [...o.previos], desde: o.linea.desde, cuando: ahora, tarjeta });
+        const regla = buscarV(claveDe(o)) === piezaDeLaQueSeEnseña ? { regla: 'variante' as const } : {};
+        juntados.push({ id: o.id, alias: [...o.previos], desde: o.linea.desde, cuando: ahora, tarjeta, ...regla });
         nuevosAlias.push(...o.previos);
         puentes.push(o.linea.d);
         if (o.linea.desde < linea.desde) linea.desde = o.linea.desde;
@@ -257,7 +312,7 @@ export function decidirConArbitro(
         if (o.linea.reencontrado) linea.reencontrado = true;
       }
       for (const u of desconocidos) {
-        c.aliasPorArbitro += 1;
+        if (buscarV(u.clave) !== piezaDeLaQueSeEnseña) c.aliasPorArbitro += 1;
         nuevosAlias.push(u.huella);
         puentes.push(u.d, ...u.iguales);
         if (u.vivo !== undefined) pegar(linea, deLaVivo(u.vivo));
@@ -288,8 +343,11 @@ export function decidirConArbitro(
       }
     }
     for (const m of ms) idFinal.set(m.clave, id);
-    const porArbitro = ms.some(m => conRespuesta.has(m.clave)) || marcas.some(h => h.por === 'arbitro');
-    const enunciado = ms.some(m => conRespuesta.has(m.clave)) ? HUELLA_DE_LA_PREGUNTA : marcas.find(h => h.enunciado)?.enunciado;
+    const suyos = juntados.filter(j => j.regla !== 'variante');
+    const porArbitro = ms.some(m => conRespuesta.has(m.clave)) || marcas.some(h => h.por === 'arbitro') || suyos.length > 0;
+    const enunciado = ms.some(m => conRespuesta.has(m.clave))
+      ? HUELLA_DE_LA_PREGUNTA
+      : marcas.find(h => h.enunciado)?.enunciado ?? suyos.map(j => reparto.enunciadoDe(j.id)).find(e => e !== undefined);
     const sobranJ = Math.max(0, juntados.length - TOPE_DE_JUNTADOS);
     c.juntadosRecortados += sobranJ;
     const hallazgo: IdentidadDelHallazgo = {
@@ -297,6 +355,7 @@ export function decidirConArbitro(
       ...(enunciado ? { enunciado } : {}),
       ...(juntados.length > 0 ? { juntados: juntados.slice(sobranJ) } : {}),
     };
+    for (const j of juntados) distintos.delete(j.id);
     salidas.push({ hallazgo, destino, distintos });
   }
 

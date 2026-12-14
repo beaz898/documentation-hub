@@ -27,5 +27,6 @@ type Discrepancia = FinalAnalysis['discrepancies'][number];
 /** La tarjeta de un absorbido, como se enseñaba: sin su identidad, su marca de memoria ni su posición (se recalculan). */
 export type TarjetaJuntada = Omit<Discrepancia, 'hallazgo' | 'memoria' | 'posicion'>;
 
-/** Un id absorbido por otro. `desde`: desde cuándo se conocía; `cuando`: cuándo se juntó. */
-export interface JuntadoAlHallazgo { id: string; alias: string[]; desde: string; cuando: string; tarjeta: TarjetaJuntada }
+/** Un id absorbido por otro. `desde`: desde cuándo se conocía; `cuando`: cuándo se juntó. `regla: 'variante'`: lo juntó la
+ *  regla de la variante (`variante-por-regla.ts`), no el árbitro, y apagar no lo deshace (14/12/2026, 19:45). */
+export interface JuntadoAlHallazgo { id: string; alias: string[]; desde: string; cuando: string; tarjeta: TarjetaJuntada; regla?: 'variante' }

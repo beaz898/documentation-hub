@@ -7,7 +7,8 @@ import { PGlite } from '@electric-sql/pglite';
  * La última pasada de NOR-11, encendida: T1 del árbitro con dos juntados (ids bbbb y cccc), T2 por reglas con un distinto,
  * y una fila de tabla en medio (no cuenta). Lo que no se lee: una pasada vieja, un exhaustivo posterior, uno de otra
  * organización y uno de NOR-110.
- * Escenas de fallo: un juntado que también se enseña, una del árbitro sin la huella, una del árbitro con el árbitro apagado.
+ * Escenas de fallo: un juntado que también se enseña, una del árbitro sin la huella, una del árbitro con el árbitro apagado,
+ * y (19:50) una por reglas con un juntado del árbitro estando encendido (la marca). Con un juntado de la variante, no falla.
  */
 const USUARIO = 'a9625e93-af2a-4416-a465-5c2fa2a25bdf';
 const ORG = '68bf28c3-8352-4052-8eb4-3a7e31b74b53';
@@ -23,15 +24,16 @@ const t = (topic: string, grupo: string, hallazgo: object, juez = false) => ({
 });
 const juntado = (id: string) => ({ id, alias: [], desde: 'x', cuando: 'y', tarjeta: { topic: 'secreto del cliente' } });
 const FILA = { topic: 'Fila', newDocSays: 'x', existingDocSays: 'y', existingDocumentId: C13, origen: 'diff_tabular' };
-type Escena = 'normal' | 'dos' | 'antes' | 'juntado_visible' | 'sin_huella' | 'apagado';
+type Escena = 'normal' | 'dos' | 'antes' | 'juntado_visible' | 'sin_huella' | 'apagado' | 'variante' | 'marca' | 'marca_apagado';
 const ULTIMA = (e: Escena) => [
   t('Lugar', 'g1', e === 'antes' ? { id: 'aaaa', alias: ['a1'], por: 'reglas' }
     : { id: 'aaaa', alias: ['a1', 'a2', 'a3'], por: 'arbitro', ...(e === 'sin_huella' ? {} : { enunciado: HUELLA }), juntados: [juntado('bbbb'), juntado('cccc')] }),
   FILA,
-  t('Plazo', 'g2', { id: e === 'juntado_visible' ? 'bbbb' : 'dddd', alias: ['d1'], por: 'reglas', ...(e === 'antes' ? {} : { distintos: ['aaaa'] }) }, true),
+  t('Plazo', 'g2', { id: e === 'juntado_visible' ? 'bbbb' : 'dddd', alias: ['d1'], por: 'reglas', ...(e === 'antes' ? {} : { distintos: ['aaaa'] }),
+    ...(e === 'variante' ? { juntados: [{ ...juntado('eeee'), regla: 'variante' }] } : e === 'marca' || e === 'marca_apagado' ? { juntados: [juntado('eeee')] } : {}) }, true),
 ];
 const CONTADORES = (e: Escena) => e === 'antes' ? { 'memoria.fallo': 0 }
-  : { 'memoria.fallo': 0, 'arbitro.encendido': e === 'apagado' ? 0 : 1, 'arbitro.fallo': 0, 'arbitro.llamadas': 3, 'arbitro.ids_juntados': 2, 'arbitro.lineas_de_menos': 2 };
+  : { 'memoria.fallo': 0, 'arbitro.encendido': e === 'apagado' || e === 'marca_apagado' ? 0 : 1, 'arbitro.fallo': 0, 'arbitro.llamadas': 3, 'arbitro.ids_juntados': 2, 'arbitro.lineas_de_menos': 2 };
 
 let db: PGlite;
 beforeAll(async () => {
@@ -83,8 +85,8 @@ describe('SQL_CHG_17 en NOR-11', () => {
     await sembrar();
     const f = de(await leer(), '1 · tarjetas');
     expect(f).toEqual([
-      'T1 · recordada · problema P1 (de 1) · id H1 · por arbitro · alias 3 · juntados 2 · distintos 0 · candidato CLI-13.docx · TÍTULO «Lugar» · id entero aaaa',
-      'T2 · del juez · problema P2 (de 1) · id H2 · por reglas · alias 1 · juntados 0 · distintos 1 · candidato CLI-13.docx · TÍTULO «Plazo» · id entero dddd',
+      'T1 · recordada · problema P1 (de 1) · id H1 · por arbitro · alias 3 · juntados 2 (de la variante 0) · distintos 0 · candidato CLI-13.docx · TÍTULO «Lugar» · id entero aaaa',
+      'T2 · del juez · problema P2 (de 1) · id H2 · por reglas · alias 1 · juntados 0 (de la variante 0) · distintos 1 · candidato CLI-13.docx · TÍTULO «Plazo» · id entero dddd',
     ]);
     expect(f.join()).not.toContain('secreto');
   }, 60_000);
@@ -93,7 +95,8 @@ describe('SQL_CHG_17 en NOR-11', () => {
     for (const enLaColumna of [true, false]) {
       await sembrar('normal', enLaColumna);
       const c = de(await leer(), '2 · contadores');
-      expect(c).toHaveLength(30);
+      expect(c).toHaveLength(37);
+      expect(c.at(-1)).toBe('arbitro.votos_3 = — (no va)');
       expect(c.slice(0, 3)).toEqual(['memoria.fallo = 0', 'arbitro.encendido = 1', 'arbitro.fallo = 0']);
       expect(c).toContain('arbitro.llamadas = 3');
       expect(c).toContain('arbitro.ids_juntados = 2');
@@ -112,6 +115,7 @@ describe('SQL_CHG_17 en NOR-11', () => {
       `tarjetas por el árbitro sin la huella de la pregunta ${HUELLA}: 0 (ninguna) · OK`,
       'ids juntados que se enseñan también como tarjeta: 0 (ninguno) · OK',
       'tarjetas por el árbitro en una pasada que no lo tiene encendido: 0 (apagado, la fase 1 las reescribe por reglas) · OK',
+      'con el árbitro encendido, tarjetas con un juntado del árbitro que salen por reglas: 0 (ninguna) · OK',
     ]);
   }, 60_000);
 
@@ -138,6 +142,19 @@ describe('SQL_CHG_17 en NOR-11', () => {
     const f = await leer();
     expect(de(f, '3 · controles')).toContain(`tarjetas por el árbitro sin la huella de la pregunta ${HUELLA}: 1 (ninguna) · ⚠️⚠️ FALLA`);
     expect(de(f, '0 · titular')[0].startsWith('⚠️⚠️ UN CONTROL FALLA (bloque 3)')).toBe(true);
+  }, 60_000);
+
+  it('la marca (19:50): encendido, una por reglas con un juntado del árbitro hace fallar el 9; apagado, o de la variante, no', async () => {
+    await sembrar('marca');
+    let f = await leer();
+    expect(de(f, '3 · controles')).toContain('con el árbitro encendido, tarjetas con un juntado del árbitro que salen por reglas: 1 (ninguna) · ⚠️⚠️ FALLA');
+    expect(de(f, '0 · titular')[0].startsWith('⚠️⚠️ UN CONTROL FALLA (bloque 3)')).toBe(true);
+    await sembrar('marca_apagado');
+    expect(de(await leer(), '3 · controles')).toContain('con el árbitro encendido, tarjetas con un juntado del árbitro que salen por reglas: 0 (ninguna) · OK');
+    await sembrar('variante');
+    f = await leer();
+    expect(de(f, '3 · controles').filter(x => x.includes('FALLA'))).toEqual([]);
+    expect(de(f, '1 · tarjetas')[1]).toContain(' · por reglas · alias 1 · juntados 1 (de la variante 1) · distintos 1 · ');
   }, 60_000);
 
   it('con dos pertenencias no lee nada, y lo dice', async () => {

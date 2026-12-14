@@ -74,7 +74,7 @@ describe('recordarSinTumbar con y sin árbitro', () => {
   it('SQL_CHG_17 lee exactamente los contadores del árbitro y la huella de la pregunta del código', () => {
     const sql = readFileSync('SQL_CHG_17_el_arbitro_NOR-11.sql', 'utf8');
     const lista = sql.slice(sql.indexOf('FROM unnest(ARRAY['), sql.indexOf('WITH ORDINALITY x(k, o)'));
-    expect([...lista.matchAll(/'(arbitro\.[a-z_]+)'/g)].map(m => m[1])).toEqual([...CONTADORES_DEL_ARBITRO]);
+    expect([...lista.matchAll(/'(arbitro\.[a-z0-9_]+)'/g)].map(m => m[1])).toEqual([...CONTADORES_DEL_ARBITRO]);
     expect(sql).toContain(`'${HUELLA_DE_LA_PREGUNTA}'::text AS huella_de_la_pregunta`);
   });
 

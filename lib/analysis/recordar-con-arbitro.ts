@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { leerDecisiones } from './decisiones-del-arbitro';
 import { decidirConArbitro, prepararConArbitro, repartirEnLaPuerta, type CuentasDelArbitro } from './identidad-con-arbitro';
 import { armar, prepararLoRecordado, type Contradiccion, type Decision, type PasadaRecordada } from './lo-recordado';
-import { preguntarAlArbitro, type CuentasDeLaLlamada, type LlamarAlArbitro } from './preguntar-al-arbitro';
+import { preguntarAlArbitro, votosDeLosPares, type CuentasDeLaLlamada, type LlamarAlArbitro } from './preguntar-al-arbitro';
 
 /**
  * LA MEMORIA ENCENDIDA (fase 2 del identificador, director, 14/12/2026, 16:45): lo de `recordar` con el árbitro en lugar
@@ -13,11 +13,13 @@ import { preguntarAlArbitro, type CuentasDeLaLlamada, type LlamarAlArbitro } fro
  * SIN LOS DESCARTES NO SE PREGUNTA (falla cerrado): si `descartadas` lanza, no se sabe qué par es de D2, y en esa pasada
  * sólo se junta lo ya decidido. Se cuenta (`sinDescartes`). Esta función LANZA si lanza la decisión: quien la llama
  * (`recordarSinTumbar`) cae entonces a lo de apagado.
+ * Sin los descartes la variante tampoco junta dos ids (D2 no se puede mirar); sí una sin id con un id, como la cita exacta.
  */
 export interface CuentasDelEncendido extends CuentasDelArbitro, CuentasDeLaLlamada {
   tarjetasMiradas: number; gruposDeLaPuerta: number; gruposPreguntados: number; gruposSinRespuesta: number;
   gruposSinLanzarPorTope: number; noJuntaPorDescarte: number; sinDescartes: number;
   porCitaExacta: number; aliasEnDos: number; cambioPorEdicion: number;
+  distintosAnulados: number; variantePorCadena: number; votos: [number, number, number, number];
 }
 
 export async function recordarConArbitro(a: {
@@ -46,8 +48,12 @@ export async function recordarConArbitro(a: {
   }
   const reparto = repartirEnLaPuerta(prepa, leerDecisiones(a.memoria), marcadas);
   const preguntas = sinDescartes ? [] : reparto.preguntas;
-  if (sinDescartes) for (const g of reparto.grupos) g.preguntar = false;
-  const { respuestas, cuentas: llamada } = await preguntarAlArbitro(preguntas, a.llamar);
+  if (sinDescartes) {
+    for (const g of reparto.grupos) g.preguntar = false;
+    const conId = new Set(prepa.miembros.filter(m => m.conocido !== undefined).map(m => m.clave));
+    reparto.porVariante = reparto.porVariante.filter(([x, y]) => !(conId.has(x) && conId.has(y)));
+  }
+  const { respuestas, cuentas: llamada, particiones } = await preguntarAlArbitro(preguntas, a.llamar);
   const decision = decidirConArbitro(prep, prepa, reparto, respuestas, a.nuevas, a.ahora, a.nuevoId ?? randomUUID);
   return {
     discrepancies: armar(decision.lineas, decision.nuevas),
@@ -62,6 +68,9 @@ export async function recordarConArbitro(a: {
       gruposSinLanzarPorTope: reparto.cuentas.gruposSinLanzarPorTope,
       noJuntaPorDescarte: reparto.cuentas.noJuntaPorDescarte,
       sinDescartes,
+      distintosAnulados: reparto.cuentas.distintosAnulados,
+      variantePorCadena: reparto.cuentas.porCadena,
+      votos: votosDeLosPares(particiones, reparto.sinDecidir),
     },
   };
 }

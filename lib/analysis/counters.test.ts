@@ -145,6 +145,9 @@ describe('el catálogo', () => {
     'arbitro.contra_lo_recordado', 'arbitro.por_cita_exacta', 'arbitro.alias_en_dos', 'arbitro.cambio_por_edicion',
     'arbitro.juntados_recortados', 'arbitro.distintos_recortados', 'arbitro.alias_recortados', 'arbitro.en_el_tope',
     'arbitro.lineas_de_mas', 'arbitro.lineas_de_menos',
+    // 14/12/2026, 19:50: la variante por regla y los votos.
+    'arbitro.juntadas_por_variante', 'arbitro.distintos_anulados', 'arbitro.variante_por_cadena',
+    'arbitro.votos_0', 'arbitro.votos_1', 'arbitro.votos_2', 'arbitro.votos_3',
     ]);
   });
 

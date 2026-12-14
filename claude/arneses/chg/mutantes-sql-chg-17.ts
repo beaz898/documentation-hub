@@ -6,7 +6,7 @@ export const definicion: Definicion = {
   fichero: 'SQL_CHG_17_el_arbitro_NOR-11.sql',
   arnes: 'claude/arneses/chg/sql-chg-17-el-arbitro.test.ts',
   proyecto: 'arneses',
-  tests: 8,
+  tests: 9,
   mutantes: [
     // lo que se lee
     { nombre: 'la resolución no exige UNA pertenencia', ancla: '         CASE WHEN count(m.org_id) = 1 THEN min(m.org_id::text) END AS org', cambio: '         min(m.org_id::text) AS org' },
@@ -31,6 +31,12 @@ export const definicion: Definicion = {
     { nombre: 'otra huella de la pregunta', ancla: "'fc534aeb699ed4ea'::text AS huella_de_la_pregunta", cambio: "'e6c024a7196af12d'::text AS huella_de_la_pregunta" },
     { nombre: 'un juntado visible no hace fallar', ancla: '            NOT EXISTS (SELECT 1 FROM juntados j WHERE EXISTS (SELECT 1 FROM tarjetas t WHERE t.hid = j.jid))\n', cambio: '            true\n' },
     { nombre: 'una del árbitro con el árbitro apagado no hace fallar', ancla: "            NOT EXISTS (SELECT 1 FROM tarjetas WHERE por = 'arbitro' AND (SELECT encendido FROM arbitro) IS DISTINCT FROM '1')\n", cambio: '            true\n' },
+    // 19:50: la variante y la marca
+    { nombre: 'los de la variante cuentan todos los juntados', ancla: "WHERE j->>'regla' = 'variante') ELSE 0 END AS n_variante", cambio: ") ELSE 0 END AS n_variante" },
+    { nombre: 'falta un contador de los votos', ancla: "'arbitro.votos_2', 'arbitro.votos_3'])", cambio: "'arbitro.votos_2'])" },
+    { nombre: 'la marca no hace fallar', ancla: "            NOT EXISTS (SELECT 1 FROM tarjetas WHERE por = 'reglas' AND n_juntados > n_variante AND (SELECT encendido FROM arbitro) = '1')\n", cambio: '            true\n' },
+    { nombre: 'la marca falla también con la variante', ancla: "WHERE por = 'reglas' AND n_juntados > n_variante AND (SELECT encendido FROM arbitro) = '1')\n", cambio: "WHERE por = 'reglas' AND n_juntados > 0 AND (SELECT encendido FROM arbitro) = '1')\n" },
+    { nombre: 'la marca falla también apagado', ancla: "WHERE por = 'reglas' AND n_juntados > n_variante AND (SELECT encendido FROM arbitro) = '1')\n", cambio: "WHERE por = 'reglas' AND n_juntados > n_variante)\n" },
     { nombre: 'el titular no avisa de un control que falla', ancla: "         CASE WHEN f.alguna THEN '⚠️⚠️ UN CONTROL FALLA (bloque 3): LO QUE SIGUE NO ES UN RESULTADO · ' ELSE '' END\n         || (SELECT linea",
       cambio: "         ''\n         || (SELECT linea" },
   ],

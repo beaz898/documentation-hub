@@ -1,6 +1,7 @@
 -- ============================================================================
 -- SQL_CHG_17 · EL ÁRBITRO EN LA ÚLTIMA PASADA — SÓLO LECTURA (14/12/2026)
--- ✅ EJECUTADA por el director el 14/12/2026 (reloj de la base 18:30 Madrid), los dos gemelos, con el árbitro apagado (comprobación a).
+-- ⏳ ESTA VERSIÓN (la variante por regla, 14/12/2026, 19:50): PENDIENTE DE EJECUTAR. La anterior, sin los contadores de la
+--    variante ni el control 9, la ejecutó el director el 14/12/2026 (reloj de la base 18:30 Madrid), los dos gemelos.
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Se subió con el código de la fase 2 antes de
 -- ejecutarse (director, 14/12, 16:45).
 -- ESTE FICHERO LEE NOR-11. Su gemelo, SQL_CHG_17_el_arbitro_NOR-10.sql, sólo cambia el documento y esta cabecera.
@@ -10,6 +11,10 @@
 -- y H1, H2…
 -- ANTES DEL PUSH DE LA FASE 2 la pasada no lleva `arbitro.encendido` y el titular dice «árbitro: no consta».
 -- Los alias, los juntados y los distintos son ids y huellas, no texto: aquí sólo se cuentan.
+-- EL CONTROL 9 (la marca): en una pasada ENCENDIDA, una tarjeta con un juntado del ÁRBITRO (no de la variante) sale
+-- `por reglas`. Es el defecto de la comprobación e) de las 19:17: lo ya juntado se volvía a juntar y salía por reglas. La
+-- pasada de las 19:17 de NOR-11 lo tiene, así que sobre ella el 9 FALLA, y es lo esperado; con el arreglo, la siguiente no.
+-- Lo juntado por la variante sale `por reglas` con razón, y no cuenta.
 -- Probada en PGlite (claude/arneses/chg/sql-chg-17-el-arbitro.test.ts); mutantes en mutantes-sql-chg-17.ts.
 -- ============================================================================
 -- ⚠️ a9625e93-af2a-4416-a465-5c2fa2a25bdf ES A LA VEZ EL ID DEL USUARIO DEL DIRECTOR Y EL DE LA ORGANIZACIÓN DEL
@@ -60,7 +65,9 @@ tarjetas AS (   -- sólo prosa
          CASE WHEN jsonb_typeof(c.d->'hallazgo'->'alias') = 'array' THEN jsonb_array_length(c.d->'hallazgo'->'alias') END AS n_alias,
          CASE WHEN jsonb_typeof(c.d->'hallazgo'->'juntados') = 'array' THEN jsonb_array_length(c.d->'hallazgo'->'juntados') ELSE 0 END AS n_juntados,
          CASE WHEN jsonb_typeof(c.d->'hallazgo'->'distintos') = 'array' THEN jsonb_array_length(c.d->'hallazgo'->'distintos') ELSE 0 END AS n_distintos,
-         CASE WHEN jsonb_typeof(c.d->'hallazgo'->'juntados') = 'array' THEN c.d->'hallazgo'->'juntados' ELSE '[]'::jsonb END AS juntados
+         CASE WHEN jsonb_typeof(c.d->'hallazgo'->'juntados') = 'array' THEN c.d->'hallazgo'->'juntados' ELSE '[]'::jsonb END AS juntados,
+         CASE WHEN jsonb_typeof(c.d->'hallazgo'->'juntados') = 'array'
+              THEN (SELECT count(*) FROM jsonb_array_elements(c.d->'hallazgo'->'juntados') j WHERE j->>'regla' = 'variante') ELSE 0 END AS n_variante
   FROM todas c WHERE c.d->>'origen' IS DISTINCT FROM 'diff_tabular'
 ),
 juntados AS (   -- los ids que alguna tarjeta lleva juntados
@@ -89,7 +96,9 @@ contadores AS (   -- los de la fase 2, tal como los guardó la pasada (NULL si n
                     'arbitro.ids_juntados', 'arbitro.alias_por_arbitro', 'arbitro.ids_nuevos', 'arbitro.pares_iguales', 'arbitro.pares_distintos',
                     'arbitro.contra_lo_recordado', 'arbitro.por_cita_exacta', 'arbitro.alias_en_dos', 'arbitro.cambio_por_edicion',
                     'arbitro.juntados_recortados', 'arbitro.distintos_recortados', 'arbitro.alias_recortados', 'arbitro.en_el_tope',
-                    'arbitro.lineas_de_mas', 'arbitro.lineas_de_menos']) WITH ORDINALITY x(k, o)
+                    'arbitro.lineas_de_mas', 'arbitro.lineas_de_menos',
+                    'arbitro.juntadas_por_variante', 'arbitro.distintos_anulados', 'arbitro.variante_por_cadena',
+                    'arbitro.votos_0', 'arbitro.votos_1', 'arbitro.votos_2', 'arbitro.votos_3']) WITH ORDINALITY x(k, o)
 ),
 control (orden, medida, ok) AS (
   SELECT 1, 'reloj de la base: ' || to_char(now() AT TIME ZONE 'Europe/Madrid', 'DD/MM/YYYY HH24:MI') || ' Madrid', NULL::boolean
@@ -113,6 +122,9 @@ control (orden, medida, ok) AS (
   UNION ALL SELECT 8, 'tarjetas por el árbitro en una pasada que no lo tiene encendido: '
             || (SELECT count(*) FROM tarjetas WHERE por = 'arbitro' AND (SELECT encendido FROM arbitro) IS DISTINCT FROM '1') || ' (apagado, la fase 1 las reescribe por reglas)',
             NOT EXISTS (SELECT 1 FROM tarjetas WHERE por = 'arbitro' AND (SELECT encendido FROM arbitro) IS DISTINCT FROM '1')
+  UNION ALL SELECT 9, 'con el árbitro encendido, tarjetas con un juntado del árbitro que salen por reglas: '
+            || (SELECT count(*) FROM tarjetas WHERE por = 'reglas' AND n_juntados > n_variante AND (SELECT encendido FROM arbitro) = '1') || ' (ninguna)',
+            NOT EXISTS (SELECT 1 FROM tarjetas WHERE por = 'reglas' AND n_juntados > n_variante AND (SELECT encendido FROM arbitro) = '1')
 ),
 falla AS (SELECT coalesce(bool_or(NOT ok), false) AS alguna FROM control)
 
@@ -131,7 +143,7 @@ SELECT bloque, o1, o2, texto FROM (
   SELECT '1 · tarjetas', c.t, 0,
          'T' || c.t || ' · ' || CASE WHEN c.recordada THEN 'recordada' ELSE 'del juez' END
          || ' · problema ' || c.problema || ' (de ' || c.n_del_problema || ') · id ' || c.h || ' · por ' || c.por
-         || ' · alias ' || coalesce(c.n_alias::text, '—') || ' · juntados ' || c.n_juntados || ' · distintos ' || c.n_distintos
+         || ' · alias ' || coalesce(c.n_alias::text, '—') || ' · juntados ' || c.n_juntados || ' (de la variante ' || c.n_variante || ') · distintos ' || c.n_distintos
          || ' · candidato ' || c.candidato || ' · TÍTULO «' || c.titulo || '»' || ' · id entero ' || coalesce(c.hid, '—')
   FROM con_rotulos c
   UNION ALL

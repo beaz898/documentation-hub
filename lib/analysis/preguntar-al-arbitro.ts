@@ -44,6 +44,18 @@ export function interseccion(particiones: readonly string[][][]): string[][] {
   return [...porFirma.values()];
 }
 
+/**
+ * LOS VOTOS (arquitecto, 14/12, 19:50): de los pares que se preguntaron en un grupo con las tres respuestas, cuántos
+ * salieron juntos en 0, 1, 2 y 3 de ellas. Sólo números. Lo que se junta sigue siendo la intersección (3 de 3).
+ */
+export function votosDeLosPares(particiones: ReadonlyMap<string, string[][][]>, pares: ReadonlyMap<string, ReadonlyArray<readonly [string, string]>>): [number, number, number, number] {
+  const votos: [number, number, number, number] = [0, 0, 0, 0];
+  for (const [clave, tres] of particiones) for (const [x, y] of pares.get(clave) ?? []) {
+    votos[tres.filter(p => p.some(e => e.includes(x) && e.includes(y))).length] += 1;
+  }
+  return votos;
+}
+
 export interface CuentasDeLaLlamada { llamadas: number; fallidas: number; porTiempo: number; ilegibles: number; ms: number }
 
 type Resultado = { ok: true; reparto: string[][] } | { ok: false; motivo: 'fallida' | 'por_tiempo' | 'ilegible' };
@@ -53,10 +65,12 @@ export async function preguntarAlArbitro(
   grupos: readonly GrupoAPreguntar[],
   llamar: LlamarAlArbitro,
   reloj: { ahora: () => number } = { ahora: () => Date.now() },
-): Promise<{ respuestas: Map<string, string[][] | null>; cuentas: CuentasDeLaLlamada }> {
+): Promise<{ respuestas: Map<string, string[][] | null>; cuentas: CuentasDeLaLlamada; particiones: Map<string, string[][][]> }> {
   const cuentas: CuentasDeLaLlamada = { llamadas: 0, fallidas: 0, porTiempo: 0, ilegibles: 0, ms: 0 };
   const respuestas = new Map<string, string[][] | null>();
-  if (grupos.length === 0) return { respuestas, cuentas };
+  // Las tres respuestas de cada grupo que las tuvo todas: sólo claves, para contar cuántas juntaron cada par (los votos).
+  const particiones = new Map<string, string[][][]>();
+  if (grupos.length === 0) return { respuestas, cuentas, particiones };
   const inicio = reloj.ahora();
   const una = async (clave: string, tarjetas: TarjetaDelArbitro[]): Promise<Resultado> => {
     cuentas.llamadas += 1;
@@ -82,12 +96,14 @@ export async function preguntarAlArbitro(
     grupos.forEach((g, i) => {
       const tres = todas[i];
       for (const r of tres) if (!r.ok) cuentas[r.motivo === 'fallida' ? 'fallidas' : r.motivo === 'por_tiempo' ? 'porTiempo' : 'ilegibles'] += 1;
-      respuestas.set(g.clave, tres.every(r => r.ok) ? interseccion(tres.map(r => (r as { reparto: string[][] }).reparto)) : null);
+      const repartos = tres.every(r => r.ok) ? tres.map(r => (r as { reparto: string[][] }).reparto) : null;
+      respuestas.set(g.clave, repartos ? interseccion(repartos) : null);
+      if (repartos) particiones.set(g.clave, repartos);
     });
   } finally {
     cuentas.ms = reloj.ahora() - inicio;
   }
-  return { respuestas, cuentas };
+  return { respuestas, cuentas, particiones };
 }
 
 /**
