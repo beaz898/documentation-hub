@@ -1,5 +1,5 @@
 import { INV, N10, N11, todosLosPares, type CasoDeColocar, type ConsultaDeRepartir, type GrupoDelExamen, type Par, type Tarjeta } from './casos-del-arbitro';
-import { H10, H11 } from './tarjetas-del-arbitro';
+import { H10, H11, P11 } from './tarjetas-del-arbitro';
 
 /**
  * LOS CASOS DEL EXAMEN «POR SITIO» (director, 14/12/2026), TEMPORAL como toda la carpeta. Cada grupo de repartir es UN
@@ -9,7 +9,7 @@ import { H10, H11 } from './tarjetas-del-arbitro';
  * tarjeta no se pregunta.
  * LAS ETIQUETAS (director, 14/12): el mismo error es el mismo DATO en el mismo sitio; dos datos en la misma frase son dos
  * errores; en la duda, distintos. Un par que no sale en ninguna lista no puntúa. `aparte`: se enseña y no decide.
- * - El lugar (10/12, 11/12; la tarjeta nueva del 14/12 falta: su cita no está archivada), quién revisa (los dos días) y
+ * - El lugar (10/12, 11/12 y 14/12, con T12, la nueva del juez; arquitecto, 14/12, 11:00), quién revisa (10/12 y 11/12) y
  *   T3 con T14 del contenedor del 10/12: un error cada uno. T4 y T6 del contenedor son otros sitios y no entran.
  * - La retirada de NOR-10 (T2, T9, T12 y T15, la misma cita del analizado), los dos días, y la etiqueta del 11/12: aparte.
  * - Semirreal: la frase entera del 2.1 de NOR-10 con T3 (la firma) y T2 (la retirada): T3 y T2, distintas; la entera
@@ -40,6 +40,19 @@ export const SITIOS_REALES: { lista: string; grupo: GrupoDelExamen }[] = [
   { lista: 'NOR-11 contra CLI-13, del 11/12', grupo: grupo('NOR-11 del 11/12 · la etiqueta', [H11.T10, H11.T11], { aparte: [par(H11.T10, H11.T11)] }) },
   { lista: 'NOR-11 contra CLI-12, del 11/12', grupo: grupo('NOR-11 del 11/12 · quién revisa', [H11.T7, H11.T8], { iguales: [par(H11.T7, H11.T8)] }) },
   { lista: 'NOR-10 contra CLI-12, del 11/12', grupo: grupo('NOR-10 del 11/12 · la retirada', [H10.T2, H10.T9, H10.T12, H10.T15], { aparte: todos([H10.T2, H10.T9, H10.T12, H10.T15]) }) },
+  { lista: 'NOR-11 contra CLI-13, del 14/12', grupo: grupo('NOR-11 del 14/12 · el lugar', [P11.T2, P11.T5, P11.T12], { iguales: todos([P11.T2, P11.T5, P11.T12]) }) },
+];
+
+/** Las listas de la pasada del 14/12 (08:47), por candidato, para que la prueba les aplique la regla. De sus sitios sólo
+ *  entra el del lugar, que trae T12; los otros dos (la etiqueta y quién revisa) son, letra por letra, los del 11/12, que ya
+ *  están, y van en `REPETIDOS_DEL_14_12`, no en el examen. */
+export const LISTAS_DEL_14_12: { nombre: string; tarjetas: Tarjeta[] }[] = [
+  { nombre: 'NOR-11 contra CLI-13, del 14/12', tarjetas: [P11.T1, P11.T2, P11.T3, P11.T4, P11.T5, P11.T6, P11.T10, P11.T11, P11.T12] },
+  { nombre: 'NOR-11 contra CLI-12, del 14/12', tarjetas: [P11.T7, P11.T8, P11.T9] },
+];
+export const REPETIDOS_DEL_14_12: { sitio: Tarjeta[]; igualQue: string }[] = [
+  { sitio: [P11.T10, P11.T11], igualQue: 'NOR-11 del 11/12 · la etiqueta' },
+  { sitio: [P11.T7, P11.T8], igualQue: 'NOR-11 del 11/12 · quién revisa' },
 ];
 
 /** El semirreal: la frase entera del 2.1 (la variante ancha de `lib/analysis/un-problema-no-se-parte.test.ts`). */

@@ -34,7 +34,7 @@ Tu trabajo es decidir qué tarjetas son EL MISMO ERROR.
 - En la duda, distintos.
 
 Ejemplos (inventados):
-- Una tarjeta titulada «Temperatura de conservación de las vacunas», con «Las vacunas se conservan entre 2 y 8 grados» ↔ «Las vacunas se guardan entre 4 y 10 grados», y otra titulada «Grados a los que se guardan las dosis», con «entre 2 y 8 grados» ↔ «se guardan entre 4 y 10 grados en la nevera de la planta»: el mismo error, la temperatura de conservación.
+- Una tarjeta titulada «Temperatura de conservación de las vacunas», con «Las vacunas se conservan entre 2 y 8 grados» ↔ «Las vacunas se guardan entre 4 y 10 grados», y otra titulada «Grados a los que se guardan las dosis», con «se conservan entre 2 y 8 grados» ↔ «se guardan entre 4 y 10 grados en la nevera de la planta»: el mismo error, la temperatura de conservación.
 - «El aparcamiento del edificio cierra a las 22 h» ↔ «El aparcamiento cierra a medianoche», y otra tarjeta con «El aparcamiento del edificio cierra a las 22 h» ↔ «Las barreras del aparcamiento se bajan a las 24 h»: el mismo error, la hora de cierre, aunque la cita del otro documento sea otra frase.
 - «el jefe de turno convoca la reunión semanal» ↔ «la reunión semanal la convoca la dirección», y otra tarjeta con «convoca la reunión semanal y redacta el acta» ↔ «el acta la redacta secretaría»: errores distintos, aunque las dos citas salgan de la misma frase.`;
 

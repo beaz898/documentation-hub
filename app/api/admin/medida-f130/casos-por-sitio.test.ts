@@ -4,7 +4,7 @@ import { extractSegments, joinSegments, stripSegmentationMarkers } from '@/lib/c
 import { INV, N10, N11, type GrupoDelExamen, type Tarjeta } from './casos-del-arbitro';
 import { LISTAS_ENTERAS } from './casos-de-la-lista';
 import {
-  COLOCAR_POR_SITIO, DOCUMENTOS_INVENTADOS, ENTERA, INVENTADOS, REPARTIR_POR_SITIO, SEMIRREAL, SITIOS, SITIOS_REALES, colocarEn, erroresDe,
+  COLOCAR_POR_SITIO, DOCUMENTOS_INVENTADOS, ENTERA, INVENTADOS, LISTAS_DEL_14_12, REPARTIR_POR_SITIO, REPETIDOS_DEL_14_12, SEMIRREAL, SITIOS, SITIOS_REALES, colocarEn, erroresDe,
 } from './casos-por-sitio';
 import { MINIMO_DEL_SITIO, sitiosDe } from './la-regla-del-sitio';
 import { H11 } from './tarjetas-del-arbitro';
@@ -63,14 +63,33 @@ describe('los sitios reales, calculados con la regla', () => {
       const escritos = SITIOS_REALES.filter(s => s.lista === l.nombre).map(s => s.grupo.tarjetas);
       expect(enConjunto(r.sitios.filter(s => s.length > 1)), l.nombre).toEqual(enConjunto(escritos));
     }
-    expect(SITIOS_REALES.every(s => LISTAS_ENTERAS.some(l => l.nombre === s.lista))).toBe(true);
+    const nombres = [...LISTAS_ENTERAS, ...LISTAS_DEL_14_12].map(l => l.nombre);
+    expect(SITIOS_REALES.every(s => nombres.includes(s.lista))).toBe(true);
+  });
+  it('la pasada del 14/12 (arquitecto, 14/12, 11:00): T12 cae en el sitio del lugar con T2 y T5; los otros sitios son los del 11/12, letra por letra', () => {
+    for (const l of LISTAS_DEL_14_12) {
+      const r = sitiosDe(l.tarjetas, TEXTOS.get(l.nombre.slice(0, 6) as keyof typeof DOC)!);
+      expect(r.sinUbicar, l.nombre).toEqual([]);
+      const escritos = [...SITIOS_REALES.filter(s => s.lista === l.nombre).map(s => s.grupo.tarjetas),
+        ...REPETIDOS_DEL_14_12.filter(x => l.tarjetas.includes(x.sitio[0])).map(x => x.sitio)];
+      expect(enConjunto(r.sitios.filter(s => s.length > 1)), l.nombre).toEqual(enConjunto(escritos));
+    }
+    expect(ids(SITIOS_REALES.find(s => s.grupo.nombre === 'NOR-11 del 14/12 · el lugar')!.grupo.tarjetas)).toBe('P11-T2+P11-T5+P11-T12');
+    for (const x of REPETIDOS_DEL_14_12) {
+      const viejo = SITIOS_REALES.find(s => s.grupo.nombre === x.igualQue)!.grupo.tarjetas;
+      expect(x.sitio.map(t => [t.titulo, t.analizado, t.candidato]), x.igualQue).toEqual(viejo.map(t => [t.titulo, t.analizado, t.candidato]));
+    }
+    // las doce tarjetas de la salida archivada, y sólo T12 es nueva respecto al 11/12
+    expect(LISTAS_DEL_14_12.flatMap(l => l.tarjetas)).toHaveLength(12);
+    const nuevas = LISTAS_DEL_14_12.flatMap(l => l.tarjetas).filter(t => !Object.values(H11).some(h => h.titulo === t.titulo && h.analizado === t.analizado && h.candidato === t.candidato));
+    expect(nuevas.map(t => t.id)).toEqual(['P11-T12']);
   });
   it('las etiquetas del director: el lugar, quién revisa y T3 con T14, un error; la retirada y la etiqueta, aparte; T4 y T6, fuera', () => {
     const g = (n: string) => SITIOS_REALES.find(s => s.grupo.nombre === n)!.grupo;
     expect(erroresDe(g('NOR-11 del 10/12 · el lugar'))).toHaveLength(1);
     expect(g('NOR-11 del 10/12 · el lugar').tarjetas).toHaveLength(7);
     expect(ids(g('NOR-11 del 10/12 · el contenedor, la frase de T3').tarjetas)).toBe('N11-T3+N11-T14');
-    for (const n of ['NOR-11 del 10/12 · quién revisa', 'NOR-11 del 11/12 · el lugar', 'NOR-11 del 11/12 · quién revisa']) expect(erroresDe(g(n)), n).toHaveLength(1);
+    for (const n of ['NOR-11 del 10/12 · quién revisa', 'NOR-11 del 11/12 · el lugar', 'NOR-11 del 14/12 · el lugar', 'NOR-11 del 11/12 · quién revisa']) expect(erroresDe(g(n)), n).toHaveLength(1);
     for (const n of ['NOR-10 del 10/12 · la retirada', 'NOR-10 del 11/12 · la retirada', 'NOR-11 del 11/12 · la etiqueta']) {
       expect([g(n).iguales.length, g(n).distintos.length, erroresDe(g(n)).length], n).toEqual([0, 0, 0]);
       expect(g(n).aparte.length, n).toBe((g(n).tarjetas.length * (g(n).tarjetas.length - 1)) / 2);
@@ -122,13 +141,13 @@ describe('los casos', () => {
     const en = (ps: readonly (readonly [string, string])[]) => ps.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
     return en(g.iguales) ? 'igual' : en(g.distintos) ? 'distinto' : en(g.aparte) ? 'aparte' : 'no puntúa';
   };
-  it('cuántos: 21 sitios, una llamada cada uno; 29 iguales, 8 distintos, 14 aparte y 10 que no puntúan; colocar 14 «el mismo» y 16 «nuevo»', () => {
+  it('cuántos: 22 sitios, una llamada cada uno; 32 iguales, 8 distintos, 14 aparte y 10 que no puntúan; colocar 16 «el mismo» y 16 «nuevo»', () => {
     expect(REPARTIR_POR_SITIO.map(c => c.grupos.length)).toEqual(SITIOS.map(() => 1));
-    expect(SITIOS).toHaveLength(21);
+    expect(SITIOS).toHaveLength(22);
     const pares = SITIOS.reduce((s, g) => s + (g.tarjetas.length * (g.tarjetas.length - 1)) / 2, 0);
     const [i, d, a] = [SITIOS.flatMap(g => g.iguales).length, SITIOS.flatMap(g => g.distintos).length, SITIOS.flatMap(g => g.aparte).length];
-    expect([i, d, a, pares - i - d - a]).toEqual([29, 8, 14, 10]);
-    expect([COLOCAR_POR_SITIO.filter(c => c.esperado !== 'nuevo').length, COLOCAR_POR_SITIO.filter(c => c.esperado === 'nuevo').length]).toEqual([14, 16]);
+    expect([i, d, a, pares - i - d - a]).toEqual([32, 8, 14, 10]);
+    expect([COLOCAR_POR_SITIO.filter(c => c.esperado !== 'nuevo').length, COLOCAR_POR_SITIO.filter(c => c.esperado === 'nuevo').length]).toEqual([16, 16]);
     expect(new Set(SITIOS.map(g => g.nombre)).size).toBe(SITIOS.length);
     for (const g of SITIOS) expect(new Set(g.tarjetas).size, g.nombre).toBe(g.tarjetas.length);
   });

@@ -8,6 +8,7 @@ import {
   ENUNCIADO, HUELLA, MOTIVOS_DE_LLAMADA, REPETICIONES, contar, leerColocacion, leerReparto, prepararColocar, prepararRepartir, semillaDelReloj, veredicto,
   type PreguntaPreparada, type Respuesta,
 } from './examen-del-arbitro';
+import { sitiosDe } from './la-regla-del-sitio';
 
 /** Respuestas falsas del árbitro: el examen se prueba sin llamar al modelo (arquitecto, 11/12). */
 const SEMILLA = 1_234_567;
@@ -52,9 +53,23 @@ const TODAS = [...SITIOS.flatMap(g => g.tarjetas), ...COLOCAR_POR_SITIO.flatMap(
 
 describe('el enunciado A3', () => {
   it('CONGELADO (director y arquitecto, 14/12) con su huella; cambiarlo lo decide el director', () => {
-    expect(HUELLA).toBe('c76aad5b01cb9f8d');
+    expect(HUELLA).toBe('2949a409b353dc6f');
     expect(createHash('sha256').update(ENUNCIADO).digest('hex').slice(0, 16)).toBe(HUELLA);
     expect(ENUNCIADO.split('Ejemplos (inventados):')[1].match(/^- /gm)).toHaveLength(3);
+  });
+  it('cada ejemplo enseña tarjetas de un mismo sitio: por la regla, sus dos citas del analizado son un sitio (arquitecto, 14/12)', () => {
+    const ejemplo = (frase: string, citas: [string, string]) => {
+      for (const c of citas) expect(ENUNCIADO, c).toContain(`«${c}» ↔`);
+      const tarjetas = citas.map((c, i) => ({ id: `e${i}`, titulo: '', analizado: c, candidato: '', origen: 'inventado' }));
+      return sitiosDe(tarjetas, frase).sitios.length;
+    };
+    expect(ejemplo('Las vacunas se conservan entre 2 y 8 grados.', ['Las vacunas se conservan entre 2 y 8 grados', 'se conservan entre 2 y 8 grados'])).toBe(1);
+    expect(ejemplo('El aparcamiento del edificio cierra a las 22 h.', ['El aparcamiento del edificio cierra a las 22 h', 'El aparcamiento del edificio cierra a las 22 h'])).toBe(1);
+    expect(ejemplo('el jefe de turno convoca la reunión semanal y redacta el acta.', ['el jefe de turno convoca la reunión semanal', 'convoca la reunión semanal y redacta el acta'])).toBe(1);
+    // el control: la cita corta de antes (18 caracteres normalizados) no llegaba
+    expect(normalize('entre 2 y 8 grados').length).toBeLessThan(20);
+    expect(sitiosDe([{ id: 'a', titulo: '', analizado: 'Las vacunas se conservan entre 2 y 8 grados', candidato: '', origen: '' },
+      { id: 'b', titulo: '', analizado: 'entre 2 y 8 grados', candidato: '', origen: '' }], 'Las vacunas se conservan entre 2 y 8 grados.').sitios).toHaveLength(2);
   });
   it('dice que todas citan el mismo sitio; el mismo dato, da igual el recorte y que la cita del otro sea otra frase; la cláusula del título; en la duda, distintos', () => {
     for (const frase of [
@@ -117,9 +132,9 @@ describe('el barajado', () => {
 describe('la cuenta, con respuestas falsas', () => {
   it('el árbitro perfecto aprueba: todos los iguales, cero fusiones', () => {
     const c = cuenta(tanda());
-    expect(c.porForma.repartir.iguales).toEqual({ total: 29 * REPETICIONES, aciertos: 29 * REPETICIONES });
+    expect(c.porForma.repartir.iguales).toEqual({ total: 32 * REPETICIONES, aciertos: 32 * REPETICIONES });
     expect(c.porForma.repartir.distintos).toEqual({ total: 8 * REPETICIONES, fusiones: 0, sinEvaluar: 0 });
-    expect(c.porForma.colocar.iguales).toEqual({ total: 14 * REPETICIONES, aciertos: 14 * REPETICIONES });
+    expect(c.porForma.colocar.iguales).toEqual({ total: 16 * REPETICIONES, aciertos: 16 * REPETICIONES });
     expect(c.porForma.colocar.distintos).toEqual({ total: 16 * REPETICIONES, fusiones: 0, sinEvaluar: 0 });
     expect([c.noPuntuan.length, c.aparte.length, c.aparte.every(x => x.juntas === 0)]).toEqual([10, 14, true]);
     expect(c.llamadas.total).toBe(LLAMADAS);
@@ -142,24 +157,24 @@ describe('la cuenta, con respuestas falsas', () => {
     expect(veredicto(c).veredicto).toBe('NO APRUEBA');
   });
 
-  it('uno que separa el lugar del 10/12 en todas: 21 de 29 iguales fallan en cada vez, y no aprueba por la vara', () => {
+  it('uno que separa el lugar del 10/12 en todas: 21 de 32 iguales fallan en cada vez, y no aprueba por la vara', () => {
     const separa: Arbitro = (c, p) => {
       const r = repartoPerfecto(c, p);
       if (c.nombre === 'NOR-11 del 10/12 · el lugar') r.G1 = p.grupos.get('G1')!.etiquetas.map(l => [l]);
       return JSON.stringify(r);
     };
     const c = cuenta(tanda(separa));
-    expect(c.porForma.repartir.iguales).toEqual({ total: 290, aciertos: 80 });
+    expect(c.porForma.repartir.iguales).toEqual({ total: 320, aciertos: 110 });
     expect(c.porForma.repartir.distintos.fusiones).toBe(0);
     expect(c.fallos.filter(f => f.clase === 'separación de iguales')).toHaveLength(210);
-    expect(veredicto(c).motivos).toEqual(['repartir: iguales 80 de 290 (27.6 %, la vara es el 90 %)']);
+    expect(veredicto(c).motivos).toEqual(['repartir: iguales 110 de 320 (34.4 %, la vara es el 90 %)']);
   });
 
   it('una respuesta ilegible: es un fallo del árbitro en su repetición, sus iguales no cuentan como acierto, y no aprueba', () => {
     const roto: Arbitro = (c, p, vez) => (c.nombre === 'NOR-11 del 10/12 · el lugar' && vez === 2 ? 'No sabría decirlo.' : perfecto(c, p, vez));
     const c = cuenta(tanda(roto));
     expect(c.llamadas).toEqual({ total: LLAMADAS, fallidas: 0, ilegibles: 1, motivos: { no_es_un_objeto_json: 1 } });
-    expect(c.porForma.repartir.iguales).toEqual({ total: 290, aciertos: 269 });
+    expect(c.porForma.repartir.iguales).toEqual({ total: 320, aciertos: 299 });
     expect(c.porCaso.find(x => x.caso === 'NOR-11 del 10/12 · el lugar')!.respuestas[1]).toBe('vez 2: FALLO (no_es_un_objeto_json)');
     const v = veredicto(c);
     expect(v.veredicto).toBe('NO APRUEBA');
@@ -184,9 +199,9 @@ describe('la cuenta, con respuestas falsas', () => {
     };
     const c = cuenta(tanda(perfecto, mal));
     expect(c.porForma.colocar.distintos.fusiones).toBe(16 * REPETICIONES);
-    expect(c.porForma.colocar.iguales).toEqual({ total: 14 * REPETICIONES, aciertos: 0 });
-    expect(c.fallos.filter(f => f.clase === 'separación de iguales')).toHaveLength(14 * REPETICIONES);
-    expect(c.mismosFlojos).toHaveLength(14);
+    expect(c.porForma.colocar.iguales).toEqual({ total: 16 * REPETICIONES, aciertos: 0 });
+    expect(c.fallos.filter(f => f.clase === 'separación de iguales')).toHaveLength(16 * REPETICIONES);
+    expect(c.mismosFlojos).toHaveLength(16);
   });
 });
 

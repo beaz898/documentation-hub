@@ -81,3 +81,14 @@ export const H10 = {
   T15: h10(15, ...EL_RESPONSABLE),
   T16: h10(16, 'Periodicidad del control biológico del autoclave', 'El control biológico del autoclave se realiza semanalmente, todos los lunes a primera hora, mediante indicador biológico', 'El control biológico del autoclave se realiza con periodicidad mensual, el primer día laborable de cada mes, mediante indicador biológico'),
 };
+
+/** NOR-11, la pasada del 14/12 a las 08:47 (`SQL_CHG_15` ejecutada a las 10:57): las 11 del 11/12, letra por letra y con
+ *  su mismo número, y T12, la nueva del juez, con la cita del analizado de T2 y la del candidato de T5. */
+const p11 = tarjeta('P11', 'SQL_CHG_15 NOR-11 (14/12, 08:47)');
+const igualQue = (n: number, t: Tarjeta) => p11(n, t.titulo, t.analizado, t.candidato);
+export const P11 = {
+  T1: igualQue(1, H11.T1), T2: igualQue(2, H11.T2), T3: igualQue(3, H11.T3), T4: igualQue(4, H11.T4), T5: igualQue(5, H11.T5),
+  T6: igualQue(6, H11.T6), T7: igualQue(7, H11.T7), T8: igualQue(8, H11.T8), T9: igualQue(9, H11.T9), T10: igualQue(10, H11.T10),
+  T11: igualQue(11, H11.T11),
+  T12: p11(12, UBICACION, 'El gestor autorizado recoge los residuos de las tres clínicas en un punto de retirada centralizado, ubicado en la clínica de Chamberí', 'se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia'),
+};
