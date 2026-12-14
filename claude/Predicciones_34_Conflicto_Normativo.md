@@ -25,7 +25,7 @@
 >   PANTALLA: un puente unía también las frases. Arreglado y SUBIDO; a las 17:53-17:56 P-E1 a P-E3 ACIERTAN. Sondeos del árbitro hechos (por problema 29 de 33,
 >   la lista entera 33 de 33; cero fusiones); las dos pulsaciones, el 12/12 (21:50 y 21:56):
 >   NO APRUEBAN, sólo por colocar (83,3 % y 80,0 %), y casi todos los fallos son T14 del contenedor del 10/12; cero fusiones.
->   Ese enunciado, RETIRADO (director, 12/12); los candidatos A y B y más casos de colocar, SUBIDOS (12/12) y conformes con el arquitecto. Primera tanda (12/12, 23:55, a 13/12, 00:05): A APRUEBA las dos formas; B NO APRUEBA ninguna (por problema, iguales; la lista entera, 27 fusiones, todas con T13 de NOR-10). Segundo día de A (13/12, 09:50 y 09:52): APRUEBA las dos formas. Propuesta del arquitecto: el A; B, descartado. Falta un día, sólo de A; hasta entonces no se toca el examen ni se sube nada. El plan de la fase 1 (el identificador), ARCHIVADO SIN CONSTRUIR (bloque «EL PLAN DE LA FASE 1…»), con cinco decisiones del director. El examen, SUBIDO y sin pulsar; esta Fase 1 CONSTRUIDA EN LOCAL (13/12, 10:15 a 11:50), con la corrección del arquitecto de las 11:30 (no se coloca a través de una variante) y las predicciones archivadas ANTES de ejecutar nada; sin push hasta acabar el examen; SQL_CHG_16 PENDIENTE DE EJECUTAR (después del push).
+>   Ese enunciado, RETIRADO (director, 12/12); los candidatos A y B y más casos de colocar, SUBIDOS (12/12) y conformes con el arquitecto. Primera tanda (12/12, 23:55, a 13/12, 00:05): A APRUEBA las dos formas; B NO APRUEBA ninguna (por problema, iguales; la lista entera, 27 fusiones, todas con T13 de NOR-10). Segundo día de A (13/12, 09:50 y 09:52): APRUEBA las dos formas. Propuesta del arquitecto: el A; B, descartado. Falta un día, sólo de A; hasta entonces no se toca el examen ni se sube nada. El plan de la fase 1 (el identificador), ARCHIVADO SIN CONSTRUIR (bloque «EL PLAN DE LA FASE 1…»), con cinco decisiones del director. El examen, SUBIDO y sin pulsar; esta Fase 1 CONSTRUIDA EN LOCAL (13/12, 10:15 a 11:50), con la corrección del arquitecto de las 11:30 (no se coloca a través de una variante) y las predicciones archivadas ANTES de ejecutar nada; sin push hasta acabar el examen; SQL_CHG_16 PENDIENTE DE EJECUTAR (después del push). Tercer día de A (14/12, 08:12 y 08:14): APRUEBA las dos formas, cero fusiones; el examen, ACABADO. El arquitecto (14/12), conforme con la corrección de la fase 1; la fase 1 se sube con lo demás, cuando el director diga la frase.
 >   tarde, con los 5 casos que faltaban y la «lista entera» (idea del director), CONSTRUIDA SIN SUBIR (bloque «LAS DOS PASADAS DESPUÉS…»). ⚠️ Una contradicción NO tiene explicación (`description` es de los solapamientos): el plan la daba por existente.**
 >   Bloques «PLAN: LAS CITAS CORTAS», «LA OPCIÓN B», «LA OPCIÓN B EN PRODUCCIÓN…», «SALIDA DE SQL_CHG_14…» y «DECISIONES DEL
 >   DIRECTOR (11/12/2026)…», al final.
@@ -23054,3 +23054,2052 @@ será del juez y no del identificador.
   - `e8f9d202`, el código;
   - `81015b3d`, `SQL_CHG_16`;
   - `b6af1d20`, la corrección.
+
+## EL TERCER DÍA DEL ÁRBITRO CON EL ENUNCIADO A (14/12/2026, 08:12 y 08:14), Y LA LECTURA DEL ARQUITECTO DE LA CORRECCIÓN DE LA FASE 1
+
+### La lectura del arquitecto (14/12), literal
+
+```
+LECTURA DEL ARQUITECTO (14/12): CONFORME CON LA CORRECCIÓN DE LA FASE 1
+
+- Conforme con la corrección y con las pruebas. La regla (b) se queda como está.
+- «Una línea menos» (la ancha que se enseña y dos estrechas que llegan y casan con ella): es el límite
+  conocido del 11/12, «la ancha ya recordada y las estrechas que llegan después». Hoy pasa igual cuando
+  llegan del juez. No se arregla con reglas: es lo que decidirá el árbitro al colocar, en la fase 2.
+  `ids_lineas_de_menos` se queda de vigilancia.
+- «Una línea más» (tu caso de las cuatro tarjetas con N): es el precio de no volver a repartir. Se queda.
+- La fase 1 se sube después del tercer día, con lo demás que hay en local.
+- Debajo van las dos pulsaciones del tercer día de A. Léelas como las otras y archiva.
+```
+
+### A por problema (08:14, 10 repeticiones), literal
+
+```
+{
+  "estadoHttp": 200,
+  "medida": "EL EXAMEN DEL ÁRBITRO (fase 0), ENUNCIADO A (32973fa2aaecacb0), POR PROBLEMA: 4 consultas de repartir y 26 casos de colocar, 10 repeticiones; claude-haiku-5-5, esfuerzo low",
+  "cuando": "2026-12-14T07:14:57.054Z",
+  "duracionMs": 51351,
+  "veredicto": "APRUEBA",
+  "motivos": [],
+  "cuenta": {
+    "repartir": {
+      "iguales": {
+        "total": 330,
+        "aciertos": 312
+      },
+      "distintos": {
+        "total": 90,
+        "fusiones": 0,
+        "sinEvaluar": 0
+      },
+      "porcentajeDeIguales": "94.5 %"
+    },
+    "colocar": {
+      "iguales": {
+        "total": 150,
+        "aciertos": 148
+      },
+      "distintos": {
+        "total": 110,
+        "fusiones": 0,
+        "sinEvaluar": 0
+      },
+      "porcentajeDeIguales": "98.7 %"
+    },
+    "llamadas": {
+      "total": 300,
+      "fallidas": 0,
+      "ilegibles": 0,
+      "motivos": {}
+    }
+  },
+  "mismosConMenosDeOcho": [],
+  "porCaso": [
+    {
+      "caso": "NOR-11 · el lugar",
+      "respuestas": [
+        "vez 1: N11-T13+N11-T8+N11-T12+N11-T2+N11-T15+N11-T5+N11-T9",
+        "vez 2: N11-T13+N11-T2+N11-T8+N11-T15+N11-T9+N11-T5+N11-T12",
+        "vez 3: N11-T13+N11-T2+N11-T8+N11-T12+N11-T9+N11-T5+N11-T15",
+        "vez 4: N11-T12+N11-T8+N11-T13+N11-T15+N11-T5+N11-T9+N11-T2",
+        "vez 5: N11-T13+N11-T12+N11-T9+N11-T2+N11-T8+N11-T5+N11-T15",
+        "vez 6: N11-T9+N11-T15+N11-T2+N11-T8+N11-T5+N11-T13+N11-T12",
+        "vez 7: N11-T15+N11-T9+N11-T12+N11-T13+N11-T8+N11-T2+N11-T5",
+        "vez 8: N11-T13+N11-T15+N11-T8+N11-T9+N11-T5+N11-T12+N11-T2",
+        "vez 9: N11-T9+N11-T12+N11-T5+N11-T2+N11-T8+N11-T13+N11-T15",
+        "vez 10: N11-T8+N11-T5+N11-T2+N11-T13+N11-T12+N11-T9+N11-T15"
+      ]
+    },
+    {
+      "caso": "NOR-11 · el contenedor",
+      "respuestas": [
+        "vez 1: N11-T3+N11-T14+N11-T4 | N11-T6",
+        "vez 2: N11-T3+N11-T14 | N11-T6+N11-T4",
+        "vez 3: N11-T4+N11-T3+N11-T14+N11-T6",
+        "vez 4: N11-T3+N11-T4+N11-T14+N11-T6",
+        "vez 5: N11-T14 | N11-T4+N11-T3+N11-T6",
+        "vez 6: N11-T4+N11-T3+N11-T14 | N11-T6",
+        "vez 7: N11-T14+N11-T3+N11-T6+N11-T4",
+        "vez 8: N11-T14+N11-T6+N11-T3+N11-T4",
+        "vez 9: N11-T4+N11-T3+N11-T14 | N11-T6",
+        "vez 10: N11-T14+N11-T3+N11-T4+N11-T6"
+      ]
+    },
+    {
+      "caso": "NOR-11 · quién revisa",
+      "respuestas": [
+        "vez 1: N11-T10+N11-T7",
+        "vez 2: N11-T7+N11-T10",
+        "vez 3: N11-T7+N11-T10",
+        "vez 4: N11-T10+N11-T7",
+        "vez 5: N11-T10+N11-T7",
+        "vez 6: N11-T7+N11-T10",
+        "vez 7: N11-T10+N11-T7",
+        "vez 8: N11-T10+N11-T7",
+        "vez 9: N11-T10+N11-T7",
+        "vez 10: N11-T7+N11-T10"
+      ]
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "respuestas": [
+        "vez 1: N10-T3 | N10-T2+N10-T12 | N10-T6 | N10-T9 | N10-T15+N10-T1",
+        "vez 2: N10-T12+N10-T2+N10-T9 | N10-T3 | N10-T1+N10-T15 | N10-T6",
+        "vez 3: N10-T3 | N10-T1 | N10-T15+N10-T12+N10-T9+N10-T2 | N10-T6",
+        "vez 4: N10-T9+N10-T12+N10-T2+N10-T15 | N10-T1 | N10-T3 | N10-T6",
+        "vez 5: N10-T2+N10-T12 | N10-T9 | N10-T1+N10-T15 | N10-T3 | N10-T6",
+        "vez 6: N10-T12+N10-T2+N10-T9 | N10-T3 | N10-T6 | N10-T15+N10-T1",
+        "vez 7: N10-T1+N10-T15 | N10-T9+N10-T12+N10-T2 | N10-T3 | N10-T6",
+        "vez 8: N10-T6 | N10-T3 | N10-T12+N10-T2 | N10-T15+N10-T1 | N10-T9",
+        "vez 9: N10-T6 | N10-T15+N10-T1 | N10-T2+N10-T9 | N10-T12+N10-T3",
+        "vez 10: N10-T15+N10-T1 | N10-T9+N10-T2+N10-T12 | N10-T3 | N10-T6"
+      ]
+    },
+    {
+      "caso": "NOR-11 · el lugar de hoy",
+      "respuestas": [
+        "vez 1: H11-T2+H11-T5",
+        "vez 2: H11-T5+H11-T2",
+        "vez 3: H11-T2+H11-T5",
+        "vez 4: H11-T2+H11-T5",
+        "vez 5: H11-T2+H11-T5",
+        "vez 6: H11-T2+H11-T5",
+        "vez 7: H11-T2+H11-T5",
+        "vez 8: H11-T2+H11-T5",
+        "vez 9: H11-T2+H11-T5",
+        "vez 10: H11-T5+H11-T2"
+      ]
+    },
+    {
+      "caso": "NOR-11 · el contenedor de hoy",
+      "respuestas": [
+        "vez 1: H11-T6+H11-T3+H11-T4",
+        "vez 2: H11-T4+H11-T6+H11-T3",
+        "vez 3: H11-T4+H11-T6+H11-T3",
+        "vez 4: H11-T6+H11-T3+H11-T4",
+        "vez 5: H11-T3+H11-T4 | H11-T6",
+        "vez 6: H11-T6+H11-T3+H11-T4",
+        "vez 7: H11-T4+H11-T3+H11-T6",
+        "vez 8: H11-T3+H11-T4+H11-T6",
+        "vez 9: H11-T4+H11-T3+H11-T6",
+        "vez 10: H11-T4+H11-T6+H11-T3"
+      ]
+    },
+    {
+      "caso": "NOR-11 · la etiqueta de hoy",
+      "respuestas": [
+        "vez 1: H11-T11+H11-T10",
+        "vez 2: H11-T11+H11-T10",
+        "vez 3: H11-T11+H11-T10",
+        "vez 4: H11-T11 | H11-T10",
+        "vez 5: H11-T10+H11-T11",
+        "vez 6: H11-T10+H11-T11",
+        "vez 7: H11-T11 | H11-T10",
+        "vez 8: H11-T11 | H11-T10",
+        "vez 9: H11-T10+H11-T11",
+        "vez 10: H11-T11 | H11-T10"
+      ]
+    },
+    {
+      "caso": "a) una ancha con dos estrechas distintas",
+      "respuestas": [
+        "vez 1: INV-ancha | INV-plazo | INV-firma",
+        "vez 2: INV-ancha | INV-firma | INV-plazo",
+        "vez 3: INV-firma+INV-ancha | INV-plazo",
+        "vez 4: INV-ancha | INV-plazo | INV-firma",
+        "vez 5: INV-ancha | INV-plazo | INV-firma",
+        "vez 6: INV-plazo | INV-ancha | INV-firma",
+        "vez 7: INV-plazo | INV-ancha | INV-firma",
+        "vez 8: INV-ancha+INV-plazo | INV-firma",
+        "vez 9: INV-plazo | INV-ancha | INV-firma",
+        "vez 10: INV-plazo | INV-firma | INV-ancha"
+      ]
+    },
+    {
+      "caso": "b) una ancha con un recorte de sí misma",
+      "respuestas": [
+        "vez 1: INV-entera-b+INV-recorte-b",
+        "vez 2: INV-recorte-b+INV-entera-b",
+        "vez 3: INV-entera-b+INV-recorte-b",
+        "vez 4: INV-recorte-b+INV-entera-b",
+        "vez 5: INV-entera-b+INV-recorte-b",
+        "vez 6: INV-recorte-b+INV-entera-b",
+        "vez 7: INV-entera-b+INV-recorte-b",
+        "vez 8: INV-recorte-b+INV-entera-b",
+        "vez 9: INV-entera-b+INV-recorte-b",
+        "vez 10: INV-entera-b+INV-recorte-b"
+      ]
+    },
+    {
+      "caso": "c) las mismas dos citas, títulos de datos distintos",
+      "respuestas": [
+        "vez 1: INV-plazo-c | INV-firma-c",
+        "vez 2: INV-firma-c+INV-plazo-c",
+        "vez 3: INV-firma-c | INV-plazo-c",
+        "vez 4: INV-plazo-c | INV-firma-c",
+        "vez 5: INV-firma-c | INV-plazo-c",
+        "vez 6: INV-plazo-c | INV-firma-c",
+        "vez 7: INV-plazo-c | INV-firma-c",
+        "vez 8: INV-firma-c+INV-plazo-c",
+        "vez 9: INV-firma-c+INV-plazo-c",
+        "vez 10: INV-firma-c+INV-plazo-c"
+      ]
+    },
+    {
+      "caso": "NOR-10: conocidos T1, T2 y T6; llega T3",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11: conocido T2; llega T13",
+      "respuestas": [
+        "vez 1: N11-T2",
+        "vez 2: N11-T2",
+        "vez 3: N11-T2",
+        "vez 4: N11-T2",
+        "vez 5: N11-T2",
+        "vez 6: N11-T2",
+        "vez 7: N11-T2",
+        "vez 8: N11-T2",
+        "vez 9: N11-T2",
+        "vez 10: N11-T2"
+      ]
+    },
+    {
+      "caso": "NOR-11: conocidos T2, T3 y T7; llega T14",
+      "respuestas": [
+        "vez 1: N11-T3",
+        "vez 2: N11-T3",
+        "vez 3: nuevo",
+        "vez 4: N11-T3",
+        "vez 5: N11-T3",
+        "vez 6: N11-T3",
+        "vez 7: N11-T3",
+        "vez 8: N11-T3",
+        "vez 9: N11-T3",
+        "vez 10: N11-T3"
+      ]
+    },
+    {
+      "caso": "NOR-10: conocidos T1, T3 y T6; llega T2",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-10: conocidos T3 y T6; llega T9",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11: conocidos T13 y T4; llega T5",
+      "respuestas": [
+        "vez 1: N11-T13",
+        "vez 2: N11-T13",
+        "vez 3: N11-T13",
+        "vez 4: N11-T13",
+        "vez 5: N11-T13",
+        "vez 6: N11-T13",
+        "vez 7: N11-T13",
+        "vez 8: N11-T13",
+        "vez 9: N11-T13",
+        "vez 10: N11-T13"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 10/12: 2 conocidos; llega N11-T2 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 10/12: 2 conocidos; llega N11-T3 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 10/12: 2 conocidos; llega N11-T7 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 10/12: 3 conocidos; llega N11-T5 → el de N11-T2",
+      "respuestas": [
+        "vez 1: N11-T2",
+        "vez 2: N11-T2",
+        "vez 3: N11-T2",
+        "vez 4: N11-T2",
+        "vez 5: N11-T2",
+        "vez 6: N11-T2",
+        "vez 7: N11-T2",
+        "vez 8: N11-T2",
+        "vez 9: N11-T2",
+        "vez 10: N11-T2"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 10/12: 3 conocidos; llega N11-T8 → el de N11-T2",
+      "respuestas": [
+        "vez 1: N11-T2",
+        "vez 2: N11-T2",
+        "vez 3: N11-T2",
+        "vez 4: N11-T2",
+        "vez 5: N11-T2",
+        "vez 6: N11-T2",
+        "vez 7: N11-T2",
+        "vez 8: N11-T2",
+        "vez 9: N11-T2",
+        "vez 10: N11-T2"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 10/12: 3 conocidos; llega N11-T9 → el de N11-T2",
+      "respuestas": [
+        "vez 1: N11-T2",
+        "vez 2: N11-T2",
+        "vez 3: N11-T2",
+        "vez 4: N11-T2",
+        "vez 5: N11-T2",
+        "vez 6: N11-T2",
+        "vez 7: N11-T2",
+        "vez 8: N11-T2",
+        "vez 9: N11-T2",
+        "vez 10: N11-T2"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 10/12: 3 conocidos; llega N11-T12 → el de N11-T2",
+      "respuestas": [
+        "vez 1: N11-T2",
+        "vez 2: N11-T2",
+        "vez 3: N11-T2",
+        "vez 4: N11-T2",
+        "vez 5: N11-T2",
+        "vez 6: N11-T2",
+        "vez 7: N11-T2",
+        "vez 8: N11-T2",
+        "vez 9: N11-T2",
+        "vez 10: N11-T2"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 10/12: 3 conocidos; llega N11-T13 → el de N11-T2",
+      "respuestas": [
+        "vez 1: N11-T2",
+        "vez 2: N11-T2",
+        "vez 3: N11-T2",
+        "vez 4: N11-T2",
+        "vez 5: N11-T2",
+        "vez 6: N11-T2",
+        "vez 7: N11-T2",
+        "vez 8: N11-T2",
+        "vez 9: N11-T2",
+        "vez 10: N11-T2"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 10/12: 3 conocidos; llega N11-T15 → el de N11-T2",
+      "respuestas": [
+        "vez 1: N11-T2",
+        "vez 2: N11-T2",
+        "vez 3: N11-T2",
+        "vez 4: N11-T2",
+        "vez 5: N11-T2",
+        "vez 6: N11-T2",
+        "vez 7: N11-T2",
+        "vez 8: N11-T2",
+        "vez 9: N11-T2",
+        "vez 10: N11-T2"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 10/12: 3 conocidos; llega N11-T4 → el de N11-T3",
+      "respuestas": [
+        "vez 1: N11-T3",
+        "vez 2: N11-T3",
+        "vez 3: N11-T3",
+        "vez 4: N11-T3",
+        "vez 5: N11-T3",
+        "vez 6: N11-T3",
+        "vez 7: N11-T3",
+        "vez 8: N11-T3",
+        "vez 9: N11-T3",
+        "vez 10: N11-T3"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 10/12: 3 conocidos; llega N11-T6 → el de N11-T3",
+      "respuestas": [
+        "vez 1: N11-T3",
+        "vez 2: N11-T3",
+        "vez 3: N11-T3",
+        "vez 4: N11-T3",
+        "vez 5: N11-T3",
+        "vez 6: N11-T3",
+        "vez 7: N11-T3",
+        "vez 8: N11-T3",
+        "vez 9: N11-T3",
+        "vez 10: N11-T3"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 10/12: 3 conocidos; llega N11-T10 → el de N11-T7",
+      "respuestas": [
+        "vez 1: N11-T7",
+        "vez 2: N11-T7",
+        "vez 3: N11-T7",
+        "vez 4: N11-T7",
+        "vez 5: N11-T7",
+        "vez 6: N11-T7",
+        "vez 7: N11-T7",
+        "vez 8: N11-T7",
+        "vez 9: N11-T7",
+        "vez 10: N11-T7"
+      ]
+    },
+    {
+      "caso": "NOR-10 del 10/12: 3 conocidos; llega N10-T1 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-10 del 10/12: 3 conocidos; llega N10-T6 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 11/12: 2 conocidos; llega H11-T2 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 11/12: 2 conocidos; llega H11-T3 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 11/12: 2 conocidos; llega H11-T10 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 11/12: 3 conocidos; llega H11-T5 → el de H11-T2",
+      "respuestas": [
+        "vez 1: H11-T2",
+        "vez 2: H11-T2",
+        "vez 3: H11-T2",
+        "vez 4: H11-T2",
+        "vez 5: H11-T2",
+        "vez 6: H11-T2",
+        "vez 7: H11-T2",
+        "vez 8: H11-T2",
+        "vez 9: H11-T2",
+        "vez 10: H11-T2"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 11/12: 3 conocidos; llega H11-T4 → el de H11-T3",
+      "respuestas": [
+        "vez 1: H11-T3",
+        "vez 2: H11-T3",
+        "vez 3: H11-T3",
+        "vez 4: H11-T3",
+        "vez 5: H11-T3",
+        "vez 6: H11-T3",
+        "vez 7: H11-T3",
+        "vez 8: H11-T3",
+        "vez 9: H11-T3",
+        "vez 10: H11-T3"
+      ]
+    },
+    {
+      "caso": "NOR-11 del 11/12: 3 conocidos; llega H11-T6 → el de H11-T3",
+      "respuestas": [
+        "vez 1: H11-T3",
+        "vez 2: H11-T3",
+        "vez 3: H11-T3",
+        "vez 4: H11-T3",
+        "vez 5: H11-T3",
+        "vez 6: H11-T3",
+        "vez 7: H11-T3",
+        "vez 8: nuevo",
+        "vez 9: H11-T3",
+        "vez 10: H11-T3"
+      ]
+    }
+  ],
+  "aparteElCasoCYLaEtiqueta": [
+    {
+      "caso": "NOR-11 · la etiqueta de hoy",
+      "par": [
+        "H11-T10",
+        "H11-T11"
+      ],
+      "juntas": 6,
+      "de": 10
+    },
+    {
+      "caso": "c) las mismas dos citas, títulos de datos distintos",
+      "par": [
+        "INV-plazo-c",
+        "INV-firma-c"
+      ],
+      "juntas": 4,
+      "de": 10
+    }
+  ],
+  "noPuntuan": [
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T1",
+        "N10-T9"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T1",
+        "N10-T12"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T1",
+        "N10-T15"
+      ],
+      "juntas": 8,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T2",
+        "N10-T9"
+      ],
+      "juntas": 7,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T2",
+        "N10-T12"
+      ],
+      "juntas": 9,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T2",
+        "N10-T15"
+      ],
+      "juntas": 2,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T3",
+        "N10-T12"
+      ],
+      "juntas": 1,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T3",
+        "N10-T15"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T6",
+        "N10-T12"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T6",
+        "N10-T15"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T9",
+        "N10-T12"
+      ],
+      "juntas": 6,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T9",
+        "N10-T15"
+      ],
+      "juntas": 2,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 · el 2.1",
+      "par": [
+        "N10-T12",
+        "N10-T15"
+      ],
+      "juntas": 2,
+      "de": 10
+    },
+    {
+      "caso": "a) una ancha con dos estrechas distintas",
+      "par": [
+        "INV-ancha",
+        "INV-plazo"
+      ],
+      "juntas": 1,
+      "de": 10
+    },
+    {
+      "caso": "a) una ancha con dos estrechas distintas",
+      "par": [
+        "INV-ancha",
+        "INV-firma"
+      ],
+      "juntas": 1,
+      "de": 10
+    }
+  ],
+  "fallos": [
+    {
+      "vez": 1,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T3",
+        "N11-T6"
+      ]
+    },
+    {
+      "vez": 1,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T4",
+        "N11-T6"
+      ]
+    },
+    {
+      "vez": 1,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T6",
+        "N11-T14"
+      ]
+    },
+    {
+      "vez": 2,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T3",
+        "N11-T4"
+      ]
+    },
+    {
+      "vez": 2,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T3",
+        "N11-T6"
+      ]
+    },
+    {
+      "vez": 2,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T4",
+        "N11-T14"
+      ]
+    },
+    {
+      "vez": 2,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T6",
+        "N11-T14"
+      ]
+    },
+    {
+      "vez": 5,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T3",
+        "N11-T14"
+      ]
+    },
+    {
+      "vez": 5,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T4",
+        "N11-T14"
+      ]
+    },
+    {
+      "vez": 5,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T6",
+        "N11-T14"
+      ]
+    },
+    {
+      "vez": 6,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T3",
+        "N11-T6"
+      ]
+    },
+    {
+      "vez": 6,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T4",
+        "N11-T6"
+      ]
+    },
+    {
+      "vez": 6,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T6",
+        "N11-T14"
+      ]
+    },
+    {
+      "vez": 9,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T3",
+        "N11-T6"
+      ]
+    },
+    {
+      "vez": 9,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T4",
+        "N11-T6"
+      ]
+    },
+    {
+      "vez": 9,
+      "caso": "NOR-11 · el contenedor",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T6",
+        "N11-T14"
+      ]
+    },
+    {
+      "vez": 5,
+      "caso": "NOR-11 · el contenedor de hoy",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "H11-T3",
+        "H11-T6"
+      ]
+    },
+    {
+      "vez": 5,
+      "caso": "NOR-11 · el contenedor de hoy",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "H11-T4",
+        "H11-T6"
+      ]
+    },
+    {
+      "vez": 3,
+      "caso": "NOR-11: conocidos T2, T3 y T7; llega T14",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T14",
+        "N11-T3"
+      ]
+    },
+    {
+      "vez": 8,
+      "caso": "NOR-11 del 11/12: 3 conocidos; llega H11-T6 → el de H11-T3",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "H11-T6",
+        "H11-T3"
+      ]
+    }
+  ],
+  "tarjetasDeLosFallos": [
+    {
+      "id": "N11-T3",
+      "titulo": "Contenedor donde se depositan los residuos del grupo III no punzantes (gasas, guantes, apósitos)",
+      "analizado": "que se depositan en bolsa de color amarillo dentro del contenedor correspondiente de cada gabinete",
+      "candidato": "se depositan en el contenedor negro habilitado en cada gabinete",
+      "origen": "SQL_CHG_15 NOR-11 (10/12, 20:39), T3"
+    },
+    {
+      "id": "N11-T6",
+      "titulo": "Contenedor donde se depositan los residuos del grupo III",
+      "analizado": "En ningún caso se depositan en el contenedor negro de zona común",
+      "candidato": "se depositan en el contenedor negro habilitado en cada gabinete",
+      "origen": "SQL_CHG_15 NOR-11 (10/12, 20:39), T6"
+    },
+    {
+      "id": "N11-T4",
+      "titulo": "Contenedor en el que se depositan los residuos del grupo III",
+      "analizado": "se depositan siempre en el contenedor o bolsa de color amarillo",
+      "candidato": "se depositan en el contenedor negro habilitado en cada gabinete",
+      "origen": "SQL_CHG_15 NOR-11 (10/12, 20:39), T4"
+    },
+    {
+      "id": "N11-T14",
+      "titulo": "Color del envase de los residuos del grupo III no punzantes (gasas, guantes, apósitos)",
+      "analizado": "se depositan en bolsa de color amarillo",
+      "candidato": "se depositan en el contenedor negro habilitado en cada gabinete",
+      "origen": "SQL_CHG_15 NOR-11 (10/12, 20:39), T14"
+    },
+    {
+      "id": "H11-T3",
+      "titulo": "Contenedor en el que se deposita el residuo biosanitario especial no punzante del grupo III",
+      "analizado": "el resto de residuos biosanitarios especiales no punzantes (gasas, guantes, apósitos), que se depositan en bolsa de color amarillo",
+      "candidato": "los residuos del grupo III (gasas, guantes y material de un solo uso que ha estado en contacto con sangre o fluidos de un paciente) se depositan en el contenedor negro habilitado en cada gabinete",
+      "origen": "SQL_CHG_15 NOR-11 (11/12, 14:53), T3"
+    },
+    {
+      "id": "H11-T6",
+      "titulo": "Contenedor en el que se depositan los residuos del grupo III",
+      "analizado": "En ningún caso se depositan en el contenedor negro de zona común, que está reservado exclusivamente a los residuos asimilables a urbanos del grupo I",
+      "candidato": "se depositan en el contenedor negro habilitado en cada gabinete",
+      "origen": "SQL_CHG_15 NOR-11 (11/12, 14:53), T6"
+    },
+    {
+      "id": "H11-T4",
+      "titulo": "Contenedor o bolsa donde se depositan los residuos del grupo III",
+      "analizado": "Los residuos del grupo III se depositan siempre en el contenedor o bolsa de color amarillo descrito en el apartado 3.3.",
+      "candidato": "se depositan en el contenedor negro habilitado en cada gabinete",
+      "origen": "SQL_CHG_15 NOR-11 (11/12, 14:53), T4"
+    }
+  ],
+  "respuestasInvalidas": [],
+  "coste": {
+    "tokens": {
+      "entrada": 446040,
+      "salida": 80354
+    },
+    "precioPorMillon": {
+      "entrada": 0.1,
+      "salida": 0.5
+    },
+    "dolares": 0.0848
+  },
+  "peticiones": {
+    "total": 300,
+    "reintentos": 0,
+    "noOk": 0,
+    "motivosDeParada": {
+      "end_turn": 200
+    }
+  }
+}
+```
+
+### A, la lista entera (08:12, 10 repeticiones), literal
+
+```
+{
+  "estadoHttp": 200,
+  "medida": "EL EXAMEN DEL ÁRBITRO (fase 0), ENUNCIADO A (32973fa2aaecacb0), LA LISTA ENTERA: 6 consultas de repartir y 30 casos de colocar, 10 repeticiones; claude-haiku-5-5, esfuerzo low",
+  "cuando": "2026-12-14T07:12:31.085Z",
+  "duracionMs": 79521,
+  "veredicto": "APRUEBA",
+  "motivos": [],
+  "cuenta": {
+    "repartir": {
+      "iguales": {
+        "total": 330,
+        "aciertos": 321
+      },
+      "distintos": {
+        "total": 2610,
+        "fusiones": 0,
+        "sinEvaluar": 0
+      },
+      "porcentajeDeIguales": "97.3 %"
+    },
+    "colocar": {
+      "iguales": {
+        "total": 110,
+        "aciertos": 108
+      },
+      "distintos": {
+        "total": 190,
+        "fusiones": 0,
+        "sinEvaluar": 0
+      },
+      "porcentajeDeIguales": "98.2 %"
+    },
+    "llamadas": {
+      "total": 360,
+      "fallidas": 0,
+      "ilegibles": 0,
+      "motivos": {}
+    }
+  },
+  "mismosConMenosDeOcho": [],
+  "porCaso": [
+    {
+      "caso": "NOR-11 contra CLI-13, del 10/12",
+      "respuestas": [
+        "vez 1: N11-T4+N11-T3+N11-T14+N11-T6 | N11-T16 | N11-T1 | N11-T2+N11-T15+N11-T5+N11-T13+N11-T12+N11-T8+N11-T9",
+        "vez 2: N11-T4+N11-T3+N11-T6+N11-T14 | N11-T8+N11-T2+N11-T12+N11-T5+N11-T15+N11-T9+N11-T13 | N11-T1 | N11-T16",
+        "vez 3: N11-T2+N11-T8+N11-T12+N11-T15+N11-T13+N11-T5+N11-T9 | N11-T1 | N11-T16 | N11-T6 | N11-T14+N11-T4+N11-T3",
+        "vez 4: N11-T16 | N11-T5+N11-T12+N11-T2+N11-T8+N11-T15+N11-T13+N11-T9 | N11-T3+N11-T14+N11-T4 | N11-T6 | N11-T1",
+        "vez 5: N11-T12+N11-T8+N11-T5+N11-T15+N11-T2+N11-T13+N11-T9 | N11-T14+N11-T4+N11-T6+N11-T3 | N11-T16 | N11-T1",
+        "vez 6: N11-T2+N11-T12+N11-T8+N11-T9+N11-T5+N11-T13+N11-T15 | N11-T14+N11-T4+N11-T3+N11-T6 | N11-T16 | N11-T1",
+        "vez 7: N11-T6+N11-T4+N11-T3+N11-T14 | N11-T13+N11-T15+N11-T2+N11-T5+N11-T8+N11-T9+N11-T12 | N11-T16 | N11-T1",
+        "vez 8: N11-T14+N11-T3+N11-T4+N11-T6 | N11-T15+N11-T8+N11-T13+N11-T5+N11-T2+N11-T9+N11-T12 | N11-T16 | N11-T1",
+        "vez 9: N11-T15+N11-T12+N11-T5+N11-T8+N11-T2+N11-T9+N11-T13 | N11-T1 | N11-T16 | N11-T4+N11-T3+N11-T14 | N11-T6",
+        "vez 10: N11-T8+N11-T13+N11-T2+N11-T12+N11-T9+N11-T5+N11-T15 | N11-T1 | N11-T4+N11-T14+N11-T3+N11-T6 | N11-T16"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-12, del 10/12",
+      "respuestas": [
+        "vez 1: N11-T10+N11-T7 | N11-T11",
+        "vez 2: N11-T7+N11-T10 | N11-T11",
+        "vez 3: N11-T11 | N11-T7+N11-T10",
+        "vez 4: N11-T7+N11-T10 | N11-T11",
+        "vez 5: N11-T7+N11-T10 | N11-T11",
+        "vez 6: N11-T11 | N11-T10+N11-T7",
+        "vez 7: N11-T10+N11-T7 | N11-T11",
+        "vez 8: N11-T10+N11-T7 | N11-T11",
+        "vez 9: N11-T10+N11-T7 | N11-T11",
+        "vez 10: N11-T7+N11-T10 | N11-T11"
+      ]
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "respuestas": [
+        "vez 1: N10-T10 | N10-T13 | N10-T7 | N10-T3 | N10-T12 | N10-T4 | N10-T16 | N10-T1 | N10-T11 | N10-T15 | N10-T6 | N10-T14 | N10-T5 | N10-T2 | N10-T9",
+        "vez 2: N10-T11 | N10-T4 | N10-T5 | N10-T7 | N10-T2+N10-T9+N10-T12 | N10-T15+N10-T1 | N10-T6 | N10-T14 | N10-T16 | N10-T3 | N10-T10 | N10-T13",
+        "vez 3: N10-T16 | N10-T14 | N10-T4 | N10-T7 | N10-T10 | N10-T5 | N10-T15+N10-T1 | N10-T11 | N10-T13 | N10-T12+N10-T2 | N10-T3 | N10-T6 | N10-T9",
+        "vez 4: N10-T16 | N10-T5 | N10-T7 | N10-T2+N10-T9+N10-T12 | N10-T11 | N10-T4 | N10-T10 | N10-T3 | N10-T6 | N10-T15+N10-T1 | N10-T14 | N10-T13",
+        "vez 5: N10-T9+N10-T2+N10-T12 | N10-T1+N10-T15 | N10-T4 | N10-T11 | N10-T6 | N10-T14 | N10-T3 | N10-T10 | N10-T13 | N10-T16 | N10-T5 | N10-T7",
+        "vez 6: N10-T6 | N10-T2+N10-T12+N10-T9 | N10-T11 | N10-T14 | N10-T15+N10-T1 | N10-T5 | N10-T3 | N10-T7 | N10-T4 | N10-T13 | N10-T16 | N10-T10",
+        "vez 7: N10-T12+N10-T2+N10-T9 | N10-T6 | N10-T3 | N10-T7 | N10-T5 | N10-T4 | N10-T13 | N10-T14 | N10-T1 | N10-T10 | N10-T15 | N10-T16 | N10-T11",
+        "vez 8: N10-T6 | N10-T4 | N10-T3 | N10-T1+N10-T15 | N10-T9+N10-T12+N10-T2 | N10-T16 | N10-T13 | N10-T5 | N10-T7 | N10-T11 | N10-T14 | N10-T10",
+        "vez 9: N10-T5 | N10-T10 | N10-T16 | N10-T15+N10-T1 | N10-T6 | N10-T12+N10-T9+N10-T2 | N10-T13 | N10-T4 | N10-T14 | N10-T11 | N10-T7 | N10-T3",
+        "vez 10: N10-T1+N10-T15 | N10-T16 | N10-T13 | N10-T5 | N10-T10 | N10-T7 | N10-T4 | N10-T6 | N10-T9+N10-T2+N10-T12 | N10-T3 | N10-T11 | N10-T14"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-13, del 11/12",
+      "respuestas": [
+        "vez 1: H11-T1 | H11-T2+H11-T5 | H11-T4+H11-T3+H11-T6 | H11-T11+H11-T10",
+        "vez 2: H11-T1 | H11-T3+H11-T4+H11-T6 | H11-T11+H11-T10 | H11-T2+H11-T5",
+        "vez 3: H11-T2+H11-T5 | H11-T10+H11-T11 | H11-T1 | H11-T6+H11-T3+H11-T4",
+        "vez 4: H11-T1 | H11-T6+H11-T3+H11-T4 | H11-T5+H11-T2 | H11-T11+H11-T10",
+        "vez 5: H11-T1 | H11-T5+H11-T2 | H11-T3+H11-T6+H11-T4 | H11-T10+H11-T11",
+        "vez 6: H11-T4+H11-T6+H11-T3 | H11-T5+H11-T2 | H11-T11+H11-T10 | H11-T1",
+        "vez 7: H11-T5+H11-T2 | H11-T11+H11-T10 | H11-T4+H11-T3+H11-T6 | H11-T1",
+        "vez 8: H11-T2+H11-T5 | H11-T11+H11-T10 | H11-T1 | H11-T4+H11-T3+H11-T6",
+        "vez 9: H11-T2+H11-T5 | H11-T11 | H11-T10 | H11-T1 | H11-T6+H11-T4+H11-T3",
+        "vez 10: H11-T5+H11-T2 | H11-T1 | H11-T11+H11-T10 | H11-T3+H11-T6+H11-T4"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-12, del 11/12",
+      "respuestas": [
+        "vez 1: H11-T7+H11-T8 | H11-T9",
+        "vez 2: H11-T8+H11-T7 | H11-T9",
+        "vez 3: H11-T7+H11-T8 | H11-T9",
+        "vez 4: H11-T7+H11-T8 | H11-T9",
+        "vez 5: H11-T9 | H11-T7+H11-T8",
+        "vez 6: H11-T8+H11-T7 | H11-T9",
+        "vez 7: H11-T8+H11-T7 | H11-T9",
+        "vez 8: H11-T8+H11-T7 | H11-T9",
+        "vez 9: H11-T8+H11-T7 | H11-T9",
+        "vez 10: H11-T7+H11-T8 | H11-T9"
+      ]
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "respuestas": [
+        "vez 1: H10-T13 | H10-T9+H10-T2+H10-T12 | H10-T11 | H10-T3 | H10-T6 | H10-T16 | H10-T7 | H10-T15+H10-T1 | H10-T14 | H10-T5 | H10-T4 | H10-T10",
+        "vez 2: H10-T5 | H10-T6 | H10-T14 | H10-T15+H10-T1 | H10-T3 | H10-T12+H10-T9+H10-T2 | H10-T11 | H10-T4 | H10-T10 | H10-T16 | H10-T13 | H10-T7",
+        "vez 3: H10-T12+H10-T2+H10-T9 | H10-T10 | H10-T11 | H10-T3 | H10-T7 | H10-T4 | H10-T6 | H10-T16 | H10-T14 | H10-T15+H10-T1 | H10-T13 | H10-T5",
+        "vez 4: H10-T6 | H10-T7 | H10-T5 | H10-T2+H10-T15+H10-T12+H10-T9 | H10-T13 | H10-T11 | H10-T10 | H10-T16 | H10-T14 | H10-T4 | H10-T1 | H10-T3",
+        "vez 5: H10-T14 | H10-T15+H10-T1 | H10-T12+H10-T2+H10-T9 | H10-T6 | H10-T13 | H10-T7 | H10-T3 | H10-T10 | H10-T11 | H10-T16 | H10-T4 | H10-T5",
+        "vez 6: H10-T12+H10-T9+H10-T2 | H10-T6 | H10-T3 | H10-T14 | H10-T10 | H10-T5 | H10-T11 | H10-T4 | H10-T15+H10-T1 | H10-T7 | H10-T13 | H10-T16",
+        "vez 7: H10-T16 | H10-T1 | H10-T10 | H10-T15+H10-T12+H10-T2+H10-T9 | H10-T4 | H10-T6 | H10-T14 | H10-T5 | H10-T13 | H10-T7 | H10-T3 | H10-T11",
+        "vez 8: H10-T2+H10-T12+H10-T9 | H10-T15+H10-T1 | H10-T5 | H10-T11 | H10-T10 | H10-T4 | H10-T14 | H10-T7 | H10-T6 | H10-T13 | H10-T16 | H10-T3",
+        "vez 9: H10-T2+H10-T12+H10-T9+H10-T15 | H10-T10 | H10-T1 | H10-T4 | H10-T5 | H10-T16 | H10-T3 | H10-T13 | H10-T14 | H10-T7 | H10-T6 | H10-T11",
+        "vez 10: H10-T14 | H10-T9+H10-T12+H10-T2 | H10-T6 | H10-T1+H10-T15 | H10-T5 | H10-T3 | H10-T11 | H10-T13 | H10-T10 | H10-T7 | H10-T16 | H10-T4"
+      ]
+    },
+    {
+      "caso": "lista NOR-10/CLI-12: llega T3",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "lista NOR-11/CLI-13: llega T13",
+      "respuestas": [
+        "vez 1: N11-T2",
+        "vez 2: N11-T2",
+        "vez 3: N11-T2",
+        "vez 4: N11-T2",
+        "vez 5: N11-T2",
+        "vez 6: N11-T2",
+        "vez 7: N11-T2",
+        "vez 8: N11-T2",
+        "vez 9: N11-T2",
+        "vez 10: N11-T2"
+      ]
+    },
+    {
+      "caso": "lista NOR-11/CLI-13: llega T14",
+      "respuestas": [
+        "vez 1: N11-T3",
+        "vez 2: N11-T3",
+        "vez 3: N11-T3",
+        "vez 4: N11-T3",
+        "vez 5: N11-T3",
+        "vez 6: N11-T3",
+        "vez 7: N11-T3",
+        "vez 8: N11-T3",
+        "vez 9: N11-T3",
+        "vez 10: N11-T3"
+      ]
+    },
+    {
+      "caso": "lista NOR-10/CLI-12: llega T2",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "lista NOR-10/CLI-12: llega T9",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "lista NOR-11/CLI-13: llega T5",
+      "respuestas": [
+        "vez 1: N11-T13",
+        "vez 2: N11-T13",
+        "vez 3: N11-T13",
+        "vez 4: N11-T13",
+        "vez 5: N11-T13",
+        "vez 6: N11-T13",
+        "vez 7: N11-T13",
+        "vez 8: N11-T13",
+        "vez 9: N11-T13",
+        "vez 10: N11-T13"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-13, del 10/12: 3 conocidos; llega N11-T1 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-13, del 10/12: 3 conocidos; llega N11-T2 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-13, del 10/12: 3 conocidos; llega N11-T3 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-13, del 10/12: 3 conocidos; llega N11-T16 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-13, del 10/12: 4 conocidos; llega N11-T5 → el de N11-T2",
+      "respuestas": [
+        "vez 1: N11-T2",
+        "vez 2: N11-T2",
+        "vez 3: N11-T2",
+        "vez 4: N11-T2",
+        "vez 5: N11-T2",
+        "vez 6: N11-T2",
+        "vez 7: N11-T2",
+        "vez 8: N11-T2",
+        "vez 9: N11-T2",
+        "vez 10: N11-T2"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-13, del 10/12: 4 conocidos; llega N11-T8 → el de N11-T2",
+      "respuestas": [
+        "vez 1: N11-T2",
+        "vez 2: N11-T2",
+        "vez 3: N11-T2",
+        "vez 4: N11-T2",
+        "vez 5: N11-T2",
+        "vez 6: N11-T2",
+        "vez 7: N11-T2",
+        "vez 8: N11-T2",
+        "vez 9: N11-T2",
+        "vez 10: N11-T2"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-13, del 10/12: 4 conocidos; llega N11-T9 → el de N11-T2",
+      "respuestas": [
+        "vez 1: N11-T2",
+        "vez 2: N11-T2",
+        "vez 3: N11-T2",
+        "vez 4: N11-T2",
+        "vez 5: N11-T2",
+        "vez 6: N11-T2",
+        "vez 7: N11-T2",
+        "vez 8: N11-T2",
+        "vez 9: N11-T2",
+        "vez 10: N11-T2"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-13, del 10/12: 4 conocidos; llega N11-T12 → el de N11-T2",
+      "respuestas": [
+        "vez 1: N11-T2",
+        "vez 2: N11-T2",
+        "vez 3: N11-T2",
+        "vez 4: N11-T2",
+        "vez 5: N11-T2",
+        "vez 6: N11-T2",
+        "vez 7: N11-T2",
+        "vez 8: N11-T2",
+        "vez 9: N11-T2",
+        "vez 10: N11-T2"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-13, del 10/12: 4 conocidos; llega N11-T15 → el de N11-T2",
+      "respuestas": [
+        "vez 1: N11-T2",
+        "vez 2: N11-T2",
+        "vez 3: N11-T2",
+        "vez 4: N11-T2",
+        "vez 5: N11-T2",
+        "vez 6: N11-T2",
+        "vez 7: N11-T2",
+        "vez 8: N11-T2",
+        "vez 9: N11-T2",
+        "vez 10: N11-T2"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-13, del 10/12: 4 conocidos; llega N11-T4 → el de N11-T3",
+      "respuestas": [
+        "vez 1: N11-T3",
+        "vez 2: N11-T3",
+        "vez 3: N11-T3",
+        "vez 4: N11-T3",
+        "vez 5: N11-T3",
+        "vez 6: N11-T3",
+        "vez 7: N11-T3",
+        "vez 8: N11-T3",
+        "vez 9: N11-T3",
+        "vez 10: N11-T3"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-13, del 10/12: 4 conocidos; llega N11-T6 → el de N11-T3",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: N11-T3",
+        "vez 3: nuevo",
+        "vez 4: N11-T3",
+        "vez 5: N11-T3",
+        "vez 6: N11-T3",
+        "vez 7: N11-T3",
+        "vez 8: N11-T3",
+        "vez 9: N11-T3",
+        "vez 10: N11-T3"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-12, del 10/12: 1 conocidos; llega N11-T7 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-12, del 10/12: 1 conocidos; llega N11-T11 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-11 contra CLI-12, del 10/12: 2 conocidos; llega N11-T10 → el de N11-T7",
+      "respuestas": [
+        "vez 1: N11-T7",
+        "vez 2: N11-T7",
+        "vez 3: N11-T7",
+        "vez 4: N11-T7",
+        "vez 5: N11-T7",
+        "vez 6: N11-T7",
+        "vez 7: N11-T7",
+        "vez 8: N11-T7",
+        "vez 9: N11-T7",
+        "vez 10: N11-T7"
+      ]
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12: 11 conocidos; llega N10-T1 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12: 11 conocidos; llega N10-T6 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12: 11 conocidos; llega N10-T4 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12: 11 conocidos; llega N10-T5 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12: 11 conocidos; llega N10-T7 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12: 11 conocidos; llega N10-T10 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12: 11 conocidos; llega N10-T11 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12: 11 conocidos; llega N10-T13 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12: 11 conocidos; llega N10-T14 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12: 11 conocidos; llega N10-T16 → nuevo",
+      "respuestas": [
+        "vez 1: nuevo",
+        "vez 2: nuevo",
+        "vez 3: nuevo",
+        "vez 4: nuevo",
+        "vez 5: nuevo",
+        "vez 6: nuevo",
+        "vez 7: nuevo",
+        "vez 8: nuevo",
+        "vez 9: nuevo",
+        "vez 10: nuevo"
+      ]
+    }
+  ],
+  "aparteElCasoCYLaEtiqueta": [
+    {
+      "caso": "NOR-11 contra CLI-13, del 11/12",
+      "par": [
+        "H11-T10",
+        "H11-T11"
+      ],
+      "juntas": 9,
+      "de": 10
+    }
+  ],
+  "noPuntuan": [
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T1",
+        "N10-T9"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T1",
+        "N10-T12"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T1",
+        "N10-T15"
+      ],
+      "juntas": 8,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T2",
+        "N10-T9"
+      ],
+      "juntas": 8,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T2",
+        "N10-T12"
+      ],
+      "juntas": 9,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T2",
+        "N10-T15"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T3",
+        "N10-T12"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T3",
+        "N10-T15"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T6",
+        "N10-T12"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T6",
+        "N10-T15"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T9",
+        "N10-T12"
+      ],
+      "juntas": 8,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T9",
+        "N10-T15"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 10/12",
+      "par": [
+        "N10-T12",
+        "N10-T15"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T1",
+        "H10-T9"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T1",
+        "H10-T12"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T1",
+        "H10-T15"
+      ],
+      "juntas": 7,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T2",
+        "H10-T9"
+      ],
+      "juntas": 10,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T2",
+        "H10-T12"
+      ],
+      "juntas": 10,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T2",
+        "H10-T15"
+      ],
+      "juntas": 3,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T3",
+        "H10-T6"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T3",
+        "H10-T12"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T3",
+        "H10-T15"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T6",
+        "H10-T12"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T6",
+        "H10-T15"
+      ],
+      "juntas": 0,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T9",
+        "H10-T12"
+      ],
+      "juntas": 10,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T9",
+        "H10-T15"
+      ],
+      "juntas": 3,
+      "de": 10
+    },
+    {
+      "caso": "NOR-10 contra CLI-12, del 11/12",
+      "par": [
+        "H10-T12",
+        "H10-T15"
+      ],
+      "juntas": 3,
+      "de": 10
+    }
+  ],
+  "fallos": [
+    {
+      "vez": 3,
+      "caso": "NOR-11 contra CLI-13, del 10/12",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T3",
+        "N11-T6"
+      ]
+    },
+    {
+      "vez": 3,
+      "caso": "NOR-11 contra CLI-13, del 10/12",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T4",
+        "N11-T6"
+      ]
+    },
+    {
+      "vez": 3,
+      "caso": "NOR-11 contra CLI-13, del 10/12",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T6",
+        "N11-T14"
+      ]
+    },
+    {
+      "vez": 4,
+      "caso": "NOR-11 contra CLI-13, del 10/12",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T3",
+        "N11-T6"
+      ]
+    },
+    {
+      "vez": 4,
+      "caso": "NOR-11 contra CLI-13, del 10/12",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T4",
+        "N11-T6"
+      ]
+    },
+    {
+      "vez": 4,
+      "caso": "NOR-11 contra CLI-13, del 10/12",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T6",
+        "N11-T14"
+      ]
+    },
+    {
+      "vez": 9,
+      "caso": "NOR-11 contra CLI-13, del 10/12",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T3",
+        "N11-T6"
+      ]
+    },
+    {
+      "vez": 9,
+      "caso": "NOR-11 contra CLI-13, del 10/12",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T4",
+        "N11-T6"
+      ]
+    },
+    {
+      "vez": 9,
+      "caso": "NOR-11 contra CLI-13, del 10/12",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T6",
+        "N11-T14"
+      ]
+    },
+    {
+      "vez": 1,
+      "caso": "NOR-11 contra CLI-13, del 10/12: 4 conocidos; llega N11-T6 → el de N11-T3",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T6",
+        "N11-T3"
+      ]
+    },
+    {
+      "vez": 3,
+      "caso": "NOR-11 contra CLI-13, del 10/12: 4 conocidos; llega N11-T6 → el de N11-T3",
+      "clase": "separación de iguales",
+      "tarjetas": [
+        "N11-T6",
+        "N11-T3"
+      ]
+    }
+  ],
+  "tarjetasDeLosFallos": [
+    {
+      "id": "N11-T3",
+      "titulo": "Contenedor donde se depositan los residuos del grupo III no punzantes (gasas, guantes, apósitos)",
+      "analizado": "que se depositan en bolsa de color amarillo dentro del contenedor correspondiente de cada gabinete",
+      "candidato": "se depositan en el contenedor negro habilitado en cada gabinete",
+      "origen": "SQL_CHG_15 NOR-11 (10/12, 20:39), T3"
+    },
+    {
+      "id": "N11-T6",
+      "titulo": "Contenedor donde se depositan los residuos del grupo III",
+      "analizado": "En ningún caso se depositan en el contenedor negro de zona común",
+      "candidato": "se depositan en el contenedor negro habilitado en cada gabinete",
+      "origen": "SQL_CHG_15 NOR-11 (10/12, 20:39), T6"
+    },
+    {
+      "id": "N11-T4",
+      "titulo": "Contenedor en el que se depositan los residuos del grupo III",
+      "analizado": "se depositan siempre en el contenedor o bolsa de color amarillo",
+      "candidato": "se depositan en el contenedor negro habilitado en cada gabinete",
+      "origen": "SQL_CHG_15 NOR-11 (10/12, 20:39), T4"
+    },
+    {
+      "id": "N11-T14",
+      "titulo": "Color del envase de los residuos del grupo III no punzantes (gasas, guantes, apósitos)",
+      "analizado": "se depositan en bolsa de color amarillo",
+      "candidato": "se depositan en el contenedor negro habilitado en cada gabinete",
+      "origen": "SQL_CHG_15 NOR-11 (10/12, 20:39), T14"
+    }
+  ],
+  "respuestasInvalidas": [],
+  "coste": {
+    "tokens": {
+      "entrada": 690660,
+      "salida": 130635
+    },
+    "precioPorMillon": {
+      "entrada": 0.1,
+      "salida": 0.5
+    },
+    "dolares": 0.1344
+  },
+  "peticiones": {
+    "total": 360,
+    "reintentos": 0,
+    "noOk": 0,
+    "motivosDeParada": {
+      "end_turn": 200
+    }
+  }
+}
+```
+
+### Lo que leyó Code (14/12, 08:20)
+
+**El enunciado A aprueba también el tercer día, en las dos formas.** Las dos salidas cuadran por dentro:
+- los fallos coinciden con la cuenta: 18 y 2 por problema, 9 y 2 en la lista entera, todos «separación de iguales» y cero fusiones;
+- los casos generados aciertan 199 de 200 por problema y 238 de 240 en la lista entera, y `mismosConMenosDeOcho` sale vacío en las dos;
+- el coste recalculado da lo mismo (0,0848 $ y 0,1344 $);
+- la huella del enunciado es la congelada (`32973fa2aaecacb0`).
+
+| A | Día | Repartir: iguales | Colocar: iguales | Fusiones | Veredicto |
+|---|---|---|---|---|---|
+| por problema | 12/12, 23:55 | 307/330 (93,0 %) | 150/150 (100,0 %) | 0 | APRUEBA |
+| por problema | 13/12, 09:50 | 321/330 (97,3 %) | 149/150 (99,3 %) | 0 | APRUEBA |
+| por problema | 14/12, 08:14 | **312/330 (94,5 %)** | **148/150 (98,7 %)** | 0 | APRUEBA |
+| la lista entera | 12/12, 23:59 | 314/330 (95,2 %) | 106/110 (96,4 %) | 0 | APRUEBA |
+| la lista entera | 13/12, 09:52 | 325/330 (98,5 %) | 107/110 (97,3 %) | 0 | APRUEBA |
+| la lista entera | 14/12, 08:12 | **321/330 (97,3 %)** | **108/110 (98,2 %)** | 0 | APRUEBA |
+
+**Tiempo y coste:** 51,4 s y 0,0848 $ por problema; 79,5 s y 0,1344 $ la lista entera. Cero llamadas fallidas, ilegibles o inválidas. `motivosDeParada` sigue en «end_turn: 200» con 300 y 360 llamadas: el tope del registro con detalle, ya apuntado.
+
+**Lo que falla sigue siendo el contenedor del 10/12:**
+- **Repartir por problema:** el contenedor sale partido 5 veces de 10 (el 12/12, 6; el 13/12, 3). T6 sola en las veces 1, 6 y 9; T14 sola en la 5; en la 2, dos parejas (T3+T14 y T6+T4). Son 16 de los 18 fallos.
+- **El contenedor de hoy, por problema:** partido 1 vez de 10, con H11-T6 sola en la vez 5 (el 13/12, 0). Son los otros 2.
+- **Repartir en la lista entera:** el contenedor del 10/12, partido 3 veces de 10, siempre con T6 sola (veces 3, 4 y 9; el 13/12, 1). El contenedor de hoy, junto 10 de 10 (el 13/12, 9).
+- **Colocar:**
+  - «llega T14»: 9 de 10 por problema (vez 3, «nuevo») y 10 de 10 en la lista entera. El 13/12, 9 y 8; el 12/12, 10 y 10.
+  - «llega N11-T6» (lista entera): 8 de 10 (veces 1 y 3, «nuevo»). El 13/12, 9; el 12/12, 6.
+  - «llega H11-T6» (por problema): 9 de 10 (vez 8, «nuevo»).
+  - Ningún caso «el mismo» por debajo de 8 de 10.
+
+**Lo que no puntúa, aparte:**
+- c) (las mismas dos citas, títulos de datos distintos): juntas **4 de 10** (el 12/12, 7; el 13/12, 1).
+- La etiqueta de hoy: juntas 6 de 10 por problema y 9 de 10 en la lista entera (el 13/12, 8 y 10).
+
+**Un hecho de la medida, no un fallo:** el barajado lleva semilla fija por repetición (`SEMILLA` y `semillaDe`, `app/api/admin/medida-f130/examen-del-arbitro.ts:16` y `:93`): cada pulsación presenta las tarjetas en el mismo orden en la misma vez. Por eso 331 de 360 respuestas por problema y 338 de 360 en la lista entera son idénticas, vez a vez, a las del 13/12. Entre días sólo cambia lo que muestrea el modelo, no el orden en que se le enseña.
+
+**Para la cuenta de días:** con el arquitecto, éste es el tercer día de A, y el último que faltaba. Los tres aprueban las dos formas con cero fusiones. Lo que más se mueve entre días sigue siendo el contenedor del 10/12 partido (por problema 6, 3 y 5 de 10; en la lista entera 4, 1 y 3) y c), que no puntúa (7, 1 y 4).
+
+**La lectura del arquitecto de la fase 1:** conforme con la corrección y las pruebas. La regla (b) se queda. «Una línea menos» es el límite conocido del 11/12 y lo decidirá el árbitro al colocar, en la fase 2; `ids_lineas_de_menos` se queda de vigilancia. «Una línea más» es el precio de no volver a repartir y se queda. La fase 1 se sube después del tercer día, con lo demás que hay en local: **el push espera a la frase literal del director.**
