@@ -26139,7 +26139,7 @@ bloque,o1,o2,texto
 3 · controles,6,0,LAS CUENTAS CUADRAN: la suma de los totales por tarjeta (3805) es títulos más citas de todas (3805) · OK
 ```
 
-## EL EXAMEN «POR SITIO» EN PRODUCCIÓN (14/12, 11:03-11:11): EL ENSAYO Y TRES PULSACIONES, LAS TRES APRUEBAN; Y UN PENDIENTE DE PANTALLA
+## EL EXAMEN «POR SITIO» EN PRODUCCIÓN (14/12, 12:03-12:11 de Madrid; 11:03-11:11 UTC, que es la hora de `cuando` en las salidas): EL ENSAYO Y TRES PULSACIONES, LAS TRES APRUEBAN; Y UN PENDIENTE DE PANTALLA
 
 **El pendiente (arquitecto, 12:00; director, 14/12).** Los «duplicidad» del chat del modal de mejora («Resolver duplicidad: …», «Para resolver la duplicidad con…», «Resolver todas las duplicidades…», `improvement.duplicateMissingRef`, y «Duplicidades» del saludo y del reanálisis por `SECCION` → `analysis.duplicates`) y la etiqueta `TYPE_META.duplicidad.label` («Duplicidad», que va al prompt por `buildProblemsSummary`) SE QUEDAN como están. Cambiarlos es un paso aparte, con su prueba del chat de mejora, porque cambia lo que lee el modelo: el chat manda su historial a `/api/improve` (`components/improvement/useImprovementChat.ts:56-58`). PENDIENTE.
 
@@ -26186,3 +26186,75 @@ En el lugar del 14/12, el fallo es siempre el mismo y una vez por pulsación: T5
 **El botón** dice «unos 0,16 $; 1,5 o 2 minutos». Lo medido: 0,12 $ y unos 75 s.
 
 Las cuatro salidas las pegó el director en la conversación con Code; aquí van las cifras, leídas de ellas, y no las salidas enteras.
+
+## DECISIÓN DEL DIRECTOR (14/12/2026, 12:20): EL ÁRBITRO NO ENTRA EN EL PRODUCTO; Y LA REGLA «EL MISMO SITIO EN LOS DOS DOCUMENTOS», MEDIDA EN SECO
+
+**La hora de arriba.** El bloque anterior se escribió con «11:03-11:11», que es la hora UTC de `cuando`; en Madrid las pulsaciones fueron de 12:03 a 12:11. El título está corregido; el mensaje del commit que lo archivó conserva la hora UTC.
+
+**La etiqueta (director, 14/12).** T10 y T11 de la etiqueta del 11/12 son DOS ERRORES, «aunque sean lo mismo». Con esa etiqueta, el árbitro las fundió 5 de 10 veces en cada pulsación. El enunciado A3 decía «da igual que la cita del otro documento sea otra frase»: lo puso el arquitecto, y no es la definición del director.
+
+**La definición, afinada (director, 14/12).** UN ERROR ES UN SITIO DEL ANALIZADO CONTRA UN SITIO DEL OTRO DOCUMENTO. La misma frase del analizado contra dos frases distintas del candidato son dos errores. El mismo error es sólo la misma pareja de sitios recortada de otra manera (el lugar). Con ella, los tres inventados «la misma frase contra dos del otro» (el museo, el gimnasio, el teletrabajo), etiquetados «iguales» en el examen por sitio, son dos errores cada uno.
+
+**La decisión.** La fase 2 (el árbitro en el producto) NO SE CONSTRUYE. El producto se queda como está: reglas, problemas e identificador; el usuario revisa todas las líneas. El plan de la fase 2 y las decisiones D-A a D-E quedan SIN EFECTO. El examen del árbitro se queda donde está, sin tocar, hasta que se retire la carpeta, y no se pulsa más. El texto del botón y el tope de 200 del registro no se tocan.
+
+### LA REGLA CANDIDATA, EN SECO (Code, 14/12, 12:30; sin modelo, sin tocar el producto)
+
+**La regla.** Dos tarjetas del mismo candidato son el mismo hallazgo si sus citas comparten POR POSICIÓN 20 caracteres normalizados seguidos o más EN LOS DOS LADOS (y, como hoy, si son iguales en los dos). Sólo cambia la comparación de dos tarjetas (`esElMismo`, `lib/analysis/regla-del-tramo.ts`); qué tarjeta se queda (`elegir`) y el id (sólo con la tarjeta que enseña) son el código del producto.
+
+**Cómo se midió.** Con una herramienta de un solo uso en el scratchpad (`regla-en-seco.test.ts`, que no está en el repositorio): sustituye `esElMismo` por un interruptor y corre el código del producto (`prepararLoRecordado`, `elegir`, `recordar`) sobre los textos de corpus-pruebas/.
+- **Las listas:** las seis del 10/12 y del 11/12 (NOR-10 y NOR-11, `LISTAS_ENTERAS`), las dos del 14/12 de NOR-11 y el semirreal. Del 14/12 no hay pasada de NOR-10 archivada.
+- **Los inventados:** no tienen otro documento. Se armó uno con sus citas, la más larga primero, y la que ya está dentro de otra no se repite. Es el caso que más junta por posición.
+- **El control positivo:** T2 y T12 del 14/12 no casan con la regla de hoy y sí con la candidata. Con la de hoy, la pasada del 14/12 da a T12 un id nuevo, que es lo que pasó.
+
+**Resultado.** 383 pares comparados y 8 pares nuevos que pasarían a ser el mismo, los 8 del lugar. Ninguna fusión mala.
+
+**a) Los 8 pares nuevos.** Los ocho son el punto de retirada: «ubicado en la clínica de Chamberí» contra «se encuentra en la clínica de Retiro». En el candidato son dos frases seguidas: «El punto de retirada centralizado para las tres clínicas de la red se encuentra en la clínica de Retiro, que es el centro de referencia logística…». Las dos citas comparten «se encuentra en la clínica de Retiro», 36 caracteres; hoy no llegan porque son el 35 % de la más corta.
+
+| Lista | Par | Analizado, compartido | Candidato, compartido |
+|---|---|---|---|
+| NOR-11 / CLI-13, 10/12 | T2 con T13 | 33 de 57 | 36 de 103 |
+| NOR-11 / CLI-13, 10/12 | T2 con T15 | 33 de 33 | 36 de 103 |
+| NOR-11 / CLI-13, 10/12 | T9 con T13 | 33 de 33 | 36 de 103 |
+| NOR-11 / CLI-13, 10/12 | T9 con T15 | 33 de 33 | 36 de 103 |
+| NOR-11 / CLI-13, 11/12 | T2 con T5 | 33 de 83 | 36 de 103 |
+| NOR-11 / CLI-13, 14/12 | T2 con T5 | 33 de 83 | 36 de 103 |
+| NOR-11 / CLI-13, 14/12 | T2 con T12 | 132 de 132 | 36 de 103 |
+| NOR-11 / CLI-13, 14/12 | T5 con T12 | 33 de 83 | 112 de 112 |
+
+**b) Fusiones malas: ninguna.** Los 8 tienen la etiqueta «iguales», en la lista del 11/12 y en el examen por sitio. Ninguna pareja etiquetada «distintas» se junta:
+- los dos datos;
+- el semirreal;
+- el 2.1;
+- la etiqueta;
+- la retirada de NOR-10 (T2, T9, T12 y T15), que con la definición afinada son cuatro errores.
+
+Todas quedan en las mismas líneas que hoy. La regla no ve el título: c), con las mismas dos citas, sigue siendo una línea, y ya lo es hoy por la cita exacta.
+
+**c) T12 el 14/12, y las líneas.** Con los ids de antes en la ventana (T1 a T11, cada una con el suyo), T12 llega del juez y casa con las tarjetas que enseñan dos ids, T2 y T5. Hereda el de citas más largas, el de T2. Así, el lugar sale en 2 líneas y no en 3, y la lista entera en 11 líneas y no en 12.
+
+Las líneas de cada lista en una pasada sin ids (`elegir` sobre todas las tarjetas guardadas):
+
+| Lista | Tarjetas | Hoy | Candidata | Lo que cambia |
+|---|---|---|---|---|
+| NOR-11 / CLI-13, 10/12 | 13 | 7 | 6 | el lugar, de 2 líneas (T2+T5+T8+T9+T12 y T13+T15) a 1 |
+| NOR-11 / CLI-12, 10/12 | 3 | 3 | 3 | nada |
+| NOR-10 / CLI-12, 10/12 | 15 | 15 | 15 | nada |
+| NOR-11 / CLI-13, 11/12 | 8 | 8 | 7 | T2+T5 |
+| NOR-11 / CLI-12, 11/12 | 3 | 3 | 3 | nada |
+| NOR-10 / CLI-12, 11/12 | 15 | 15 | 15 | nada |
+| NOR-11 / CLI-13, 14/12 | 9 | 9 | 7 | T12+T2+T5, y se enseña T12 |
+| NOR-11 / CLI-12, 14/12 | 3 | 3 | 3 | nada |
+| semirreal | 3 | 2 | 2 | nada |
+| inventados (12) | 28 | 23 | 23 | nada |
+
+**d) Dos ids que ya existen.** T2 y T5 del lugar tienen hoy un id cada uno, y la candidata los da por el mismo hallazgo. No se funden nunca, porque dos conocidos no se juntan (regla 4 de `identidad-de-hallazgos.ts`). En NOR-11 el lugar se quedaría en 2 líneas para siempre; sólo saldría en 1 en un documento que todavía no tenga ids. No se propone nada.
+
+**e) ¿La regla de hoy queda dentro de la candidata?**
+- **En los datos, sí:** ningún par que hoy es el mismo deja de serlo con la candidata. Tampoco hay ninguno que hoy sea el mismo compartiendo menos de 20 caracteres en algún lado.
+- **En teoría, no del todo:**
+  - La opción C entra entera: una corta de 20 a 39 caracteres, entera dentro de la otra, comparte al menos 20.
+  - Las citas iguales en los dos lados, también.
+  - El 40 % no siempre: con la más corta entre 40 y 49 caracteres, el 40 % son de 16 a 19 caracteres compartidos. Un par así es el mismo hoy y no lo sería con la candidata.
+  - No hay ninguno en lo guardado.
+
+El 40 % y el suelo de 20 siguen sin tocarse en el producto. Esto es sólo la medida; lo decide el director.
