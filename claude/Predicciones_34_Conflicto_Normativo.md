@@ -27232,3 +27232,115 @@ El director borró `ANALYSIS_ARBITRO` en Vercel, volvió a desplegar y lanzó un
 - si le vale que el caso c) (las mismas citas con títulos de datos distintos) se junte, que con su definición «por sitio» es un solo error;
 - el orden: 1 y 4 primero, que reparan T7; luego 3 y 2;
 - y si el árbitro sigue encendido mientras tanto, con NOR-11 enseñando 11 líneas en vez de 10.
+
+
+### LA DECISIÓN DEL DIRECTOR (14/12/2026, 19:45): a′)
+
+- Elige **a′)**: si dos tarjetas tienen una cita que es la misma y, en la otra, la de una es un trozo de la de la otra, son el mismo error, por regla, sin preguntar al árbitro. Queda la más completa.
+- Acepta el coste: dos datos distintos citados así quedan en una línea, que enseña las dos frases y cuyo título nombra uno solo. Responde también al caso c): las mismas citas, una línea, sea cual sea el título.
+- Quedan descartadas la a) ancha y «a) sin cadena».
+- El árbitro sigue encendido en Vercel, y NOR-11 se queda en 11 líneas hasta que esto esté subido.
+
+### EL ENCARGO DEL ARQUITECTO (14/12/2026, 19:50): CONSTRUIR a′) EN EL CAMINO ENCENDIDO, SIN SUBIR HASTA LA FRASE DEL DIRECTOR
+
+En lo esencial, resumido:
+- **La regla:** mismo candidato; con las citas normalizadas y situadas por posición como las sitúa la puerta, en un lado la misma cita y en el otro la de una dentro de la de la otra (o también la misma).
+- **Dónde actúa:** sólo en el camino encendido y antes del árbitro. Lo que junta no se le pregunta, y al árbitro le llega como una sola tarjeta.
+- **Quién sobrevive:** la de citas más largas, con su id.
+- **Manda sobre un «distintos» guardado.** Hoy sólo existe uno: T7 (`fd40cae3…`) con su variante (`3779c16c…`). Ningún control puede ponerse en rojo por ese «distintos» anulado.
+- **Los dos PARA:**
+  1. si en lo medido algún par a′) no pasa la puerta;
+  2. si algún par a′) que pasa la puerta no es «el mismo» para la regla del tramo (esto, con un test).
+- **Apagar no deshace lo que juntó a′);** lo que juntó el árbitro, sí.
+- **D2 vale** para la fusión de dos ids por la regla.
+- **Entran también:** el arreglo de la marca, los votos (0, 1, 2 y 3) y tres contadores nuevos.
+- **No entran:** `absorbidas` ni `SQL_CHG_18`.
+- **Lo que no se toca:** el camino apagado y el enunciado A5 (`e6c024a7196af12d`, `fc534aeb699ed4ea`).
+- **Las predicciones,** en dos escalones y archivadas antes de que el director analice.
+
+### LO QUE CONSTRUYÓ CODE (14/12/2026, 20:54; sin subir)
+
+**Ningún PARA se disparó:**
+- **La puerta:** todos los pares a′) de lo medido la pasan. Los compartidos más bajos son 33/36 y 39/63.
+- **El tramo:** la propiedad se cumple en una rejilla de 1.296 tarjetas (`variante-por-regla.test.ts`). Dio 0 pares malos, con más de 500 variantes y más de 500 pares que el tramo junta sin ser variante, así que la prueba no es trivial.
+
+**Dos cosas que el encargo no decía y que hubo que construir:**
+1. **«Apagar no deshace porque el tramo lo junta» sólo era verdad a medias.** La fase 1 no funde nunca dos ids conocidos (su regla 4, `identidad-de-hallazgos.ts`). Apagado, la tarjeta de V volvía desde la pasada de las 19:17 con su id de antes.
+   - **El arreglo:** `deshacerLoJuntado` pone el id del superviviente a las tarjetas del absorbido que queden en pasadas más antiguas, y no deja que vuelvan.
+   - Sin ninguna marca de la variante, devuelve el mismo objeto de hoy.
+2. **La marca no se arreglaba sola en NOR-11.** La línea del lugar de las 19:17 ya está guardada con juntados del árbitro y `por reglas`, sin pregunta, y en la pasada siguiente no hay nada que volver a juntar.
+   - **El arreglo:** una línea que lleva juntados del árbitro (no de la variante) sale `por arbitro`, con la pregunta de la pasada más reciente que la tenga.
+
+**Lo que junta sólo la cadena.** En las 34 listas medidas, con `esVariante` del producto, sólo pasa en el lugar del 10/12 (NOR-11 contra CLI-13): 13 pares de 7 tarjetas que entre sí no son variante. Las 13 llevan la etiqueta IGUALES. Las frases:
+- N11-T2 «Ubicación del punto de retirada centralizado de residuos» · analizado «en un punto de retirada centralizado, ubicado en la clínica de Chamberí» · otro «El punto de retirada centralizado para las tres clínicas de la red se encuentra en la clínica de Retiro»
+- N11-T5 «Ubicación del punto de retirada centralizado de residuos» · «ubicado en la clínica de Chamberí» · «se encuentra en la clínica de Retiro»
+- N11-T8 «Ubicación del punto de retirada centralizado» · «un punto de retirada centralizado, ubicado en la clínica de Chamberí» · «se encuentra en la clínica de Retiro»
+- N11-T9 «Ubicación del punto de retirada centralizado» · «ubicado en la clínica de Chamberí» · «El punto de retirada centralizado para las tres clínicas de la red se encuentra en la clínica de Retiro»
+- N11-T12 «Ubicación del punto de retirada centralizado de las tres clínicas» · «en un punto de retirada centralizado, ubicado en la clínica de Chamberí» · «se encuentra en la clínica de Retiro»
+- N11-T13 «Clínica donde se ubica el punto de retirada centralizado» · «ubicado en la clínica de Chamberí, desde donde se coordina» · «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia»
+- N11-T15 «Ubicación del punto de retirada centralizado» · «ubicado en la clínica de Chamberí» · «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia»
+
+Los pares: T2↔T5, T2↔T8, T2↔T13, T2↔T15, T5↔T13, T8↔T9, T8↔T13, T8↔T15, T9↔T12, T9↔T13, T9↔T15, T12↔T13 y T12↔T15.
+
+**Los descartes:**
+- Entre dos ids vale D2: con uno descartado y otro no, no se juntan, y se cuenta en `arbitro.no_junta_por_descarte`.
+- Con una tarjeta sin id no se miran, como hoy la cita exacta.
+- La cadena no salta un D2.
+- Si no se pueden leer los descartes, la variante no junta dos ids, pero sí una sin id con un id.
+
+**Qué queda de la tarjeta cuyo id pierde:**
+- **Encendido:** la tarjeta entera en los `juntados` del superviviente, con `regla: 'variante'`, su id, sus alias y sus fechas. Sus alias pasan al superviviente, y su «distintos» con él se borra.
+- **Tras una pasada apagada:** sólo sus alias en el superviviente.
+- `absorbidas` y `SQL_CHG_18` no entran.
+
+**Los contadores nuevos,** en `claude/Contrato_Contadores.md`:
+- `arbitro.juntadas_por_variante`;
+- `arbitro.distintos_anulados`;
+- `arbitro.variante_por_cadena`;
+- `arbitro.votos_0` a `arbitro.votos_3`.
+
+`arbitro.alias_por_arbitro` deja de contar lo que junta la variante.
+
+**`SQL_CHG_17`** (los dos gemelos, sólo lectura, **PENDIENTE DE EJECUTAR** en esta versión):
+- lee los 7 contadores nuevos;
+- cuenta los juntados de la variante en cada tarjeta;
+- añade el **control 9**: encendido, una tarjeta con un juntado del árbitro que sale `por reglas` hace fallar. **Sobre la pasada de las 19:17 de NOR-11 el 9 FALLA, y es lo esperado:** es el defecto de e).
+- El arnés de PGlite tiene 9 pruebas, y los mutantes de la SQL dan 24 de 24 en rojo.
+
+**Las comprobaciones:**
+- mutantes del código: 27 de 27 en rojo;
+- tsc a 0;
+- `npm test` a fichero: 2.672 + 4 + 328 en verde;
+- build: 0;
+- `identidad-con-arbitro.ts` queda en 398 líneas; `route.ts` y `counters.ts` no se tocan.
+
+**En seco, con el código del producto** (`recordarConArbitro`, con un árbitro de mentira que acierta las etiquetas, y pasadas hasta que no llama; herramienta del scratchpad `herramientas/variante-en-seco.test.ts`):
+- En las 34 listas salen las mismas fusiones que la herramienta de las 19:30, y ninguna mala.
+- La de las 19:17 tal como quedó (cada tarjeta con su id, T7 y T11 con su «distintos»): 3 líneas, T7 y T11 en una con el id de T7, 0 llamadas y `distintos_anulados` 1. La pasada siguiente da 0.
+
+### LAS PREDICCIONES (Code, 14/12/2026, 20:54; ANTES de subir y de que el director analice)
+
+Para el primer rápido encendido de NOR-11 y de NOR-10 tras el despliegue de a′).
+
+**Escalón 1. Tiene que cumplirse traiga lo que traiga el juez:**
+- **NOR-11:**
+  - T7 sale en una línea con el id `fd40cae3-1e08-4558-926a-1eecce43a3b1`;
+  - `3779c16c-874b-4f30-a820-a73c69ea5e83` no se enseña: está en los juntados de T7, con la marca de la variante;
+  - T7 no lleva un «distintos» con él;
+  - `arbitro.distintos_anulados` = 1 y `arbitro.juntadas_por_variante` ≥ 1.
+- **El lugar** sale en una línea, `por arbitro` y con la huella `fc534aeb699ed4ea`.
+- **Los demás ids de las 19:17 no cambian.**
+- **`SQL_CHG_17` de esa pasada,** con los controles 1 a 9 en verde.
+
+**Escalón 2. Se cumple sólo si el juez no trae recortes nuevos:**
+- NOR-11: 10 líneas y 0 llamadas;
+- NOR-10: 16 líneas y 0 llamadas.
+
+**Si falla el escalón 1, falla el código. Si falla sólo el 2, es el juez, como el 18:52 de NOR-10.**
+
+### QUÉ HACE EL DIRECTOR, Y EN QUÉ ORDEN
+
+1. No hay SQL que ejecutar antes del push: `SQL_CHG_17` sólo lee.
+2. El push, con su frase. Suben los 8 commits de documentación y éste.
+3. Cuando Vercel haya desplegado, con el árbitro encendido como está: un rápido de NOR-11 y uno de NOR-10.
+4. `SQL_CHG_17` de NOR-11 y de NOR-10 (la versión nueva), y `SQL_CHG_15` de NOR-11, con su pantalla. Las salidas, a Code primero.
