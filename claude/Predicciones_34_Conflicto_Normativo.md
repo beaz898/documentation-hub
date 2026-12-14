@@ -26894,3 +26894,32 @@ El push de la fase 2 (`82e8d38..a670335`) se hizo sin tocar Vercel: no hay `ANAL
 1 · tarjetas,8,0,T8 · recordada · problema P5 (de 1) · id H8 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Habilitación de personal procedente de otro centro para operar sin supervisión» · id entero 6913d32b-6c54-4fc0-a69c-97e48cb754e9
 1 · tarjetas,9,0,T9 · recordada · problema P6 (de 2) · id H9 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Fecha que figura en la etiqueta del contenedor y punto de partida del cómputo de retirada» · id entero 19459743-487e-4d8c-af64-2d77ba55c158
 1 · tarjetas,10,0,T10 · recordada · problema P6 (de 2) · id H10 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Dato que indica la etiqueta del contenedor (fecha de apertura o fecha de cierre)» · id entero d2492d60-03d2-4fc8-ac1f-ae20de6f1b54
+
+
+### LA LISTA DE PANTALLA DE b) (NOR-11, pasada de las 18:39; pegada por el director, leída por Code): b) CERRADA, ACIERTA ENTERA
+
+- **10 entradas en pantalla**, las mismas 10 de `SQL_CHG_17`:
+  - T1, el plazo;
+  - los cinco del contenedor y de la etiqueta: T3, T4, T5, T9 y T10;
+  - el lugar;
+  - T8, la habilitación;
+  - T6 y T7, quién revisa.
+- **«Ubicación del punto de retirada centralizado de residuos» sale UNA sola vez**, y con las dos citas de T12:
+  - de NOR-11, «El gestor autorizado recoge los residuos de las tres clínicas en un punto de retirada centralizado, ubicado en la clínica de Chamberí»;
+  - de CLI-13, «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia».
+
+  La pantalla enseña la tarjeta que sobrevive, como predecía b).
+- La pantalla agrupa y ordena a su manera, distinta del orden de la SQL. b) no predecía nada sobre el orden.
+
+La lista, tal como la pegó el director (sólo los rótulos y las citas):
+
+Contradicción · Plazo máximo de almacenamiento intermedio de contenedores del grupo III · «…más de 72 horas desde el momento en que se cierran» / «…más de 7 días naturales desde que se cierra»
+· «el resto de residuos biosanitarios especiales no punzantes (gasas, guantes, apósitos), que se depositan en bolsa de color amarillo» / «los residuos del grupo III (gasas, guantes y material de un solo uso …) se depositan en el contenedor negro habilitado en cada gabinete»
+· «Los residuos del grupo III se depositan siempre en el contenedor o bolsa de color amarillo descrito en el apartado 3.3.» / «se depositan en el contenedor negro habilitado en cada gabinete»
+· «En ningún caso se depositan en el contenedor negro de zona común, que está reservado exclusivamente a los residuos asimilables a urbanos del grupo I» / «se depositan en el contenedor negro habilitado en cada gabinete»
+· «la fecha de apertura del contenedor y el código de residuo aplicable» / «basta con mirar la fecha escrita en la etiqueta del contenedor al colocarlo en el almacén y comparar con la fecha de hoy»
+· (sólo CLI-13) «lo que cuenta es la fecha de cierre, no el volumen de contenido»
+Contradicción · Ubicación del punto de retirada centralizado de residuos · «El gestor autorizado recoge los residuos de las tres clínicas en un punto de retirada centralizado, ubicado en la clínica de Chamberí» / «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos sanitarios de Dentavia»
+Contradicción · Habilitación de personal procedente de otro centro para operar sin supervisión · «con independencia de la experiencia previa acreditada en otro centro sanitario» / «su expediente formativo individual le acompaña íntegramente, …»
+· «El Coordinador de Calidad de cada clínica revisa trimestralmente el cumplimiento …» / «Las auditorías internas las realiza siempre personal ajeno al área auditada, …»
+· (sólo CLI-12) «El Coordinador de Calidad de la propia clínica participa en la auditoría como interlocutor, pero no como auditor de su propia área»
