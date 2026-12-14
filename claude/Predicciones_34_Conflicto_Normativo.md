@@ -27048,3 +27048,49 @@ El director borró `ANALYSIS_ARBITRO` en Vercel, volvió a desplegar y lanzó un
 1 · tarjetas,10,0,T10 · recordada · problema P6 (de 2) · id H10 · por reglas · alias 1 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Dato que indica la etiqueta del contenedor (fecha de apertura o fecha de cierre)» · id entero d2492d60-03d2-4fc8-ac1f-ae20de6f1b54
 1 · tarjetas,11,0,T11 · del juez · problema P2 (de 3) · id H11 · por reglas · alias 7 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Ubicación del punto de retirada centralizado de residuos» · id entero 1c530875-a1bf-4fca-b5c8-d185a5257af8
 1 · tarjetas,12,0,T12 · recordada · problema P2 (de 3) · id H12 · por reglas · alias 7 · juntados 0 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Ubicación del punto de retirada centralizado de residuos» · id entero 29262945-95d8-499c-8761-ebf211f57be7
+
+
+### LA COMPROBACIÓN e) DE LA FASE 2: ENCENDIDO OTRA VEZ (14/12/2026; NOR-11 a las 19:17 y NOR-10 a las 19:19, `SQL_CHG_17` a las 19:18 y 19:19 de la base, con las dos listas de pantalla; leída por Code)
+
+**NOR-10 ACIERTA.**
+- 16 tarjetas, con los mismos 16 ids de a) y en el mismo orden.
+- 0 grupos de la puerta y 0 llamadas.
+- `por_cita_exacta = 5`, `memoria.fallo = 0` y `arbitro.fallo = 0`, con los ocho controles en verde.
+- La pantalla enseña 16 entradas, con T4 una vez.
+
+**NOR-11 FALLA: salen 11 tarjetas y 3 llamadas, y la predicción decía 10 sin llamadas.** Pasan dos cosas a la vez.
+
+**1. El lugar ACIERTA: se vuelve a juntar sin preguntar.**
+- Lo decidido en b) se lee de la ventana.
+- El grupo del lugar no se pregunta: hay 2 grupos de la puerta y sólo 1 preguntado.
+- La línea vuelve a ser una sola con el id de T12, `184cf67f…`, con 2 juntados y 15 alias (los 14 de b) y uno más de `1c530875…`, que ganó en d)).
+- `ids_juntados = 2` y `pares_iguales = 0`, porque no se pregunta nada nuevo.
+- La pantalla lo confirma: «Ubicación…» sale una vez, con las dos citas de T12.
+
+**2. El fallo: una tarjeta nueva del juez, y el árbitro la declara DISTINTA.**
+- **La tarjeta.** El juez escribió una variante de T7 («Quién verifica el cumplimiento de los criterios de residuos en la clínica», `fd40cae3…`) con otro título: «Quién verifica el cumplimiento del proceso en cada clínica».
+- **El grupo y las llamadas.** La puerta la agrupó con T7 y se preguntó: 3 llamadas, sin fallos, en 2.949 ms.
+- **El resultado.** `pares_distintos = 1` e `ids_nuevos = 1`. La tarjeta nueva sale con un id nuevo, `3779c16c-874b-4f30-a820-a73c69ea5e83`. Las dos salen `por arbitro`, con un distinto cada una («distintos apuntados: 2»).
+- **Lo que enseña la pantalla.** Las dos entradas, una debajo de la otra, con la misma cita de CLI-12 salvo el punto final: «El Coordinador de Calidad de la propia clínica participa en la auditoría como interlocutor, pero no como auditor de su propia área», y la misma con «.».
+- **Lo que no se sabe.** La SQL no dice si las tres respuestas dijeron «distintos» o sólo una. Con la regla de la intersección basta una. Para eso habría que leer las respuestas, y no se guardan.
+- **Las reglas solas habrían dejado una línea menos.** `lineas_de_menos = 1` = 2 del lugar − 1 de esta: lo de apagado, calculado al lado en la misma pasada, daba 12, así que la fase 1 fundía la tarjeta nueva en un id conocido (`SQL_CHG_17` no dice en cuál).
+- **Es el caso que c) preveía,** y que e) no recogía.
+- ⚠️ **Y no se corrige solo.** Un par decidido no cambia nunca, así que este «distintos» queda para siempre mientras siga en la ventana. Es un caso real de lo que el árbitro existe para evitar: dos tarjetas de un solo error en dos líneas.
+
+**Un defecto de marca, visto en esta pasada y confirmado en el código.**
+- **El defecto.** La línea del lugar, juntada otra vez por lo que el árbitro decidió en b), sale `por reglas` y no `por arbitro`. El titular cuenta «por el árbitro: 2», que son T7 y la nueva, y no cuenta el lugar.
+- **La causa** (`decidirConArbitro`, `identidad-con-arbitro.ts`): `porArbitro` y `enunciado` se miran sólo en dos sitios, y ninguno de los dos sirve aquí:
+  - en las tarjetas con respuesta en esta pasada (`conRespuesta`);
+  - y en las marcas guardadas.
+  
+  La unión por lo ya decidido (`reparto.yaIguales`) no marca nada, y la pasada apagada de las 19:11 había reescrito las marcas a `reglas`.
+- **El efecto.** No cambia lo que se ve, pero la línea pierde la marca y la huella de la pregunta. Ningún control lo caza: el 6 mira lo contrario (`por arbitro` sin huella).
+- **Sin corregir.** Nada construido.
+
+**Los bloques 0 y 1 de NOR-11, como los pegó el director** (los contadores y los controles, citados arriba; NOR-10, como a), con la hora, «rápidos suyos: 110», el alias 4 de T4, y T5 «del juez»):
+
+0 · titular,0,0,"organización leída: 68bf28c3-8352-4052-8eb4-3a7e31b74b53 · «Mi workspace» · 45 documentos · NOR-11, LA ÚLTIMA PASADA: 14/12/2026 19:17 · árbitro: encendido · 11 tarjetas en 6 problemas · 11 ids · por el árbitro: 2 · ids juntados: 2 · distintos apuntados: 2"
+1 · tarjetas,2,0,T2 · del juez · problema P2 (de 1) · id H2 · por reglas · alias 15 · juntados 2 · distintos 0 · candidato CLI-13_instrucciones-clinicas-residuos.docx · TÍTULO «Ubicación del punto de retirada centralizado de residuos» · id entero 184cf67f-a09d-486e-b045-67ad7386191d
+1 · tarjetas,7,0,T7 · recordada · problema P4 (de 3) · id H7 · por arbitro · alias 1 · juntados 0 · distintos 1 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Quién verifica el cumplimiento de los criterios de residuos en la clínica» · id entero fd40cae3-1e08-4558-926a-1eecce43a3b1
+1 · tarjetas,11,0,T11 · del juez · problema P4 (de 3) · id H11 · por arbitro · alias 1 · juntados 0 · distintos 1 · candidato CLI-12_manual-calidad-clinica.docx · TÍTULO «Quién verifica el cumplimiento del proceso en cada clínica» · id entero 3779c16c-874b-4f30-a820-a73c69ea5e83
+(las otras 8, con los mismos ids de b); T6 en el problema P4, que pasa de 2 a 3)
