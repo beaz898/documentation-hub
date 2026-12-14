@@ -26415,3 +26415,69 @@ Sustituye a los bloques de las 14:10 y de las 14:20, que no llegaron a Code.
 - **Casos nuevos, «cada una con su dato»**: al menos seis, distintas, de dominios distintos. Las dos tarjetas se pisan 20 caracteres o más en los dos lados por un tramo sin ningún dato, y cada una lleva fuera de ese tramo un dato que la otra no cita. Ninguna cita está dentro de la otra, en ningún lado. Al menos dos, con el mismo valor en los dos datos. Es el caso que más teme el director: si el árbitro las juntara, la que queda no enseñaría el dato de la otra.
 - **Lo demás, igual**: casos, etiquetas, puerta y vara. «mismosConMenosDeOcho» mira también repartir, sin cambiar la vara. El botón, con su cuenta nueva.
 - **Subir.** El director puede subir sin pasar por el arquitecto si el enunciado lleva sólo esos dos cambios, letra por letra; las etiquetas que ya había no se han tocado; los casos nuevos pasan la puerta y su prueba; y pruebas, tsc y build (que sale 0) están en verde. Después, el ensayo y tres pulsaciones, con la misma lectura y la comparación con A4 caso a caso, sobre todo T3 con T14 y los expedientes.
+
+### RESPUESTA DEL ARQUITECTO (14/12, 15:15): CONFORME, CON UN RETOQUE EN EL EJEMPLO
+
+- Conforme con A5, con los seis casos nuevos («cada tarjeta lleva su dato fuera del tramo») y con la cuenta. Sobre el apunte de Code: «tienes razón, lo dicté mal».
+- **El retoque.** En el ejemplo de la reunión, la segunda tarjeta cita las dos frases enteras, de modo que la primera quede entera dentro de ella en los dos lados, que es justo lo que falló en A4:
+  - analizado: «el jefe de turno convoca la reunión semanal y redacta el acta»;
+  - otro documento: «la reunión semanal la convoca la dirección y el acta la redacta secretaría».
+- Lo demás del enunciado no cambia. Huella nueva, congelada: `e6c024a7196af12d`. A5 queda como A4 con tres cambios: los dos del director y este.
+- El director podía subir sin el arquitecto si sólo cambiaba eso y pruebas, tsc y build estaban en verde. Lo estaban, y se subió.
+
+### EL ENSAYO Y LAS TRES PULSACIONES CON A5 (14/12, 14:32-15:12 UTC; lectura de Code sobre las salidas que el director pegó a Code)
+
+**Qué se midió.** El ensayo y tres pulsaciones del examen del árbitro con A5 (`e6c024a7196af12d`) y la puerta: 27 grupos de repartir y 53 casos de colocar, 10 repeticiones, 800 llamadas por pulsación.
+- El ensayo (semilla 1962305448) se pulsó unos 12 s antes de la primera. Lleva el enunciado con el retoque.
+- Semillas 1962317774 (14:32 UTC), 1964585364 (15:09) y 1964719140 (15:12). La primera va unos 37 minutos antes de las otras dos.
+- Coste: 0,140, 0,139 y 0,139 $ (la página estimaba 0,16). Entre 73 y 80 segundos. Sin llamadas fallidas ni reintentos.
+
+**El ensayo, contra el repositorio.** La huella `e6c024a7196af12d` es la de la prueba. 27 prompts de repartir y 53 de colocar. Citas de casos nuevos («puerto viejo», «con pipetas», «por tres euros») y la de T14, buscadas en los ficheros de casos: están.
+
+**El veredicto.** APRUEBA la primera y la tercera. La segunda NO APRUEBA, sólo por una respuesta ilegible. En la vez 8 de la flota el árbitro escribió el JSON y, detrás, una nota:
+
+> {"G1": [["A", "B"], ["C"]]}
+>
+> Nota: A y B hablan del intervalo entre revisiones (10.000 vs 15.000 km), así que son el mismo error. C trata del cambio de neumáticos (40.000 vs 50.000 km), que es un dato distinto, por lo que va en un error aparte.
+
+Leída a mano, junta la ancha con la revisión y deja aparte los neumáticos, así que no habría habido fusión. Pero la regla no certifica el cero con una ilegible, y no se ha cambiado.
+
+**Las fusiones: cero en las tres**, al repartir (170 distintos por pulsación, 169 en la segunda) y al colocar (340). Con A4 fueron 6 y 49, todas en los cinco «dos datos sin ancha».
+- Los cinco «dos datos sin ancha» (cocina, comedor, laboratorio, salas y farmacia): 0, en los dos sentidos de colocar.
+- Los seis «cada una con su dato»: 0 al repartir y 0 al colocar, en los dos sentidos.
+
+**Los iguales, grupo a grupo.**
+
+| grupo | repartir, juntos de 10 (A5) | A4 | colocar (A5) | A4 |
+|---|---|---|---|---|
+| el lugar, 10/12, 11/12 y 14/12 | 10, 10, 10 | 10, 10, 10 | todo bien | todo bien |
+| matrícula, ropa de cama, aforo y b) | 10, 10, 10 | 10, 10, 10 | todo bien | todo bien |
+| **el contenedor, T3 con T14** | **0, 0, 0 → 0/30** | 14/30 | **3, 4, 1 → 8/30** | 30/30 |
+| expedientes | 8, 7, 7 → 22/30 (siempre exp-3 aparte) | 25/30 | 60/60 | 59/60 |
+
+- Totales de iguales: repartir 376, 374 y 374 de 390 (96,4 %, 95,9 % y 95,9 %; con A4, 97,4 %, 97,2 % y 98,7 %). Colocar 183, 184 y 181 de 190 (con A4, 189, 190 y 190). Todos los fallos de colocar son del contenedor.
+- «mismosConMenosDeOcho», ya con repartir: el contenedor en las tres (repartir 0 de 10; colocar 3, 4 y 1 de 10); los dos pares de exp-3, con 7 de 10, en la segunda y en la tercera.
+- Las tarjetas:
+  - **T3**, «Contenedor donde se depositan los residuos del grupo III no punzantes (gasas, guantes, apósitos)»: «que se depositan en bolsa de color amarillo dentro del contenedor correspondiente de cada gabinete» ↔ «se depositan en el contenedor negro habilitado en cada gabinete».
+  - **T14**, «Color del envase de los residuos del grupo III no punzantes (gasas, guantes, apósitos)»: «se depositan en bolsa de color amarillo» ↔ la misma cita del otro documento.
+  - **exp-1**, «Años de conservación de los expedientes»: «Los expedientes cerrados se conservan en el archivo durante cinco años» ↔ «Los expedientes cerrados se guardan en el archivo durante diez años antes de destruirse».
+  - **exp-2**, «Tiempo que se guardan los expedientes cerrados»: «se conservan en el archivo durante cinco años» ↔ «se guardan en el archivo durante diez años».
+  - **exp-3**, «Conservación de expedientes»: «Los expedientes cerrados se conservan en el archivo» ↔ «Los expedientes cerrados se guardan en el archivo durante diez años».
+- **Lo que vio Code, como hipótesis.** La cláusula nueva («si dos tarjetas hablan de datos distintos, son errores distintos, aunque la cita de una incluya también el dato de la otra») lleva al árbitro a separar T3 («contenedor») de T14 («color»), aunque las dos contradicen lo mismo y la cita de T14 está dentro de la de T3. Que sean el mismo error es la etiqueta del director, no del árbitro.
+
+**La ancha con una estrecha (no puntúa).**
+
+| caso | A5 | A4 |
+|---|---|---|
+| semirreal | 1/30 (la vez 7 de la primera: T3 con las dos anchas) | 9/30 |
+| flota | 0/29 | 6/30 |
+| pinturas | 0/30 | 1/30 |
+| acogida | 1/30 (con «imparte») | 19/30 |
+| piscina | 0/30 | 2/30 |
+| a) | 0/30 | 1/30 |
+
+SR-entera con SR-ancha, juntas 10 de 10 en las tres.
+
+**c).** Separadas 30 de 30, como con A4.
+
+**La comparación, en una línea.** Mejora todo lo que es fundir: de 55 fusiones a 0, y la ancha casi nunca se lleva una estrecha. Empeora lo que es juntar iguales cuyos títulos nombran cosas distintas: T3 con T14, de 14/30 a 0/30 al repartir y de 30/30 a 8/30 al colocar. Los expedientes, algo peor al repartir (22/30 frente a 25/30) y algo mejor al colocar (60/60 frente a 59/60).
