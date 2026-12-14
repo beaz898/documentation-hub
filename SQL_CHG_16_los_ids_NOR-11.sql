@@ -1,6 +1,6 @@
 -- ============================================================================
 -- SQL_CHG_16 · LOS IDS DE LAS TARJETAS DE LA ÚLTIMA PASADA — SÓLO LECTURA (13/12/2026)
--- ⏳ PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada.
+-- ✅ EJECUTADA por el director el 14/12/2026 (reloj de la base 08:29 Madrid NOR-11 y 08:30 NOR-10), los dos gemelos. Sólo SELECT: no escribe, no borra, no cambia nada.
 -- ESTE FICHERO LEE NOR-11. Su gemelo, SQL_CHG_16_los_ids_NOR-10.sql, sólo cambia el documento y esta cabecera.
 -- PARA QUÉ (arquitecto, 13/12, fase 1 del identificador): ver, de la última pasada, cada tarjeta de prosa con su id,
 -- quién lo decidió y cuántos alias lleva. Gemela de SQL_CHG_15: el mismo documento, la misma pasada, el mismo orden y los
