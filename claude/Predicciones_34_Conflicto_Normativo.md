@@ -27632,3 +27632,29 @@ Va en un commit solo, con la suite y los mutantes iguales antes y después.
 3. **¿Un «No es error» sobre una frase corta cubre también a su versión ampliada?**
    - Ejemplo: descartaste «se encuentra en la clínica de Retiro» y llega «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos».
    - Hoy sale tachada. Si quieres que salga sin tachar, cambia la regla del descarte por tramo del 07/12 para todo el rápido.
+
+
+### LAS DECISIONES DEL DIRECTOR (15/12/2026, TARDE) Y EL ENCARGO DEL ARQUITECTO: PASO 1, CONSTRUIR LA REGLA POR TODAS LAS TARJETAS; PASO 2, SÓLO MEDIRLO
+
+**Las decisiones del director**, sobre las tres preguntas del plan de las 09:12:
+1. **Dos líneas que ya existen NO se juntan nunca por la regla a través de una tercera que las abarca.** Siguen siendo dos, y dónde va la tercera lo decide el árbitro. Lo decidió con el ejemplo del comité delante.
+2. **Cuando llega una versión más completa de una línea que ya existe, la línea pasa a ENSEÑAR LA LARGA.** Sabe que el texto puede crecer de un análisis a otro, nunca encoger. Va en un segundo paso.
+3. **La regla de descartes del 07/12 NO se toca.** El arquitecto retira su propuesta c).
+
+**El arquitecto**, conforme con el plan y con el hallazgo («sólo variante directa» no cerraba la cadena); se construye la propuesta de Code.
+
+**Paso 1, lo que se construye, en este orden:**
+- f) partir `identidad-con-arbitro.ts` en tres ficheros, en un commit aparte y sin cambiar nada más, con la batería en verde antes y después;
+- e) `absorbidas` y `SQL_CHG_18`, como estaban. Si además permiten que apagar devuelva lo que absorbió el árbitro, decir si estaba previsto; si no, sólo auditar;
+- a) **la regla entre dos ids, por todas sus tarjetas:** dos ids sólo se juntan por la regla si cada tarjeta de uno es variante directa de cada tarjeta del otro (la que se enseña, las de `juntados` y las de `absorbidas`), sin ningún par de D2. Un «distintos» guardado sólo se anula con esa misma condición;
+- **una tarjeta que es variante de dos que entre sí no lo son**, tenga id o no, no se junta por la regla con ninguna: va a la puerta con el grupo y la decide el árbitro, como antes de a′);
+- **una sin id con un solo id:** como hoy, por la tarjeta que el id enseña, y queda entera en `absorbidas`. No se le exige ser variante de todas las del id (si se le exigiera, T7 volvería a depender del árbitro en cuanto el id lleve otro recorte dentro). Si Code ve un caso en que esto junte mal, para y lo dice con las frases;
+- d) leer los `juntados` de todas las pasadas guardadas;
+- **un contador nuevo**, en el contrato: las tarjetas absorbidas que son MÁS ANCHAS que la que se enseña. Dice cuántas veces actuaría el paso 2;
+- **no se toca:** el enunciado A5 (`e6c024a7196af12d` y `fc534aeb699ed4ea`), el camino apagado sin marcas del árbitro, la regla de descartes del 07/12, `max_tokens`, `maxDuration` y `medida-f130`.
+
+**Las pruebas del paso 1, antes de subir:** mutantes en rojo, tsc, la batería entera, el build y el árbitro de mentira. En seco con el código del producto: las 34 listas en las tres escenas, con las mismas líneas que hoy y ninguna fusión mala; T7 con T11 y T3 con T14 juntas; el lugar del 10/12 vuelve al árbitro. El comité: 2 líneas en la primera pasada y 2 en la segunda, con y sin ids, y con la ancha llegando la última, con `distintos_anulados` = 0. Las predicciones de producción de NOR-11 y NOR-10, encendido, en dos escalones, con las cifras de los contadores del en seco de Code; lo que espera ver el arquitecto: NOR-11 con T7 una vez y el lugar una vez, 10 y 16 líneas si el juez no trae recortes nuevos. Y qué consultas ejecuta el director, en qué orden.
+
+**Paso 2, sólo medirlo:** la línea pasa a enseñar la absorbida que contiene a la que se enseñaba, conservando su id. En seco sobre las 34 listas, en la escena de la más larga llegando sin id: en cuántas líneas cambia el texto, si cambia algún problema, si cambia algún descarte por tramo y qué ve «Solventar». Qué pasa cuando la larga contiene a la que se enseña pero no a otras que el id lleva dentro (el lugar: T12 con T2 y T5). Y el plan corto, con su contador.
+
+**Límites:** nada sube hasta la frase del director (`e58f3ce` sube con esto); sólo backend; ningún fichero de más de 400 líneas, sin comprimir código para caber; sin lanzar análisis, sin claves y sin texto del cliente en los registros. La prueba de «No es error» y restaurar en producción, después del paso 2 y una sola vez.
