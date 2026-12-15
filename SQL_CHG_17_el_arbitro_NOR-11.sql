@@ -1,6 +1,6 @@
 -- ============================================================================
 -- SQL_CHG_17 · EL ÁRBITRO EN LA ÚLTIMA PASADA — SÓLO LECTURA (14/12/2026)
--- ⏳ ESTA VERSIÓN (las absorbidas y la regla por todas las tarjetas, 15/12/2026): PENDIENTE DE EJECUTAR. Sólo añade tres
+-- ✅ ESTA VERSIÓN (las absorbidas y la regla por todas las tarjetas, 15/12/2026): EJECUTADA por el director el 15/12/2026 (reloj de la base 19:56 en NOR-11 y 19:59 en NOR-10). Sólo añade tres
 --    contadores al bloque 2, `arbitro.absorbidas_recortadas`, `arbitro.absorbidas_mas_anchas` y `arbitro.variante_ambigua`.
 --    La anterior (la variante por regla, 14/12, 19:50) la
 --    ejecutó el director el 15/12/2026 (reloj de la base 08:26 Madrid en NOR-11 y 08:27 en NOR-10); la primera, el 14/12

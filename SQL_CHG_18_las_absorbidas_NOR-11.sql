@@ -1,6 +1,6 @@
 -- ============================================================================
 -- SQL_CHG_18 · LAS ABSORBIDAS EN LA ÚLTIMA PASADA — SÓLO LECTURA (15/12/2026)
--- ⏳ PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada. Se sube con el código de las absorbidas
+-- ✅ EJECUTADA por el director el 15/12/2026 (reloj de la base 19:57); el gemelo de NOR-10, PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada. Se sube con el código de las absorbidas
 --    antes de ejecutarse, como SQL_CHG_17 con la fase 2.
 -- ESTE FICHERO LEE NOR-11. Su gemelo, SQL_CHG_18_las_absorbidas_NOR-10.sql, sólo cambia el documento y esta cabecera.
 -- PARA QUÉ (e del encargo del 15/12, tarde): desde este código, cuando una tarjeta SIN ID se junta con un id (por la

@@ -27763,3 +27763,82 @@ Sube cuando el director escriba la frase.
 - qué prueba cada paso, y qué no queda probado.
 
 Sin apagar y encender en Vercel, salvo que D2 no se pueda probar de otra manera. NOR-11 tiene que acabar sin descartes de prueba, y el director no empieza hasta que el arquitecto vea los pasos.
+
+
+### LAS SALIDAS DE LA COMPROBACIÓN (15/12/2026, NOR-11 A LAS 19:54 Y NOR-10 A LAS 19:55), COMPROBADAS POR CODE; Y LA PRUEBA DE «NO ES ERROR», SÓLO PROPUESTA
+
+**Se cumple el escalón 1 entero, en las dos parejas.**
+
+**`SQL_CHG_17` de NOR-11** (reloj de la base 19:56):
+- **Líneas:** 10 tarjetas en 6 problemas. T7 sale una vez (`fd40cae3…`, `por arbitro`, un juntado de la variante) y el lugar una vez (`184cf67f…`, `por arbitro`, dos juntados).
+- **Contadores a 0:** `llamadas`, `ids_juntados`, `juntadas_por_variante`, `distintos_anulados`, `alias_en_dos`, `variante_ambigua`, `variante_por_cadena`, `absorbidas_mas_anchas`, `absorbidas_recortadas` y `grupos_de_la_puerta`.
+- **Del escalón 2:** `tarjetas_miradas` 10 y `por_cita_exacta` 4. El juez trajo 4 tarjetas y las 4 entraron por la cita exacta: no trajo recortes nuevos.
+- **`lineas_de_menos` 2**, lo que da el en seco para el lugar: apagado saldría en tres líneas. No estaba escrito como predicción.
+- **Controles:** los nueve, OK.
+
+**`SQL_CHG_18` de NOR-11** (19:57): sin absorbidas, como se predijo; los controles, OK.
+
+**`SQL_CHG_15` de NOR-11** (19:57):
+- 10 tarjetas, 4 del juez y 6 recordadas;
+- las cuentas cuadran (3260), y ninguna tarjeta sin problema guardado.
+
+**`SQL_CHG_17` de NOR-10** (19:59):
+- 16 tarjetas en 10 problemas, todo por reglas;
+- todos los contadores a 0, salvo `encendido` 1, `tarjetas_miradas` 16 y `por_cita_exacta` 5 (6 a las 08:27; es del escalón 2);
+- `alias_por_arbitro` y `juntadas_por_variante` a 0, así que no hace falta su `SQL_CHG_18`.
+
+**La pantalla de NOR-11, pegada:** 10 tarjetas, T7 una vez y el lugar una vez. En lo pegado, las tarjetas de los problemas de más de una no llevan título propio y aparecen debajo de la anterior; no se sabe si es la pantalla o el copiado.
+
+**La prueba de «No es error» y restaurar: D2 no se puede probar sin apagar y encender.**
+- D2 sólo se mira dentro de un grupo de la puerta (`repartir-en-la-puerta.ts:44-61`), y a las 19:54 `grupos_de_la_puerta` vale 0 en las dos parejas.
+- Con todo ya juntado no hay grupo. Un grupo sólo aparece si el juez trae un recorte nuevo, que no se puede provocar, o si una pasada apagada deshace lo del árbitro y el lugar vuelve en tres líneas.
+- Medido en seco con el código del producto (`prueba-g-en-seco.test.ts`; las descartadas pasan por `descartadasParaElArbitro` y la pantalla por `marcarLasDelRapido`):
+  - **sin apagar**, un «No es error» sobre T7 y un rápido dan `grupos_de_la_puerta` 0 y `no_junta_por_descarte` 0. La línea sale tachada, pero D2 no se ejerce;
+  - **con apagar**, sí se ejerce.
+
+**Los pasos de la propuesta B (con apagar), y lo que predice el en seco.**
+
+Escalón 1 = no depende del juez. Si el juez trae recortes nuevos, las líneas y `tarjetas_miradas` pueden subir, y entonces las llamadas también.
+
+1. **Apagar el árbitro.**
+   - **Qué pulsa el director:** borra `ANALYSIS_ARBITRO` en Vercel, vuelve a desplegar y lanza un rápido de NOR-11.
+   - **Qué ejecuta:** `SQL_CHG_17` y `SQL_CHG_15`.
+   - **Escalón 1:** `arbitro.encendido` 0. El lugar sale en tres líneas, con los ids `184cf67f…` y sus dos juntados, y hay 12 líneas en total.
+   - **Qué prueba:** que apagar deshace lo del árbitro, como el 15/12 por la mañana.
+2. **«No es error» sobre una de las tres del lugar, NO sobre la de `184cf67f…`.**
+   - **Qué pulsa el director:** «No es error» en la línea cuya frase de NOR-11 empieza por «ubicado en la clínica de Chamberí, desde donde se coordina…». Ninguna consulta todavía.
+   - **Escalón 1, en pantalla:** sólo esa línea sale tachada. Medido en seco: el descarte de cualquiera de las tres tacha sólo la suya, también por tramo, contra las doce tarjetas de prueba de NOR-11.
+   - **La hipótesis:** que las dos juntadas de producción son las tarjetas de prueba P11-T2 y P11-T5. La comprueba el `SQL_CHG_15` del paso 1.
+3. **Encender y repetir.**
+   - **Qué pulsa el director:** pone `ANALYSIS_ARBITRO` = 1, vuelve a desplegar y lanza un rápido de NOR-11.
+   - **Qué ejecuta:** `SQL_CHG_17`, `SQL_CHG_15` y `SQL_CHG_18`.
+   - **Escalón 1:**
+     - 11 líneas;
+     - el lugar, `184cf67f…` con UN juntado (la otra no descartada), más la descartada aparte y tachada;
+     - `grupos_de_la_puerta` 1, `no_junta_por_descarte` 2, `ids_juntados` 1, `llamadas` 0 y `alias_por_arbitro` 0;
+     - `SQL_CHG_18` sin absorbidas.
+   - **Qué prueba:** D2. La descartada no se junta con las no descartadas aunque el árbitro ya las hubiera declarado iguales, y las otras dos se juntan sin preguntar.
+4. **Restaurar.**
+   - **Qué pulsa el director:** restaura la descartada y lanza un rápido de NOR-11.
+   - **Qué ejecuta:** `SQL_CHG_17` y `SQL_CHG_15`.
+   - **Escalón 1:** 10 líneas, el lugar otra vez una, con dos juntados; ninguna tachada; `grupos_de_la_puerta` 1, `ids_juntados` 1, `no_junta_por_descarte` 0 y `llamadas` 0.
+   - **Qué prueba:** que restaurar devuelve la línea a su sitio sin preguntar al árbitro.
+5. **Comprobar que no queda nada.**
+   - **Qué pulsa el director:** un rápido más.
+   - **Qué ejecuta:** `SQL_CHG_17`, y `SQL_CHG_08`, que cuenta los descartes de la organización.
+   - **Escalón 1:** 10 líneas, `ids_juntados` 0 y `grupos_de_la_puerta` 0; en `SQL_CHG_08`, ningún descarte de NOR-11.
+   - **Qué prueba:** que NOR-11 acaba sin descartes de prueba.
+
+**Qué NO queda probado:**
+- D2 en un grupo que se pregunta al árbitro (aquí todo está ya decidido y las llamadas valen 0);
+- D2 con una tarjeta sin id que es variante, que por diseño no mira los descartes;
+- un descarte que tache por tramo a otra línea: en seco, ninguno de los posibles lo hace;
+- los contadores `descartes.*`, que no lee ninguna consulta;
+- el exhaustivo;
+- NOR-10.
+
+**La propuesta A (sin apagar), si no se autoriza B:** «No es error» sobre T7, un rápido, restaurar y otro rápido.
+- **En seco:** T7 tachada y luego no, 10 líneas las dos veces, y todos los contadores del árbitro a 0.
+- **Qué prueba:** sólo el descarte y la restauración sobre una línea con una variante dentro. **No prueba D2.**
+
+**Code recomienda B.**
