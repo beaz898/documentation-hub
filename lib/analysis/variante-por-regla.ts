@@ -39,6 +39,14 @@ export function esVariante(x: LadosDeLaTarjeta, y: LadosDeLaTarjeta): boolean {
   return (ia && unaEnOtra(x.candidato, y.candidato)) || (ic && unaEnOtra(x.analizado, y.analizado));
 }
 
+/** ¿La ancha CONTIENE a la estrecha? En los dos lados, la de la estrecha dentro de la de la ancha, y no la misma en los
+ *  dos (15/12/2026: `arbitro.absorbidas_mas_anchas`, lo que haría el paso 2). */
+export function contiene(ancha: LadosDeLaTarjeta, estrecha: LadosDeLaTarjeta): boolean {
+  if (!ancha.analizado || !ancha.candidato || !estrecha.analizado || !estrecha.candidato) return false;
+  if (laMisma(ancha.analizado, estrecha.analizado) && laMisma(ancha.candidato, estrecha.candidato)) return false;
+  return dentroDe(estrecha.analizado, ancha.analizado) && dentroDe(estrecha.candidato, ancha.candidato);
+}
+
 /**
  * Las piezas de la variante entre unas claves: quién va con quién (encadenado), y cuántas entran SÓLO POR LA CADENA (no
  * son variante directa de la cabeza de su pieza, la de citas más largas). La cadena no salta un par `prohibido` (D2):

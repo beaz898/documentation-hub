@@ -274,8 +274,11 @@ abierto después del contrato:
   | `arbitro.distintos_anulados` | Pares de dos ids con un «distintos» guardado que la variante deja en la misma línea. Una vez juntados, ese «distintos» ya no cuenta, y la pasada siguiente da 0 |
   | `arbitro.variante_por_cadena` | Tarjetas que la variante pone en una línea sin ser variante directa de la que se enseña: entran por la cadena |
   | `arbitro.votos_0` … `_3` | De los pares preguntados en un grupo con las tres respuestas, cuántos salieron juntos en 0, 1, 2 y 3 de ellas. Se junta sólo con 3 |
+  | `arbitro.absorbidas_recortadas` | **15/12/2026, e.** Absorbidas quitadas por pasar de 16 en una línea (las que entraron antes). Las absorbidas son las tarjetas sin id que se juntaron con un id, por la variante o por el árbitro, guardadas enteras en `hallazgo.absorbidas` (`absorbidas.ts`) |
+  | `arbitro.absorbidas_mas_anchas` | **15/12/2026.** Absorbidas, de las que lleva cada línea al salir (las arrastradas y las de esta pasada), que CONTIENEN a la tarjeta que se enseña: en los dos lados, la cita de la que se enseña está dentro de la suya, y no son la misma en los dos. Es cuántas veces actuaría el paso 2 (la línea pasa a enseñar la larga, director, 15/12, tarde), que no está construido. Una absorbida cuyas citas ya no están en el texto no cuenta |
 
-  Ninguno lleva texto del cliente ni ids. Se leen con `SQL_CHG_17`, que comprueba que lista los mismos que el código.
+  Ninguno lleva texto del cliente ni ids. Se leen con `SQL_CHG_17`, que comprueba que lista los mismos que el código; las
+  absorbidas, con su texto, con `SQL_CHG_18`.
 - **`grupos` — abierta el 08/12/2026 (los grupos de prosa, fase 1, director: sólo el servidor, sin cambio visible).**
   Cómo se agruparon las contradicciones de prosa que se van a devolver (`grupos-de-hallazgos.ts`, llamada en
   `/api/analyze-v2` después de la memoria y antes del portero, del marcado y del guardado). Sólo el rápido, con o sin

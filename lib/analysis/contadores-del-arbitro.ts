@@ -19,6 +19,8 @@ export const CONTADORES_DEL_ARBITRO = [
   // La variante por regla y los votos (14/12/2026, 19:50).
   'arbitro.juntadas_por_variante', 'arbitro.distintos_anulados', 'arbitro.variante_por_cadena',
   'arbitro.votos_0', 'arbitro.votos_1', 'arbitro.votos_2', 'arbitro.votos_3',
+  // Las absorbidas (15/12/2026, e).
+  'arbitro.absorbidas_recortadas', 'arbitro.absorbidas_mas_anchas',
 ] as const;
 
 type NombreDelArbitro = (typeof CONTADORES_DEL_ARBITRO)[number];
@@ -44,6 +46,7 @@ export function contadoresDelEncendido(c: CuentasDelEncendido, lineas: { encendi
     'arbitro.juntadas_por_variante': c.juntadasPorVariante, 'arbitro.distintos_anulados': c.distintosAnulados,
     'arbitro.variante_por_cadena': c.variantePorCadena,
     'arbitro.votos_0': c.votos[0], 'arbitro.votos_1': c.votos[1], 'arbitro.votos_2': c.votos[2], 'arbitro.votos_3': c.votos[3],
+    'arbitro.absorbidas_recortadas': c.absorbidasRecortadas, 'arbitro.absorbidas_mas_anchas': c.absorbidasMasAnchas,
   };
 }
 

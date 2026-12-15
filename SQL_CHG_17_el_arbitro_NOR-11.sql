@@ -1,7 +1,9 @@
 -- ============================================================================
 -- SQL_CHG_17 · EL ÁRBITRO EN LA ÚLTIMA PASADA — SÓLO LECTURA (14/12/2026)
--- ⏳ ESTA VERSIÓN (la variante por regla, 14/12/2026, 19:50): PENDIENTE DE EJECUTAR. La anterior, sin los contadores de la
---    variante ni el control 9, la ejecutó el director el 14/12/2026 (reloj de la base 18:30 Madrid), los dos gemelos.
+-- ⏳ ESTA VERSIÓN (las absorbidas, 15/12/2026): PENDIENTE DE EJECUTAR. Sólo añade dos contadores al bloque 2,
+--    `arbitro.absorbidas_recortadas` y `arbitro.absorbidas_mas_anchas`. La anterior (la variante por regla, 14/12, 19:50) la
+--    ejecutó el director el 15/12/2026 (reloj de la base 08:26 Madrid en NOR-11 y 08:27 en NOR-10); la primera, el 14/12
+--    (18:30).
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Se subió con el código de la fase 2 antes de
 -- ejecutarse (director, 14/12, 16:45).
 -- ESTE FICHERO LEE NOR-11. Su gemelo, SQL_CHG_17_el_arbitro_NOR-10.sql, sólo cambia el documento y esta cabecera.
@@ -98,7 +100,8 @@ contadores AS (   -- los de la fase 2, tal como los guardó la pasada (NULL si n
                     'arbitro.juntados_recortados', 'arbitro.distintos_recortados', 'arbitro.alias_recortados', 'arbitro.en_el_tope',
                     'arbitro.lineas_de_mas', 'arbitro.lineas_de_menos',
                     'arbitro.juntadas_por_variante', 'arbitro.distintos_anulados', 'arbitro.variante_por_cadena',
-                    'arbitro.votos_0', 'arbitro.votos_1', 'arbitro.votos_2', 'arbitro.votos_3']) WITH ORDINALITY x(k, o)
+                    'arbitro.votos_0', 'arbitro.votos_1', 'arbitro.votos_2', 'arbitro.votos_3',
+                    'arbitro.absorbidas_recortadas', 'arbitro.absorbidas_mas_anchas']) WITH ORDINALITY x(k, o)
 ),
 control (orden, medida, ok) AS (
   SELECT 1, 'reloj de la base: ' || to_char(now() AT TIME ZONE 'Europe/Madrid', 'DD/MM/YYYY HH24:MI') || ' Madrid', NULL::boolean

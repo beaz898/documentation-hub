@@ -12,7 +12,11 @@ import type { FinalAnalysis } from './tipos-del-analisis-publicado';
  *   · `distintos`: los ids que el árbitro declaró distintos de éste. Ids opacos, sin texto. Un par decidido no cambia;
  *   · `juntados`: los ids que absorbió, cada uno con sus alias, su fecha y SU TARJETA ENTERA (decisión del arquitecto,
  *     14/12, D1 (a)). Es texto del cliente que ya estaba en este mismo jsonb, en pasadas anteriores; su lector es
- *     DESHACER: con el interruptor apagado, cada absorbido vuelve con su tarjeta (`deshacer-lo-juntado.ts`).
+ *     DESHACER: con el interruptor apagado, cada absorbido vuelve con su tarjeta (`deshacer-lo-juntado.ts`);
+ *   · `absorbidas` (15/12/2026, e): las tarjetas SIN ID que se juntaron con éste (por la variante o por el árbitro), cada
+ *     una con su huella y SU TARJETA ENTERA. Sus lectores: la regla de la variante entre dos ids, que compara TODAS las
+ *     tarjetas de cada uno (`repartir-en-la-puerta.ts`), y la auditoría (SQL_CHG_18). Apagar quita sus alias, salvo los
+ *     de la variante, y no las devuelve como líneas: nunca lo fueron.
  */
 export interface IdentidadDelHallazgo {
   id: string;
@@ -21,6 +25,7 @@ export interface IdentidadDelHallazgo {
   enunciado?: string;
   distintos?: string[];
   juntados?: JuntadoAlHallazgo[];
+  absorbidas?: AbsorbidaPorElHallazgo[];
 }
 
 type Discrepancia = FinalAnalysis['discrepancies'][number];
@@ -30,3 +35,7 @@ export type TarjetaJuntada = Omit<Discrepancia, 'hallazgo' | 'memoria' | 'posici
 /** Un id absorbido por otro. `desde`: desde cuándo se conocía; `cuando`: cuándo se juntó. `regla: 'variante'`: lo juntó la
  *  regla de la variante (`variante-por-regla.ts`), no el árbitro, y apagar no lo deshace (14/12/2026, 19:45). */
 export interface JuntadoAlHallazgo { id: string; alias: string[]; desde: string; cuando: string; tarjeta: TarjetaJuntada; regla?: 'variante' }
+
+/** Una tarjeta sin id que se juntó con un id (15/12/2026, e). `huella`: la de su cita, que está en los alias; `cuando`:
+ *  cuándo se juntó. `regla: 'variante'`: la juntó la regla de la variante, y apagar no la deshace. */
+export interface AbsorbidaPorElHallazgo { huella: string; cuando: string; tarjeta: TarjetaJuntada; regla?: 'variante' }
