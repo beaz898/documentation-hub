@@ -27517,3 +27517,39 @@ El juez no trae nada nuevo de CLI-12, como a las 08:25. El lugar (CLI-13) no ent
 - `SQL_CHG_15`: 12 tarjetas, 4 del juez (T1, T3, T6 y T11) y 8 recordadas, en 6 problemas. El lugar es el P2 (de 3), y las cuentas cuadran (3805).
 
 **`SQL_CHG_17`, el titular literal:** «NOR-11, LA ÚLTIMA PASADA: 15/12/2026 08:48 · árbitro: apagado · 12 tarjetas en 6 problemas · 12 ids · por el árbitro: 0 · ids juntados: 0 · distintos apuntados: 0». En los contadores, `memoria.fallo` = 0 y `arbitro.encendido` = 0; los demás `arbitro.*` salen «— (no va)».
+
+
+### APAGAR Y ENCENDER, LA PASADA ENCENDIDA OTRA VEZ (15/12/2026; NOR-11 a las 08:54; `SQL_CHG_17` y `SQL_CHG_15` a las 08:55 de la base, y la lista de pantalla; leída por Code)
+
+**Se cumple todo lo que tenía que cumplirse traiga lo que traiga el juez.** En los dos contadores en que se apartaban las predicciones, acierta el en seco de Code: `ids_juntados` = **3** y `juntadas_por_variante` = **1**, no 2 y 0 como predijo el arquitecto.
+
+**Traiga lo que traiga el juez (el arquitecto):**
+- **T7 sale una sola vez**, con `fd40cae3…`, `por arbitro` y con juntados 1 (de la variante 1).
+- **El lugar sale en una línea:** T2, `184cf67f…`, `por arbitro`, con juntados 2 (de la variante 0) y la huella (control 6).
+- Los controles 2 a 9 están en verde, y `distintos_anulados` = 0.
+
+**Lo que dependía del juez:**
+- 10 líneas y 0 llamadas, con los mismos 10 ids que a las 08:25 y en el mismo orden.
+- `variante_por_cadena` = 0 y `lineas_de_menos` = 2.
+- `ids_juntados` = 3 (los 2 del lugar más la variante de T7) y `juntadas_por_variante` = 1, como dijo el en seco.
+
+**Lo que no predijo nadie: `arbitro.alias_en_dos` = 1.**
+- **Lo explica el código.** `prepararConArbitro` (`lib/analysis/identidad-con-arbitro.ts:76-91`) recorre las pasadas de la más reciente a la más antigua y toma como conocido cada id la primera vez que lo ve. Un id que va en los `juntados` de otro queda absorbido, pero sólo si se lee en la pasada más reciente que nombra al que absorbe.
+- **Lo que pasó en esta ventana:** la pasada más reciente que nombra a T7 es la apagada de las 08:48, y no lleva juntados. La de las 08:25, que sí los lleva, se salta porque T7 ya es conocido. Así que `3779c16c…` no queda absorbido y vuelve como conocido desde las 19:17. Su huella está a la vez en sus alias y en los de T7, y por eso cuenta una vez en `alias_en_dos`. Como manda la pasada más reciente, la huella es de T7.
+- **El efecto:** la regla a′) lo junta otra vez con T7, por regla y sin preguntar. Es la mitad de la cabecera que dice «si después se apagó, la pasada apagada lo trae suelto antes y es un conocido más».
+- **Comprobado después de ver la salida, no predicho:** el en seco (`herramientas/apagar-encender.test.ts`, en el scratchpad, con el contador añadido) da `alias_en_dos` 0 en la primera encendida y 1 en la tercera, sólo con la parte de CLI-12.
+- **Lo que no tiene efecto, y lo que queda abierto:** la línea que se enseña no cambia. Queda para el encargo siguiente (con `absorbidas` y `SQL_CHG_18`) si un absorbido por la variante debe dejar de volver como conocido tras una pasada apagada.
+
+**El resto de los contadores:** `tarjetas_miradas` 13, `grupos_de_la_puerta` 2, `por_cita_exacta` 3; los votos, a 0.
+
+**`SQL_CHG_15`:** 10 tarjetas (3 del juez y 7 recordadas) en 6 problemas, las mismas citas que a las 08:25, y las cuentas cuadran (3260).
+
+**La lista de pantalla, contada por Code:** 10 tarjetas en 6 problemas, que son las 10 de `SQL_CHG_15`:
+- el plazo (1);
+- el contenedor (3: T3, T4 y T5);
+- la fecha de la etiqueta (2: T9 y T10);
+- el lugar (1, con la cita de Retiro de T2);
+- la habilitación (1);
+- quién revisa (2: T6 y T7, con la cita de la propia clínica de T7).
+
+La variante de T7 no se enseña.
