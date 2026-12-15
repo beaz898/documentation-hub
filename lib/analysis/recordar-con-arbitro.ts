@@ -19,7 +19,7 @@ export interface CuentasDelEncendido extends CuentasDelArbitro, CuentasDeLaLlama
   tarjetasMiradas: number; gruposDeLaPuerta: number; gruposPreguntados: number; gruposSinRespuesta: number;
   gruposSinLanzarPorTope: number; noJuntaPorDescarte: number; sinDescartes: number;
   porCitaExacta: number; aliasEnDos: number; cambioPorEdicion: number;
-  distintosAnulados: number; variantePorCadena: number; votos: [number, number, number, number];
+  distintosAnulados: number; variantePorCadena: number; varianteAmbigua: number; votos: [number, number, number, number];
 }
 
 export async function recordarConArbitro(a: {
@@ -70,6 +70,7 @@ export async function recordarConArbitro(a: {
       sinDescartes,
       distintosAnulados: reparto.cuentas.distintosAnulados,
       variantePorCadena: reparto.cuentas.porCadena,
+      varianteAmbigua: reparto.cuentas.varianteAmbigua,
       votos: votosDeLosPares(particiones, reparto.sinDecidir),
     },
   };

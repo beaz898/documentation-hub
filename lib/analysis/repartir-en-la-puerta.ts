@@ -25,7 +25,7 @@ export interface Reparto {
   enunciadoDe: (id: string) => string | undefined;
   /** Los pares sin decidir de cada grupo que se pregunta, entre las cabezas de sus piezas de la variante. */
   sinDecidir: Map<string, Array<[string, string]>>;
-  cuentas: { gruposDeLaPuerta: number; noJuntaPorDescarte: number; gruposSinLanzarPorTope: number; distintosAnulados: number; porCadena: number };
+  cuentas: { gruposDeLaPuerta: number; noJuntaPorDescarte: number; gruposSinLanzarPorTope: number; distintosAnulados: number; porCadena: number; varianteAmbigua: number };
 }
 
 export const parDe = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
@@ -39,7 +39,7 @@ export function repartirEnLaPuerta(prepa: Preparacion, decisiones: DecisionesDel
   }
   const r: Reparto = {
     grupos: [], preguntas: [], prohibidos: new Set(), yaIguales: [], porVariante: [], sinDecidir: new Map(), enunciadoDe: decisiones.enunciadoDe,
-    cuentas: { gruposDeLaPuerta: 0, noJuntaPorDescarte: 0, gruposSinLanzarPorTope: 0, distintosAnulados: 0, porCadena: 0 },
+    cuentas: { gruposDeLaPuerta: 0, noJuntaPorDescarte: 0, gruposSinLanzarPorTope: 0, distintosAnulados: 0, porCadena: 0, varianteAmbigua: 0 },
   };
   const idDe = (m: Miembro) => (m.conocido !== undefined ? prepa.bloques[m.conocido].id : undefined);
   const d2 = (x: Miembro, y: Miembro) => descartadas.has(x.clave) !== descartadas.has(y.clave)
@@ -50,29 +50,38 @@ export function repartirEnLaPuerta(prepa: Preparacion, decisiones: DecisionesDel
       const suyos = g.map(i => ms[i]);
       const clave = `g${r.grupos.length + 1}`;
       r.cuentas.gruposDeLaPuerta += 1;
-      // LA VARIANTE (a′), por regla y antes de nada, y manda sobre un «distintos» guardado. D2 vale entre dos ids, y entre
-      // dos que no son variante, como hasta ahora. Una variante con una sin id no mira los descartes: es lo mismo que hoy
-      // la cita exacta, que da una tarjeta a su id sin mirarlos. Pero la cadena no salta un D2 entre dos ids: se une como
-      // se unirá al decidir, mirando los prohibidos.
+      // LA VARIANTE (a′), por regla y antes de nada, y manda sobre un «distintos» guardado. Desde el 15/12 (a, director):
+      //   · ENTRE DOS IDS, por TODAS sus tarjetas: cada una de uno (la que enseña y las de dentro: juntados y absorbidas de
+      //     la ventana, `tarjetas-de-dentro.ts`) es variante de cada una del otro, del mismo candidato, y sin D2;
+      //   · CON UNA SIN ID, por la que el id enseña, como hasta ahora (un recorte dentro de la que se enseña no esconde nada);
+      //   · UNA AMBIGUA (variante de dos que entre sí no lo son) no se junta por la regla con ninguna (`piezasDeLaVariante`).
+      // D2 vale entre dos ids y entre dos que no se juntan por la regla. Una variante con una sin id no mira los descartes
+      // (lo mismo que la cita exacta); si no se junta por la regla, se miran, como antes de a′.
+      const cartas = (m: Miembro) => [{ d: m.d, p: m.p }, ...(m.conocido !== undefined ? prepa.bloques[m.conocido].dentro : [])];
+      const porTodas = (x: Miembro, y: Miembro) => cartas(x).every(a => cartas(y).every(b =>
+        a.d.existingDocumentId === b.d.existingDocumentId && esVariante(ladosDe(a), ladosDe(b))));
       const pares = suyos.flatMap((x, a) => suyos.slice(a + 1).map(y => {
         const variante = esVariante(ladosDe(x), ladosDe(y));
-        const cerrado = (variante ? !!(idDe(x) && idDe(y)) : true) && d2(x, y);
-        return { x, y, variante: variante && !cerrado, cerrado };
+        const dosIds = !!(idDe(x) && idDe(y));
+        const cerrado = (variante ? dosIds : true) && d2(x, y);
+        return { x, y, variante: variante && !cerrado && (!dosIds || porTodas(x, y)), cerrado, sinMirarD2: variante && !dosIds };
       }));
       const piezas = piezasDeLaVariante(
         suyos.map(m => m.clave), pares.filter(q => q.variante).map(q => [q.x.clave, q.y.clave] as const),
-        k => largo(suyos.find(m => m.clave === k)!.d), (a, b) => r.prohibidos.has(parDe(a, b)),
+        k => largo(suyos.find(m => m.clave === k)!.d),
       );
+      r.cuentas.varianteAmbigua += piezas.ambiguas;
       r.porVariante.push(...piezas.pares);
       r.cuentas.porCadena += piezas.porCadena;
       // Entre piezas, como hasta ahora, y se pregunta el par de sus cabezas. Dentro, un «distintos» guardado se anula.
       const entre = new Map<string, { par: [string, string]; cerrado: boolean; abierto: boolean }>();
-      for (const { x, y, cerrado } of pares) {
+      for (const { x, y, cerrado: yaCerrado, sinMirarD2 } of pares) {
         const [ix, iy] = [idDe(x), idDe(y)];
         if (piezas.pieza(x.clave) === piezas.pieza(y.clave)) {
           if (ix && iy && decisiones.decidido(ix, iy) === 'distintos') r.cuentas.distintosAnulados += 1;
           continue;
         }
+        const cerrado = yaCerrado || (sinMirarD2 && d2(x, y));
         const cabezas: [string, string] = [piezas.cabezaDe(x.clave), piezas.cabezaDe(y.clave)];
         const e = entre.get(parDe(...cabezas)) ?? { par: cabezas, cerrado: false, abierto: false };
         entre.set(parDe(...cabezas), e);

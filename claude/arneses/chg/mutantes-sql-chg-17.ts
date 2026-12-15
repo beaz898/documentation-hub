@@ -35,7 +35,8 @@ export const definicion: Definicion = {
     { nombre: 'los de la variante cuentan todos los juntados', ancla: "WHERE j->>'regla' = 'variante') ELSE 0 END AS n_variante", cambio: ") ELSE 0 END AS n_variante" },
     { nombre: 'falta un contador de los votos', ancla: "'arbitro.votos_2', 'arbitro.votos_3',", cambio: "'arbitro.votos_2'," },
     // 15/12/2026: las absorbidas
-    { nombre: 'falta un contador de las absorbidas', ancla: "'arbitro.absorbidas_recortadas', 'arbitro.absorbidas_mas_anchas'])", cambio: "'arbitro.absorbidas_recortadas'])" },
+    { nombre: 'falta el contador de la variante ambigua', ancla: "'arbitro.absorbidas_mas_anchas', 'arbitro.variante_ambigua'])", cambio: "'arbitro.absorbidas_mas_anchas'])" },
+    { nombre: 'falta un contador de las absorbidas', ancla: "'arbitro.absorbidas_recortadas', 'arbitro.absorbidas_mas_anchas',", cambio: "'arbitro.absorbidas_recortadas'," },
     { nombre: 'la marca no hace fallar', ancla: "            NOT EXISTS (SELECT 1 FROM tarjetas WHERE por = 'reglas' AND n_juntados > n_variante AND (SELECT encendido FROM arbitro) = '1')\n", cambio: '            true\n' },
     { nombre: 'la marca falla también con la variante', ancla: "WHERE por = 'reglas' AND n_juntados > n_variante AND (SELECT encendido FROM arbitro) = '1')\n", cambio: "WHERE por = 'reglas' AND n_juntados > 0 AND (SELECT encendido FROM arbitro) = '1')\n" },
     { nombre: 'la marca falla también apagado', ancla: "WHERE por = 'reglas' AND n_juntados > n_variante AND (SELECT encendido FROM arbitro) = '1')\n", cambio: "WHERE por = 'reglas' AND n_juntados > n_variante)\n" },

@@ -48,23 +48,31 @@ export function contiene(ancha: LadosDeLaTarjeta, estrecha: LadosDeLaTarjeta): b
 }
 
 /**
- * Las piezas de la variante entre unas claves: quién va con quién (encadenado), y cuántas entran SÓLO POR LA CADENA (no
- * son variante directa de la cabeza de su pieza, la de citas más largas). La cadena no salta un par `prohibido` (D2):
- * dos piezas no se unen si alguno de sus pares lo está, como se unirán al decidir. `pares`: los que sí unieron, en orden.
+ * LAS PIEZAS DE LA VARIANTE (15/12/2026, decisión del director de la tarde: dos líneas que ya existen no se juntan nunca
+ * por la regla a través de una tercera que las abarca). `variantes`: los pares que la regla puede juntar (entre dos ids,
+ * por TODAS sus tarjetas y sin D2; con una sin id, por la que enseña: `repartir-en-la-puerta.ts`).
+ *   · UNA AMBIGUA no se junta por la regla con ninguna: es variante de dos que entre sí no lo son. Va a la puerta con el
+ *     grupo y la decide el árbitro, como antes de a′.
+ *   · Las demás se juntan con sus variantes. Así cada pieza es de tarjetas que son variante todas de todas: si b no es
+ *     ambigua, dos variantes suyas lo son entre sí. La variante no es transitiva (la ancha del comité es «la misma» que
+ *     las dos frases y las dos no lo son entre sí), y por eso no hay cadena.
+ * La cabeza de cada pieza es la de citas más largas. `porCadena` cuenta las que van en una pieza sin ser variante directa
+ * de su cabeza: con esta regla es 0 siempre, y es el vigilante de esa propiedad. `pares`: los que unen, en orden.
  */
 export function piezasDeLaVariante(
   claves: readonly string[], variantes: ReadonlyArray<readonly [string, string]>, largo: (clave: string) => number,
-  prohibido: (a: string, b: string) => boolean = () => false,
 ) {
+  const de = (a: string, b: string) => `${a}|${b}`;
+  const directo = new Set(variantes.filter(([a, b]) => a !== b).flatMap(([a, b]) => [de(a, b), de(b, a)]));
+  const vecinos = (k: string) => claves.filter(j => directo.has(de(k, j)));
+  const ambiguas = new Set(claves.filter(k => { const n = vecinos(k); return n.some((a, x) => n.slice(x + 1).some(b => !directo.has(de(a, b)))); }));
   const raiz = new Map(claves.map(k => [k, k]));
   const buscar = (k: string): string => (raiz.get(k) === k ? k : buscar(raiz.get(k)!));
-  const de = (r: string) => claves.filter(k => buscar(k) === r);
   const pares: Array<[string, string]> = [];
   for (const [a, b] of variantes) {
-    if (!raiz.has(a) || !raiz.has(b)) continue;
+    if (!raiz.has(a) || !raiz.has(b) || ambiguas.has(a) || ambiguas.has(b)) continue;
     const [ra, rb] = [buscar(a), buscar(b)];
-    if (ra !== rb && de(ra).some(x => de(rb).some(y => prohibido(x, y)))) continue;
-    raiz.set(rb, ra);
+    if (ra !== rb) raiz.set(rb, ra);
     pares.push([a, b]);
   }
   const cabeza = new Map<string, string>();
@@ -73,7 +81,6 @@ export function piezasDeLaVariante(
     const c = cabeza.get(r);
     if (c === undefined || largo(k) > largo(c)) cabeza.set(r, k);
   }
-  const directo = new Set(pares.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`]));
-  const porCadena = claves.filter(k => { const c = cabeza.get(buscar(k))!; return k !== c && !directo.has(`${k}|${c}`); }).length;
-  return { pieza: buscar, cabezaDe: (k: string) => cabeza.get(buscar(k))!, porCadena, pares };
+  const porCadena = claves.filter(k => { const c = cabeza.get(buscar(k))!; return k !== c && !directo.has(de(k, c)); }).length;
+  return { pieza: buscar, cabezaDe: (k: string) => cabeza.get(buscar(k))!, porCadena, pares, ambiguas: ambiguas.size };
 }

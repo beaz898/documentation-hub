@@ -150,6 +150,7 @@ describe('el catálogo', () => {
     'arbitro.votos_0', 'arbitro.votos_1', 'arbitro.votos_2', 'arbitro.votos_3',
     // 15/12/2026: las absorbidas.
     'arbitro.absorbidas_recortadas', 'arbitro.absorbidas_mas_anchas',
+    'arbitro.variante_ambigua',
     ]);
   });
 

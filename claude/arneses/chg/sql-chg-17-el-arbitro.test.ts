@@ -95,8 +95,8 @@ describe('SQL_CHG_17 en NOR-11', () => {
     for (const enLaColumna of [true, false]) {
       await sembrar('normal', enLaColumna);
       const c = de(await leer(), '2 · contadores');
-      expect(c).toHaveLength(39);
-      expect(c.at(-1)).toBe('arbitro.absorbidas_mas_anchas = — (no va)');
+      expect(c).toHaveLength(40);
+      expect(c.at(-1)).toBe('arbitro.variante_ambigua = — (no va)');
       expect(c.slice(0, 3)).toEqual(['memoria.fallo = 0', 'arbitro.encendido = 1', 'arbitro.fallo = 0']);
       expect(c).toContain('arbitro.llamadas = 3');
       expect(c).toContain('arbitro.ids_juntados = 2');

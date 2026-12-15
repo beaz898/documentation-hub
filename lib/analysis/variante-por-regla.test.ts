@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { pasanLaPuerta, type LadoUbicado, type LadosDeLaTarjeta } from './la-puerta';
 import { compararLado, esElMismo } from './regla-del-tramo';
 import { prepararTexto, ubicarCita } from './ubicar-cita';
-import { dentroDe, esVariante, laMisma, piezasDeLaVariante } from './variante-por-regla';
+import { contiene, dentroDe, esVariante, laMisma, piezasDeLaVariante } from './variante-por-regla';
 
 /**
  * LA VARIANTE POR REGLA (a′, 14/12/2026, 19:45), sola. Textos inventados: una fila de palabras de 6 letras; tres palabras
@@ -48,6 +48,14 @@ describe('la variante', () => {
     expect(pasanLaPuerta(tarjeta([0, 2], [20, 22]), tarjeta([0, 2], [20, 22]))).toBe(false);
   });
 
+  it('CONTIENE (15/12/2026): la estrecha dentro de la ancha en los dos lados; la misma no; un solo lado no; sin ubicar no', () => {
+    expect(contiene(tarjeta([0, 12], [20, 30]), tarjeta([2, 12], [20, 30]))).toBe(true);
+    expect(contiene(tarjeta([2, 12], [20, 30]), tarjeta([0, 12], [20, 30]))).toBe(false);
+    expect(contiene(tarjeta([0, 12], [20, 30]), tarjeta([0, 12], [20, 30]))).toBe(false);
+    expect(contiene(tarjeta([0, 12], [20, 30]), tarjeta([2, 12], [25, 35]))).toBe(false);
+    expect(contiene({ analizado: null, candidato: lado(20, 30) }, tarjeta([2, 12], [20, 30]))).toBe(false);
+  });
+
   it('sin un lado ubicado no hay variante', () => {
     expect(esVariante({ analizado: null, candidato: lado(20, 30) }, tarjeta([0, 12], [20, 30]))).toBe(false);
   });
@@ -77,21 +85,34 @@ describe('APAGAR NO DESHACE LO QUE JUNTA: todo par de la variante es «el mismo�
   });
 });
 
-describe('las piezas', () => {
-  it('encadena, la cabeza es la más larga, y cuenta lo que entra sólo por la cadena', () => {
+describe('las piezas (15/12/2026: sin cadena)', () => {
+  it('UNA AMBIGUA NO JUNTA: a es variante de b y de c, que entre sí no lo son; las tres sueltas, y d también', () => {
     const largo = new Map([['a', 10], ['b', 30], ['c', 5], ['d', 1]]);
     const p = piezasDeLaVariante(['a', 'b', 'c', 'd'], [['a', 'b'], ['a', 'c']], k => largo.get(k)!);
+    expect(new Set(['a', 'b', 'c', 'd'].map(p.pieza)).size).toBe(4);
+    expect(p.ambiguas).toBe(1);
+    expect(p.porCadena).toBe(0);
+    expect(p.pares).toEqual([]);
+  });
+
+  it('variantes todas de todas: una pieza, la cabeza es la más larga, sin cadena', () => {
+    const largo = new Map([['a', 10], ['b', 30], ['c', 5], ['d', 1]]);
+    const p = piezasDeLaVariante(['a', 'b', 'c', 'd'], [['a', 'b'], ['a', 'c'], ['b', 'c']], k => largo.get(k)!);
+    expect(p.pieza('a')).toBe(p.pieza('b'));
     expect(p.pieza('c')).toBe(p.pieza('b'));
     expect(p.cabezaDe('c')).toBe('b');
     expect(p.cabezaDe('d')).toBe('d');
-    expect(p.porCadena).toBe(1); // c va con b sólo a través de a
-    expect(p.pares).toEqual([['a', 'b'], ['a', 'c']]);
+    expect([p.ambiguas, p.porCadena]).toEqual([0, 0]);
+    expect(p.pares).toEqual([['a', 'b'], ['a', 'c'], ['b', 'c']]);
   });
 
-  it('LA CADENA NO SALTA UN D2: b y c prohibidos, a con los dos; a se queda con el primero', () => {
-    const p = piezasDeLaVariante(['a', 'b', 'c'], [['a', 'b'], ['a', 'c']], () => 1, (x, y) => [x, y].sort().join() === 'b,c');
+  it('una ambigua no impide que se junten las demás que sí son variante entre sí: a con b, y c ambigua entre b y d', () => {
+    const p = piezasDeLaVariante(['a', 'b', 'c', 'd'], [['a', 'b'], ['b', 'c'], ['c', 'd'], ['a', 'c']], () => 1);
+    // c: vecinas a, b y d; b y d no lo son → ambigua. b: vecinas a y c, que sí → no.
+    expect(p.ambiguas).toBe(1);
     expect(p.pieza('a')).toBe(p.pieza('b'));
-    expect(p.pieza('c')).not.toBe(p.pieza('b'));
+    expect(p.pieza('c')).not.toBe(p.pieza('a'));
+    expect(p.pieza('d')).not.toBe(p.pieza('c'));
     expect(p.pares).toEqual([['a', 'b']]);
   });
 });

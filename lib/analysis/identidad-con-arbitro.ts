@@ -19,6 +19,8 @@ import { parDe, type Reparto } from './repartir-en-la-puerta';
  *   3′. LA VARIANTE, POR REGLA (a′, director, 14/12, 19:45; `variante-por-regla.ts`), antes del árbitro: lo que junta no
  *      se pregunta, manda sobre un «distintos» guardado y al árbitro le llega como una sola tarjeta (la cabeza de su
  *      pieza, la de citas más largas). D2 vale entre dos ids. El juntado lleva `regla: 'variante'`: apagar no lo deshace.
+ *      Desde el 15/12 (a, director): entre dos ids, por TODAS sus tarjetas; una variante de dos que entre sí no se juntan
+ *      no se junta por la regla con ninguna; sin cadena (`repartir-en-la-puerta.ts`, `piezasDeLaVariante`).
  *   4. EL ÁRBITRO (c), sólo en los grupos de la puerta con algún par SIN DECIDIR (`decisiones-del-arbitro.ts`). D2 DEL
  *      DIRECTOR: un par con una tarjeta descartada y otra que no NO SE PREGUNTA y no se junta (quedan dos líneas). Como
  *      mucho `TOPE_DE_GRUPOS` grupos por pasada; el resto, a la siguiente.

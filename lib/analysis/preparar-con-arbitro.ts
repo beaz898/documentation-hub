@@ -6,6 +6,7 @@ import {
   type Contradiccion, type Linea, type PasadaRecordada, type Preparado,
 } from './lo-recordado';
 import type { PosicionDelHallazgo } from './posicion-de-las-citas';
+import { absorbidosPorLaVariante, tarjetasDeDentro } from './tarjetas-de-dentro';
 
 /** Los pasos 1 y 2 del identificador con el árbitro (su cabecera, en `identidad-con-arbitro.ts`). */
 /** Un miembro de la puerta: la tarjeta que enseña un conocido, una recordada sin id, o una del juez sin id. */
@@ -20,7 +21,8 @@ export interface Miembro {
   /** Las del juez con la misma huella que ésta: sólo hacen de puente. */
   iguales: Contradiccion[];
 }
-interface Bloque { id: string; marcas: IdentidadDelHallazgo; previos: string[]; linea: Linea }
+/** `dentro`: las tarjetas de sus juntados y sus absorbidas en toda la ventana, con su posición de ahora (`tarjetas-de-dentro.ts`). */
+interface Bloque { id: string; marcas: IdentidadDelHallazgo; previos: string[]; linea: Linea; dentro: Array<{ d: Contradiccion; p: PosicionDelHallazgo }> }
 
 export interface Preparacion {
   bloques: Bloque[];
@@ -43,13 +45,14 @@ export function prepararConArbitro(prep: Preparado, memoria: PasadaRecordada[], 
   const conocidos = new Map<string, { marcas: IdentidadDelHallazgo; mostrada: string; alias: string[] }>();
   // Un id que va en los `juntados` de otro, en la pasada más reciente que los nombra, ya no es un conocido: sus
   // tarjetas viejas son del que lo absorbió (sus huellas están en los alias de aquél). Si después se apagó, la pasada
-  // apagada lo trae suelto antes y es un conocido más.
-  const absorbidos = new Set<string>();
+  // apagada lo trae suelto antes y es un conocido más. Los de la VARIANTE, en toda la ventana (d, 15/12/2026): apagar no
+  // los deshace, así que la pasada apagada no los trae (`absorbidosPorLaVariante`).
+  const absorbidos = absorbidosPorLaVariante(memoria);
   for (const pasada of memoria) {
     for (const d of pasada.discrepancias) {
       const h = d.hallazgo;
       if (!h || typeof h.id !== 'string' || !esRecordable(d) || conocidos.has(h.id) || absorbidos.has(h.id)) continue;
-      if (Array.isArray(h.juntados)) for (const j of h.juntados) if (j && typeof j.id === 'string' && !conocidos.has(j.id)) absorbidos.add(j.id);
+      if (Array.isArray(h.juntados)) for (const j of h.juntados) if (j && typeof j.id === 'string' && !conocidos.has(j.id) && !absorbidos.has(j.id)) absorbidos.set(j.id, h.id);
       const alias = Array.isArray(h.alias) ? h.alias.filter((x): x is string => typeof x === 'string') : [];
       const propia = huellaDeLaCita(d);
       conocidos.set(h.id, { marcas: h, mostrada: claveDeLaCita(d), alias: alias.includes(propia) ? alias : [propia, ...alias] });
@@ -67,6 +70,7 @@ export function prepararConArbitro(prep: Preparado, memoria: PasadaRecordada[], 
   const puentes: Contradiccion[] = [];
   let fundidosPorLaCorta = 0;
   const bloques: Bloque[] = [];
+  const deDentro = tarjetasDeDentro(memoria, absorbidos);
   const delBloque = new Map<string, number>();
   for (const [id, c] of conocidos) {
     const suyos = v.map((_, i) => i).filter(i => idDe[i] === id);
@@ -81,7 +85,9 @@ export function prepararConArbitro(prep: Preparado, memoria: PasadaRecordada[], 
       pegar(linea, v[j]);
     }
     for (const h of c.alias) if (!delBloque.has(h)) delBloque.set(h, bloques.length);
-    bloques.push({ id, marcas: c.marcas, previos: c.alias, linea });
+    const h0 = huellaDeLaCita(linea.d);
+    const dentro = (deDentro.get(id) ?? []).filter(d => huellaDeLaCita(d) !== h0).map(d => ({ d, p: prep.posicion(d) }));
+    bloques.push({ id, marcas: c.marcas, previos: c.alias, linea, dentro });
   }
 
   const miembros: Miembro[] = bloques.map((b, k) => ({ clave: `c${k}`, d: b.linea.d, p: b.linea.posicion, huella: huellaDeLaCita(b.linea.d), conocido: k, iguales: [] }));
