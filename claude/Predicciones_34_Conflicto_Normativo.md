@@ -27727,3 +27727,39 @@ Desde el estado de las 08:54, las pasadas de producción se rehacen con el códi
 - contador `arbitro.linea_ensena_la_ancha`;
 - después del paso 2, `absorbidas_mas_anchas` vuelve a 0, salvo dos anchas que no se contienen entre sí;
 - pendiente de decidir: qué enseña la línea al apagar.
+
+
+### LA RESPUESTA DEL ARQUITECTO (15/12/2026, 19:50): EL PASO 1 PUEDE SUBIR; EL PASO 2, APARCADO
+
+**El paso 1, conforme.** Con él, las tres cosas que decidió Code:
+- apagar quita los alias de lo que absorbió el árbitro y no lo devuelve como línea;
+- una tarjeta de dentro sin ubicar, o de otro candidato, impide juntar;
+- el contador `arbitro.variante_ambigua`.
+
+Sube cuando el director escriba la frase.
+
+**La comprobación en producción, encendido:**
+- un rápido de NOR-11 y otro de NOR-10;
+- de NOR-11, `SQL_CHG_17`, `SQL_CHG_15` y `SQL_CHG_18`;
+- de NOR-10, sólo `SQL_CHG_17`. Si en NOR-10 se mueve `alias_por_arbitro` o `juntadas_por_variante`, también su `SQL_CHG_18`.
+
+**La precisión a las predicciones, que se archiva antes de pulsar:** las predicciones de la tarde valen como están, salvo una cosa. **Las llamadas a 0 pasan al escalón 2.** Un recorte nuevo del juez que pase la puerta sin ser variante las sube, y no es un fallo. El resto del escalón 1 queda como estaba.
+
+**El paso 2, aparcado** (propuesta del arquitecto al director, pendiente de que diga lo contrario):
+- el plan queda archivado;
+- `arbitro.absorbidas_mas_anchas` queda de vigilante: si pasa de 0 en producción, se construye;
+- la pregunta de qué enseña la línea con el árbitro apagado queda para entonces.
+
+**Un límite que se anota y no se toca:**
+- **El caso:** un id cuya tarjeta enseñada contiene a dos recortes sin id que llegan en la misma pasada, y que entre sí no son variante.
+- **Qué hace la regla:** la tarjeta del id queda ambigua y las tres van al árbitro, aunque absorber las dos no escondería nada.
+- **Comprobado en el código:** `variante-por-regla.ts:68-73`. La tarjeta tiene dos vecinas que no son arista entre sí, así que es ambigua, y sus aristas no se unen.
+- **El riesgo:** una línea repetida si el árbitro las separa, no una fusión mala.
+- **Cuándo se mira:** si en producción sale `variante_ambigua` junto a una línea repetida.
+
+**Lo siguiente, en la respuesta a las salidas:** si el escalón 1 se cumple, los pasos de la prueba de «No es error» y restaurar en NOR-11, con sus predicciones en dos escalones, archivadas antes de pulsar:
+- qué pulsa el director en cada paso;
+- qué consulta ejecuta;
+- qué prueba cada paso, y qué no queda probado.
+
+Sin apagar y encender en Vercel, salvo que D2 no se pueda probar de otra manera. NOR-11 tiene que acabar sin descartes de prueba, y el director no empieza hasta que el arquitecto vea los pasos.
