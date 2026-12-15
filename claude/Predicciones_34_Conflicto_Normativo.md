@@ -27553,3 +27553,82 @@ El juez no trae nada nuevo de CLI-12, como a las 08:25. El lugar (CLI-13) no ent
 - quién revisa (2: T6 y T7, con la cita de la propia clínica de T7).
 
 La variante de T7 no se enseña.
+
+
+### LA RESPUESTA DEL ARQUITECTO (15/12/2026, 09:05): APAGAR Y ENCENDER, CONFORME. a′) QUEDA COMPROBADA. EL PLAN DEL ENCARGO SIGUIENTE, SIN CONSTRUIR
+
+**Resumida.**
+- **0. La lectura.** Conforme con las tres pasadas. Desde ahora **las cifras de los contadores las predice el en seco de Code** con el código del producto, y el arquitecto predice lo que se ve. Conforme con la lectura de `alias_en_dos` = 1.
+- **1. El plan**, medido en seco donde se pueda:
+  - a) la regla, más estrecha (variante DIRECTA; la sin id entre dos ids que no lo son; el «distintos» sólo se anula entre variantes directas), medida sobre las 34 listas;
+  - b) qué haría falta para enseñar la ancha cuando llega después;
+  - la trampa entre a) y b);
+  - c) la estrecha descartada y la ancha que llega;
+  - d) el absorbido que vuelve tras una pasada apagada;
+  - e) `absorbidas` y `SQL_CHG_18`;
+  - f) partir `identidad-con-arbitro.ts`;
+  - g) los pasos de la prueba de «No es error» y restaurar con D2.
+- **2. Límites.** No se construye nada del producto ni se lanza ningún análisis. La primera línea dice si la estrecha deja de reparar algo o cambia una lista real. Al final, las preguntas al director.
+
+### EL PLAN DE CODE (15/12/2026, 09:12; sin construir, medido en seco)
+
+**La primera línea: la regla estrecha no deja de reparar nada ni cambia ninguna lista real.** Pero, tal como está enunciada, no cierra la cadena: la deja pasar en dos pasadas, y eso ocurre ya hoy, sin b).
+
+**a) La medida.** `herramientas/variante-estrecha.test.ts`, en el scratchpad (huella `0b90ffd0d1b9`), corre el código del producto con un árbitro de mentira que acierta las etiquetas. La regla estrecha entra con un `vi.mock` sobre `piezasDeLaVariante`: dos piezas sólo se unen si TODOS sus pares cruzados son variante directa y ninguno está prohibido; lo que no se une va a la puerta y al árbitro, como antes de a′). El producto no se toca.
+- **Las escenas.** Cada lista, con la regla de hoy y con la estrecha, en tres escenas: sin ids; un id por tarjeta; y todas con id salvo la de citas más largas, que llega del juez sin id (la escena del punto a).
+- **Sobre las 34 listas: las mismas líneas en las 102 corridas.** Sigue reparando T7 con T11 y T3 con T14, y no hay ninguna fusión mala. **Sólo cambia el lugar del 10/12**: en las tres escenas pasa de 0 llamadas a 3 y acaba en las mismas 6 líneas. Con el árbitro de verdad, ese lugar dependería otra vez de sus respuestas, que allí siempre fueron IGUALES.
+- **El control positivo**, inventado (el comité: dos errores con la misma cita del analizado y frases distintas del candidato, etiqueta DISTINTOS, y una ancha que abarca las dos frases):
+  - con la ancha sin id y los dos con id, hoy junta los dos ids por la cadena (1 línea, una fusión mala);
+  - la estrecha los deja en 2 líneas, sin fusión mala;
+  - así que el mock actúa y la medida distingue las dos reglas.
+- **LA TRAMPA, MEDIDA, Y YA HOY SIN b).** Con el comité sin ids, la estrecha da 2 líneas en la primera pasada: la ancha con uno, y el otro aparte; el árbitro dice «distintos» entre la ancha y el otro. Pero al juntar, la línea enseña la de citas más largas (regla 6), que es la ancha. **En la segunda pasada esa línea es variante directa del otro id**, y la regla los junta anulando el «distintos» (`distintos_anulados` 1, una fusión mala). La condición del arquitecto («sólo entre variantes directas») no lo para, porque la ancha y el otro SÍ son variante directa. **La variante directa no es transitiva**: la ancha es «la misma» que las dos y las dos no lo son entre sí, y cualquier regla que mire sólo la tarjeta que se enseña acaba juntándolas en dos pasos.
+- **La propuesta de Code: la regla de la variante, ENTRE IDS, por todas sus tarjetas.**
+  - Dos ids sólo se juntan por la regla si cada tarjeta de uno es variante directa de cada tarjeta del otro. Se cuentan la que se enseña, las de `juntados` y las de `absorbidas` (por eso e) va antes o con a).
+  - Un «distintos» guardado sólo se anula con esa misma condición.
+  - En el comité, el id de la ancha lleva dentro la de la reunión, que no es variante de la del plan: no se juntan, y el «distintos» se queda.
+  - En T7, cada id tenía una sola tarjeta y las dos son variante: se anula, como hoy.
+  - Sin medir: hace falta e) construido. Se mide al construir, con esta herramienta.
+- **La sin id variante de dos ids que no lo son entre sí.** Propuesta: **no se junta por la regla con ninguno**; va a la puerta con el grupo y la decide el árbitro, como antes de a′). El mock de esta medida la junta con el primero que encuentra, que es arbitrario; por eso no se debe construir así.
+
+**b) Enseñar la ancha cuando llega después, conservando el id.** Hoy, una sin id que se junta con un conocido es un alias suyo, y la tarjeta que enseña el conocido no cambia (cabecera de `identidad-con-arbitro.ts:32-35`; la línea se elige sólo entre los conocidos, `:296`). Lo que haría falta y lo que toca:
+- **El cambio:** al juntar por la variante una sin id más ancha que la que enseña el id, el id pasa a enseñarla, y la estrecha va a sus `absorbidas` (otra vez e).
+- **`cambio_por_edicion`:** hoy cuenta que la tarjeta que se enseñaba ya no está (el documento cambió) y `elegir` escoge otra (`identidad-de-hallazgos.ts:92`). Este cambio sería una causa nueva, y necesita su contador propio para que `cambio_por_edicion` siga significando «edición».
+- **Los descartes por tramo:** la ancha contiene a la estrecha, así que en los dos lados comparte el 100 % de la más corta (`descarte-por-tramo.ts`, la regla del 40 % y la opción C). **Si la estrecha estaba descartada, la ancha sale ya descartada por tramo, con o sin b).** El descarte la sigue.
+- **Los problemas:** la ancha cita más, y puede casar con tarjetas de otro problema y unirlos. Sin medir; se mide con `agruparSinTumbar` sobre las 34 listas antes de decidir.
+- **«Solventar»:** propone el cambio sobre la cita que se enseña. Con la ancha, la propuesta cambia de texto entre pasadas para la misma línea. Hay que mirar si una solución ya aplicada sobre la estrecha deja la línea en un estado raro; sin leer aún.
+- **La trampa:** es la de arriba, y la cierra la regla por todas las tarjetas. Si la línea enseña la ancha pero `absorbidas` conserva la estrecha, la comparación con otro id sigue viendo la estrecha.
+
+**c) La estrecha descartada y la ancha que llega.** La propuesta del arquitecto es que la ancha salga como línea propia y sin descartar. Se puede en la memoria: en `repartirEnLaPuerta`, la variante con una descartada se juntaría sólo si la que llega está dentro de la descartada, o es igual. **Pero no basta: la pantalla la tacharía igual**, porque el descarte por tramo reconoce a la ancha por contener a la estrecha (arriba). Para que salga sin descartar, también hay que tocar la regla del descarte por tramo, que es del director (07/12 y opción C del 11/12) y vale en todo el rápido, no sólo aquí.
+- **Lo que rompe:** el «No es error» sobre una estrecha deja de cubrir a sus versiones ampliadas, y vuelven a salir. Eso es justo lo que se pide, pero cambia lo que el director aprobó el 07/12.
+- **Lo que hay que medir antes:** cuántos descartes guardados tienen hoy una ancha que los contiene.
+
+**d) El absorbido que vuelve tras una pasada apagada.**
+- **La causa,** en el código (`prepararConArbitro`, `identidad-con-arbitro.ts:76-91`): los `juntados` se leen sólo en la pasada más reciente que nombra al id que absorbe. Si esa pasada es la apagada, que no lleva juntados, el absorbido vuelve como conocido desde una pasada más vieja.
+- **La propuesta:** leer los `juntados` de todas las pasadas de la ventana. Un id queda absorbido mientras ninguna pasada más reciente lo enseñe como tarjeta propia. Lo que deshace el apagado (lo del árbitro) sí vuelve en la pasada apagada, así que sigue siendo un conocido, como hoy.
+- **La predicción** (en seco al construir, con `apagar-encender.test.ts`): en la tercera pasada, `alias_en_dos` 0, `juntadas_por_variante` 0 e `ids_juntados` 0. Lo que se ve no cambia.
+
+**e) `absorbidas` y `SQL_CHG_18`**, como estaban: la tarjeta entera de lo que se junta como alias, con un tope de 16 y su contador; `deshacerLoJuntado` las quita al apagar; `SQL_CHG_18`, sólo SELECT, es su lector en el mismo commit. Ahora hace falta además para a) y para b).
+
+**f) Partir `identidad-con-arbitro.ts` (398 líneas) primero, sin cambiar nada,** en tres por sus tres pasos:
+- `prepararConArbitro` (`:71`), a un fichero propio;
+- `repartirEnLaPuerta` (`:163`), a otro;
+- `decidirConArbitro` (`:236`) y `cerrar` (`:390`) se quedan.
+
+Va en un commit solo, con la suite y los mutantes iguales antes y después.
+
+**g) La prueba de «No es error» y restaurar con D2, después de construir, una sola vez:**
+1. En seco: las predicciones de los contadores con la herramienta.
+2. Encendido, «No es error» sobre una tarjeta de NOR-11 que esté en un grupo de la puerta (la del plazo, o una del contenedor), y un rápido. Con `SQL_CHG_17`, `SQL_CHG_18` y la pantalla, se ve: la descartada, tachada; D2, `no_junta_por_descarte` ≥ 1; y la descartada sin juntarse con las no descartadas.
+3. Restaurar y otro rápido: vuelve como estaba, con las mismas consultas.
+4. Las salidas, a Code primero.
+
+**Lo que tiene que decidir el director:**
+1. **¿Una tarjeta que es «la misma» que dos hallazgos distintos los junta?** Propuesta: no.
+   - Ejemplo: el comité «se reúne cada mes y aprueba el plan»; el otro documento dice «se reúne cada trimestre» y «el plan lo aprueba la dirección». Una tarjeta cita las dos frases.
+   - Con la propuesta, «cada trimestre» y «lo aprueba la dirección» siguen siendo dos líneas, y la tarjeta ancha la decide el árbitro.
+2. **¿Cuando llega una tarjeta más completa de un hallazgo que ya existe, la línea pasa a enseñarla?**
+   - Ejemplo: la línea dice «se encuentra en la clínica de Retiro» y llega «se encuentra en la clínica de Retiro, que es el centro de referencia logística».
+   - Sí: la línea enseña la frase larga y el texto de «Solventar» cambia. No: sigue la corta y la larga queda dentro.
+3. **¿Un «No es error» sobre una frase corta cubre también a su versión ampliada?**
+   - Ejemplo: descartaste «se encuentra en la clínica de Retiro» y llega «se encuentra en la clínica de Retiro, que es el centro de referencia logística de residuos».
+   - Hoy sale tachada. Si quieres que salga sin tachar, cambia la regla del descarte por tramo del 07/12 para todo el rápido.
