@@ -27499,3 +27499,21 @@ El juez no trae nada nuevo de CLI-12, como a las 08:25. El lugar (CLI-13) no ent
 **Diferencias con el arquitecto:**
 - En los demás contadores del encendido, y en todo el apagado, coincide con él.
 - Añade que T7 sale `por arbitro`.
+
+
+### APAGAR Y ENCENDER, LA PASADA APAGADA (15/12/2026; NOR-11 a las 08:48; `SQL_CHG_15` y `SQL_CHG_17` a las 08:49 de la base; leída por Code)
+
+**Se cumplen las predicciones del apagado, las del arquitecto y las de Code, en los dos escalones.** El reetiquetado funciona en producción.
+
+**Lo que tenía que cumplirse traiga lo que traiga el juez:**
+- El titular dice «árbitro: apagado».
+- **T7 sale una sola vez**, con `fd40cae3…`, `por reglas`, con 2 alias y sin juntados.
+- **`3779c16c…` no se enseña.** Sin el reetiquetado habría vuelto desde las 19:17 con su id.
+- **El lugar sale en tres líneas**, todas `por reglas`: T2 `184cf67f…`, T11 `1c530875…` y T12 `29262945…`.
+- Los controles 2 a 9 están en verde; el 5, que ningún id se enseñe dos veces, da 0.
+
+**Lo que dependía del juez:**
+- **12 líneas, con los 12 ids de la pasada apagada del 14/12 a las 19:11, en el mismo orden:** `7cf2ce9b`, `184cf67f`, `1cac02b9`, `2377f825`, `999b4cb1`, `d091b797`, `fd40cae3`, `6913d32b`, `19459743`, `d2492d60`, `1c530875` y `29262945`.
+- `SQL_CHG_15`: 12 tarjetas, 4 del juez (T1, T3, T6 y T11) y 8 recordadas, en 6 problemas. El lugar es el P2 (de 3), y las cuentas cuadran (3805).
+
+**`SQL_CHG_17`, el titular literal:** «NOR-11, LA ÚLTIMA PASADA: 15/12/2026 08:48 · árbitro: apagado · 12 tarjetas en 6 problemas · 12 ids · por el árbitro: 0 · ids juntados: 0 · distintos apuntados: 0». En los contadores, `memoria.fallo` = 0 y `arbitro.encendido` = 0; los demás `arbitro.*` salen «— (no va)».
