@@ -27344,3 +27344,21 @@ Para el primer rápido encendido de NOR-11 y de NOR-10 tras el despliegue de a�
 2. El push, con su frase. Suben los 8 commits de documentación y éste.
 3. Cuando Vercel haya desplegado, con el árbitro encendido como está: un rápido de NOR-11 y uno de NOR-10.
 4. `SQL_CHG_17` de NOR-11 y de NOR-10 (la versión nueva), y `SQL_CHG_15` de NOR-11, con su pantalla. Las salidas, a Code primero.
+
+### LA RESPUESTA DEL ARQUITECTO (15/12/2026, 08:30): CONFORME CON LA CONSTRUCCIÓN DE a′). PUEDE SUBIRSE
+
+Literal en lo que decide; resumido en lo demás.
+
+**0. La lectura.** Conforme con todo, y con las dos cosas que el encargo no decía. La premisa «apagar no deshace porque el tramo lo junta» era suya y estaba a medias: el reetiquetado es el arreglo correcto, y el de la marca también. El director sube cuando escriba la frase. Después: Vercel en Ready, un rápido de NOR-11, otro de NOR-10, y las tres consultas (`SQL_CHG_17` de los dos y `SQL_CHG_15` de NOR-11) con la pantalla. Las salidas, a Code primero.
+
+**1. Dos límites, que no frenan esta subida y van en el encargo siguiente:**
+- **a) La cadena puede juntar dos ids que ya son dos líneas, a través de una tercera tarjeta.** Dos ids con la misma cita del analizado y frases distintas del candidato (la forma de la etiqueta: DOS errores, por decisión del director), y una tarjeta ancha con esa cita del analizado y una del candidato que abarca las dos frases. Es variante de las dos; la cadena junta los dos ids, se enseña uno, y el otro queda en `juntados` con la marca de la variante, así que apagar no lo devuelve. Por el mismo camino se anula un «distintos» del árbitro entre dos que no son variante directa. En lo medido no ocurre.
+- **b) «Queda la más completa» no se cumple cuando la ancha llega después:** una sin id que se junta con un id es un alias suyo, y la línea sigue enseñando la estrecha.
+- **Para el encargo siguiente, pensarlo sin construir:** la regla sólo junta dos ids si son variante DIRECTA; una sin id que es variante de dos ids que no lo son entre sí no los junta (qué haría Code con ella); un «distintos» guardado sólo se anula entre variantes directas; qué haría falta para que la línea enseñe la más completa cuando llega (descartes por tramo, problemas, «Solventar»), que lo decide el director. Irá con `absorbidas` y `SQL_CHG_18`. `identidad-con-arbitro.ts` (398 líneas) se parte antes de añadirle nada.
+
+**Lo que Code comprobó en el código (15/12, 08:13), porque los dos límites son indicativos sobre el repositorio:**
+- **a) es cierto.** `repartirEnLaPuerta` (`lib/analysis/identidad-con-arbitro.ts:185-205`): un par variante con una sin id nunca queda cerrado, así que la unión de `piezasDeLaVariante` junta A, C y B. Los prohibidos que mira la cadena son los D2 (`:175`); el «distintos» del árbitro sólo entra en los prohibidos entre piezas (`:210`), y dentro de una pieza se cuenta como anulado (`:201`). Así que D2 sí para la cadena y un «distintos» no.
+- **b) es cierto.** La cabecera lo dice (`:35`: la sin id que se junta con un conocido es un alias suyo, y la tarjeta que enseña el conocido no cambia), y la línea se elige sólo entre los conocidos (`:296`).
+
+**2. Lo que mira en las salidas, además de los dos escalones.** En NOR-11: `arbitro.distintos_anulados` = 1, `arbitro.variante_por_cadena` = 0 y, si el juez no trae recortes nuevos, `arbitro.juntadas_por_variante` = 1. En NOR-10, los tres a 0. Después, apagar y encender otra vez para ver el reetiquetado en producción: apagado, NOR-11 con 12 líneas y T7 una sola vez (lo pedirá al ver estas salidas).
+- **Dónde caen en los escalones (Code):** `distintos_anulados` = 1 ya estaba en el escalón 1. Los demás dependen de lo que traiga el juez (una variante nueva sube `juntadas_por_variante` o, por la cadena, `variante_por_cadena`), así que son del escalón 2. El en seco de las 19:17 tal como quedaron da `juntadas_por_variante` 1, `distintos_anulados` 1 y `variante_por_cadena` 0, que es lo que predice el arquitecto.
