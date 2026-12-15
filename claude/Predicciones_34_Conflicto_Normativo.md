@@ -27658,3 +27658,72 @@ Va en un commit solo, con la suite y los mutantes iguales antes y después.
 **Paso 2, sólo medirlo:** la línea pasa a enseñar la absorbida que contiene a la que se enseñaba, conservando su id. En seco sobre las 34 listas, en la escena de la más larga llegando sin id: en cuántas líneas cambia el texto, si cambia algún problema, si cambia algún descarte por tramo y qué ve «Solventar». Qué pasa cuando la larga contiene a la que se enseña pero no a otras que el id lleva dentro (el lugar: T12 con T2 y T5). Y el plan corto, con su contador.
 
 **Límites:** nada sube hasta la frase del director (`e58f3ce` sube con esto); sólo backend; ningún fichero de más de 400 líneas, sin comprimir código para caber; sin lanzar análisis, sin claves y sin texto del cliente en los registros. La prueba de «No es error» y restaurar en producción, después del paso 2 y una sola vez.
+
+
+### EL PASO 1, CONSTRUIDO; EL PASO 2, MEDIDO EN SECO (15/12/2026, TARDE)
+
+**Construido, en cuatro commits locales y sin subir:** f) el corte en tres de `identidad-con-arbitro.ts`; e) las absorbidas y `SQL_CHG_18`; a) y d) la regla entre dos ids por todas sus tarjetas, con las de dentro leídas de toda la ventana. Batería entera (2695 + 4 + 337), tsc y build a 0; mutantes del código en rojo, y los de `SQL_CHG_17` 26 de 26.
+
+**Lo que hace a):**
+- Dos ids se juntan por la variante sólo si cada tarjeta de uno es variante directa de cada tarjeta del otro, sin ningún par de D2. Cuentan la que enseña, sus `juntados` y sus `absorbidas`, de todas las pasadas guardadas.
+- Una tarjeta de dentro que no se puede ubicar, o que es de otro candidato, impide juntar por la regla, y entonces decide el árbitro. Leer de más sólo impide juntar: nunca hace juntar.
+- Una tarjeta variante de dos que entre sí no lo son, con id o sin él, no se junta por la regla con ninguna y va al árbitro con el grupo. Las demás no la esperan: si son variantes entre sí, se juntan.
+- Contador nuevo, `arbitro.variante_ambigua`: cuántas tarjetas quedaron así.
+- `variante_por_cadena` queda de vigilante. Desde a) vale 0 por construcción.
+
+**La pregunta de e), apagar y las absorbidas del árbitro:** no estaba previsto que apagar devolviera como líneas lo que absorbió el árbitro, y no lo hace. Apagar quita sus alias y el campo; la tarjeta no vuelve como línea, y `SQL_CHG_18` lo audita.
+
+**No ha hecho falta parar.** «Una sin id con un solo id, como hoy» no junta mal en ningún caso de los en seco.
+
+**En seco, las 34 listas y el comité en las tres escenas** (sin ids, un id por tarjeta, la más larga sin id), con el código del producto y el árbitro de mentira. «Hoy» es el código de antes de a) y d), tomado de git.
+- **Las 34 listas:** las mismas líneas que hoy en las tres escenas, y ninguna fusión mala ni hoy ni con lo nuevo. Siguen juntas T7 con T11 y T3 con T14.
+- **El lugar del 10/12 vuelve al árbitro:**
+  - 3 llamadas y 21 votos «iguales»;
+  - las mismas 6 líneas;
+  - `variante_ambigua` 5, y `por la variante` baja de 7 a 1.
+  - Ninguna otra lista cambia de llamadas.
+- **NOR-10:** idéntico en las tres escenas, con todo a 0.
+- **El comité:**
+  - hoy sale 1 línea con la fusión mala en las tres escenas, y con lo nuevo ninguna fusión mala;
+  - si el árbitro dice que la ancha es la de la reunión: 2 líneas en la primera pasada y 2 en la segunda, en las tres escenas;
+  - si no la declara igual a ninguna: 3 líneas;
+  - `distintos_anulados` 0 y `variante_ambigua` 1 en la primera pasada, y 0 llamadas en la segunda;
+  - con la ancha llegando la última y sin id, `absorbidas_mas_anchas` 1 en las dos pasadas: la línea de la reunión la lleva dentro.
+
+**Las predicciones de producción, encendido, con el código nuevo** (en seco de Code: `nor11-prediccion.test.ts`).
+
+Desde el estado de las 08:54, las pasadas de producción se rehacen con el código de antes y la siguiente con el nuevo. La de las 08:54 rehecha da lo que dio producción en CLI-12: `juntadas_por_variante` 1 y `alias_en_dos` 1.
+
+**Escalón 1, no depende del juez:**
+- **NOR-11:**
+  - T7 sale una vez, `por arbitro`, con T11 dentro (de la variante);
+  - el lugar sale una vez, `por arbitro`, con sus dos juntados;
+  - `llamadas` 0, `ids_juntados` 0, `juntadas_por_variante` 0, `distintos_anulados` 0, `alias_en_dos` 0, `variante_ambigua` 0, `variante_por_cadena` 0, `absorbidas_mas_anchas` 0, `absorbidas_recortadas` 0; `grupos_de_la_puerta` 0 en CLI-12 y en el lugar (el resto de CLI-13 no está en la herramienta; en seco, sus listas no cambian de llamadas).
+  - A las 08:54, `ids_juntados` dio 3 y `juntadas_por_variante` 1. Ahora no se vuelve a juntar nada: el lugar ya llega junto, y T11 se lee como absorbido de una pasada anterior.
+- **NOR-10:** igual que a las 08:27. Las líneas no cambian, y todos los contadores nuevos y los de juntar valen 0.
+
+**Escalón 2, depende del juez:**
+- si no trae recortes nuevos, las líneas de las 08:54 y de las 08:27. El arquitecto espera 10 y 16; el en seco sólo cubre NOR-10 contra CLI-12 (15 líneas, sin cambios);
+- `tarjetas_miradas` y `por_cita_exacta` dependen de lo que traiga: con el lugar traído otra vez, `por_cita_exacta` 3.
+- Si trae una tarjeta nueva que es variante de dos líneas, `variante_ambigua` ≥ 1 y llamadas ≥ 1.
+
+**Las consultas del director, después del rápido, en este orden y en las dos parejas:**
+1. `SQL_CHG_17`, la versión de hoy, con los tres contadores nuevos;
+2. `SQL_CHG_15`;
+3. `SQL_CHG_18`: sin absorbidas si el juez no trae recortes nuevos. Lo que vuelve a traer entra por la cita exacta y no se absorbe.
+
+**El paso 2, medido sin construirlo** (`paso-2-en-seco.test.ts`). Escena de la más larga llegando sin id, con el árbitro declarando la ancha igual a la de la reunión.
+- **Líneas que cambian de texto: 6 de las 35 listas, y ninguna real.** En NOR-11 y NOR-10, 0. Cambian la semirreal del 2.1, la piscina, la matrícula, los expedientes, el recorte b) y el comité.
+- **Problemas:** los mismos en las 35, antes y después.
+- **El descarte por tramo:** en las 6, un «No es error» sobre la que se enseña reconoce a la larga, y al revés. Ningún descarte cambia.
+- **«Solventar»:** para una contradicción manda el título y la descripción (`handleSolveOne`), no las citas.
+  - El título cambia en las 6.
+  - La descripción no se puede medir con las tarjetas, que no la llevan. En el producto cambiaría con la tarjeta.
+- **El lugar, T12 con T2 y T5:** T12 no contiene ni a T2 ni a T5 en los dos lados, y ninguna es variante de otra. Además están en `juntados` y no en `absorbidas`, así que el paso 2 no lo toca.
+- **«La larga contiene a la que se enseña pero no a otras de dentro»:** no aparece en ninguna de las 35. En las 6 que cambian, la larga contiene todo lo de dentro.
+
+**El plan corto del paso 2:**
+- en `cerrarAbsorbidas`, si una absorbida contiene a la que se enseña, la línea pasa a enseñar la más larga de ellas, con su id, sus alias y sus juntados; la que se enseñaba pasa a `absorbidas`;
+- contador `arbitro.linea_ensena_la_ancha`;
+- después del paso 2, `absorbidas_mas_anchas` vuelve a 0, salvo dos anchas que no se contienen entre sí;
+- pendiente de decidir: qué enseña la línea al apagar.
