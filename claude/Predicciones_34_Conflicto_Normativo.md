@@ -27435,3 +27435,67 @@ bloque,o1,o2,texto
 - **Las tarjetas:** los 16 ids de a), en el mismo orden (`07e53b22`, `cb4b2533`, `23148a00`, `c68340b3`, `a2c5ce79`, `f77cfd90`, `00bcab40`, `73c7c0a0`, `131500a9`, `d45f4017`, `8606a06a`, `1baa5a87`, `ae824588`, `c575c0a6`, `6fd5be7c`, `666395cd`). Todos `por reglas`, con juntados 0 y distintos 0. T4 lleva 4 alias.
 - **Contadores distintos de 0:** `arbitro.encendido` = 1, `arbitro.tarjetas_miradas` = 16 y `arbitro.por_cita_exacta` = 6. Los demás, incluidos los siete nuevos, a 0.
 - **Controles:** del 2 al 9, OK (111 rápidos suyos, 16 guardadas y 16 de prosa).
+
+
+### LA RESPUESTA DEL ARQUITECTO (15/12/2026, 08:40): a′) ACIERTA ENTERA EN ENCENDIDO. AHORA, APAGAR Y ENCENDER (SÓLO NOR-11)
+
+**0. La lectura.** Conforme con los dos escalones y los tres contadores, y con la lectura de `lineas_de_menos` = 3: el «apagado» de esa pasada se calculó sobre una ventana que aún no tenía la marca de la variante. Falta la lista de pantalla de NOR-11, que pide al final de esta comprobación.
+
+**1. Lo que va a hacer el director.**
+1. Apagar en Vercel (Redeploy, Ready) y lanzar un rápido de NOR-11, con `SQL_CHG_17` y `SQL_CHG_15` de NOR-11.
+2. Encender en Vercel (Redeploy, Ready) y lanzar otro rápido de NOR-11, con las mismas dos consultas y la pantalla.
+
+NOR-10 no entra: no tiene nada juntado por la variante.
+
+**2. Sus predicciones, archivadas antes de que el director analice:**
+- **APAGADO, traiga lo que traiga el juez:**
+  - el titular dice «árbitro: apagado»;
+  - T7 sale una sola vez, con `fd40cae3…` y `por reglas`;
+  - `3779c16c…` no se enseña;
+  - el lugar sale en tres líneas, con `1c530875…`, `29262945…` y `184cf67f…`;
+  - ningún id en dos tarjetas (control 5), y los demás controles en verde.
+- **APAGADO, sólo si el juez no trae recortes nuevos:** 12 líneas, con los 12 ids de la pasada apagada del 14/12 a las 19:11.
+- **ENCENDIDO, traiga lo que traiga el juez:**
+  - T7 sale una sola vez, con `fd40cae3…`;
+  - el lugar sale en una línea, con `184cf67f…`, `por arbitro` y con la huella;
+  - los controles 2 a 9 en verde;
+  - `distintos_anulados` = 0.
+- **ENCENDIDO, sólo si el juez no trae recortes nuevos:**
+  - 10 líneas y 0 llamadas;
+  - `ids_juntados` = 2, `juntadas_por_variante` = 0 y `variante_por_cadena` = 0;
+  - `lineas_de_menos` = 2.
+
+**3. Límites.** No se construye nada. El commit de documentación `3df2495` y los de esta comprobación suben al final, con la frase del director.
+
+### EL EN SECO DE CODE (15/12/2026, 08:38): SE APARTA DEL ARQUITECTO EN DOS CONTADORES DEL ENCENDIDO
+
+**La herramienta.** `herramientas/apagar-encender.test.ts`, en el scratchpad, con el código del producto. Hace tres pasadas sobre NOR-11 contra CLI-12, desde las 19:17 tal como quedaron (T7 y su variante con su «distintos»):
+1. encendida, la de las 08:25;
+2. apagada, con `recordar`, que es lo que corre la ruta apagada;
+3. encendida.
+
+El juez no trae nada nuevo de CLI-12, como a las 08:25. El lugar (CLI-13) no entra en la herramienta; para él vale lo visto en producción en d) y e): apagado, tres líneas; encendido otra vez, se vuelve a juntar sin preguntar, con `ids_juntados` = 2 (e), 14/12 a las 19:17).
+
+**El control.** La pasada 1 da lo que dio producción a las 08:25 en la parte de CLI-12:
+- T7 `por arbitro`, con la variante en sus juntados;
+- `juntadas_por_variante` 1, `distintos_anulados` 1 y 0 llamadas;
+- `lineas_de_menos` 1, que con los 2 del lugar suma los 3 de producción.
+
+**Apagada (pasada 2):** 3 líneas, T6, T7 y T8, todas `por reglas`; T7 sin juntados y la variante no sale. Coincide con el arquitecto.
+
+**Encendida otra vez (pasada 3):**
+- T7 sale `por arbitro` y otra vez con la variante en sus juntados (`juntadas_por_variante` 1, `ids_juntados` 1);
+- `distintos_anulados` 0;
+- 0 llamadas;
+- `lineas_de_menos` 0 en esta parte.
+
+**Por qué.** El camino encendido no deshace: lee la ventana tal cual. En ella, la tarjeta de la variante sigue con su id en la pasada de las 19:17, así que vuelve como recordada y a′) la junta otra vez, por regla y sin preguntar. El «distintos» ya se borró a las 08:25, y por eso no hay nada que anular.
+
+**La predicción de Code para el ENCENDIDO, sólo si el juez no trae recortes nuevos:**
+- 10 líneas y 0 llamadas;
+- `ids_juntados` = **3** (los 2 del lugar más la variante de T7) y `juntadas_por_variante` = **1**;
+- `variante_por_cadena` = 0 y `lineas_de_menos` = 2.
+
+**Diferencias con el arquitecto:**
+- En los demás contadores del encendido, y en todo el apagado, coincide con él.
+- Añade que T7 sale `por arbitro`.
