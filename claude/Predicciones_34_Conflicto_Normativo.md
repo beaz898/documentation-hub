@@ -27865,3 +27865,64 @@ Escalón 1 = no depende del juez. Si el juez trae recortes nuevos, las líneas y
 - El en seco de B da las mismas cifras con un descarte o con el otro (`prueba-g-en-seco.txt`).
 - **Code propone al director descartar T2 en vez de T5.** Esa línea se reconoce por su frase de CLI-13, no por la de NOR-11, que es la misma que la de `184cf67f…`. Si prefiere mantener T5, se mantiene, con la parada de la precisión 2.
 - La medida es sobre las tarjetas de prueba. Que sean las de producción es la hipótesis que comprueba `SQL_CHG_15` en el paso 1.
+
+### LA PRUEBA B DE «NO ES ERROR» Y RESTAURAR EN NOR-11 (16/12/2026, DE 09:08 A 09:34), PASO A PASO, COMPROBADA POR CODE
+
+**Resultado: D2 funciona de punta a punta en producción, y NOR-11 acaba sin descartes y con el árbitro encendido.** Es la primera vez que `arbitro.no_junta_por_descarte` vale más de 0 en producción. Todo lo que no depende del juez sale como se predijo. Lo que no se predijo depende del juez, y está explicado abajo. Una cosa queda sin comprobar: la pantalla del paso 3.
+
+**Paso 1 · apagado** (rápido de las 09:08; `SQL_CHG_17` y `SQL_CHG_15`, reloj de la base 09:12):
+- `encendido` 0; 12 tarjetas en 6 problemas, 12 ids, todas por reglas; los controles, OK.
+- El lugar sale en tres líneas, y la hipótesis se cumple:
+  - `184cf67f…` = P11-T12;
+  - `1c530875…` = P11-T2;
+  - `29262945…` = P11-T5.
+- **Predicho.**
+
+**Paso 2 · «No es error» sobre `1c530875…`** (la de CLI-13 «El punto de retirada centralizado…», por la precisión 2):
+- en pantalla, sólo esa línea pasa a «Es error»;
+- el margen de 6 caracteres aguantó.
+- **Predicho.**
+
+**Paso 3 · encendido** (rápido de las 09:21; `SQL_CHG_15` 09:22, `SQL_CHG_17` y `SQL_CHG_18` 09:23):
+- **Las líneas:** 11 tarjetas en 6 problemas. `184cf67f…` sale por el árbitro con UN juntado (`29262945…`), y la descartada, `1c530875…`, aparte. Los controles, OK.
+- **Los contadores:** `no_junta_por_descarte` 2, `ids_juntados` 1, `llamadas` 0 y `alias_por_arbitro` 0. **Predicho: es D2.**
+- **No predicho (escalón 2, el juez):**
+  - **Lo que trajo el juez:** un recorte nuevo, sin id, de la tarjeta de «el resto de residuos… bolsa de color amarillo» (`1cac02b9…`), cuyo candidato es «se depositan en el contenedor negro habilitado en cada gabinete».
+  - **Lo que hizo el código:** el recorte es variante de esa tarjeta, así que se juntó por la regla y quedó absorbido. En `SQL_CHG_18` sale una absorbida de la variante, de 193 caracteres frente a 325, con `absorbidas_mas_anchas` 0.
+  - **Los contadores que lo reflejan:** `juntadas_por_variante` 1, `grupos_de_la_puerta` 2 y no 1 (esa juntada se decide dentro de un grupo de la puerta, `repartir-en-la-puerta.ts:48-52`) y `tarjetas_miradas` 13.
+  - **Las líneas no suben:** la absorbida no sale en pantalla.
+- `lineas_de_menos` 1 no estaba escrito como predicción.
+
+**La pantalla del paso 3: NO COMPROBADA.**
+- **Lo que se vio:** la descartada sale aparte, con «No es error», porque el director la copió después de pulsar restaurar (el botón cambia en el sitio).
+- **Lo que no se vio:** si la pasada encendida la tachó.
+- **Lo esperado era que sí:**
+  - la pantalla la marca `marcarSinTumbar` (`app/api/analyze-v2/route.ts`), lo mismo que la tachó en el paso 2;
+  - y la tarjeta llevaba las mismas citas.
+- Es una expectativa, no una observación.
+
+**Paso 4 · restaurar** (rápido de las 09:26; `SQL_CHG_17` 09:26, `SQL_CHG_15` 09:27):
+- **Las líneas:** 10 tarjetas en 6 problemas. `184cf67f…` sale por el árbitro con dos juntados, y ninguna tachada. Las cuentas, 3260, las mismas que el 15/12 a las 19:57.
+- **Los contadores:** `grupos_de_la_puerta` 1, `ids_juntados` 1, `no_junta_por_descarte` 0 y `llamadas` 0. **Predicho.**
+
+**Paso 5 · comprobar** (rápido de las 09:30; `SQL_CHG_15` 09:33, `SQL_CHG_17` 09:34, `SQL_CHG_08`):
+- **Las líneas:** 10 tarjetas, el lugar una vez, ninguna tachada; las cuentas, 3260; los controles, OK.
+- **Los contadores:**
+  - `ids_juntados` 0, `no_junta_por_descarte` 0 y `llamadas` 0: lo juntado en el paso 4 quedó guardado. **Predicho.**
+  - `grupos_de_la_puerta` 1 y no 0: el mismo recorte del juez otra vez (`juntadas_por_variante` 1). Es del escalón 2 y ya se avisó tras el paso 4.
+- **`SQL_CHG_08`:**
+  - 0 descartes en la organización, de prosa ni tabulares: **NOR-11 sin descartes de prueba.**
+  - Los trozos, los mismos totales que el 06/12. CLI-01 sale ahora partido en dos versiones (1 de 8 y 1 de 8, antes 2 de 16), porque la consulta los lista por id.
+
+**Lo que queda al acabar:** `ANALYSIS_ARBITRO` = 1 en Vercel y NOR-11 sin descartes.
+
+**Lista de pantalla del último rápido (09:30), por problema:**
+- P1: «Plazo máximo de almacenamiento intermedio de contenedores del grupo III».
+- P3, tres tarjetas:
+  - la de «bolsa de color amarillo» frente a «contenedor negro habilitado en cada gabinete»;
+  - la de «contenedor o bolsa de color amarillo… apartado 3.3.»;
+  - la de «En ningún caso… contenedor negro de zona común».
+- P6, dos tarjetas: la de «fecha de apertura» frente a «basta con mirar la fecha…», y la de «fecha de cierre».
+- P2: «Ubicación del punto de retirada centralizado de residuos», una línea.
+- P5: «Habilitación de personal procedente de otro centro…».
+- P4, dos tarjetas: la de «Las auditorías internas…» y la de «participa… como interlocutor».
