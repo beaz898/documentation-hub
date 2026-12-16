@@ -27937,3 +27937,14 @@ Escalón 1 = no depende del juez. Si el juez trae recortes nuevos, las líneas y
 - **El árbitro queda CERRADO.**
 - **El paso 2 sigue aparcado,** con `arbitro.absorbidas_mas_anchas` de vigilante.
 - **Lo siguiente en la lista del arquitecto:** igualar el exhaustivo al rápido. Por ahora es un encargo sólo de lectura.
+
+### LAS DECISIONES DEL DIRECTOR SOBRE EL EXHAUSTIVO (16/12/2026, 10:00; las trae el arquitecto)
+
+- **Preguntas 3 y 4 de Code: el exhaustivo pasa a leer como el rápido,** con el mismo modelo del juez (Haiku 5.5) y las parejas enteras.
+  - Se reabre el «no se cambia nada en Railway» del 07/12.
+  - El director sabe que cada exhaustivo gastará más, y que Code lo mide antes de construir.
+- **Pregunta 1: una sola memoria.** Lo que encuentra el exhaustivo sale después en el rápido, y al revés.
+- **Pregunta 2: lo descartado sale tachado también en el exhaustivo,** como en el rápido.
+- **Sin decidir:** la pregunta 5 (el precio de reanalizar sin descartes) y el tope de 10 o 25 candidatos. El arquitecto se las lleva al director con los números de Code.
+- **El corte por tokens va por delante** (conforme con la primera línea del informe de Code de las 09:45).
+- **Lo que sigue:** sólo leer y medir en seco, sin construir: el panel de Railway, el arreglo del corte, el coste de un exhaustivo que lea como el rápido, el en seco sobre el exhaustivo guardado, la memoria compartida, lo descartado tachado y el plan en commits.
