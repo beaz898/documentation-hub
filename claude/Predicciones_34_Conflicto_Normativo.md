@@ -27948,3 +27948,21 @@ Escalón 1 = no depende del juez. Si el juez trae recortes nuevos, las líneas y
 - **Sin decidir:** la pregunta 5 (el precio de reanalizar sin descartes) y el tope de 10 o 25 candidatos. El arquitecto se las lleva al director con los números de Code.
 - **El corte por tokens va por delante** (conforme con la primera línea del informe de Code de las 09:45).
 - **Lo que sigue:** sólo leer y medir en seco, sin construir: el panel de Railway, el arreglo del corte, el coste de un exhaustivo que lea como el rápido, el en seco sobre el exhaustivo guardado, la memoria compartida, lo descartado tachado y el plan en commits.
+
+
+## LA VERSIÓN DE HOY, GUARDADA: LA ETIQUETA `rapido-estable-2026-12-16` (encargo del arquitecto, 16/12/2026, 19:15)
+
+- **Decisión del director (16/12):** el MVP sale sólo con el rápido, en enero. La cobertura se hará bien, con criba. Antes de tocar nada, se guarda la versión de hoy.
+- **La etiqueta:** `rapido-estable-2026-12-16`, anotada, sobre `9ac4110`.
+  - `9ac4110` es `origin/main` (leído de git el 16/12, 19:09).
+  - Es lo que está en producción: GitHub registra sus despliegues en Vercel («Production») y en Railway, los dos con estado `success`, creados el 16/12 a las 08:56-08:57 UTC (leído de la API pública de GitHub).
+  - En el repositorio no había ninguna etiqueta, así que no había convención y se usa el nombre que propuso el arquitecto.
+- **El código que se guarda:** el último commit que toca `app/`, `lib/`, `worker/` o `components/` es `5548afe` (15/12, 17:48). De `5548afe` a `9ac4110` sólo cambió documentación.
+- **Los interruptores:**
+  - `ANALYSIS_ARBITRO` vale «1» en Vercel según lo archivado el 16/12 («el árbitro queda encendido», bloque de la prueba B). Code no lo ha visto en el panel.
+  - **La etiqueta no guarda las variables de Vercel ni las de Railway.** La versión de hoy es este código más esos valores.
+- **El estado comprobado:**
+  - NOR-11, 10 líneas; NOR-10, 16 (comprobación del 15/12, 19:54 y 19:55, bloque de esa fecha).
+  - La prueba B de «No es error» y restaurar en NOR-11 (16/12, 09:08 a 09:34) funciona de punta a punta.
+- **Regla desde hoy (arquitecto, 16/12):** todo lo nuevo del análisis va detrás de un interruptor apagado por defecto.
+- **La etiqueta se sube** sólo cuando el director escriba la frase literal `git push origin rapido-estable-2026-12-16`.
