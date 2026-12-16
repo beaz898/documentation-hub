@@ -1,4 +1,5 @@
 import { callLLM } from './llm-client';
+import { RespuestaCortada } from '@/lib/llm/corte-por-tokens';
 import { HAIKU_55_MODEL } from '@/lib/llm/modelos';
 import { leerReparto, prepararReparto, type TarjetaDelArbitro } from './enunciado-del-arbitro';
 import type { GrupoAPreguntar } from './identidad-con-arbitro';
@@ -85,8 +86,9 @@ export async function preguntarAlArbitro(
       if (propia.signal.aborted) return { ok: false, motivo: 'por_tiempo' };
       const l = leerReparto(texto, pregunta);
       return l.ok ? { ok: true, reparto: l.valor.get(clave) ?? [] } : { ok: false, motivo: 'ilegible' };
-    } catch {
-      return { ok: false, motivo: propia.signal.aborted ? 'por_tiempo' : 'fallida' };
+    } catch (err) {
+      // 16/12/2026: una respuesta cortada por max_tokens (interruptor encendido) cuenta como una ilegible, como hoy.
+      return { ok: false, motivo: propia.signal.aborted ? 'por_tiempo' : err instanceof RespuestaCortada ? 'ilegible' : 'fallida' };
     } finally {
       clearTimeout(fin);
     }

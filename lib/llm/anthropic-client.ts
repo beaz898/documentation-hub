@@ -16,6 +16,7 @@ import {
 import { recordToContext } from '@/lib/observability/usage-context';
 import { apuntarPeticion, type DatosDeLaLlamada, type EtiquetaDeLlamada, type ParametrosEnviados } from '@/lib/observability/registro-de-llamadas';
 import { leerTextoDeLaRespuesta } from './texto-de-la-respuesta';
+import { interruptorDelCorte, contarCortada, RespuestaCortada } from './corte-por-tokens';
 import { HAIKU_MODEL, SONNET_MODEL } from './modelos';
 
 // ── Constantes ─────────────────────────────────────────────────────────────────
@@ -251,6 +252,12 @@ async function callAnthropicTextWithTokens(
   );
   // F-122 P5: todos los bloques de texto, no sólo el primero (texto-de-la-respuesta.ts).
   const text = leerTextoDeLaRespuesta(body, `${via} · ${modeloDe(opts)}`);
+  // 16/12/2026: el corte por max_tokens, en UN sitio (corte-por-tokens.ts). Apagado, sólo se cuenta.
+  if ((body as Record<string, unknown>)?.stop_reason === 'max_tokens') {
+    const etapa = opts.etiqueta?.etapa ?? 'sin_etapa';
+    contarCortada(etapa);
+    if (interruptorDelCorte()) throw new RespuestaCortada(etapa, text ?? '', opts, { inputTokens, outputTokens, cacheCreationTokens, cacheReadTokens, parametros });
+  }
   if (!text) throw new Error('Empty text response from Anthropic');
   return { text, inputTokens, outputTokens, cacheCreationTokens, cacheReadTokens, parametros };
 }
@@ -455,6 +462,20 @@ export async function callAnthropicJson<T = unknown>(
         throw err2;
       }
     }
+  } catch (err) {
+    // 16/12/2026: una respuesta cortada no llega a devolver su resultado; lo que gastó se apunta aquí como el de una entera.
+    if (err instanceof RespuestaCortada) {
+      finalInput  = err.uso.inputTokens;
+      finalOutput = err.uso.outputTokens;
+      adjustedOpts.alTerminar?.({ outputTokens: err.uso.outputTokens, parametros: err.uso.parametros });
+      recordToContext(jsonModelId, {
+        inputTokens:         err.uso.inputTokens,
+        outputTokens:        err.uso.outputTokens,
+        cacheCreationTokens: err.uso.cacheCreationTokens,
+        cacheReadTokens:     err.uso.cacheReadTokens,
+      });
+    }
+    throw err;
   } finally {
     recordUsage({
       windowStart,

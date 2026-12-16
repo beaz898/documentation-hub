@@ -1,6 +1,7 @@
 import { createHash } from 'crypto';
 import { recordStageFailure } from './stage-failures';
 import { callLLMJson } from './llm-client';
+import { continuarTrasElCorte } from './continuacion-del-juez';
 import { modeloDelJuez } from './modelo-del-juez';
 import { runInBatches } from '@/lib/run-in-batches';
 import { sanitizeJudgeContradictions, hashCitationPair, traducirSolapamientosDelJuez } from './llm-boundary';
@@ -898,6 +899,8 @@ async function judgeSingleDocument(args: {
   elegido?: RepartoElegido;
   /** 11/11 (F-130 `m1`): sin él, la llamada del producto. */
   obtenerRespuesta?: ObtenerRespuestaDelJuez;
+  /** 16/12/2026: hasta cuándo se puede lanzar la continuación tras un corte (`continuacion-del-juez.ts`). */
+  horaLimite?: number;
 }): Promise<{ judgment: DocumentJudgment; evidence: JudgmentEvidence; lectura: LecturaDeLaPareja }> {
   const { newDocumentName, newDocumentText, candidate, chunksByDocument } = args;
 
@@ -999,7 +1002,8 @@ async function judgeSingleDocument(args: {
       alTerminar: uso => { lectura.tokensDeSalida = (lectura.tokensDeSalida ?? 0) + uso.outputTokens; lectura.parametros = uso.parametros; },
       // 3.1.1: la pareja va por su id, nunca por su nombre (registro-de-llamadas.ts, cabecera)
       etiqueta: { etapa: 'juez', pareja: candidate.documentId },
-    });
+    // 16/12/2026: sólo un corte por max_tokens (interruptor encendido) llega a continuar; lo demás se relanza igual.
+    }).catch(err => continuarTrasElCorte(err, { obtener: args.obtenerRespuesta ?? respuestaDelProducto, prompt, horaLimite: args.horaLimite }));
 
     // Frontera LLM→pipeline (F-39): cada array de la respuesta pasa por la suya;
     // overlappingContent, por traducirSolapamientosDelJuez (B.312).
@@ -1167,6 +1171,8 @@ export async function judgeAllDocuments(args: {
   repartos?: Map<string, RepartoElegido>;
   /** 11/11 (F-130 `m1`): cómo se obtiene cada respuesta del juez; sin él, la llamada del producto (`ObtenerRespuestaDelJuez`). */
   obtenerRespuesta?: ObtenerRespuestaDelJuez;
+  /** 16/12/2026: la hora límite de la continuación tras un corte; sin ella, sin tope (`horaLimiteDelJuez`). */
+  horaLimite?: number;
 }): Promise<JudgeAllResult> {
   if (args.candidates.length === 0) return { judgments: [], evidences: [], lecturaDeLasParejas: [] };
 
@@ -1237,6 +1243,7 @@ export async function judgeAllDocuments(args: {
       analizadoConTrozos: hasChunks,
       elegido: args.repartos?.get(candidate.documentId),
       obtenerRespuesta: args.obtenerRespuesta,
+      horaLimite: args.horaLimite,
     }),
     { batchSize: JUDGE_CONCURRENCY },
   );

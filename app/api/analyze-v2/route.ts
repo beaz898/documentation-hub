@@ -35,6 +35,7 @@ import { trozosParaElRapido } from '@/lib/analysis/trozos-del-editor';
 import { resolverOrigenDelFichero } from '@/lib/subida/referencia';
 import { secretoDeFirma } from '@/lib/analysis/secreto';
 import { pickSampledTexts } from '@/lib/analysis/muestras';
+import { horaLimiteDelJuez } from '@/lib/analysis/continuacion-del-juez';
 
 // Un job en 'pending'/'processing' mas viejo que esto se considera muerto: el
 // worker cayo sin marcarlo 'failed' y bloqueaba el 409 de toda la organizacion
@@ -619,6 +620,8 @@ export async function POST(req: NextRequest) {
         batchDocumentIds,
         supabase,
         newDocumentChunks: delAnalizado.trozos,
+        // 16/12/2026: la continuación del juez tras un corte no puede pasar de aquí (continuacion-del-juez.ts).
+        horaLimiteDelJuez: horaLimiteDelJuez(startedAt, maxDuration),
       })
     );
     void persistLLMUsage({

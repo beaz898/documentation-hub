@@ -292,6 +292,22 @@ abierto después del contrato:
 
   Ninguno lleva texto del cliente. Cuántas tarjetas, cuántos grupos y el mayor van sólo al registro (`[grupos]`): se
   deducen de lo guardado (el campo `grupo` de cada contradicción), así que no se duplican aquí.
+- **El corte por `max_tokens` — 16/12/2026 (director, 10:25; arquitecto, 19:45 y 19:55; `contadores-del-corte.ts`).**
+  Sólo con `ANALYSIS_CORTE_CON_CONTINUACION=1` (falla cerrado); entonces van todos, también a cero, en el rápido y en
+  el exhaustivo. Apagado no va ninguno: el análisis sale como el de la etiqueta `rapido-estable-2026-12-16`.
+  Los `averia.*` son averías (cláusula 2): la API terminó una respuesta por longitud. Los `juez.continuacion_*` son
+  decisiones: qué se hizo tras un corte del juez (`continuacion-del-juez.ts`).
+  | Contador | Qué cuenta |
+  |---|---|
+  | `averia.respuesta_cortada_juez` / `_rerank` / `_verificador` / `_sintesis` / `_double_check` / `_estilo` | Respuestas de esa etapa terminadas por `max_tokens`, incluida la continuación del juez si también se corta. Fuera del juez, cada una es un fallo de etapa (incompleto y reembolso) |
+  | `averia.respuesta_cortada_otra` | Las de una etapa fuera de esas seis dentro del análisis. Debería ser 0. El árbitro corre fuera de esta cuenta: sus cortadas van en `arbitro.llamadas_ilegibles` |
+  | `juez.continuacion_lanzada` | Continuaciones pedidas tras un corte del juez. Es `_completa` + `_fallida` |
+  | `juez.continuacion_completa` | Las que terminaron: lo de antes y lo de después, unidos |
+  | `juez.continuacion_fallida` | Las que se cortaron, fallaron o no terminaron antes de la hora límite: incompleto, con lo encontrado antes |
+  | `juez.continuacion_sin_tiempo` | Cortes del juez en que quedaban menos de 20 s hasta la hora límite: no se lanzó, incompleto, con lo encontrado |
+  | `juez.continuacion_repetidas_quitadas` | Entradas de la continuación que ya estaban recogidas: contradicciones por `hashCitationPair`, solapamientos y exclusivos idénticos |
+
+  Ninguno lleva texto del cliente ni ids.
 
 ### 2 — Solo recuentos de decisión.
 

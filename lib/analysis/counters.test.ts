@@ -151,6 +151,12 @@ describe('el catálogo', () => {
     // 15/12/2026: las absorbidas.
     'arbitro.absorbidas_recortadas', 'arbitro.absorbidas_mas_anchas',
     'arbitro.variante_ambigua',
+      // El corte por max_tokens (16/12/2026; contadores-del-corte.ts). Sólo con su interruptor encendido.
+      'averia.respuesta_cortada_juez', 'averia.respuesta_cortada_rerank', 'averia.respuesta_cortada_verificador',
+      'averia.respuesta_cortada_sintesis', 'averia.respuesta_cortada_double_check', 'averia.respuesta_cortada_estilo',
+      'averia.respuesta_cortada_otra',
+      'juez.continuacion_lanzada', 'juez.continuacion_completa', 'juez.continuacion_sin_tiempo',
+      'juez.continuacion_fallida', 'juez.continuacion_repetidas_quitadas',
     ]);
   });
 

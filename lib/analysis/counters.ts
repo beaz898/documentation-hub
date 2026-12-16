@@ -1,4 +1,5 @@
 import { CONTADORES_DEL_ARBITRO } from './contadores-del-arbitro';
+import { CONTADORES_DEL_CORTE } from './contadores-del-corte';
 /**
  * CONTADORES DE PIPELINE (F-82) — el mecanismo que hace cumplir el contrato.
  *
@@ -347,6 +348,8 @@ export const COUNTER_CATALOGUE = [
   'grupos.sueltas_sin_comparar', 'grupos.ids_heredados', 'grupos.fallo',
   // arbitro — 14/12/2026 (fase 2 del identificador). En `contadores-del-arbitro.ts`; su contrato, en claude/Contrato_Contadores.md.
   ...CONTADORES_DEL_ARBITRO,
+  // el corte por max_tokens — 16/12/2026. En `contadores-del-corte.ts`; su contrato, en claude/Contrato_Contadores.md.
+  ...CONTADORES_DEL_CORTE,
 ] as const satisfies readonly `${Stage}.${string}`[];
 
 export type CounterName = (typeof COUNTER_CATALOGUE)[number];

@@ -37,6 +37,7 @@ import type { CitaRecompuestaDeLado, DocumentFragment, DocumentJudgment } from '
 import { lineaDeAgregado, lineaDeCandidato } from '@/lib/analysis/traza-diff';
 import { contadoresDeLaGlosa } from './glosa-de-cita';
 import { conRegistroDeLlamadas } from '@/lib/observability/registro-de-llamadas';
+import { conLaCuentaDelCorte } from './con-la-cuenta-del-corte';
 import { lineasDeLaSegundaSeleccion, segundaSeleccion } from './segunda-seleccion';
 import { candidatosConCitas, conPosiciones } from './posicion-de-las-citas';
 
@@ -96,6 +97,9 @@ export interface AnalyzePipelineInput {
    * uno se valide.
    */
   batchDocumentIds?: string[];
+  /** 16/12/2026: hasta cuándo puede lanzarse la continuación del juez tras un corte (`horaLimiteDelJuez`). Sólo la
+   *  pasa el rápido; sin ella, sin tope. */
+  horaLimiteDelJuez?: number;
   /**
    * SÓLO EL EXAMEN (26/09/2026): restringe la recuperación a EXACTAMENTE estos
    * ids, sin mirar su estado. Ausente = el camino de siempre. Quién lo pasa lo
@@ -966,6 +970,7 @@ async function runCorePipeline(
     chunksByDocument,
     fallbackTexts,
     repartos: segunda.repartos,
+    horaLimite: input.horaLimiteDelJuez,
   });
   console.log(`[${label}] Judge: ${rawJudgments.length} juicios emitidos (${Date.now() - t2}ms)`);
   // F-121: las citas rescatadas al quitar la glosa, y las que no. Aquí, que es
@@ -1298,11 +1303,14 @@ export async function runAnalysisPipeline(input: AnalyzePipelineInput): Promise<
   // 3.1.1, paso 4 (21/10/2026): el registro por llamada al modelo se abre AQUÍ por el mismo motivo,
   // envolviendo todo el análisis, y viaja en el resultado (y por él al jsonb de analysis_results).
   const trozos = new Map<string, StoredChunk[]>();
-  const { resultado, registro } = await conRegistroDeLlamadas(() => stageFailureContext.run([], async () => {
-    const result = await runCorePipeline(input, { exhaustive: false }, 'pipeline-v2', trozos);
-    return { ...result, analysisMode: 'quick' as const };
-  }));
-  return { ...(await conLaPosicionDeLasCitas(resultado, input, trozos)), llamadasAlModelo: registro };
+  // 16/12/2026: la cuenta del corte por max_tokens envuelve el análisis entero (con-la-cuenta-del-corte.ts).
+  return conLaCuentaDelCorte(async () => {
+    const { resultado, registro } = await conRegistroDeLlamadas(() => stageFailureContext.run([], async () => {
+      const result = await runCorePipeline(input, { exhaustive: false }, 'pipeline-v2', trozos);
+      return { ...result, analysisMode: 'quick' as const };
+    }));
+    return { ...(await conLaPosicionDeLasCitas(resultado, input, trozos)), llamadasAlModelo: registro };
+  });
 }
 
 /**
@@ -1339,8 +1347,10 @@ export async function runExhaustiveAnalysisPipeline(input: ExhaustivePipelineInp
   // 3.1.1, paso 4 (21/10/2026): y el registro por llamada, igual que en el rápido; envuelve también
   // el estilo, que corre en paralelo dentro de runExhaustivePipelineInner.
   const trozos = new Map<string, StoredChunk[]>();
-  const { resultado, registro } = await conRegistroDeLlamadas(() => stageFailureContext.run([], () => runExhaustivePipelineInner(input, trozos)));
-  return { ...(await conLaPosicionDeLasCitas(resultado, input, trozos)), llamadasAlModelo: registro };
+  return conLaCuentaDelCorte(async () => {
+    const { resultado, registro } = await conRegistroDeLlamadas(() => stageFailureContext.run([], () => runExhaustivePipelineInner(input, trozos)));
+    return { ...(await conLaPosicionDeLasCitas(resultado, input, trozos)), llamadasAlModelo: registro };
+  });
 }
 
 async function runExhaustivePipelineInner(input: ExhaustivePipelineInput, trozos: Map<string, StoredChunk[]>): Promise<FinalAnalysis> {
