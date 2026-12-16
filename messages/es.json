@@ -266,7 +266,9 @@
     "tableCoverageTitle": "Cobertura frente a \"{doc}\"",
     "tableCoverageGroup": "Sin correspondencia",
     "unsavedTitle": "Este análisis no se ha guardado",
-    "unsavedBody": "El resultado que tienes delante es correcto, pero no se ha podido guardar: no aparecerá en la bandeja de revisión ni en las estadísticas de uso. Si necesitas conservarlo, cópialo antes de cerrar."
+    "unsavedBody": "El resultado que tienes delante es correcto, pero no se ha podido guardar: no aparecerá en la bandeja de revisión ni en las estadísticas de uso. Si necesitas conservarlo, cópialo antes de cerrar.",
+    "lengthLimitTitle": "Análisis al límite de longitud",
+    "lengthLimitBody": "Este análisis llegó a su límite de longitud. Lo que aparece aquí está comprobado, pero puede faltar algo que no cupo. Se ha cobrado como un análisis normal."
   },
   "improvement": {
     "title": "Modo mejora",

@@ -12,6 +12,7 @@ import ContradiccionesPorGrupo from './ContradiccionesPorGrupo';
 import { cuentaDeLaSeccion, totalDelFiltro } from './grupos-de-problemas';
 import IncompleteAnalysisNotice from '@/components/IncompleteAnalysisNotice';
 import UnsavedAnalysisNotice from '@/components/UnsavedAnalysisNotice';
+import LengthLimitNotice from '@/components/LengthLimitNotice';
 import AvisoDeCobertura from '@/components/AvisoDeCobertura';
 import type { CoberturaDeCandidatos } from '@/lib/analysis/cobertura-de-candidatos';
 import type { SelectionLimitItem } from '@/components/SelectionLimitNotice';
@@ -67,6 +68,8 @@ interface ChatPanelProps {
   onDismissProblem: (p: Problem) => void;
   /** F-71: número de etapas que cayeron a su fallback. >0 pinta el aviso. */
   stageFailureCount?: number;
+  /** 16/12/2026: alguna etapa llegó a su límite de longitud y ninguna falló (`avisoDeLimite`). Se cobra. */
+  limiteDeLongitud?: boolean;
   /** B.143: el reanalisis exhaustivo termino pero su resultado no se guardo. */
   noGuardado?: boolean;
   /** F-74 P2: tablas cuyas filas no cupieron enteras. Alcance, no hallazgo. */
@@ -82,6 +85,7 @@ export default function ChatPanel({
   onToggleType, onSelectAllTypes, onClearTypes,
   getDocSourceBadge, onGoToProblem, onSolveOne, onSolveGroup, onDismissProblem,
   stageFailureCount = 0,
+  limiteDeLongitud = false,
   noGuardado = false,
   selectionLimits,
   coberturaDeCandidatos,
@@ -273,6 +277,12 @@ export default function ChatPanel({
       {stageFailureCount > 0 && (
         <div style={{ padding: '10px 16px 0', flexShrink: 0 }}>
           <IncompleteAnalysisNotice count={stageFailureCount} />
+        </div>
+      )}
+      {/* 16/12/2026: el límite de longitud, neutro y fuera del bloque de problemas por lo mismo que el de arriba. */}
+      {limiteDeLongitud && (
+        <div style={{ padding: '10px 16px 0', flexShrink: 0 }}>
+          <LengthLimitNotice visible={limiteDeLongitud} />
         </div>
       )}
 

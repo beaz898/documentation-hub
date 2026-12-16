@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef } from 'react';
 import { guardadoDeJob } from '@/lib/analysis/avisos';
+import { avisoDeLimite } from '@/lib/analysis/aviso-de-limite';
 import { problemsFromAnalysis, type Problem, type RawAnalysis } from './problems';
 import { describeJobPhase } from '@/hooks/chat/useJobPolling';
 import { pollJobUntilDone } from './sondeoDelTrabajo';
@@ -46,6 +47,10 @@ export function useCrossDocAnalysis(
   // análisis inicial y se reemplaza en cada reanálisis, igual que los problemas.
   const [stageFailureCount, setStageFailureCount] = useState<number>(
     () => initialAnalysis.stageFailures?.length ?? 0
+  );
+  // 16/12/2026: el aviso de límite de longitud, mismo ciclo de vida que el de arriba (`avisoDeLimite`).
+  const [limiteDeLongitud, setLimiteDeLongitud] = useState<boolean>(
+    () => avisoDeLimite(initialAnalysis)
   );
   // B.143: el aviso de NO GUARDADO, mismo ciclo de vida que el de arriba y
   // decidido por el mismo sitio. Arranca en `false` porque lo que abre este
@@ -190,6 +195,7 @@ export function useCrossDocAnalysis(
         const withDismissed = marcarDescartes(newProblems, { cuerpo, sesion: dismissedFingerprintsRef.current });
 
         setStageFailureCount(analysis.stageFailures?.length ?? 0);
+        setLimiteDeLongitud(avisoDeLimite(analysis));
         setSelectionLimits(analysis.selectionLimits);
         setCobertura(analysis.coberturaDeCandidatos);
         setCrossDocProblems(withDismissed);
@@ -306,5 +312,5 @@ export function useCrossDocAnalysis(
     [reviewedDocumentId],
   );
 
-  return { crossDocProblems, setCrossDocProblems, reanalyzeAll, reanalyzingAll, modoEnCurso, reanalyzePhase, lastError, dismissProblem, coordenadasDescartadas, stageFailureCount, noGuardado, selectionLimits, coberturaDeCandidatos };
+  return { crossDocProblems, setCrossDocProblems, reanalyzeAll, reanalyzingAll, modoEnCurso, reanalyzePhase, lastError, dismissProblem, coordenadasDescartadas, stageFailureCount, limiteDeLongitud, noGuardado, selectionLimits, coberturaDeCandidatos };
 }

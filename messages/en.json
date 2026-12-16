@@ -266,7 +266,9 @@
     "tableCoverageTitle": "Coverage against \"{doc}\"",
     "tableCoverageGroup": "No counterpart",
     "unsavedTitle": "This analysis was not saved",
-    "unsavedBody": "The result you are looking at is correct, but it could not be saved: it will not appear in the review tray or in the usage statistics. If you need to keep it, copy it before closing."
+    "unsavedBody": "The result you are looking at is correct, but it could not be saved: it will not appear in the review tray or in the usage statistics. If you need to keep it, copy it before closing.",
+    "lengthLimitTitle": "Analysis reached its length limit",
+    "lengthLimitBody": "This analysis reached its length limit. What appears here has been checked, but something that did not fit may be missing. It was charged as a normal analysis."
   },
   "improvement": {
     "title": "Improvement Mode",

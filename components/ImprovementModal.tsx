@@ -228,6 +228,7 @@ function ImprovementModalDesktop({
     modoEnCurso,
     reanalyzePhase,
     stageFailureCount,
+    limiteDeLongitud,
     noGuardado,
     selectionLimits,
     coberturaDeCandidatos,
@@ -603,6 +604,7 @@ function ImprovementModalDesktop({
               SU montón — el grupo solo trae el nombre del candidato. */}
           <ChatPanel
             stageFailureCount={stageFailureCount}
+            limiteDeLongitud={limiteDeLongitud}
             noGuardado={noGuardado}
             selectionLimits={selectionLimits}
             coberturaDeCandidatos={coberturaDeCandidatos}
