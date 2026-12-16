@@ -27998,3 +27998,19 @@ Escalón 1 = no depende del juez. Si el juez trae recortes nuevos, las líneas y
 - **La continuación, sólo en el juez.** Las demás etapas no la tienen: el corte deja de ser silencioso y sigue el camino de fallo de etapa que ya tienen. En el árbitro, una respuesta cortada cuenta como una ilegible.
 - **No se tocan:** `max_tokens`, `maxDuration` ni el enunciado A5.
 - **No se sube** hasta la frase del director.
+
+
+## CORRECCIÓN: NO HAY CLIENTE DEL PILOTO (arquitecto, 16/12/2026, 19:55)
+
+- **El bloque de las 19:30 y 19:40 decía «el cliente del piloto usa OneDrive».** Es falso: lo entendió mal el arquitecto.
+  - Doclity sólo lo usa el director, con casos de prueba suyos.
+  - Los documentos de OneDrive y de Google Drive son suyos, en la carpeta principal o en una que cuelga de la raíz.
+- **Decisiones del director (16/12, 19:42):**
+  - SharePoint, Teams y «Compartido conmigo» quedan **fuera del MVP**.
+  - Que lo sincronizado haya que analizarlo documento a documento está bien como está.
+  - Elegir carpeta en OneDrive **no entra en el MVP**; queda apuntado para cuando haya un cliente real.
+- **El corte (arquitecto, dentro de lo que decidió el director):** la continuación del juez en el rápido sí, con un tope de tiempo que no es fijo.
+  - Se calcula contra una hora límite del análisis, medida desde que empieza la petición, con margen para lo que viene después del juez.
+  - Si lo que queda es menos que lo que necesita una continuación razonable, no se lanza.
+  - Si no se lanza, no termina a tiempo o se corta: análisis incompleto, con lo encontrado y con los créditos devueltos.
+  - Lo repetido literal entre las dos respuestas lo quita `hashCitationPair`. En la respuesta cortada, la última entrada de cada lista se tira.
