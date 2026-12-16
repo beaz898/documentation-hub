@@ -89,6 +89,16 @@ describe('un corte en cada etapa sin continuación, con el interruptor encendido
     const final = resultado as FinalAnalysis;
     expect(final.stageFailures).toBeUndefined();
     expect(final.summary).not.toContain('No costó créditos');
+    // el resumen de reserva, sin «Puede indexarse.» (plantilla nuestra, que contradiría el REVISAR del límite)
+    expect(final.summary).toBe('Se evaluaron 1 documentos relacionados pero ninguno presenta solapamiento significativo.');
+  });
+
+  it('CONTROL: la síntesis que falla de verdad conserva su resumen de reserva de siempre, con «Puede indexarse.»', async () => {
+    vi.stubEnv(INTERRUPTOR_DEL_CORTE, '1');
+    simularFalloDeVerdad();
+    // fuera de la cuenta de fallos, para ver el resumen de reserva antes de que `markIncompleteAnalysis` lo sustituya
+    const final = await synthesizeFinalAnalysis({ newDocumentName: 'A.docx', judgments: [juicio] });
+    expect(final.summary).toBe('Se evaluaron 1 documentos relacionados pero ninguno presenta solapamiento significativo. Puede indexarse.');
   });
 
   it('árbitro: una respuesta cortada cuenta como ilegible, no como fallida', async () => {

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { marcarLimiteDeLongitud } from './limite-de-longitud';
+import { AVISO_DEL_LIMITE, marcarLimiteDeLongitud } from './limite-de-longitud';
 import { conLaCuentaDelCorte } from './con-la-cuenta-del-corte';
 import { recordStageFailure, stageFailureContext } from './stage-failures';
 import { markIncompleteAnalysis } from './synthesize';
@@ -41,8 +41,15 @@ describe('la marca «límite de longitud»', () => {
     expect(r.limitesDeLongitud).toEqual([{ stage: 'rerank', detail: 'respuesta cortada por max_tokens (rerank)' }]);
     expect(r.discrepancies).toEqual(base.discrepancies);
     expect(r.recommendation).toBe('REVISAR');
-    expect(r.summary).toBe('El análisis llegó a su límite de longitud (rerank): lo que aparece aquí está comprobado, '
-      + 'pero puede faltar algo que no cupo. Se cobró como un análisis normal.');
+    // el aviso DELANTE, sin el nombre de la etapa, y el resumen del modelo DETRÁS, como venga
+    expect(r.summary).toBe('Este análisis llegó a su límite de longitud. Lo que aparece aquí está comprobado, pero puede '
+      + 'faltar algo que no cupo. Se ha cobrado como un análisis normal. Puede indexarse.');
+    expect(r.summary).not.toContain('rerank');
+  });
+
+  it('sin resumen del modelo, sólo el aviso', () => {
+    const r = marcarLimiteDeLongitud({ ...base, summary: '  ' }, [{ stage: 'judge', detail: 'd' }]);
+    expect(r.summary).toBe(AVISO_DEL_LIMITE);
   });
 
   it('CONTROL: un fallo de verdad sigue como hoy (incompleto, el resumen del reembolso) y no lleva marca de límite', async () => {

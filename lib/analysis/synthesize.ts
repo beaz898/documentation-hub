@@ -1,4 +1,5 @@
 import { recordStageFailure, stageFailureContext } from './stage-failures';
+import { RespuestaCortada } from '@/lib/llm/corte-por-tokens';
 import { callLLMJson } from './llm-client';
 import type { DocumentJudgment, FinalAnalysis, DiscardedFindings, StageFailure } from './types';
 
@@ -287,7 +288,9 @@ Responde EXCLUSIVAMENTE con este JSON:
         ? `Se detectó que este documento es prácticamente idéntico a "${topJudgment.documentName}" (${topJudgment.overlapPercent}% de solapamiento).`
         : totalOverlaps > 0
           ? `Se analizaron ${judgments.length} documentos relacionados. ${totalOverlaps} presentan solapamiento significativo${totalContradictions > 0 ? ` y se detectaron ${totalContradictions} contradicciones` : ''}. Revisa los detalles antes de indexar.`
-          : `Se evaluaron ${judgments.length} documentos relacionados pero ninguno presenta solapamiento significativo. Puede indexarse.`,
+          // 16/12/2026: con un corte (un límite, `limite-de-longitud.ts`) el resumen se publica detrás del aviso, y
+          // «Puede indexarse.», plantilla nuestra, contradiría el REVISAR. Sin corte, el texto de siempre.
+          : `Se evaluaron ${judgments.length} documentos relacionados pero ninguno presenta solapamiento significativo.${err instanceof RespuestaCortada ? '' : ' Puede indexarse.'}`,
       newInformation: judgments
         .flatMap(j => j.uniqueToNewDoc)
         .slice(0, 3)
