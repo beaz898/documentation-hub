@@ -27842,3 +27842,26 @@ Escalón 1 = no depende del juez. Si el juez trae recortes nuevos, las líneas y
 - **Qué prueba:** sólo el descarte y la restauración sobre una línea con una variante dentro. **No prueba D2.**
 
 **Code recomienda B.**
+
+### LA RESPUESTA DEL ARQUITECTO (15/12/2026, 21:10): LA PROPUESTA B, APROBADA CON DOS PRECISIONES; Y LO QUE CODE MIDIÓ EL 16/12 A LAS 08:20
+
+**Lo que dice el arquitecto:**
+- Conforme con el escalón 1 en las dos parejas, con `SQL_CHG_18` sin absorbidas y con la pantalla con 10 líneas.
+- **La pantalla:** las tarjetas de un problema de varias no enseñan título; sólo lo llevan las sueltas. Es la pantalla y no el copiado, y se sabe desde el 14/12.
+- Conforme con que D2 no se puede probar sin apagar. Será la primera vez que `arbitro.no_junta_por_descarte` deje de valer 0 en producción: la prueba dice si la lectura de los descartes llega de punta a punta.
+- **Precisión 1, el quinto rápido:** si sólo repite el cuarto, sobra, y `SQL_CHG_17` y `SQL_CHG_08` se ejecutan tras el cuarto. Si tiene motivo, se dice en una línea y se queda.
+- **Precisión 2, el descarte del paso 2:** se apoya en que T5 no llega al 40 % con T12 por el lado del analizado («por mi cuenta, unos 33 de 83»). Si en producción el «No es error» tacha más de una línea, no es un fallo de D2: se PARA, se mira la salida y Code le dice al director cómo sigue.
+- **Cómo se hace:** Code da al director la lista paso a paso. Tras cada paso, el director le pega la salida y Code dice «sigue» o «para», sin pasar por el arquitecto. Al final, el arquitecto recibe la lectura entera y la lista de pantalla del último rápido.
+- **Si la prueba se interrumpe:** antes de parar, el árbitro queda ENCENDIDO en Vercel y NOR-11 sin descartes de prueba.
+- **Límites:** sin construir nada y sin que Code lance análisis. `7f625dc` y los commits de la prueba suben al final, con la frase del director.
+
+**Precisión 1, el motivo del quinto rápido:** en el cuarto, la línea restaurada se vuelve a juntar en esa misma pasada (`ids_juntados` 1, `grupos_de_la_puerta` 1); sólo el quinto enseña que quedó guardada y que NOR-11 vuelve a los contadores de las 19:54, todos a 0. Se queda.
+
+**Precisión 2, medida en seco** (`margen-t5.test.ts`, con `compararConDescarte` del producto y las tarjetas de prueba P11):
+- Largos normalizados: P11-T2, analizado 132 y candidato 103; P11-T5, 83 y 112; P11-T12, 132 y 112.
+- T12 comparte la frase de NOR-11 con T2 (100 %) y la de CLI-13 con T5 (100 %).
+- **Descarte de T5:** contra T12, analizado 0,3976 (33 de 83, la cuenta del arquitecto, a UN carácter del 40 %) y candidato 1; contra T2, 0,3976 y 0,3495. Distinto en los dos, pero muy justo.
+- **Descarte de T2:** contra T12, analizado 1 y candidato 0,3495 (36 de 103: le faltan 6 caracteres para el 40 %); contra T5, 0,3976 y 0,3495. Distinto en los dos, con más margen.
+- El en seco de B da las mismas cifras con un descarte o con el otro (`prueba-g-en-seco.txt`).
+- **Code propone al director descartar T2 en vez de T5.** Esa línea se reconoce por su frase de CLI-13, no por la de NOR-11, que es la misma que la de `184cf67f…`. Si prefiere mantener T5, se mantiene, con la parada de la precisión 2.
+- La medida es sobre las tarjetas de prueba. Que sean las de producción es la hipótesis que comprueba `SQL_CHG_15` en el paso 1.
