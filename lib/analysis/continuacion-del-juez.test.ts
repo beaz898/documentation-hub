@@ -4,9 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
  * LA CONTINUACIÓN DEL JUEZ TRAS UN CORTE (16/12/2026; `continuacion-del-juez.ts`). El cliente es el de verdad y el
  * modelo está simulado (nada sale a la red): el corte lo detecta `anthropic-client.ts`, el juez continúa, y lo que se
  * publica pasa por su puerta de citas como siempre. Cada caso separa el diseño aprobado de uno equivocado:
- *   · el control de hoy: APAGADO, la cita cortada se cierra con su comilla y SE PUBLICA a medias;
+ *   · el control de hoy: APAGADO, el corte se recorta hasta la última llave y lo que faltaba se pierde en silencio;
  *   · ENCENDIDO con continuación buena: las de antes y las de después, sin repetidas, y la petición normal idéntica;
- *   · continuación cortada, o sin tiempo para lanzarla: incompleto (fallo de etapa `judge`) y lo encontrado se queda;
+ *   · continuación cortada, sin tiempo para lanzarla o sin terminar a tiempo: LÍMITE (se cobra, sin fallo de etapa) y lo
+ *     encontrado se queda; y el control: una continuación que falla de verdad sigue yendo al fallo de etapa `judge`;
  *   · ENCENDIDO sin corte: lo mismo que apagado, con la misma petición;
  *   · los dos números (el margen y el mínimo), con su caso decisivo.
  */
@@ -64,7 +65,7 @@ async function juzgar(horaLimite?: number) {
     horaLimite,
   })));
   const publicadas = resultado.judgments[0].contradictions.map(c => [c.newDocSays, c.existingDocSays]);
-  return { publicadas, fallos: fallos.map(f => f.stage), contadores: contadoresDelCorte(cuentas) };
+  return { publicadas, fallos: fallos.map(f => f.stage), limites: cuentas.limites.map(l => l.stage), contadores: contadoresDelCorte(cuentas) };
 }
 
 describe('la continuación del juez, con el cliente de verdad y el modelo simulado', () => {
@@ -100,22 +101,27 @@ describe('la continuación del juez, con el cliente de verdad y el modelo simula
     });
   });
 
-  it('encendido, continuación cortada: incompleto, y lo encontrado antes se queda (sin la última, que se tira)', async () => {
+  it('encendido, continuación cortada: LÍMITE (se cobra, sin fallo de etapa), y lo encontrado antes se queda', async () => {
     vi.stubEnv(INTERRUPTOR_DEL_CORTE, '1');
     simularApi([[CORTADA, 'max_tokens'], ['{"contradictions": [', 'max_tokens']]);
-    const { publicadas, fallos, contadores } = await juzgar(Date.now() + 60_000);
+    const { publicadas, fallos, limites, contadores } = await juzgar(Date.now() + 60_000);
     expect(publicadas).toEqual([[A[0], C[0]], [A[1], C[1]]]);
-    expect(fallos).toEqual(['judge']);
-    expect(contadores).toMatchObject({ 'averia.respuesta_cortada_juez': 2, 'juez.continuacion_lanzada': 1, 'juez.continuacion_fallida': 1, 'juez.continuacion_completa': 0 });
+    expect(fallos).toEqual([]);
+    expect(limites).toEqual(['judge']);
+    expect(contadores).toMatchObject({
+      'averia.respuesta_cortada_juez': 2, 'juez.continuacion_lanzada': 1, 'juez.continuacion_cortada': 1,
+      'juez.continuacion_fallida': 0, 'juez.continuacion_completa': 0,
+    });
   });
 
-  it('encendido, sin tiempo para continuar: no se lanza, incompleto, y lo encontrado se queda', async () => {
+  it('encendido, sin tiempo para continuar: no se lanza; LÍMITE (se cobra), y lo encontrado se queda', async () => {
     vi.stubEnv(INTERRUPTOR_DEL_CORTE, '1');
     const cuerpos = simularApi([[CORTADA, 'max_tokens']]);
-    const { publicadas, fallos, contadores } = await juzgar(Date.now() + 5_000);
+    const { publicadas, fallos, limites, contadores } = await juzgar(Date.now() + 5_000);
     expect(cuerpos).toHaveLength(1);
     expect(publicadas).toEqual([[A[0], C[0]], [A[1], C[1]]]);
-    expect(fallos).toEqual(['judge']);
+    expect(fallos).toEqual([]);
+    expect(limites).toEqual(['judge']);
     expect(contadores).toMatchObject({ 'juez.continuacion_sin_tiempo': 1, 'juez.continuacion_lanzada': 0 });
   });
 
@@ -156,6 +162,35 @@ describe('las piezas de la continuación', () => {
     expect(unida.uniqueToNewDoc).toEqual(['u', 'v']);
     expect(unida.overlapPercent).toBe(9);
     expect(repetidas).toBe(3);
+  });
+
+  const cortadaVacia = () => new RespuestaCortada('juez', '{"contradictions": [{"topic": "t0"}, {"topic": "t1"', { etiqueta: { etapa: 'juez', pareja: 'c' } }, { inputTokens: 0, outputTokens: 0, cacheCreationTokens: 0, cacheReadTokens: 0, parametros: { maxTokens: 1, temperatura: 'sin_enviar', esfuerzo: 'sin_enviar' } });
+  async function continuar(obtener: ObtenerRespuestaDelJuez, crearSenal?: (ms: number) => AbortSignal) {
+    const fallos: StageFailure[] = [];
+    const { resultado, cuentas } = await conCuentasDelCorte(() => stageFailureContext.run(fallos, () =>
+      continuarTrasElCorte(cortadaVacia(), { obtener, prompt: 'p', horaLimite: 100_000, ahora: () => 50_000, crearSenal })));
+    return { resultado, fallos: fallos.map(f => f.stage), limites: cuentas.limites.map(l => l.stage), contadores: contadoresDelCorte(cuentas) };
+  }
+
+  it('la continuación que no termina a la hora límite: LÍMITE (se cobra), con lo encontrado', async () => {
+    const control = new AbortController();
+    const r = await continuar(async (_p, o) => {
+      control.abort();                                   // la hora límite llega mientras la continuación corre
+      expect(o.signal).toBe(control.signal);
+      throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+    }, () => control.signal);
+    expect(r.resultado.contradictions).toEqual([{ topic: 't0' }]);
+    expect(r.fallos).toEqual([]);
+    expect(r.limites).toEqual(['judge']);
+    expect(r.contadores).toMatchObject({ 'juez.continuacion_por_tiempo': 1, 'juez.continuacion_fallida': 0 });
+  });
+
+  it('CONTROL: la continuación que FALLA DE VERDAD (la red, el modelo) va al fallo de etapa, con su reembolso, como hoy', async () => {
+    const r = await continuar(async () => { throw new Error('HTTP 529: overloaded'); }, () => new AbortController().signal);
+    expect(r.resultado.contradictions).toEqual([{ topic: 't0' }]);
+    expect(r.fallos).toEqual(['judge']);
+    expect(r.limites).toEqual([]);
+    expect(r.contadores).toMatchObject({ 'juez.continuacion_fallida': 1, 'juez.continuacion_por_tiempo': 0, 'juez.continuacion_cortada': 0 });
   });
 
   it('un error que no es un corte se relanza tal cual: el juez lo trata como siempre', async () => {

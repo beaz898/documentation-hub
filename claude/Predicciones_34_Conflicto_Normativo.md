@@ -28014,3 +28014,17 @@ Escalón 1 = no depende del juez. Si el juez trae recortes nuevos, las líneas y
   - Si lo que queda es menos que lo que necesita una continuación razonable, no se lanza.
   - Si no se lanza, no termina a tiempo o se corta: análisis incompleto, con lo encontrado y con los créditos devueltos.
   - Lo repetido literal entre las dos respuestas lo quita `hashCitationPair`. En la respuesta cortada, la última entrada de cada lista se tira.
+  - ⚠️ **La devolución de este punto la retiró el director a las 22:29: ver el bloque siguiente.**
+
+
+## EL CORTE SE COBRA (director, 16/12/2026, 22:29; arquitecto, 22:40)
+
+- **La decisión del director, con sus palabras:** «No me vale lo de devolver los créditos». Si alguien repite 500 veces lo mismo, se le devuelven los créditos pero no los dólares del modelo, y un corte se reproduce con el mismo documento.
+- **LA REGLA: UN CORTE ES UN LÍMITE ALCANZADO, NO UN FALLO NUESTRO. SE COBRA.** El análisis conserva lo encontrado y avisa de que puede faltar algo.
+- **El fallo era del encargo, no de lo construido** (arquitecto): el de las 19:45 pedía «incompleto y con los créditos devueltos».
+- **Lo que cambia, sólo con el interruptor encendido:**
+  - el juez: si la continuación no se lanza, no termina a tiempo o se corta, se conserva lo encontrado, lleva el aviso de límite y **no** se devuelve;
+  - rerank, verificador, síntesis, double-check y estilo: la salida de reserva que ya tienen, el mismo aviso y **no** se devuelve;
+  - una marca propia, «límite de longitud» (`limitesDeLongitud`), separada de `stageFailures`, que es la que dispara la devolución.
+- **Los fallos de verdad** (la llamada lanza, la red, un error del modelo) **siguen exactamente como antes:** incompleto y devolución.
+- **Apagado,** todo igual que la etiqueta `rapido-estable-2026-12-16`.

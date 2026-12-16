@@ -903,6 +903,8 @@ export async function POST(req: NextRequest) {
         // le pasó justo esto: se añadió al tipo y al jsonb y no aquí, y el aviso
         // sólo salía por una de las dos puertas.
         coberturaDeCandidatos: analysis.coberturaDeCandidatos,
+        // 16/12/2026: la marca «límite de longitud» (se cobra; `limite-de-longitud.ts`). En los DOS sitios a la vez.
+        limitesDeLongitud: analysis.limitesDeLongitud,
         // F-82: `pipelineCounters` NO entra en esta lista, y la omisión es
         // DELIBERADA — no el olvido que documenta el comentario de arriba. Son
         // contadores de incidencia (claude/Contrato_Contadores.md): telemetría

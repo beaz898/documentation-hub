@@ -297,6 +297,12 @@ export interface FinalAnalysis {
    */
   stageFailures?: StageFailure[];
   /**
+   * 16/12/2026: etapas que llegaron a su LÍMITE DE LONGITUD (respuesta cortada por `max_tokens`, o la continuación del
+   * juez sin tiempo, sin terminar o cortada). Sólo con ANALYSIS_CORTE_CON_CONTINUACION=1. Ausente = ninguna. A diferencia
+   * de `stageFailures`, SE COBRA: no es un fallo nuestro (director, 16/12, 22:29). `lib/analysis/limite-de-longitud.ts`.
+   */
+  limitesDeLongitud?: StageFailure[];
+  /**
    * F-74 P2: tablas cuyas filas recuperadas no cupieron enteras en el reparto.
    * Ausente o vacío = todo lo recuperado se comparó. Es el ALCANCE declarado,
    * no un hallazgo: se cobra igual y volver a lanzarlo NO cambia el resultado,

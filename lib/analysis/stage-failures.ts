@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from 'async_hooks';
+import { RespuestaCortada, registrarLimite } from '@/lib/llm/corte-por-tokens';
 import type { StageFailure } from './types';
 
 /**
@@ -46,6 +47,13 @@ const MAX_DETAIL_CHARS = 300;
  * diagnosticar en Vercel/Railway; esto sirve para que el resultado lo diga.
  */
 export function recordStageFailure(stage: string, err: unknown): void {
+  // 16/12/2026 (director, 22:29): un corte por `max_tokens` es un LÍMITE, no un fallo: no entra aquí, porque esta lista
+  // devuelve los créditos. Va a la marca propia (`registrarLimite`, lib/llm/corte-por-tokens.ts). Sólo se lanza con
+  // ANALYSIS_CORTE_CON_CONTINUACION=1; apagado, esta rama no se alcanza nunca.
+  if (err instanceof RespuestaCortada) {
+    registrarLimite(stage, err.message);
+    return;
+  }
   const store = stageFailureContext.getStore();
   if (!store) return;
 

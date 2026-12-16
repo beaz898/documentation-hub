@@ -7,7 +7,7 @@ import type { FinalAnalysis } from './types';
 
 /**
  * LA CUENTA DEL CORTE EN EL ANÁLISIS (16/12/2026). Apagado, el análisis sale tal cual, sin una clave nueva; encendido,
- * con los doce contadores, también a cero. Y el cableado que la suite no puede ejecutar (necesita Supabase y Pinecone),
+ * con los catorce contadores, también a cero. Y el cableado que la suite no puede ejecutar (necesita Supabase y Pinecone),
  * vigilado en el código como en `registro-en-el-pipeline.test.ts`.
  */
 const analisis = { recommendation: 'INDEXAR', pipelineCounters: { 'juez.citas_recompuestas': 2 } } as unknown as FinalAnalysis;
@@ -20,7 +20,7 @@ describe('la cuenta del corte en el análisis', () => {
     expect(r).toBe(analisis);
   });
 
-  it('ENCENDIDO: los doce, también a cero, junto a los que ya había', async () => {
+  it('ENCENDIDO: los catorce, también a cero, junto a los que ya había', async () => {
     vi.stubEnv(INTERRUPTOR_DEL_CORTE, '1');
     const r = await conLaCuentaDelCorte(async () => {
       contarCortada('verificador'); contarCortada('juez'); contarCortada('sin_etapa');

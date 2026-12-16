@@ -156,6 +156,7 @@ describe('el catálogo', () => {
       'averia.respuesta_cortada_sintesis', 'averia.respuesta_cortada_double_check', 'averia.respuesta_cortada_estilo',
       'averia.respuesta_cortada_otra',
       'juez.continuacion_lanzada', 'juez.continuacion_completa', 'juez.continuacion_sin_tiempo',
+      'juez.continuacion_cortada', 'juez.continuacion_por_tiempo',
       'juez.continuacion_fallida', 'juez.continuacion_repetidas_quitadas',
     ]);
   });

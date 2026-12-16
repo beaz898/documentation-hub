@@ -1,4 +1,4 @@
-import { RespuestaCortada, contarContinuacion } from '@/lib/llm/corte-por-tokens';
+import { RespuestaCortada, contarContinuacion, registrarLimite } from '@/lib/llm/corte-por-tokens';
 import { hashCitationPair } from './llm-boundary';
 import { recordStageFailure } from './stage-failures';
 import type { JudgeResponse, ObtenerRespuestaDelJuez } from './judge';
@@ -8,8 +8,10 @@ import type { JudgeResponse, ObtenerRespuestaDelJuez } from './judge';
  *
  * Si la respuesta del juez se corta por `max_tokens` (`RespuestaCortada`, sólo con el interruptor encendido), se guarda
  * lo que llegó completo y se pide el resto en UNA segunda llamada, que recibe lo ya encontrado. Si esa segunda no se
- * lanza por falta de tiempo, no termina a tiempo, se corta o falla, el análisis sale INCOMPLETO por el camino que ya
- * existe (`recordStageFailure` → `markIncompleteAnalysis` → reembolso íntegro), sin perder lo encontrado.
+ * lanza por falta de tiempo, no termina a tiempo o se corta, el análisis conserva lo encontrado y lleva la marca
+ * «límite de longitud» (`registrarLimite` → `marcarLimiteDeLongitud`), y SE COBRA (director, 16/12/2026, 22:29). Si
+ * falla de verdad (la red, el modelo), sale INCOMPLETO por el camino de siempre (`recordStageFailure` →
+ * `markIncompleteAnalysis` → reembolso íntegro).
  *
  * ⚠️ LA PETICIÓN NORMAL DEL JUEZ NO CAMBIA NI UN CARÁCTER: esto sólo corre tras un corte, y la continuación es otra
  * petición: la de siempre más un bloque al final (`promptDeContinuacion`).
@@ -151,27 +153,41 @@ export function unirConLaContinuacion(recogido: JudgeResponse, continuacion: Jud
  */
 export async function continuarTrasElCorte(
   err: unknown,
-  a: { obtener: ObtenerRespuestaDelJuez; prompt: string; horaLimite?: number; ahora?: () => number },
+  a: {
+    obtener: ObtenerRespuestaDelJuez; prompt: string; horaLimite?: number; ahora?: () => number;
+    /** El tope de tiempo; sin él, `AbortSignal.timeout`. Las pruebas lo cambian para no esperar 20 s de verdad. */
+    crearSenal?: (ms: number) => AbortSignal;
+  },
 ): Promise<JudgeResponse> {
   if (!(err instanceof RespuestaCortada)) throw err;
   const recogido = entradasCompletas(err.textoParcial);
   const queda = a.horaLimite === undefined ? Infinity : a.horaLimite - (a.ahora ?? Date.now)();
   if (queda < MINIMO_PARA_CONTINUAR_MS) {
     contarContinuacion('sin_tiempo');
-    recordStageFailure('judge', new Error(`continuación no lanzada: quedaban ${Math.max(0, Math.round(queda))} ms`));
+    registrarLimite('judge', `continuación no lanzada: quedaban ${Math.max(0, Math.round(queda))} ms`);
     return recogido;
   }
   contarContinuacion('lanzada');
+  const signal = Number.isFinite(queda) ? (a.crearSenal ? a.crearSenal(queda) : AbortSignal.timeout(queda)) : undefined;
   try {
-    const signal = Number.isFinite(queda) ? AbortSignal.timeout(queda) : undefined;
     const respuesta = await a.obtener(promptDeContinuacion(a.prompt, recogido), { ...err.opciones, ...(signal ? { signal } : {}) });
     const { unida, repetidas } = unirConLaContinuacion(recogido, respuesta);
     contarContinuacion('completa');
     contarContinuacion('repetida_quitada', repetidas);
     return unida;
   } catch (e) {
-    contarContinuacion('fallida');
-    recordStageFailure('judge', e);
+    // Cortada otra vez, o sin terminar a la hora límite: LÍMITE, se cobra. Cualquier otro error es un fallo de verdad
+    // (la red, el modelo): al fallo de etapa, con su reembolso, como hoy.
+    if (e instanceof RespuestaCortada) {
+      contarContinuacion('cortada');
+      registrarLimite('judge', e.message);
+    } else if (signal?.aborted) {
+      contarContinuacion('por_tiempo');
+      registrarLimite('judge', 'continuación sin terminar a la hora límite');
+    } else {
+      contarContinuacion('fallida');
+      recordStageFailure('judge', e);
+    }
     return recogido;
   }
 }

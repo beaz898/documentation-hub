@@ -297,14 +297,19 @@ abierto después del contrato:
   el exhaustivo. Apagado no va ninguno: el análisis sale como el de la etiqueta `rapido-estable-2026-12-16`.
   Los `averia.*` son averías (cláusula 2): la API terminó una respuesta por longitud. Los `juez.continuacion_*` son
   decisiones: qué se hizo tras un corte del juez (`continuacion-del-juez.ts`).
+  **Un corte es un LÍMITE, no un fallo: SE COBRA** (director, 16/12, 22:29; arquitecto, 22:40). No entra en
+  `stageFailures` (que devuelve los créditos) sino en `limitesDeLongitud` (`limite-de-longitud.ts`), que avisa y no
+  devuelve. Sólo un fallo de verdad (la red, el modelo) va a `stageFailures`, como siempre.
   | Contador | Qué cuenta |
   |---|---|
-  | `averia.respuesta_cortada_juez` / `_rerank` / `_verificador` / `_sintesis` / `_double_check` / `_estilo` | Respuestas de esa etapa terminadas por `max_tokens`, incluida la continuación del juez si también se corta. Fuera del juez, cada una es un fallo de etapa (incompleto y reembolso) |
+  | `averia.respuesta_cortada_juez` / `_rerank` / `_verificador` / `_sintesis` / `_double_check` / `_estilo` | Respuestas de esa etapa terminadas por `max_tokens`, incluida la continuación del juez si también se corta. Fuera del juez, cada una usa su salida de reserva y va a `limitesDeLongitud` (se cobra) |
   | `averia.respuesta_cortada_otra` | Las de una etapa fuera de esas seis dentro del análisis. Debería ser 0. El árbitro corre fuera de esta cuenta: sus cortadas van en `arbitro.llamadas_ilegibles` |
-  | `juez.continuacion_lanzada` | Continuaciones pedidas tras un corte del juez. Es `_completa` + `_fallida` |
+  | `juez.continuacion_lanzada` | Continuaciones pedidas tras un corte del juez. Es `_completa` + `_cortada` + `_por_tiempo` + `_fallida` |
   | `juez.continuacion_completa` | Las que terminaron: lo de antes y lo de después, unidos |
-  | `juez.continuacion_fallida` | Las que se cortaron, fallaron o no terminaron antes de la hora límite: incompleto, con lo encontrado antes |
-  | `juez.continuacion_sin_tiempo` | Cortes del juez en que quedaban menos de 20 s hasta la hora límite: no se lanzó, incompleto, con lo encontrado |
+  | `juez.continuacion_cortada` | Las que también se cortaron por `max_tokens`: límite, se cobra, con lo encontrado antes |
+  | `juez.continuacion_por_tiempo` | Las que no terminaron antes de la hora límite: límite, se cobra, con lo encontrado antes |
+  | `juez.continuacion_fallida` | Las que fallaron de verdad (la red, el modelo): incompleto y reembolso, con lo encontrado antes |
+  | `juez.continuacion_sin_tiempo` | Cortes del juez en que quedaban menos de 20 s hasta la hora límite: no se lanzó; límite, se cobra, con lo encontrado |
   | `juez.continuacion_repetidas_quitadas` | Entradas de la continuación que ya estaban recogidas: contradicciones por `hashCitationPair`, solapamientos y exclusivos idénticos |
 
   Ninguno lleva texto del cliente ni ids.

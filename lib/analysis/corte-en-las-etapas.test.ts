@@ -2,10 +2,11 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 /**
  * EL CORTE POR `max_tokens` EN LAS ETAPAS SIN CONTINUACIÓN (16/12/2026; `lib/llm/corte-por-tokens.ts`). Con el
- * interruptor encendido, cada una va a su fallo de etapa de siempre (y con él, el análisis sale incompleto y se
- * devuelven los créditos); el árbitro, que no lanza, lo cuenta como una respuesta ilegible. El modelo está simulado.
- * El caso que separa el diseño de uno equivocado: el `detail` del fallo es el del corte y la etapa queda contada, así
- * que no vale un fallo por otra causa (un JSON leído a medias que revienta más abajo).
+ * interruptor encendido, cada una usa su salida de reserva de siempre, pero el corte NO es un fallo de etapa (que
+ * devuelve los créditos): es un LÍMITE y se cobra (director, 16/12, 22:29). El árbitro, que no lanza, lo cuenta como una
+ * respuesta ilegible. El modelo está simulado.
+ * Lo que separa el diseño de uno equivocado: el límite lleva el `detail` del corte y la etapa queda contada; y el
+ * control, un fallo de verdad (HTTP 400, que no se reintenta) en la misma etapa, sigue yendo al fallo de etapa.
  */
 vi.mock('@/lib/llm/rate-limiter', () => ({
   acquireRateLimit: async () => '0',
@@ -22,7 +23,7 @@ import { synthesizeFinalAnalysis } from './synthesize';
 import { doubleCheckContradictions } from './double-check';
 import { analyzeStyle } from './style-check';
 import { preguntarAlArbitro } from './preguntar-al-arbitro';
-import type { DocumentJudgment, StageFailure } from './types';
+import type { DocumentJudgment, FinalAnalysis, StageFailure } from './types';
 import type { EtapaDeLlamada } from '@/lib/observability/registro-de-llamadas';
 
 function simularCorte() {
@@ -30,10 +31,14 @@ function simularCorte() {
     content: [{ type: 'text', text: '{"selected": [{"documentId": "c", "conf' }], usage: { input_tokens: 7, output_tokens: 2048 }, stop_reason: 'max_tokens' }) }));
 }
 
+function simularFalloDeVerdad() {
+  vi.stubGlobal('fetch', async () => ({ ok: false, status: 400, text: async () => 'bad request', json: async () => ({}) }));
+}
+
 async function cortar(fn: () => Promise<unknown>) {
   const fallos: StageFailure[] = [];
-  const { cuentas } = await conCuentasDelCorte(() => stageFailureContext.run(fallos, fn));
-  return { fallos: fallos.map(f => [f.stage, f.detail]), cortadas: cuentas.cortadas };
+  const { resultado, cuentas } = await conCuentasDelCorte(() => stageFailureContext.run(fallos, fn));
+  return { resultado, fallos: fallos.map(f => [f.stage, f.detail]), limites: cuentas.limites.map(l => [l.stage, l.detail]), cortadas: cuentas.cortadas };
 }
 
 const CORTE = (e: EtapaDeLlamada) => `respuesta cortada por max_tokens (${e})`;
@@ -46,25 +51,45 @@ const hallazgo: FindingToVerify = {
 const juicio = { documentId: 'c', documentName: 'C.docx', verdict: 'tema_similar', overlapPercent: 10, contradictions: [], overlappingContent: [], uniqueToNewDoc: [] } as unknown as DocumentJudgment;
 const discrepancia = { topic: 't', newDocSays: 'a', existingDocSays: 'b', existingDocument: 'C.docx', existingDocumentId: 'c', confidence: 'alta' } as unknown as Parameters<typeof doubleCheckContradictions>[0][number];
 
+const casos: Array<[EtapaDeLlamada, string, () => Promise<unknown>]> = [
+  ['rerank', 'rerank', () => rerankCandidates({ newDocumentName: 'A.docx', newDocumentSample: 'x', candidates: [{ documentId: 'c', documentName: 'C.docx', source: 'manual', maxScore: 0.9, fragments: [fragmento] }] })],
+  ['verificador', 'verify-findings', () => verifyFindings([hallazgo])],
+  ['sintesis', 'synthesize', () => synthesizeFinalAnalysis({ newDocumentName: 'A.docx', judgments: [juicio] })],
+  ['double_check', 'double-check', () => doubleCheckContradictions([discrepancia])],
+  ['estilo', 'style-check', () => analyzeStyle('Un texto cualquiera para revisar.', 'A.docx')],
+];
+
 describe('un corte en cada etapa sin continuación, con el interruptor encendido', () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
-  const casos: Array<[EtapaDeLlamada, string, () => Promise<unknown>]> = [
-    ['rerank', 'rerank', () => rerankCandidates({ newDocumentName: 'A.docx', newDocumentSample: 'x', candidates: [{ documentId: 'c', documentName: 'C.docx', source: 'manual', maxScore: 0.9, fragments: [fragmento] }] })],
-    ['verificador', 'verify-findings', () => verifyFindings([hallazgo])],
-    ['sintesis', 'synthesize', () => synthesizeFinalAnalysis({ newDocumentName: 'A.docx', judgments: [juicio] })],
-    ['double_check', 'double-check', () => doubleCheckContradictions([discrepancia])],
-    ['estilo', 'style-check', () => analyzeStyle('Un texto cualquiera para revisar.', 'A.docx')],
-  ];
-  for (const [etapa, nombreDelFallo, correr] of casos) {
-    it(`${etapa}: su fallo de etapa, con el corte como causa, y contada`, async () => {
+  for (const [etapa, nombre, correr] of casos) {
+    it(`${etapa}: su salida de reserva, como LÍMITE (se cobra) y no como fallo de etapa, y contada`, async () => {
       vi.stubEnv(INTERRUPTOR_DEL_CORTE, '1');
       simularCorte();
-      const { fallos, cortadas } = await cortar(correr);
-      expect(fallos).toContainEqual([nombreDelFallo, CORTE(etapa)]);
+      const { resultado, fallos, limites, cortadas } = await cortar(correr);
+      expect(resultado).toBeDefined();          // la salida de reserva: la etapa no lanza
+      expect(fallos).toEqual([]);
+      expect(limites).toEqual([[nombre, CORTE(etapa)]]);
       expect(cortadas[etapa]).toBe(1);
     });
+
+    it(`${etapa}, CONTROL: un fallo de verdad sigue siendo fallo de etapa (incompleto y reembolso), como hoy`, async () => {
+      vi.stubEnv(INTERRUPTOR_DEL_CORTE, '1');
+      simularFalloDeVerdad();
+      const { fallos, limites } = await cortar(correr);
+      expect(fallos.map(f => f[0])).toEqual([nombre]);
+      expect(limites).toEqual([]);
+    });
   }
+
+  it('la síntesis cortada no marca el análisis como incompleto: ni `stageFailures` ni el resumen del reembolso', async () => {
+    vi.stubEnv(INTERRUPTOR_DEL_CORTE, '1');
+    simularCorte();
+    const { resultado } = await cortar(() => synthesizeFinalAnalysis({ newDocumentName: 'A.docx', judgments: [juicio] }));
+    const final = resultado as FinalAnalysis;
+    expect(final.stageFailures).toBeUndefined();
+    expect(final.summary).not.toContain('No costó créditos');
+  });
 
   it('árbitro: una respuesta cortada cuenta como ilegible, no como fallida', async () => {
     const tarjetas = ['x', 'y'].map(id => ({ id, titulo: `título ${id}`, analizado: 'a', candidato: 'c' }));
