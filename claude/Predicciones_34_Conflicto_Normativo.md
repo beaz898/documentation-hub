@@ -27981,3 +27981,20 @@ Escalón 1 = no depende del juez. Si el juez trae recortes nuevos, las líneas y
   - La lectura del arquitecto: presupuesto fijo por análisis y avance visible, por documentos (la cobertura) o por tramos.
   - Sin decidir todavía.
 - **La organización de ensayo y su SQL:** la excepción la autoriza el director con sus palabras. No se escribe hasta entonces.
+
+
+## EL CORTE POR TOKENS, CON CONTINUACIÓN: LAS DECISIONES (arquitecto, 16/12/2026, 19:45)
+
+- **Entran en el plan del MVP:**
+  - elegir carpeta en OneDrive;
+  - saber si el cliente tiene los documentos en SharePoint o en Teams;
+  - los avisos de formato no admitido, de PDF sin texto y de documento leído en parte;
+  - la puerta única de las rutas de administración.
+- **El ensayo general:** el director usará un alias de su correo y subirá de plan desde la aplicación, con el pago en pruebas. No hace falta el SQL de la organización de ensayo, y no se escribe.
+- **Decisión del director sobre el corte (16/12, 10:25):** si la respuesta se corta, se guarda lo que llegó completo y se pide el resto en una segunda llamada.
+  - Sólo si esa segunda también se corta o falla, el análisis sale incompleto con el aviso que ya existe.
+  - En ese caso no se pierde lo ya encontrado y se devuelven los créditos.
+- **Va detrás de un interruptor apagado por defecto.** Apagado, el rápido es el de la etiqueta `rapido-estable-2026-12-16`.
+- **La continuación, sólo en el juez.** Las demás etapas no la tienen: el corte deja de ser silencioso y sigue el camino de fallo de etapa que ya tienen. En el árbitro, una respuesta cortada cuenta como una ilegible.
+- **No se tocan:** `max_tokens`, `maxDuration` ni el enunciado A5.
+- **No se sube** hasta la frase del director.
