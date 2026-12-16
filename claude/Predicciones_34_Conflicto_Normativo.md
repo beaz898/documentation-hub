@@ -27966,3 +27966,18 @@ Escalón 1 = no depende del juez. Si el juez trae recortes nuevos, las líneas y
   - La prueba B de «No es error» y restaurar en NOR-11 (16/12, 09:08 a 09:34) funciona de punta a punta.
 - **Regla desde hoy (arquitecto, 16/12):** todo lo nuevo del análisis va detrás de un interruptor apagado por defecto.
 - **La etiqueta se sube** sólo cuando el director escriba la frase literal `git push origin rapido-estable-2026-12-16`.
+
+
+## EL CLIENTE DEL PILOTO, LOS DOCUMENTOS GRANDES Y LAS RUTAS DE ADMINISTRACIÓN (arquitecto, 16/12/2026, 19:30 y 19:40)
+
+- **La condición de los datos** es regla del MVP: los cambios de esquema sólo añaden, y cada campo nuevo del jsonb es opcional.
+- **Los tres riesgos de la foto** (Drive con 40-50 archivos, los 120 s del rápido y las rutas de administración) entran en el plan por delante de la criba.
+- **Separar «nuestra casa» de los clientes** en las rutas `/api/admin/*` entra en el plan antes del piloto.
+- **Los interruptores:** el director apunta sólo cinco: `ANALYSIS_ARBITRO`, `ANALYSIS_PAREJA_ENTERA`, `ANALYSIS_JUDGE_MODEL`, `ANALYSIS_JUDGE_EFFORT` y `ANALYSIS_EXHAUSTIVE_BUDGET_CHARS`. `ANALYSIS_TOKEN_SECRET` es una clave y no se destapa; la premisa de «todas las `ANALYSIS_*`» era falsa y la corrigió Code.
+- **El cliente del piloto usa OneDrive.**
+  - Sus documentos son PDF, Excel, txt y, cree el director, Word.
+  - Los tamaños y si hay PDF escaneados aún no se saben: el director le pedirá una muestra.
+- **Criterio del director para los documentos grandes:** se trocean si hace falta, también en Railway, pero el coste por análisis no se dispara ni es variable.
+  - La lectura del arquitecto: presupuesto fijo por análisis y avance visible, por documentos (la cobertura) o por tramos.
+  - Sin decidir todavía.
+- **La organización de ensayo y su SQL:** la excepción la autoriza el director con sus palabras. No se escribe hasta entonces.
