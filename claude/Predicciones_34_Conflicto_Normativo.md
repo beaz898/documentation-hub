@@ -27926,3 +27926,14 @@ Escalón 1 = no depende del juez. Si el juez trae recortes nuevos, las líneas y
 - P2: «Ubicación del punto de retirada centralizado de residuos», una línea.
 - P5: «Habilitación de personal procedente de otro centro…».
 - P4, dos tarjetas: la de «Las auditorías internas…» y la de «participa… como interlocutor».
+
+### EL CIERRE DEL ÁRBITRO (arquitecto, 16/12/2026, 09:45)
+
+- **La prueba B:** conforme.
+- **La comprobación corta del director, con el árbitro encendido:**
+  - Pulsó «No es error» sobre la línea del plazo. En la pantalla que le pegó al arquitecto sale tachada, con «Es error» y aparte de las otras nueve; restaurada, vuelve y son 10.
+  - **Visto en pantalla, SIN CONFIRMAR** si la primera lista se copió después de lanzar el rápido o sólo después de pulsar el botón, que cambia en el sitio. Code no ha visto esa salida.
+  - Es el mismo hueco que la pantalla del paso 3 de la prueba B, y no lo cierra.
+- **El árbitro queda CERRADO.**
+- **El paso 2 sigue aparcado,** con `arbitro.absorbidas_mas_anchas` de vigilante.
+- **Lo siguiente en la lista del arquitecto:** igualar el exhaustivo al rápido. Por ahora es un encargo sólo de lectura.
