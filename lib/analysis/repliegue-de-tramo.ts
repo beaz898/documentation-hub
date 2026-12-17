@@ -14,7 +14,7 @@ import type { PipelineCounters } from './counters';
  *
  * LAS DECISIONES QUE LO GOBIERNAN (arquitecto, 12-13/10/2026):
  *   · D1 — SÓLO CONTRADICCIONES. Los solapamientos no pasan por ningún
- *     verificador (`pipeline.ts`, cabecera de `applyCascadeToCandidate`:
+ *     verificador (`cascada-del-verificador.ts`, cabecera de `applyCascadeToCandidate`:
  *     «Solo contradictions[] pasa por verifyFindings»): un solapamiento recompuesto se
  *     publicaría sin que nadie comprobase las frases reales. El bucle de
  *     solapamientos de `judge.ts` sigue con `comprobarConRepliegueDeGlosa`.
@@ -167,7 +167,7 @@ export const RECOMPUESTA_BLOQUEADA_AL_RECLASIFICAR = 'descartado.recompuesta_al_
 
 /** D4 (arquitecto, 13/10/2026): el motivo, en el `discarded` de la pareja, de
  *  una contradicción recompuesta cuya frase del resto no encontró contexto para
- *  el verificador (`conLaFraseDelResto`, `pipeline.ts`). Muere. */
+ *  el verificador (`conLaFraseDelResto`, `decision-de-la-cascada.ts`). Muere. */
 export const RECOMPUESTA_SIN_CONTEXTO_DEL_RESTO = 'descartado.recompuesta_sin_contexto_del_resto';
 
 /**

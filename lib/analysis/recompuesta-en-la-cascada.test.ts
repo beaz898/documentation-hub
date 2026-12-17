@@ -7,7 +7,7 @@ vi.mock('./llm-client', () => ({
 
 import type { StoredChunk } from '@/lib/read-chunks';
 import type { JudgmentEvidence } from './judge';
-import { applyCascadeToCandidate } from './pipeline';
+import { applyCascadeToCandidate } from './cascada-del-verificador';
 import { RECOMPUESTA_BLOQUEADA_AL_RECLASIFICAR, RECOMPUESTA_SIN_CONTEXTO_DEL_RESTO } from './repliegue-de-tramo';
 import type { CitaRecompuestaDeLado, DocumentJudgment } from './types';
 

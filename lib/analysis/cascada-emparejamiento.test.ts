@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { chunkSegments, extractSegments } from '@/lib/chunking';
 import { toStoredChunks, type StoredChunk } from '@/lib/read-chunks';
 import type { JudgmentEvidence } from './judge';
-import { applyCascadeToCandidate } from './pipeline';
+import { applyCascadeToCandidate } from './cascada-del-verificador';
 import { emparejarTablas, type ParDeTablas } from './table-pairing';
 import { groupChunksByTable, type TableGroup } from './table-structure';
 import type { DocumentJudgment } from './types';

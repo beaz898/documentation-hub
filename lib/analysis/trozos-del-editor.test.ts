@@ -17,7 +17,7 @@ import type { StoredChunk } from '@/lib/read-chunks';
  *   · la segunda selección (`segunda-seleccion.ts`): necesita trozos para la pareja entera; su índice de filas sale
  *     vacío con prosa, como con un documento sin tablas;
  *   · la recuperación (`indiceDelAnalizado`, `retrieval.ts`): sólo mira filas de tabla; con prosa, vacío;
- *   · el verificador (`ladosParaVerificar`, `conLaFraseDelResto`, `orderedColumnsFor`, `pipeline.ts`): el trozo que
+ *   · el verificador (`ladosParaVerificar`, `conLaFraseDelResto`, `orderedColumnsFor`, `cascada-del-verificador.ts` y `decision-de-la-cascada.ts`): el trozo que
  *     contiene la cita, de 1.200 como mucho, igual que con los guardados; las columnas, sólo en tablas;
  *   · el diff de tablas (`groupChunksByTable`, `pipeline.ts`): sin tablas en el analizado no emite nada (aceptado);
  *   · la posición de las citas (`conPosiciones`, `pipeline.ts`): mide sobre el texto y usa los trozos para decir
