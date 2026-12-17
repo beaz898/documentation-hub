@@ -28032,7 +28032,7 @@ Escalón 1 = no depende del juez. Si el juez trae recortes nuevos, las líneas y
 
 ## LA PREDICCIÓN DE CODE PARA EL RÁPIDO DE NOR-11, CON EL CORTE APAGADO (escrita el 16/12/2026 a las 23:40, antes de subir y de analizar)
 
-- **Las condiciones:** suben `48d5492` y `f8194c5` (arquitecto, 16/12, 23:40: «puede subirse, apagado»). `ANALYSIS_CORTE_CON_CONTINUACION` no está en Vercel. `ANALYSIS_ARBITRO` sigue a «1», según lo archivado; Code no lo ha visto en el panel.
+- **Las condiciones:** suben los cinco commits de código `48d5492`, `f8194c5`, `2a1cbbf`, `92e38d7` y `ac214a8` (arquitecto, 17/12, 08:15: «se sube todo, apagado»; antes decía sólo los dos primeros). `ANALYSIS_CORTE_CON_CONTINUACION` no está en Vercel. `ANALYSIS_ARBITRO` sigue a «1», según lo archivado; Code no lo ha visto en el panel.
 - **Escalón 1, no depende del juez. `SQL_CHG_17` de NOR-11:**
   - 10 tarjetas en 6 problemas, ninguna tachada;
   - T7 una vez y el lugar una vez (`184cf67f…`, por el árbitro);
@@ -28041,3 +28041,5 @@ Escalón 1 = no depende del juez. Si el juez trae recortes nuevos, las líneas y
 - **Escalón 2, depende del juez.** `grupos_de_la_puerta` y `juntadas_por_variante` pueden salir a 1, como en el rápido del 16/12 a las 09:30, o a 0, como el 15/12 a las 19:54. Si el juez trae recortes nuevos, también pueden subir las líneas, `tarjetas_miradas` y las llamadas. **Aquí difiero del encargo:** pedía «lo mismo que el 15/12 a las 19:54», y lo último guardado (16/12, 09:30) ya tenía esos dos contadores a 1.
 - **Una condición sin comprobar:** «ninguna tachada» supone que la línea del plazo quedó restaurada tras la comprobación corta del director del 16/12 (bloque «EL CIERRE DEL ÁRBITRO»), y Code no ha visto esa salida.
 - **Ninguna clave nueva:** ni `averia.respuesta_cortada_*` ni `juez.continuacion_*` en los contadores, y ningún `limitesDeLongitud` en el jsonb. ⚠️ **`SQL_CHG_17` no lo puede enseñar:** sólo lista sus claves `arbitro.*` y `memoria.fallo`. Hace falta otra consulta, que no está escrita.
+  - **Añadido el 17/12:** esa consulta es `SQL_CHG_19_el_corte_apagado_NOR-11.sql`, que se ejecuta después de `SQL_CHG_17`. Lo esperado: «CLAVES DEL CORTE: ninguna · limitesDeLongitud: no va», con sus dos controles OK (un solo documento casa; la pasada tiene claves de contadores).
+- **Dos límites conocidos, que se miran el día de encender** (arquitecto, 17/12, 08:15): la plantilla del caso sin candidatos, «… puede indexarse sin conflicto.», se queda como está; y si el propio modelo escribe en su resumen que puede indexarse, saldrá detrás del aviso del límite.
