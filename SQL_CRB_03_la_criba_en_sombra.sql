@@ -1,7 +1,7 @@
 -- ============================================================================
 -- SQL_CRB_03 · LA CRIBA EN SOMBRA DEL ÚLTIMO RÁPIDO DE UN DOCUMENTO — SÓLO LECTURA
--- ESTADO: ⏳ PENDIENTE DE EJECUTAR (después del push de la fase 0, de encender ANALYSIS_CRIBA_SOMBRA y de un
--- rápido). Sólo SELECT. No saca texto de ningún documento: nombres de documento, números, horas e ids.
+-- ESTADO: ✅ EJECUTADA por el director el 17/12/2026 sobre el rápido de NOR-11 de las 15:16, con la sombra
+-- encendida. Su lectura, en claude/Predicciones_34_Conflicto_Normativo.md. Sólo SELECT. No saca texto de ningún documento: nombres de documento, números, horas e ids.
 --
 -- QUÉ CONTESTA (arquitecto, 17/12/2026, 11:20, fase 0): de la última pasada rápida de UN documento, la cola de la
 -- criba en sombra (`analysis.criba`, `lib/analysis/criba-en-sombra.ts`): cada documento con indicios, en el orden de

@@ -1,6 +1,7 @@
 -- ============================================================================
 -- SQL_CHG_19 · EL CORTE POR max_tokens, APAGADO: NINGUNA CLAVE NUEVA — SÓLO LECTURA (16/12/2026)
 -- ✅ EJECUTADA por el director el 17/12/2026, después de SQL_CHG_17 (reloj de la base 08:36), sobre el rápido de NOR-11 de las 08:32.
+-- ✅ Y otra vez el 17/12/2026, sobre el rápido de las 15:16 con la criba en sombra encendida: 100 claves (97 + las 3 criba.*).
 -- Sólo SELECT: no escribe, no borra, no cambia nada.
 -- PARA QUÉ (arquitecto, 16/12/2026, 23:50): con ANALYSIS_CORTE_CON_CONTINUACION apagado, el rápido no lleva ninguna
 -- clave del corte. Enseña, de la última pasada rápida de NOR-11:

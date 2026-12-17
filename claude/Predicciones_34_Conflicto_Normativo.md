@@ -28091,3 +28091,61 @@ Escalón 1 = no depende del juez. Si el juez trae recortes nuevos, las líneas y
   - `con_indicios_no_comparados` = `documentosConIndicios` − `coberturaDeCandidatos.comparados`;
   - consultas = las muestras de NOR-11 (sus trozos, si son 120 o menos).
 - **Lo que no sé predecir:** el tiempo de la búsqueda (`msBusqueda`; hasta hoy no se medía) y la forma del histograma de documentos por trozo.
+
+
+### LAS SALIDAS DEL RÁPIDO DE NOR-11 CON LA CRIBA EN SOMBRA ENCENDIDA (17/12/2026, 15:16), LEÍDAS POR CODE CONTRA LA PREDICCIÓN
+
+**PASA** (arquitecto, 17/12, 15:40: «LA SOMBRA, PASA»). Subido antes: `3fe87d5..62cb779`. `ANALYSIS_CRIBA_SOMBRA=1` lo puso el director en Vercel antes del push; Code no lo ha visto en el panel, y la salida lo confirma (la pasada lleva el campo).
+
+**`SQL_CHG_17`** (reloj de la base 15:16):
+- **Escalón 1, igual que a las 08:32:** 10 tarjetas en 6 problemas, 10 ids; el lugar una vez (`184cf67f…`, T2, por el árbitro, dos juntados) y T7 una vez (`fd40cae3…`, recordada, por reglas); `arbitro.encendido` 1, y a 0 `ids_juntados` y `no_junta_por_descarte`; los controles, como a las 08:32.
+- **Escalón 2, varía como siempre:** `tarjetas_miradas` 10 (11 a las 08:32), `grupos_de_la_puerta` 0 (1), `llamadas` 0 (3), `por_cita_exacta` 4, `lineas_de_menos` 2.
+
+**`SQL_CHG_19`:** «claves de contadores: 100 en la columna y 100 en el jsonb · CLAVES DEL CORTE: ninguna · limitesDeLongitud: no va». 100 = 97 de las 08:32 + las 3 `criba.*`. Los dos controles, OK.
+
+**`SQL_CRB_03`:**
+- consultas 15 (los 15 trozos de NOR-11), topK 25, búsqueda en Pinecone 0,3 s;
+- documentos con indicios 8 (los 8 analizados del corpus), guardados 8, al juez 2, con indicios no comparados 6, al juez fuera de la cola 0;
+- la cola: 1 CLI-13, 15 de 15 trozos, mejor 0,9497, AL JUEZ, parejas 8→6 0,9497 · 0→0 0,9433 · 4→3 0,9390; 2 CLI-12, 15 de 15, 0,9475, AL JUEZ, 0→0 0,9475 · 10→23 0,9101 · 13→20 0,9044; 3 CLI-20, 2 de 15, 0,8783 (1→0, 4→3); 4 a 8, OPE-13, OPE-10, RRHH-08, OPE-11 y OPE-15, 1 de 15 trozos cada una, de 0,8752 a 0,8701, todas por el trozo 0 de NOR-11;
+- documentos por trozo: 12 trozos encuentran 2 documentos, 2 encuentran 3, 1 (el trozo 0) encuentra 7.
+
+**Contra la predicción de las 11:22:** todo lo predicho, cumplido (escalón 1; 97 + 3 claves; `criba` guardada y sin fallo; fuera de la cola 0; 8 con indicios; CLI-13 en el puesto 1 y al juez; consultas = trozos). `msBusqueda` y el histograma no estaban predichos.
+
+**La lista de la pantalla** (pegada por el director, leída por Code el 17/12): **ninguna tachada.** Las 10 llevan «No es error» y ninguna «Es error»; 6 bajo el plazo, 1 bajo el lugar y 3 bajo la habilitación, el mismo reparto que a las 08:32.
+
+**Dos casillas sin ver:**
+- `con_indicios_no_comparados` lo calcula la criba restando los que ella misma marca «al juez», así que 6 = 8 − 2 cuadra por construcción; ninguna salida enseña los comparados del pipeline (`coberturaDeCandidatos`);
+- la `version` del campo, que `SQL_CRB_03` no enseña.
+El arquitecto (15:40): se añaden a `SQL_CRB_03` cuando se toque el fichero; no corre prisa.
+
+### EL VECINDARIO DE NOR-11 Y NOR-10 (17/12/2026), LEÍDO POR CODE
+
+Cuatro salidas de `/api/admin/vecindario`, sobre los 45 documentos indexados (no sólo los analizados). CLI-01 está dos veces (`afade06c` y `c4aef699`, el duplicado conocido desde el 02/12) y cuenta dos filas.
+
+| | consultas | top 25 | top 100 |
+|---|---|---|---|
+| NOR-11 | 15 | 12 filas | 29 filas |
+| NOR-10 | 67 | 11 filas | 30 filas |
+
+- **De 25 a 100** no entra ningún documento que choque: los nuevos (17 y 19) no pasan de 0,885. Los máximos de los que ya estaban no cambian, salvo uno: en NOR-10, RRHH-05 sube de 0,8728 a 0,8830 (su mejor pasaje no cabía entre los 25 de su consulta).
+- **NOR-11:** NOR-10 0,9618 (cabecera contra cabecera), CLI-13 0,9497 (contenido: §6 «Retirada por gestor autorizado» contra §5 «Dónde se retiran los residuos»), CLI-12 0,9475 (cabecera), CLI-01 0,9268 (§1 contra §1); el resto, 0,9027 o menos (OPE-08, por la cabecera).
+- **NOR-10:** NOR-11 0,9618 (cabecera), CLI-01 0,9595 (contenido, autoclave contra autoclave), CLI-12 0,9482 (contenido: §2.4 «Coordinador de Calidad» contra §3 «Responsables»), CLI-03 0,9168, CLI-13 0,9146 (cabecera), RRHH-04 0,9105 (§1), OPE-01 0,9029; el resto, 0,8888 o menos.
+- **La cabecera de la plantilla** (el trozo 0, «DENTAVIA CLÍNICAS DENTALES · Chamberí · Salamanca · Retiro») da el máximo de 12 documentos en NOR-11 y de 11 en NOR-10, entre ellos las 10 hojas `.xlsx` de NOR-11 y 9 de las 10 de NOR-10. El §1 «Objeto y alcance» de NOR-11 da el de otros 11.
+
+**La lectura del arquitecto (15:40):**
+- «aparece en la búsqueda» no criba (29 de 45 con 100 resultados); el score separa lo que es del tema (0,91 a 0,96) de lo que no (0,885 o menos);
+- el score no distingue lo que choca de lo que no (CLI-01 por encima de CLI-12 en NOR-10): eso lo decide la lectura a fondo, y lo leído sin hallazgos queda apuntado como comparado;
+- la cabecera de la plantilla es relleno y hay que quitarla de los indicios;
+- falta el dato que decide: el score de un párrafo que choca dentro de un documento de otro tema. Lo dará la organización del ensayo.
+
+### `SQL_CRB_02`, EL GASTO DE LOS RÁPIDOS POR ETAPA (17/12/2026), LEÍDO POR CODE
+
+Organización de la casa, ventana desde el 03/12/2026 15:07 Madrid. Los tres controles, OK (2 rápidos de 74 sin registro por llamada, fuera de los bloques 1 y 2).
+- 74 rápidos, 72 con registro, 387 peticiones; 2,2937 USD; por análisis, mediana 0,0327 y máximo 0,0423; duración de las llamadas sumadas por análisis, mediana 36,7 s y máximo 70,4 s.
+- **juez:** 144 peticiones en 72 análisis (2 por análisis), Haiku 5.5, 5.156.830 de entrada y 798.522 de salida, 0,9149 USD (39,9 %); latencia mediana 22,6 s, máximo 62,9 s; 1 cortada por `max_tokens`.
+- **verificador:** 99 en 71, Haiku 4.5, 768.727 y 16.078, 0,8491 USD (37,0 %); mediana 1,5 s.
+- **rerank:** 72 en 72, Haiku 4.5, 328.968 y 17.695, 0,4174 USD (18,2 %); mediana 2,6 s.
+- **síntesis:** 72 en 72, Haiku 4.5, 0,1122 USD (4,9 %).
+- **Caché de prompts:** 0 escrita y 0 leída en las cuatro etapas.
+- **Caídas:** el juez cayó 1 vez, en 1 análisis.
+- El precio de Haiku 5.5 de la consulta (0,10 / 0,50 USD por millón) es el de la referencia de modelos, pero sólo hasta 100.000 tokens de entrada por petición; por encima, 0,50 / 2,50. La consulta no aplica ese tramo.

@@ -1,6 +1,9 @@
 -- ============================================================================
 -- SQL_CRB_02 · EL GASTO REAL DE LOS RÁPIDOS DE LOS ÚLTIMOS 14 DÍAS, POR ETAPA — SÓLO LECTURA
--- ESTADO: ⏳ PENDIENTE DE EJECUTAR (después del push). Sólo SELECT: ni un UPDATE ni un DELETE. No saca texto de
+-- ESTADO: ✅ EJECUTADA por el director el 17/12/2026, después del push de la fase 0 de la criba (ventana desde el
+-- 03/12/2026 15:07 Madrid). Su lectura, en claude/Predicciones_34_Conflicto_Normativo.md. ⚠️ La tabla de precios
+-- no aplica el tramo de Haiku 5.5 por encima de 100.000 tokens de entrada (0,50 / 2,50 USD por millón): una
+-- petición que lo pasara saldría más barata de lo que es. Sólo SELECT: ni un UPDATE ni un DELETE. No saca texto de
 -- ningún documento: etapas, modelos, números e ids (el registro por llamada no lleva contenido,
 -- lib/observability/registro-de-llamadas.ts).
 --
