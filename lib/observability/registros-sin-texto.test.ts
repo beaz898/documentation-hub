@@ -70,7 +70,6 @@ const POR_EL_RESUMEN: Array<[string, string]> = [
   ['app/api/feedback/route.ts', '[FEEDBACK] Insert error'],
   ['app/api/team/invite/route.ts', '[team/invite] Insert error'],
   ['app/api/org/setup/route.ts', '[org/setup] Failed to create organization'],
-  ['app/api/billing/webhook/route.ts', '[webhook] Signature verification failed'],
   ['app/api/drive/callback/route.ts', 'Error saving drive connection'],
   ['app/api/billing/checkout/route.ts', 'Error in /api/billing/checkout'],
   ['app/api/billing/buy-credits/route.ts', 'Error in /api/billing/buy-credits'],

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase';
 import { getStripe, PRICE_ID_TO_PLAN, PLAN_CONFIG } from '@/lib/stripe';
 import Stripe from 'stripe';
-import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
+import { leerEventoDeStripe } from '@/lib/stripe-evento';
 
 /**
  * POST /api/billing/webhook
@@ -24,28 +24,13 @@ export async function POST(req: NextRequest) {
     const body = await req.text();
     const signature = req.headers.get('stripe-signature');
 
-    if (!signature) {
-      return NextResponse.json({ error: 'Missing stripe-signature' }, { status: 400 });
+    // Sin STRIPE_WEBHOOK_SECRET no se procesa nada (500: Stripe reintenta). lib/stripe-evento.ts
+    const lectura = leerEventoDeStripe(body, signature, process.env.STRIPE_WEBHOOK_SECRET, getStripe().webhooks);
+    if (!lectura.ok) {
+      console.error(`[webhook] ${lectura.codigo}${lectura.detalle ? ` ${lectura.detalle}` : ''}`);
+      return NextResponse.json({ error: lectura.codigo }, { status: lectura.estado });
     }
-
-    const stripe = getStripe();
-    const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
-
-    let event: Stripe.Event;
-
-    if (webhookSecret) {
-      // Verificar firma en producción
-      try {
-        event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
-      } catch (err) {
-        console.error(`[webhook] Signature verification failed: ${errorParaElRegistro(err)}`);
-        return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
-      }
-    } else {
-      // En desarrollo sin webhook secret, parsear directamente
-      console.warn('[webhook] No STRIPE_WEBHOOK_SECRET set — skipping signature verification');
-      event = JSON.parse(body) as Stripe.Event;
-    }
+    const event: Stripe.Event = lectura.evento;
 
     // Idempotencia: verificar si ya procesamos este evento
     const { data: existingEvent } = await supabase
