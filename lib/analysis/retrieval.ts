@@ -18,7 +18,7 @@ import type { CandidateDocument, DocumentFragment, PipelineOptions, RepartoDelCa
 import type { StoredChunk } from '@/lib/read-chunks';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cortarALosMasAfines } from './corte-de-recuperacion';
-import { calcularLaCriba, interruptorDeLaCribaEnSombra, type EstadoDeLaCriba } from './criba-en-sombra';
+import { calcularLaCriba, consultasDelPreambulo, documentosEnElCorpus, interruptorDeLaCribaEnSombra, type EstadoDeLaCriba } from './criba-en-sombra';
 import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
 
 /**
@@ -639,6 +639,9 @@ export async function retrieveCandidates(args: {
           afines: new Set(corte.candidatos.map(c => c.documentId)),
           topK: TOP_K_POR_CONSULTA,
           msBusqueda,
+          // Consulta i = muestra i sólo si hay un vector por muestra; si no, no se marca preámbulo.
+          consultasDelPreambulo: consultasDelPreambulo(batchResults.length === sampleTexts.length ? sampleTexts : []),
+          documentosEnElCorpus: await documentosEnElCorpus(supabase, orgId),
         }),
       };
     } catch (e) {

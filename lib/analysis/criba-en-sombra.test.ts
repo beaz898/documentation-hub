@@ -23,7 +23,7 @@ function congelar<T>(x: T): T {
 }
 
 function calcular(porConsulta: PasajeDeUnaConsulta[][], afines: string[] = [], topK = 5) {
-  return calcularLaCriba({ porConsulta, afines: new Set(afines), topK, msBusqueda: 42 });
+  return calcularLaCriba({ porConsulta, afines: new Set(afines), topK, msBusqueda: 42, consultasDelPreambulo: 0, documentosEnElCorpus: 8 });
 }
 
 describe('calcularLaCriba — el mejor pasaje de cada documento, por consulta', () => {
@@ -97,7 +97,7 @@ describe('calcularLaCriba — el mejor pasaje de cada documento, por consulta', 
   it('es PURA: con la entrada congelada no lanza y no la toca', () => {
     const entrada = congelar([[p('A', 0, 0.9), p('B', 1, 0.8)], [p('A', 2, 0.7)]]);
     const copia = JSON.stringify(entrada);
-    expect(() => calcularLaCriba({ porConsulta: entrada, afines: new Set(['A']), topK: 5, msBusqueda: 1 })).not.toThrow();
+    expect(() => calcularLaCriba({ porConsulta: entrada, afines: new Set(['A']), topK: 5, msBusqueda: 1, consultasDelPreambulo: 1, documentosEnElCorpus: null })).not.toThrow();
     expect(JSON.stringify(entrada)).toBe(copia);
   });
 });
@@ -130,8 +130,10 @@ describe('cerrarLaCriba — lo que se añade al análisis', () => {
       'criba.documentos_con_indicios': n,
       'criba.con_indicios_no_comparados': n - 2,
       'criba.al_juez_fuera_de_la_cola': 0,
+      'criba.pasajes_recortados': 0,
+      'criba.corpus_sin_contar': 0,
     });
-    expect(r.campo).toMatchObject({ version: 1, consultas: 1, topK: n, msBusqueda: 42, topeDeLaColaGuardada: TOPE_DE_LA_COLA_GUARDADA });
+    expect(r.campo).toMatchObject({ version: 2, consultas: 1, topK: n, msBusqueda: 42, topeDeLaColaGuardada: TOPE_DE_LA_COLA_GUARDADA });
   });
 
   it('un documento juzgado que no está en la cola se cuenta (esperado cero)', () => {
@@ -139,10 +141,11 @@ describe('cerrarLaCriba — lo que se añade al análisis', () => {
     expect(cerrarLaCriba(estado, new Set(['Z'])).contadores['criba.al_juez_fuera_de_la_cola']).toBe(1);
   });
 
-  it('cero indicios: los tres contadores, a cero, y el campo con la cola vacía', () => {
+  it('cero indicios: los cinco contadores, a cero, y el campo con la cola vacía', () => {
     const r = cerrarLaCriba({ estado: 'calculada', criba: calcular([[], []]) }, new Set());
     expect(r.contadores).toEqual({
       'criba.documentos_con_indicios': 0, 'criba.con_indicios_no_comparados': 0, 'criba.al_juez_fuera_de_la_cola': 0,
+      'criba.pasajes_recortados': 0, 'criba.corpus_sin_contar': 0,
     });
     expect(r.campo?.cola).toEqual([]);
     expect(r.campo?.documentosPorTrozo[0]).toBe(2);
@@ -157,8 +160,11 @@ describe('cerrarLaCriba — lo que se añade al análisis', () => {
     expect(criba.documentosPorTrozo[0]).toBe(0);
   });
 
-  it('los cuatro contadores viajan: están en el catálogo', () => {
-    const todos = { 'criba.documentos_con_indicios': 1, 'criba.con_indicios_no_comparados': 1, 'criba.al_juez_fuera_de_la_cola': 1, 'criba.fallo': 1 };
+  it('los seis contadores viajan: están en el catálogo', () => {
+    const todos = {
+      'criba.documentos_con_indicios': 1, 'criba.con_indicios_no_comparados': 1, 'criba.al_juez_fuera_de_la_cola': 1,
+      'criba.pasajes_recortados': 1, 'criba.corpus_sin_contar': 1, 'criba.fallo': 1,
+    };
     expect(mergeCounters(todos)).toEqual(todos);
   });
 });

@@ -315,14 +315,17 @@ abierto después del contrato:
   Ninguno lleva texto del cliente ni ids.
 - **La criba en sombra — 17/12/2026 (arquitecto, 11:20; `contadores-de-la-criba.ts`, `criba-en-sombra.ts`).**
   Sólo el rápido y sólo con `ANALYSIS_CRIBA_SOMBRA=1` (falla cerrado). Apagado no va ninguno ni el campo
-  `analysis.criba`. Encendido van los tres primeros, también a cero; si la criba no se pudo calcular o cerrar, va
-  sólo `criba.fallo` y no hay campo. No deciden nada: nadie los lee en el análisis.
+  `analysis.criba`. Encendido van los cinco primeros, también a cero; si la criba no se pudo calcular o cerrar, va
+  sólo `criba.fallo` y no hay campo. No deciden nada: nadie los lee en el análisis. Desde la v2 (arquitecto, 17/12,
+  16:35; el campo con `version` 2) se añaden `criba.pasajes_recortados` y `criba.corpus_sin_contar`.
   | Contador | Qué cuenta |
   |---|---|
   | `criba.documentos_con_indicios` | Documentos con al menos un pasaje en alguna de las consultas de la pasada (la cola entera, no sólo los 100 guardados) |
   | `criba.con_indicios_no_comparados` | De ésos, los que no llegaron al juez en esta pasada |
   | `criba.al_juez_fuera_de_la_cola` | Documentos que llegaron al juez y no están en la cola. ESPERADO CERO: el juez sólo ve candidatos de la recuperación, y la cola sale de las mismas consultas |
-  | `criba.fallo` | Por ANÁLISIS, 1: la criba falló y el análisis salió sin ella. Con 1 no van los otros tres |
+  | `criba.pasajes_recortados` | v2. Documentos de la cola guardada que se quedan sin `pasajes` por el tope de pasajes de la pasada (`TOPE_DE_PASAJES_GUARDADOS`, 2.000): un documento entra entero o no entra, y lo guardado es siempre un principio de la cola |
+  | `criba.corpus_sin_contar` | v2. Por ANÁLISIS, 1 si no se pudo contar el corpus de la organización; entonces `analysis.criba.documentosEnElCorpus` va null |
+  | `criba.fallo` | Por ANÁLISIS, 1: la criba falló y el análisis salió sin ella. Con 1 no van los otros cinco |
 
   El tiempo de las consultas a Pinecone es una magnitud, no un recuento (cláusula 2): va en
   `analysis.criba.msBusqueda`. Ninguno lleva texto del cliente ni ids.

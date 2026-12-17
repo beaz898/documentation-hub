@@ -159,7 +159,8 @@ describe('el catálogo', () => {
       'juez.continuacion_cortada', 'juez.continuacion_por_tiempo',
       'juez.continuacion_fallida', 'juez.continuacion_repetidas_quitadas',
       // La criba en sombra (17/12/2026; contadores-de-la-criba.ts). Sólo el rápido y con su interruptor encendido.
-      'criba.documentos_con_indicios', 'criba.con_indicios_no_comparados', 'criba.al_juez_fuera_de_la_cola', 'criba.fallo',
+      'criba.documentos_con_indicios', 'criba.con_indicios_no_comparados', 'criba.al_juez_fuera_de_la_cola',
+      'criba.pasajes_recortados', 'criba.corpus_sin_contar', 'criba.fallo', // los dos del medio, v2 (17/12, 16:35)
     ]);
   });
 
