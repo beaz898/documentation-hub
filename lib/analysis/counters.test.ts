@@ -158,6 +158,8 @@ describe('el catálogo', () => {
       'juez.continuacion_lanzada', 'juez.continuacion_completa', 'juez.continuacion_sin_tiempo',
       'juez.continuacion_cortada', 'juez.continuacion_por_tiempo',
       'juez.continuacion_fallida', 'juez.continuacion_repetidas_quitadas',
+      // La criba en sombra (17/12/2026; contadores-de-la-criba.ts). Sólo el rápido y con su interruptor encendido.
+      'criba.documentos_con_indicios', 'criba.con_indicios_no_comparados', 'criba.al_juez_fuera_de_la_cola', 'criba.fallo',
     ]);
   });
 
@@ -167,7 +169,7 @@ describe('el catálogo', () => {
     // La lista va DUPLICADA del tipo Stage a proposito, con el mismo criterio
     // que el canario del catalogo: anadir una etapa tiene que pasar por aqui.
     // Derivarla exportando Stage la haria automatica y dejaria de avisar.
-    const etapas = ['diff.tablas', 'diff.vision', 'diff.clave', 'diff.celdas', 'diff.clasificacion', 'seleccion', 'verificador', 'juez', 'ubicacion', 'descartes', 'memoria', 'grupos', 'arbitro', 'averia'];
+    const etapas = ['diff.tablas', 'diff.vision', 'diff.clave', 'diff.celdas', 'diff.clasificacion', 'seleccion', 'verificador', 'juez', 'ubicacion', 'descartes', 'memoria', 'grupos', 'arbitro', 'averia', 'criba'];
     for (const name of COUNTER_CATALOGUE) {
       expect(etapas.some(e => name.startsWith(`${e}.`)), `"${name}" sin apellido de etapa`).toBe(true);
     }

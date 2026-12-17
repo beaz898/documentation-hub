@@ -40,6 +40,7 @@ import { conRegistroDeLlamadas } from '@/lib/observability/registro-de-llamadas'
 import { conLaCuentaDelCorte } from './con-la-cuenta-del-corte';
 import { lineasDeLaSegundaSeleccion, segundaSeleccion } from './segunda-seleccion';
 import { candidatosConCitas, conPosiciones } from './posicion-de-las-citas';
+import { cerrarLaCriba, type CribaDeLaPasada } from './criba-en-sombra';
 
 /**
  * Carga full_text de un lote de documentos. Réplica local del patrón de
@@ -780,6 +781,9 @@ export function particionDoubleCheck<T extends { confirmedBy?: ConfirmedBy }>(
  */
 type CountedAnalysis = FinalAnalysis & { pipelineCounters: PipelineCounters; termometro: Termometro };
 
+/** 17/12/2026 — lo que la criba en sombra añade al análisis (`cerrarLaCriba`). Apagada: nada. */
+type LoDeLaCriba = { campo?: CribaDeLaPasada; contadores: PipelineCounters };
+
 /** Único constructor de CountedAnalysis, y por tanto el único camino a las
  *  salidas de runCorePipeline. Pasa por mergeCounters —el punto de
  *  estrangulamiento de la cláusula 4— aunque hoy el acumulador venga de un solo
@@ -793,8 +797,17 @@ function withCounters(
    *  Es la misma garantía que F-82 puso para los contadores, y por la misma
    *  razón: tres análisis seguidos con la clave ausente. */
   termometro: Termometro,
+  /** 17/12/2026 — la criba en sombra, ya cerrada con los que llegaron al juez en ESTA salida. Sólo AÑADE el campo
+   *  `criba` y los `criba.*`; apagada no añade nada y el análisis es el de siempre. Obligatorio, para que una
+   *  salida nueva no la pueda olvidar. */
+  criba: LoDeLaCriba,
 ): CountedAnalysis {
-  return { ...analysis, pipelineCounters: mergeCounters(counters), termometro };
+  return {
+    ...analysis,
+    pipelineCounters: mergeCounters(counters, criba.contadores),
+    termometro,
+    ...(criba.campo !== undefined ? { criba: criba.campo } : {}),
+  };
 }
 
 async function runCorePipeline(
@@ -814,7 +827,7 @@ async function runCorePipeline(
   // lo que sí llegó a decidirse — que es justo lo más informativo.
   const counters: PipelineCounters = {};
 
-  const { candidates, chunksByDocument: chunksFromRetrieval, structuralOverlaps, selectionLimits, descartesDeRecuperacion, termometro, presupuestoPorCandidato, repartoPorCandidato, fragmentosOrdenados } = await retrieveCandidates({
+  const { candidates, chunksByDocument: chunksFromRetrieval, structuralOverlaps, selectionLimits, descartesDeRecuperacion, termometro, presupuestoPorCandidato, repartoPorCandidato, fragmentosOrdenados, cribaEnSombra } = await retrieveCandidates({
     sampleTexts: input.sampleTexts,
     orgId: input.orgId,
     excludeDocumentId: input.excludeDocumentId,
@@ -844,6 +857,7 @@ async function runCorePipeline(
       await synthesizeFinalAnalysis({ newDocumentName: input.newDocumentName, judgments: [] }),
       counters,
       termometro,
+      cerrarLaCriba(cribaEnSombra, new Set()),
     );
   }
 
@@ -883,6 +897,7 @@ async function runCorePipeline(
       await synthesizeFinalAnalysis({ newDocumentName: input.newDocumentName, judgments: [] }),
       counters,
       termometro,
+      cerrarLaCriba(cribaEnSombra, new Set()),
     );
   }
 
@@ -1180,7 +1195,7 @@ async function runCorePipeline(
   // §5.71 — y POR DÓNDE se fueron los que no entraron: sin el reparto, el aviso
   // no puede decir la causa, y no la dice.
   const cobertura = { comparados: reranked.length, afines: candidates.length, reparto };
-  const finalSinCobertura = withCounters(synthesized, counters, termometro);
+  const finalSinCobertura = withCounters(synthesized, counters, termometro, cerrarLaCriba(cribaEnSombra, new Set(reranked.map(c => c.documentId))));
 
   // F-74 P2: EL ALCANCE DECLARADO. Se funde DESPUÉS del return de synthesize —
   // mismo criterio que exhaustiveCounts en el exhaustivo, para no tocar la

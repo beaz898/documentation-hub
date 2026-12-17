@@ -9,6 +9,7 @@
 import type { AnalysisMode, DiscardedFindings, DocumentJudgment, GrupoDeTablas, LecturaDeLaPareja, PresupuestoDelCandidato, TextoAnalizado } from './types';
 import type { PipelineCounters } from './counters';
 import type { Termometro } from './termometro';
+import type { CribaDeLaPasada } from './criba-en-sombra';
 import type { CoberturaDeCandidatos } from './cobertura-de-candidatos';
 import type { RegistroDeLlamadas } from '@/lib/observability/registro-de-llamadas';
 import type { ConflictoNormativo } from './conflicto-normativo';
@@ -351,6 +352,9 @@ export interface FinalAnalysis {
    * sólo porque los análisis anteriores a hoy no lo tienen.
    */
   termometro?: Termometro;
+  /** 17/12/2026 — la criba en sombra (`criba-en-sombra.ts`): sólo el rápido con `ANALYSIS_CRIBA_SOMBRA=1`. Ausente =
+   *  apagada, exhaustivo, fallo (`criba.fallo`) o anterior. Nadie la pinta ni decide nada con ella. */
+  criba?: CribaDeLaPasada;
   /**
    * 27/09/2026 — F-116: cuánto texto del documento analizado había y cuánto
    * llegó al juez tras el recorte del rápido. Es la cifra que mide el

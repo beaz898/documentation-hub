@@ -18,6 +18,8 @@ import type { CandidateDocument, DocumentFragment, PipelineOptions, RepartoDelCa
 import type { StoredChunk } from '@/lib/read-chunks';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cortarALosMasAfines } from './corte-de-recuperacion';
+import { calcularLaCriba, interruptorDeLaCribaEnSombra, type EstadoDeLaCriba } from './criba-en-sombra';
+import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
 
 /**
  * Etapa 1 — Retrieval amplio.
@@ -289,6 +291,9 @@ export async function retrieveCandidates(args: {
    *  de score: lo que la primera selección usaba y tiraba. La segunda selección (`segunda-seleccion.ts`)
    *  vuelve a elegir entre ESTOS, después del rerank, con el resto del reparto. */
   fragmentosOrdenados: Map<string, DocumentFragment[]>;
+  /** 17/12/2026 — la criba en sombra (`criba-en-sombra.ts`): sólo el rápido con `ANALYSIS_CRIBA_SOMBRA=1`.
+   *  Ninguna etapa la lee; el pipeline la cierra con los que llegaron al juez y la añade al análisis. */
+  cribaEnSombra: EstadoDeLaCriba;
 }> {
   const { sampleTexts, orgId, excludeDocumentId, batchDocumentIds, idsDelCorpusExacto, options, supabase, newDocumentChunks } = args;
   const isExhaustive = options?.exhaustive === true;
@@ -317,11 +322,13 @@ export async function retrieveCandidates(args: {
   // Recoger todos los matches de Pinecone. Paralelo por lotes en los dos
   // modos (F-31 P1) — sin delayMs: aquí se paraleliza contra Pinecone, no
   // contra un LLM con límite de peticiones.
+  const comienzoDeLaBusqueda = Date.now();
   const batchResults = await runInBatches(
     embeddings,
     emb => queryVectors(orgId, { vector: emb, topK: TOP_K_POR_CONSULTA, includeMetadata: true, filter: corpusFilter }),
     { batchSize: QUERY_BATCH_SIZE },
   );
+  const msBusqueda = Date.now() - comienzoDeLaBusqueda;
   const crudos: MatchCrudo[] = batchResults.flat() as MatchCrudo[];
 
   // ══ ¿EXISTEN? LA PRIMERA PREGUNTA DE TODAS — F-115 (22/09/2026) ══
@@ -616,9 +623,34 @@ export async function retrieveCandidates(args: {
     candidatosFueraDelFondo: fueraDelFondo,
   });
 
+  // 17/12/2026 — LA CRIBA EN SOMBRA (`criba-en-sombra.ts`). Sólo lee: las consultas de arriba, una a una, pasadas
+  // por la MISMA `cribarMatches` (qué match vale lo decide ella, también aquí), y los ids del corte. Nada de lo de
+  // arriba cambia y nada de lo de abajo la lee. Si lanza, el análisis sigue sin ella (`criba.fallo`).
+  let cribaEnSombra: EstadoDeLaCriba = { estado: 'apagada' };
+  if (!isExhaustive && interruptorDeLaCribaEnSombra()) {
+    try {
+      const porConsulta = (batchResults as MatchCrudo[][]).map(deUnaConsulta =>
+        cribarMatches({ crudos: deUnaConsulta, generaciones: existencia.generaciones, excluido: excludeDocumentId })
+          .fragmentos.map(f => ({ documentId: f.documentId, chunkIndex: f.chunkIndex, score: f.score })));
+      cribaEnSombra = {
+        estado: 'calculada',
+        criba: calcularLaCriba({
+          porConsulta,
+          afines: new Set(corte.candidatos.map(c => c.documentId)),
+          topK: TOP_K_POR_CONSULTA,
+          msBusqueda,
+        }),
+      };
+    } catch (e) {
+      console.error(`[retrieval] la criba en sombra falló, el análisis sigue sin ella | org=${orgId} | ${errorParaElRegistro(e)}`);
+      cribaEnSombra = { estado: 'fallo' };
+    }
+  }
+
   return {
     candidates: corte.candidatos,
     termometro,
+    cribaEnSombra,
     chunksByDocument,
     structuralOverlaps: structuralOverlapsByDocument,
     selectionLimits: selectionLimitsByDocument,

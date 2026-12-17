@@ -1,5 +1,6 @@
 import { CONTADORES_DEL_ARBITRO } from './contadores-del-arbitro';
 import { CONTADORES_DEL_CORTE } from './contadores-del-corte';
+import { CONTADORES_DE_LA_CRIBA } from './contadores-de-la-criba';
 /**
  * CONTADORES DE PIPELINE (F-82) — el mecanismo que hace cumplir el contrato.
  *
@@ -49,7 +50,8 @@ type Stage =
   | 'memoria'
   | 'grupos'
   | 'arbitro'
-  | 'averia';
+  | 'averia'
+  | 'criba';
 
 /**
  * EL CATÁLOGO (cláusula 4). Un contador que no esté aquí no llega arriba: ni lo
@@ -350,6 +352,8 @@ export const COUNTER_CATALOGUE = [
   ...CONTADORES_DEL_ARBITRO,
   // el corte por max_tokens — 16/12/2026. En `contadores-del-corte.ts`; su contrato, en claude/Contrato_Contadores.md.
   ...CONTADORES_DEL_CORTE,
+  // la criba en sombra — 17/12/2026. En `contadores-de-la-criba.ts`; su contrato, en claude/Contrato_Contadores.md.
+  ...CONTADORES_DE_LA_CRIBA,
 ] as const satisfies readonly `${Stage}.${string}`[];
 
 export type CounterName = (typeof COUNTER_CATALOGUE)[number];
