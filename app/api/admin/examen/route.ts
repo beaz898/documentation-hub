@@ -2,8 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase';
 import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import type { User } from '@supabase/supabase-js';
-import { resolverOrg } from '@/lib/org';
-import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
+import { entrarComoCasa } from '@/lib/admin/puerta-de-la-casa';
 import { getChunksForDocuments } from '@/lib/read-chunks';
 import { analizarCaso } from './analizar';
 
@@ -11,7 +10,7 @@ import { analizarCaso } from './analizar';
  * EL ENDPOINT DEL EXAMEN — POST /api/admin/examen (25/09/2026).
  *
  * Lo llama `scripts/examen.mjs` con `{ operacion, casoId, analizado, corpusExacto }`.
- * Solo-admin y sobre la organización del usuario autenticado.
+ * Sólo la casa (`entrarComoCasa`) y sobre la organización del usuario autenticado.
  *
  * DOS OPERACIONES, y están separadas porque una cuesta y la otra no:
  *   · `fragmentos` — LECTURA. Devuelve los fragmentos de la generación activa de
@@ -98,7 +97,7 @@ async function resolverDocumento(
  * la llama un script, `scripts/examen.mjs`, que no tiene cookie. Decisión del
  * arquitecto, y SÓLO aquí: lo vigila un censo en `lib/examen/autenticacion.test.ts`.
  *
- * El token dice QUIÉN eres, no QUÉ puedes: la comprobación de administrador de
+ * El token dice QUIÉN eres, no QUÉ puedes: la puerta de la casa de
  * abajo no cambia, y `usage_logs` apunta al usuario real del token.
  *
  * ⚠️ Con cabecera, manda la cabecera: un token caducado es un 401 y NO cae a la
@@ -114,16 +113,11 @@ async function usuarioDelExamen(req: NextRequest, supabase: ReturnType<typeof cr
 }
 
 export async function POST(req: NextRequest) {
-  const supabase = createServiceClient();
-  const user = await usuarioDelExamen(req, supabase);
-  if (!user) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-
-  const orgR = await resolverOrg(supabase, user.id);
-  if (!orgR.resuelta) return respuestaDeOrgNoResuelta(orgR);
-  if (orgR.org.role !== 'admin') {
-    return NextResponse.json({ error: 'Solo los administradores pueden usar el examen.' }, { status: 403 });
-  }
-  const orgId = orgR.org.orgId;
+  // La puerta de la casa, con la forma de saber quién es que tiene el examen (la cabecera, si viene).
+  const entrada = await entrarComoCasa(req, { usuario: usuarioDelExamen });
+  if (!entrada.ok) return entrada.respuesta;
+  const { supabase, user } = entrada;
+  const orgId = entrada.org.orgId;
 
   let cuerpo: Cuerpo;
   try {

@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServiceClient } from '@/lib/supabase';
-import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
-import { resolverOrg } from '@/lib/org';
-import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
+import { entrarComoCasa } from '@/lib/admin/puerta-de-la-casa';
 import {
   listVectorIdsByPrefix,
   fetchVectors,
@@ -18,7 +15,7 @@ import { repartoPorGeneracion, elRepartoDeGeneracionesCuadra } from '@/lib/pinec
  *
  * SOLO LEE. No escribe en Supabase, no escribe en Pinecone, no borra nada y no
  * consume ni un crédito: son un `listPaginated`, unos `fetch` por lotes y un
- * `describeIndexStats`. Solo-admin, y únicamente sobre el namespace de la
+ * `describeIndexStats`. Sólo la casa (`entrarComoCasa`), y únicamente sobre el namespace de la
  * organización del usuario autenticado.
  *
  * ═══════════════════════════════════════════════════════════════════════════
@@ -60,20 +57,10 @@ const LOTE_DE_FETCH = 100;
 const COLUMNAS_DE_LA_FILA = 'id, name, analysis_status, chunk_count, active_generation';
 
 export async function GET(req: NextRequest) {
-  const user = await getAuthenticatedUserHybrid(req);
-  if (!user) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-
-  const supabase = createServiceClient();
-  const orgR = await resolverOrg(supabase, user.id);
-  if (!orgR.resuelta) return respuestaDeOrgNoResuelta(orgR);
-  const org = orgR.org;
-  if (org.role !== 'admin') {
-    return NextResponse.json(
-      { error: 'Solo los administradores pueden usar esta herramienta.' },
-      { status: 403 },
-    );
-  }
-  const orgId = org.orgId;
+  const entrada = await entrarComoCasa(req);
+  if (!entrada.ok) return entrada.respuesta;
+  const { supabase } = entrada;
+  const orgId = entrada.org.orgId;
 
   const documentId = req.nextUrl.searchParams.get('documentId')?.trim() ?? '';
   if (documentId === '') {

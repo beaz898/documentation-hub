@@ -1,15 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServiceClient } from '@/lib/supabase';
-import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
-import { resolverOrg } from '@/lib/org';
-import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
+import { entrarComoCasa } from '@/lib/admin/puerta-de-la-casa';
 import { queryVectors, deleteVectorsByIds, updateVectorMetadata, buildAllVectorIds } from '@/lib/pinecone/vectors';
 
 export const maxDuration = 300;
 
 /**
- * Herramientas de mantenimiento. Solo-admin, operan ÚNICAMENTE sobre la organización
- * del usuario autenticado.
+ * Herramientas de mantenimiento. Sólo la casa (`entrarComoCasa`), y operan ÚNICAMENTE sobre
+ * la organización del usuario autenticado.
  *
  * GET  /api/admin/cleanup-orphans?dryRun=true|false
  *   Vectores huérfanos (sin documento en Supabase). dryRun=true analiza; false borra.
@@ -19,14 +16,9 @@ export const maxDuration = 300;
  *   dryRun=true analiza; false escribe. Repetible sin daño.
  */
 export async function GET(req: NextRequest) {
-  const user = await getAuthenticatedUserHybrid(req);
-  if (!user) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-
-  const supabase = createServiceClient();
-  const orgR = await resolverOrg(supabase, user.id);
-  if (!orgR.resuelta) return respuestaDeOrgNoResuelta(orgR);
-  const org = orgR.org;
-  if (org.role !== 'admin') return NextResponse.json({ error: 'Solo los administradores pueden usar esta herramienta.' }, { status: 403 });
+  const entrada = await entrarComoCasa(req);
+  if (!entrada.ok) return entrada.respuesta;
+  const { supabase, org } = entrada;
 
   try {
     const { searchParams } = new URL(req.url);
@@ -97,14 +89,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const user = await getAuthenticatedUserHybrid(req);
-  if (!user) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-
-  const supabase = createServiceClient();
-  const orgR = await resolverOrg(supabase, user.id);
-  if (!orgR.resuelta) return respuestaDeOrgNoResuelta(orgR);
-  const org = orgR.org;
-  if (org.role !== 'admin') return NextResponse.json({ error: 'Solo los administradores pueden usar esta herramienta.' }, { status: 403 });
+  const entrada = await entrarComoCasa(req);
+  if (!entrada.ok) return entrada.respuesta;
+  const { supabase, org } = entrada;
 
   try {
     const { searchParams } = new URL(req.url);

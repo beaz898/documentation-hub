@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase';
-import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
-import { resolverOrg } from '@/lib/org';
-import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
+import { entrarComoCasa } from '@/lib/admin/puerta-de-la-casa';
 import { getDocumentChunks } from '@/lib/read-chunks';
 import { estaCaducada, CADUCA_EL, TROZOS, trozoConSuFrase, type ClaveDeTrozo } from './medida-f130';
 
@@ -13,20 +11,17 @@ import { estaCaducada, CADUCA_EL, TROZOS, trozoConSuFrase, type ClaveDeTrozo } f
 
 type Supabase = ReturnType<typeof createServiceClient>;
 
-/** Caducada → 410 sin tocar nada; sin sesión → 401; sin organización → la respuesta de siempre; no admin → 403. */
+/**
+ * Primero la puerta de la casa (`entrarComoCasa`: a quien no es de la casa, 404); después la caducidad (410). Va en este
+ * orden para que el 410 no le diga a nadie de fuera que la ruta existe.
+ */
 export async function autorizar(req: NextRequest): Promise<{ ok: true; supabase: Supabase; orgId: string } | { ok: false; respuesta: NextResponse }> {
+  const entrada = await entrarComoCasa(req);
+  if (!entrada.ok) return { ok: false, respuesta: entrada.respuesta };
   if (estaCaducada(new Date())) {
     return { ok: false, respuesta: NextResponse.json({ error: `Herramienta temporal de F-130, caducada el ${CADUCA_EL}: hay que borrarla.` }, { status: 410 }) };
   }
-  const user = await getAuthenticatedUserHybrid(req);
-  if (!user) return { ok: false, respuesta: NextResponse.json({ error: 'No autorizado' }, { status: 401 }) };
-  const supabase = createServiceClient();
-  const orgR = await resolverOrg(supabase, user.id);
-  if (!orgR.resuelta) return { ok: false, respuesta: respuestaDeOrgNoResuelta(orgR) };
-  if (orgR.org.role !== 'admin') {
-    return { ok: false, respuesta: NextResponse.json({ error: 'Solo los administradores pueden usar esta herramienta.' }, { status: 403 }) };
-  }
-  return { ok: true, supabase, orgId: orgR.org.orgId };
+  return { ok: true, supabase: entrada.supabase, orgId: entrada.org.orgId };
 }
 
 export interface TrozoLeido {

@@ -1,27 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServiceClient } from '@/lib/supabase';
-import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
-import { resolverOrg } from '@/lib/org';
-import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
+import { entrarComoCasa } from '@/lib/admin/puerta-de-la-casa';
 
-// GET: Lista las lápidas (exclusiones) de la organización. Solo administradores.
+// GET: Lista las lápidas (exclusiones) de la organización. Sólo la casa (`entrarComoCasa`).
 export async function GET(req: NextRequest) {
   try {
-    const user = await getAuthenticatedUserHybrid(req);
-    if (!user) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-
-    const supabase = createServiceClient();
-
-    const orgR = await resolverOrg(supabase, user.id);
-    if (!orgR.resuelta) return respuestaDeOrgNoResuelta(orgR);
-    const org = orgR.org;
-    if (org.role !== 'admin') {
-      return NextResponse.json(
-        { error: 'Solo los administradores pueden usar esta herramienta.' },
-        { status: 403 }
-      );
-    }
-    const orgId = org.orgId;
+    const entrada = await entrarComoCasa(req);
+    if (!entrada.ok) return entrada.respuesta;
+    const { supabase } = entrada;
+    const orgId = entrada.org.orgId;
 
     const { data: tombstones, error } = await supabase
       .from('document_tombstones')
@@ -43,24 +29,13 @@ export async function GET(req: NextRequest) {
 }
 
 // DELETE: Borra una lápida por id (la puerta de salida — recuperar un archivo
-// excluido para que el próximo sync lo vuelva a importar). Solo administradores.
+// excluido para que el próximo sync lo vuelva a importar). Sólo la casa.
 export async function DELETE(req: NextRequest) {
   try {
-    const user = await getAuthenticatedUserHybrid(req);
-    if (!user) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-
-    const supabase = createServiceClient();
-
-    const orgR = await resolverOrg(supabase, user.id);
-    if (!orgR.resuelta) return respuestaDeOrgNoResuelta(orgR);
-    const org = orgR.org;
-    if (org.role !== 'admin') {
-      return NextResponse.json(
-        { error: 'Solo los administradores pueden usar esta herramienta.' },
-        { status: 403 }
-      );
-    }
-    const orgId = org.orgId;
+    const entrada = await entrarComoCasa(req);
+    if (!entrada.ok) return entrada.respuesta;
+    const { supabase } = entrada;
+    const orgId = entrada.org.orgId;
 
     const { searchParams } = new URL(req.url);
     const tombstoneId = searchParams.get('id');

@@ -1,28 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServiceClient } from '@/lib/supabase';
-import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
-import { resolverOrg } from '@/lib/org';
-import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
+import { entrarComoCasa } from '@/lib/admin/puerta-de-la-casa';
 import { fetchVectors, buildAllVectorIds } from '@/lib/pinecone/vectors';
 
 /**
  * Diagnóstico de solo lectura — B.6
  * Compara analysis_status en Supabase vs analysisStatus real en metadata de Pinecone.
- * Solo-admin, opera ÚNICAMENTE sobre la organización del usuario autenticado.
+ * Sólo la casa (`entrarComoCasa`), opera ÚNICAMENTE sobre la organización del usuario autenticado.
  *
  * GET /api/admin/diagnose-vectors?names=doc1.txt,doc2.txt
  *   names: nombres de documentos separados por coma (se buscan en la org del admin).
  *   No escribe nada ni en Supabase ni en Pinecone.
  */
 export async function GET(req: NextRequest) {
-  const user = await getAuthenticatedUserHybrid(req);
-  if (!user) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-
-  const supabase = createServiceClient();
-  const orgR = await resolverOrg(supabase, user.id);
-  if (!orgR.resuelta) return respuestaDeOrgNoResuelta(orgR);
-  const org = orgR.org;
-  if (org.role !== 'admin') return NextResponse.json({ error: 'Solo los administradores pueden usar esta herramienta.' }, { status: 403 });
+  const entrada = await entrarComoCasa(req);
+  if (!entrada.ok) return entrada.respuesta;
+  const { supabase, org } = entrada;
 
   try {
     const { searchParams } = new URL(req.url);

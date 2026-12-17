@@ -1,14 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServiceClient } from '@/lib/supabase';
-import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
-import { resolverOrg } from '@/lib/org';
-import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
+import { entrarComoCasa } from '@/lib/admin/puerta-de-la-casa';
 import { estadoDelSecreto, NOMBRE_DEL_SECRETO } from '@/lib/analysis/secreto';
 
 /**
  * GET /api/admin/config — ¿llegó la configuración al runtime?
  *
- * Solo-admin, SOLO LECTURA, no toca nada.
+ * Sólo la casa (`entrarComoCasa`), SOLO LECTURA, no toca nada.
  *
  * ⚠️ POR QUÉ EXISTE, y es una pregunta que el panel de Vercel NO contesta: el
  * panel dice que una variable EXISTE, no que sea correcta ni que el despliegue
@@ -23,16 +20,8 @@ import { estadoDelSecreto, NOMBRE_DEL_SECRETO } from '@/lib/analysis/secreto';
  * de lo que un usuario cualquiera debe saber.
  */
 export async function GET(req: NextRequest) {
-  const user = await getAuthenticatedUserHybrid(req);
-  if (!user) return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
-
-  const supabase = createServiceClient();
-  const orgR = await resolverOrg(supabase, user.id);
-  if (!orgR.resuelta) return respuestaDeOrgNoResuelta(orgR);
-  const org = orgR.org;
-  if (org.role !== 'admin') {
-    return NextResponse.json({ error: 'Solo los administradores pueden usar esta herramienta.' }, { status: 403 });
-  }
+  const entrada = await entrarComoCasa(req);
+  if (!entrada.ok) return entrada.respuesta;
 
   const firma = estadoDelSecreto(process.env[NOMBRE_DEL_SECRETO]);
 
