@@ -93,6 +93,21 @@ describe('las rutas de app/api/admin, cada una en su lista', () => {
   });
 });
 
+describe('las páginas de la casa', () => {
+  const paginas = (dir: string = RAIZ): string[] => readdirSync(dir).flatMap(n => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? paginas(p) : n === 'page.tsx' ? [p] : [];
+  });
+  it('CONTROL POSITIVO: hay páginas debajo de app/api/admin (hoy, la de limpieza y la de medida)', () => {
+    expect(paginas().length).toBeGreaterThanOrEqual(2);
+  });
+  it('el layout que las envuelve da 404 a quien no es de la casa', () => {
+    const t = readFileSync(join(RAIZ, 'layout.tsx'), 'utf8');
+    expect(t).toMatch(/if \(!\(await laSesionEsDeLaCasa\(\)\)\) notFound\(\);/);
+    expect(t).toContain("from '@/lib/admin/puerta-de-la-casa'");
+  });
+});
+
 describe('la puerta, cableada como dice', () => {
   const t = readFileSync(join('lib', 'admin', 'puerta-de-la-casa.ts'), 'utf8');
   it('saca la organización de memberships por resolverOrg, nunca de user_metadata', () => {
