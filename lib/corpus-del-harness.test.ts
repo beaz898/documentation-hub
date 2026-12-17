@@ -106,6 +106,11 @@ const CON_REGISTRO_PROPIO = [
   'NOR-04_plan-de-emergencia-y-evacuacion.pdf',
   'RRHH-04_formacion-obligatoria-reciclaje.md',
   'RRHH-05_uniformidad-e-imagen.txt',
+  // 17/12/2026 — los tres controles de la criba: un párrafo que choca dentro de un documento de otro tema. Registro
+  // en SIEMBRA_controles_de_la_criba.md. No se suben a la organización de la casa: son para la del ensayo.
+  'RRHH-09_manual-acogida-recepcion.md',
+  'OPE-16_politica-compras-proveedores.md',
+  'RRHH-10_plan-comunicacion-interna.md',
 ] as const;
 
 const DOC = 'claude/Casos_Harness.md';

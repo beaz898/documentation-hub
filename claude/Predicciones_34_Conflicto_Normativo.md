@@ -28075,3 +28075,19 @@ Escalón 1 = no depende del juez. Si el juez trae recortes nuevos, las líneas y
 - Las 10 llevan «No es error» y ninguna «Es error», que es como sale una tachada (bloque «EL CIERRE DEL ÁRBITRO», 16/12).
 - El texto pegado no conserva el tachado; el criterio es el botón.
 - La pantalla enseña 3 encabezados y `SQL_CHG_17` cuenta 6 problemas (grupos distintos). Code no ha comprobado cómo pinta la pantalla los grupos; no es parte de esta casilla.
+
+
+## LA PREDICCIÓN DE CODE PARA EL RÁPIDO DE NOR-11 CON LA CRIBA EN SOMBRA ENCENDIDA (escrita el 17/12/2026 a las 11:22, antes de subir la fase 0 y de analizar)
+
+- **Las condiciones:** sube el commit de la fase 0 (`criba-en-sombra.ts`); en Vercel, `ANALYSIS_CRIBA_SOMBRA=1` con un redespliegue; el resto de variables como en el rápido del 17/12 a las 08:32 (`ANALYSIS_ARBITRO` a «1» según lo archivado, `ANALYSIS_CORTE_CON_CONTINUACION` ausente). El director analiza NOR-11 en la organización de la casa, con el mismo corpus de 8 analizados.
+- **Lo que no cambia, porque la sombra no entra en ninguna etapa** (la calcula `retrieval.ts` después de todo lo demás y sólo la cierra `withCounters`; lo vigilan las pruebas de arquitectura de `criba-en-sombra.test.ts`):
+  - escalón 1, no depende del juez: `SQL_CHG_17_el_arbitro_NOR-11.sql` da lo mismo que a las 08:32 (10 tarjetas en 6 problemas, los nueve controles OK, `arbitro.encendido` 1), y en pantalla **ninguna tachada**;
+  - escalón 2, depende del juez y del rerank: varía como varía siempre entre pasadas. Una diferencia ahí no se atribuye a la sombra: su único camino al resultado serían los contadores y el campo nuevos.
+- **Lo único nuevo:**
+  - en el jsonb, `criba` con `version` 1; en los contadores, `criba.documentos_con_indicios`, `criba.con_indicios_no_comparados` y `criba.al_juez_fuera_de_la_cola`, y **ningún `criba.fallo`**. `SQL_CHG_19_el_corte_apagado_NOR-11.sql` contará las claves de una pasada apagada más esas tres;
+  - `criba.al_juez_fuera_de_la_cola` = **0**;
+  - `documentosConIndicios` ≤ 8 (el corpus de hoy), y espero **8**;
+  - **CLI-13 en el puesto 1 y «AL JUEZ»**;
+  - `con_indicios_no_comparados` = `documentosConIndicios` − `coberturaDeCandidatos.comparados`;
+  - consultas = las muestras de NOR-11 (sus trozos, si son 120 o menos).
+- **Lo que no sé predecir:** el tiempo de la búsqueda (`msBusqueda`; hasta hoy no se medía) y la forma del histograma de documentos por trozo.
