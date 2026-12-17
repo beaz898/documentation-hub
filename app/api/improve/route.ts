@@ -9,6 +9,7 @@ import { checkRateLimit } from '@/lib/rate-limiter';
 import { resolverOrg } from '@/lib/org';
 import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
 import { consumeCredits, devolverSiNoSeEntrego, getCreditCost } from '@/lib/credits';
+import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
 import {
   documentosVivos,
   repartoPorFilaViva,
@@ -430,7 +431,7 @@ Recuerda: si propones REPLACEMENT(s), el "find" debe ser copia literal del TEXTO
 
         replacements.push({ find: parsed.find, replace: parsed.replace });
       } catch (e) {
-        console.error('[IMPROVE] Failed to parse REPLACEMENT block:', e, match[1].slice(0, 200));
+        console.error(`[IMPROVE] Failed to parse REPLACEMENT block: ${errorParaElRegistro(e)} largo=${match[1].length}c`);
       }
     }
 

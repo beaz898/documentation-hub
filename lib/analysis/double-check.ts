@@ -2,6 +2,7 @@ import { recordStageFailure } from './stage-failures';
 import { callLLMJson } from './llm-client';
 import { huellaDeDescarte } from './descartes';
 import type { DiscrepancyConfidence, ConfirmedBy, ComparedValue, DiscardedFindings } from './types';
+import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
 
 /**
  * Fase 5 — Doble verificación LLM (progresiva).
@@ -392,7 +393,7 @@ Responde EXCLUSIVAMENTE con este JSON:
       });
     });
   } catch (err) {
-    console.warn(`[double-check] Sonnet falló para lote de ${batch.length} contradicciones:`, err);
+    console.warn(`[double-check] Sonnet falló para lote de ${batch.length} contradicciones: ${errorParaElRegistro(err)}`);
     recordStageFailure('double-check', err);
     // F-71 paso 1 [5]: además del stageFailure (que ya dispara el reembolso),
     // una entrada por candidata del lote — el stageFailure dice que la etapa

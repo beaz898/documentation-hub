@@ -4,6 +4,7 @@ import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { resolverOrg } from '@/lib/org';
 import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
 import { getStripe, PLAN_PRICE_IDS, PLAN_LABELS } from '@/lib/stripe';
+import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
 
 /**
  * POST /api/billing/checkout
@@ -94,7 +95,7 @@ export async function POST(req: NextRequest) {
       url: session.url,
     });
   } catch (error: unknown) {
-    console.error('Error in /api/billing/checkout:', error);
+    console.error(`Error in /api/billing/checkout: ${errorParaElRegistro(error)}`);
     const message = error instanceof Error ? error.message : 'Error interno';
     return NextResponse.json({ error: message }, { status: 500 });
   }

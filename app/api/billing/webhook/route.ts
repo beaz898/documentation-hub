@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase';
 import { getStripe, PRICE_ID_TO_PLAN, PLAN_CONFIG } from '@/lib/stripe';
 import Stripe from 'stripe';
+import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
 
 /**
  * POST /api/billing/webhook
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
       try {
         event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
       } catch (err) {
-        console.error('[webhook] Signature verification failed:', err);
+        console.error(`[webhook] Signature verification failed: ${errorParaElRegistro(err)}`);
         return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
       }
     } else {

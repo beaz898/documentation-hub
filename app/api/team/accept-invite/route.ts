@@ -157,7 +157,7 @@ export async function POST(req: NextRequest) {
       .update({ status: 'accepted' })
       .eq('id', invitation.id);
 
-    console.log(`[accept-invite] User ${user.id} (${user.email}) joined org ${invitation.org_id}${leftOrgId ? ` (left org ${leftOrgId})` : ''}`);
+    console.log(`[accept-invite] User ${user.id} joined org ${invitation.org_id}${leftOrgId ? ` (left org ${leftOrgId})` : ''}`);
 
     return NextResponse.json({
       success: true,

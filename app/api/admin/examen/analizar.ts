@@ -11,6 +11,7 @@ import { checkAndAcquireAnalysisLock, releaseAnalysisLock, analysisLockMessage }
 import { logUsage } from '@/lib/usage-logger';
 import { usageContext, type UsageAccumulator } from '@/lib/observability/usage-context';
 import { persistLLMUsage } from '@/lib/observability/record-usage';
+import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
 
 /**
  * LA OPERACIÓN `analizar` DEL EXAMEN (26/09/2026).
@@ -142,7 +143,7 @@ export async function analizarCaso(p: {
   } catch (err: unknown) {
     terminoEnExcepcion = true;
     const mensaje = err instanceof Error ? err.message : String(err);
-    console.error(`[examen] ${etiqueta}:`, err);
+    console.error(`[examen] ${etiqueta}: ${errorParaElRegistro(err)}`);
     // Lo que el `finally` va a devolver no se anota como consumido.
     const seDevolvera = reembolsoDelAnalisis({
       cobroPendiente, trabajoEncolado: false, analisisIniciado, terminoEnExcepcion, acumulador: llmAcc,

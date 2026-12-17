@@ -3,6 +3,7 @@ import { createServiceClient } from '@/lib/supabase';
 import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { resolverOrg } from '@/lib/org';
 import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
+import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
 
 /**
  * POST /api/team/invite
@@ -106,13 +107,13 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (insertError || !invitation) {
-      console.error('[team/invite] Insert error:', insertError);
+      console.error(`[team/invite] Insert error: ${errorParaElRegistro(insertError)}`);
       return NextResponse.json({ error: 'Error creando la invitación.' }, { status: 500 });
     }
 
     // TODO: Enviar email con el enlace de invitación.
     // Por ahora, devolvemos el token para que el admin lo comparta manualmente.
-    console.log(`[team/invite] Invitation created for ${email} — token: ${invitation.token}`);
+    console.log(`[team/invite] Invitation created: org ${org.orgId}`);
 
     return NextResponse.json({
       success: true,

@@ -2,6 +2,7 @@ import { recordStageFailure, stageFailureContext } from './stage-failures';
 import { RespuestaCortada } from '@/lib/llm/corte-por-tokens';
 import { callLLMJson } from './llm-client';
 import type { DocumentJudgment, FinalAnalysis, DiscardedFindings, StageFailure } from './types';
+import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
 
 /**
  * F-71: marca un análisis como INCOMPLETO cuando alguna etapa cayó a su
@@ -274,7 +275,7 @@ Responde EXCLUSIVAMENTE con este JSON:
   try {
     synthesis = await callLLMJson<SynthesisResponse>(prompt, { maxOutputTokens: 1024, temperature: 0.2, etiqueta: { etapa: 'sintesis' } });
   } catch (err) {
-    console.warn('[synthesize] LLM failed, using deterministic fallback:', err);
+    console.warn(`[synthesize] LLM failed, using deterministic fallback: ${errorParaElRegistro(err)}`);
     recordStageFailure('synthesize', err);
     const totalOverlaps = judgments.filter(j => j.overlapPercent >= 15).length;
     const totalContradictions = judgments.reduce((sum, j) => sum + j.contradictions.length, 0);

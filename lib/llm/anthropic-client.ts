@@ -439,7 +439,7 @@ export async function callAnthropicJson<T = unknown>(
     try {
       return tryParseJson<T>(r1.text);
     } catch {
-      console.warn('[callAnthropicJson] Parse failed, retrying. head:', r1.text.slice(0, 200));
+      console.warn(`[callAnthropicJson] Parse failed, retrying. largo=${r1.text.length}c`);
       const antesDeLaPausa = Date.now();
       await new Promise(r => setTimeout(r, 1500));
 
@@ -458,7 +458,7 @@ export async function callAnthropicJson<T = unknown>(
       try {
         return tryParseJson<T>(r2.text);
       } catch (err2) {
-        console.warn('[callAnthropicJson] Retry parse also failed. head:', r2.text.slice(0, 200));
+        console.warn(`[callAnthropicJson] Retry parse also failed. largo=${r2.text.length}c`);
         throw err2;
       }
     }

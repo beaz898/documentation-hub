@@ -5,6 +5,7 @@ import { getProvider } from '@/lib/drive/registry';
 import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { verificarEstadoDeOAuth, codigoDeEstadoRechazado } from '@/lib/drive/estado-oauth';
 import { secretoDeFirma } from '@/lib/analysis/secreto';
+import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
 
 export async function GET(req: NextRequest) {
   try {
@@ -90,7 +91,7 @@ export async function GET(req: NextRequest) {
     }, { onConflict: 'org_id' });
 
     if (insertError) {
-      console.error('Error saving drive connection:', insertError);
+      console.error(`Error saving drive connection: ${errorParaElRegistro(insertError)}`);
       return NextResponse.redirect(new URL('/chat?drive_error=save_failed', req.url));
     }
 

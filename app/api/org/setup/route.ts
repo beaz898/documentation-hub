@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase';
 import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
+import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
 
 /**
  * POST /api/org/setup
@@ -70,7 +71,7 @@ export async function POST(req: NextRequest) {
       .single();
 
     if (orgError || !newOrg) {
-      console.error('[org/setup] Failed to create organization:', orgError);
+      console.error(`[org/setup] Failed to create organization: ${errorParaElRegistro(orgError)}`);
       return NextResponse.json(
         { error: 'Error creando la organización' },
         { status: 500 }
@@ -97,7 +98,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    console.log(`[org/setup] Created org "${orgName}" (${newOrg.id}) for user ${user.id}`);
+    console.log(`[org/setup] Created org ${newOrg.id} (nombre de ${orgName.length}c) for user ${user.id}`);
 
     return NextResponse.json({
       success: true,

@@ -5,6 +5,7 @@ import type { StoredChunk } from '@/lib/read-chunks';
 import type { DiscardedFindings } from './types';
 import type { ConflictoNormativo } from './conflicto-normativo';
 import { PREGUNTA_DEL_CUMPLIMIENTO, pistaDeConflictoNormativo } from './rama-de-las-reglas';
+import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
 
 /**
  * Verificador de hallazgos — la llamada corta (F-22/F-23/F-34).
@@ -331,7 +332,7 @@ async function verifyBatch(batch: FindingToVerify[]): Promise<BatchOutcome[]> {
 
     return batch.map((finding, i) => toOutcome(finding, byIndex.get(i + 1)));
   } catch (err) {
-    console.warn(`[verify-findings] Falló lote de ${batch.length} hallazgos:`, err);
+    console.warn(`[verify-findings] Falló lote de ${batch.length} hallazgos: ${errorParaElRegistro(err)}`);
     recordStageFailure('verify-findings', err);
     return batch.map(finding => toOutcome(finding, undefined));
   }

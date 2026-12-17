@@ -36,6 +36,7 @@ import { resolverOrigenDelFichero } from '@/lib/subida/referencia';
 import { secretoDeFirma } from '@/lib/analysis/secreto';
 import { pickSampledTexts } from '@/lib/analysis/muestras';
 import { horaLimiteDelJuez } from '@/lib/analysis/continuacion-del-juez';
+import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
 
 // Un job en 'pending'/'processing' mas viejo que esto se considera muerto: el
 // worker cayo sin marcarlo 'failed' y bloqueaba el 409 de toda la organizacion
@@ -561,7 +562,7 @@ export async function POST(req: NextRequest) {
         .single();
 
       if (jobError || !job) {
-        console.error('[analyze-v2] Error creando job:', jobError);
+        console.error(`[analyze-v2] Error creando job: ${errorParaElRegistro(jobError)}`);
         return NextResponse.json({ error: 'Error al encolar el análisis' }, { status: 500 });
       }
       // El job existe: desde aquí sus créditos los gobierna el worker.

@@ -460,7 +460,7 @@ export function fixQuotesInJudgment(
     if (containsNarration(c.newDocSays) || containsNarration(c.existingDocSays)) {
       console.warn(
         `[judge] Contradicción descartada en "${judgment.documentName}" [${hash}] (narración en la cita): ` +
-        `nuevo="${(c.newDocSays || '').slice(0, 200)}" existente="${(c.existingDocSays || '').slice(0, 200)}"`
+        `nuevo=${(c.newDocSays || '').length}c existente=${(c.existingDocSays || '').length}c`
       );
       narracionEnCita++;
       continue;
@@ -498,16 +498,16 @@ export function fixQuotesInJudgment(
       // motivo propio en vez de mezclarlo con una cita genuinamente inventada.
       console.warn(
         `[judge] Contradicción descartada en "${judgment.documentName}" [${hash}] (cita de línea de contexto, no citable): ` +
-        `"${(c.existingDocSays || '').slice(0, 200)}"`
+        `existente=${(c.existingDocSays || '').length}c`
       );
       citaDeContexto++;
     } else {
       const failedSide = describeFailedSide(!matchNew, !matchExisting);
       const failedText = failedSide === 'ambos'
-        ? `nuevo="${(c.newDocSays || '').slice(0, 200)}" existente="${(c.existingDocSays || '').slice(0, 200)}"`
-        : `"${((failedSide === 'nuevo' ? c.newDocSays : c.existingDocSays) || '').slice(0, 200)}"`;
+        ? `nuevo=${(c.newDocSays || '').length}c existente=${(c.existingDocSays || '').length}c`
+        : `${failedSide}=${((failedSide === 'nuevo' ? c.newDocSays : c.existingDocSays) || '').length}c`;
       // B.299: longitud de la cita y paso en que se quedó, por lado. El texto de
-      // arriba sigue cortado a 200 SÓLO en el log; la comprobación la vio entera.
+      // arriba va sólo con su longitud (17/12/2026: el texto del usuario, fuera de los registros).
       // B.312: y si la cita está en el OTRO lado, «cruzada».
       const diagnostico = descartes.descartar({ nuevo, existente }, { tipo: 'contradiccion', hash, tema: c.topic, citas: { nuevo: c.newDocSays, existente: c.existingDocSays }, fallo: failedSide, vias: viasDelTramo(cNew, cExisting) });
       console.warn(
@@ -527,7 +527,7 @@ export function fixQuotesInJudgment(
     if (containsNarration(o.evidenceInNewDoc) || containsNarration(o.evidence)) {
       console.warn(
         `[judge] Solapamiento descartado en "${judgment.documentName}" [${hash}] (narración en la cita): ` +
-        `nuevo="${(o.evidenceInNewDoc || '').slice(0, 200)}" existente="${(o.evidence || '').slice(0, 200)}"`
+        `nuevo=${(o.evidenceInNewDoc || '').length}c existente=${(o.evidence || '').length}c`
       );
       narracionEnCita++;
       continue;
@@ -554,14 +554,14 @@ export function fixQuotesInJudgment(
     } else if (!matchExisting && isContextCitation(o.evidence, existingContextTexts)) {
       console.warn(
         `[judge] Solapamiento descartado en "${judgment.documentName}" [${hash}] (cita de línea de contexto, no citable): ` +
-        `"${(o.evidence || '').slice(0, 200)}"`
+        `existente=${(o.evidence || '').length}c`
       );
       citaDeContexto++;
     } else {
       const failedSide = describeFailedSide(!matchNew, !matchExisting);
       const failedText = failedSide === 'ambos'
-        ? `nuevo="${(o.evidenceInNewDoc || '').slice(0, 200)}" existente="${(o.evidence || '').slice(0, 200)}"`
-        : `"${((failedSide === 'nuevo' ? o.evidenceInNewDoc : o.evidence) || '').slice(0, 200)}"`;
+        ? `nuevo=${(o.evidenceInNewDoc || '').length}c existente=${(o.evidence || '').length}c`
+        : `${failedSide}=${((failedSide === 'nuevo' ? o.evidenceInNewDoc : o.evidence) || '').length}c`;
       // B.299: el mismo diagnóstico que en las contradicciones, de arriba.
       const diagnostico = descartes.descartar({ nuevo, existente }, { tipo: 'solapamiento', hash, tema: o.description, citas: { nuevo: o.evidenceInNewDoc, existente: o.evidence }, fallo: failedSide });
       console.warn(

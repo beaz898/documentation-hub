@@ -3,6 +3,7 @@ import { createServiceClient } from '@/lib/supabase';
 import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { resolverOrg } from '@/lib/org';
 import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
+import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
 
 export async function POST(req: NextRequest) {
   try {
@@ -66,7 +67,7 @@ export async function POST(req: NextRequest) {
     });
 
     if (insertError) {
-      console.error('[DOC_GAPS] Insert error:', insertError);
+      console.error(`[DOC_GAPS] Insert error: ${errorParaElRegistro(insertError)}`);
       return NextResponse.json({ error: 'Error guardando la laguna de documentación' }, { status: 500 });
     }
 

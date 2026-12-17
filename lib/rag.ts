@@ -174,7 +174,7 @@ export async function queryRAG(
     : question;
 
   if (conversationHistory.length > 0 && searchQuery !== question) {
-    console.log(`[RAG] Query rewritten for search: "${question}" → "${searchQuery}"`);
+    console.log(`[RAG] Query rewritten for search: pregunta=${question.length}c → consulta=${searchQuery.length}c`);
   }
 
   // Generar embedding de la query reformulada (la pregunta original va al LLM)
