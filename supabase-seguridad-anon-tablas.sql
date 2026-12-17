@@ -1,7 +1,9 @@
 -- ============================================================================
 -- supabase-seguridad-anon-tablas.sql — anon, sin ningún privilegio sobre las tablas, vistas y secuencias de public
 -- ----------------------------------------------------------------------------
--- ESTADO: ⏳ PENDIENTE DE EJECUTAR. Antes, supabase-seguridad-anon-comprobacion.sql (y su salida, a Code).
+-- ESTADO: ✅ EJECUTADO por el director el 17/12/2026, después del push 910eaf4 y de la comprobación de antes.
+-- Salida leída por Code: «anon: 0 tablas o vistas con algún privilegio, de 24 en public · authenticated: 24, sin tocar».
+-- La comprobación de después lo confirma. El director, después: «parece que doclity sigue funcionando bien».
 --
 -- POR QUÉ (arquitecto, 17/12/2026, 08:50; abierto desde el 09/12): la clave anónima viaja en el navegador y las tablas
 -- de public conservan los privilegios que Supabase da a anon por defecto; hoy sólo las frena RLS. Nadie las usa con

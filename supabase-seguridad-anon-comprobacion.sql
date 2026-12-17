@@ -2,7 +2,12 @@
 -- supabase-seguridad-anon-comprobacion.sql — SÓLO LECTURA: qué privilegios tienen anon y authenticated sobre cada
 -- tabla, vista y secuencia de public, y los privilegios por defecto de las que nazcan
 -- ----------------------------------------------------------------------------
--- ESTADO: ⏳ PENDIENTE DE EJECUTAR. Se ejecuta ANTES y DESPUÉS de supabase-seguridad-anon-tablas.sql.
+-- ESTADO: ✅ EJECUTADA por el director el 17/12/2026, antes y después de supabase-seguridad-anon-tablas.sql (después del
+-- push 910eaf4). Salidas leídas por Code. ANTES: 24 tablas, 0 vistas, 0 secuencias, 0 de extensiones, las 24 con RLS;
+-- anon y authenticated con los siete privilegios en las 24. DESPUÉS: anon «ninguno»; authenticated, las 24 igual.
+-- El bloque 3, igual las dos veces: postgres y supabase_admin dan por defecto a anon y a authenticated todo sobre
+-- tablas y secuencias nuevas (también MAINTAIN, que esta comprobación no mira) y EXECUTE sobre funciones nuevas.
+-- Se puede volver a ejecutar cuando haga falta: es sólo lectura.
 -- Sólo SELECT: no escribe, no borra, no cambia nada.
 --
 -- POR QUÉ (arquitecto, 17/12/2026, 08:50; abierto desde el incidente del 09/12, claude/Incidente_Seguridad_09-12-2026.md
