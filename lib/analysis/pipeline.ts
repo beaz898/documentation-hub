@@ -34,7 +34,8 @@ import { conRegistroDeLlamadas } from '@/lib/observability/registro-de-llamadas'
 import { conLaCuentaDelCorte } from './con-la-cuenta-del-corte';
 import { lineasDeLaSegundaSeleccion, segundaSeleccion } from './segunda-seleccion';
 import { candidatosConCitas, conPosiciones } from './posicion-de-las-citas';
-import { cerrarLaCriba, type CribaDeLaPasada } from './criba-en-sombra';
+import { cerrarLaCriba, laSombraEstaEncendida, type CribaDeLaPasada } from './criba-en-sombra';
+import { registrarLasParejas } from './comparaciones-de-parejas';
 
 /**
  * Carga full_text de un lote de documentos. Réplica local del patrón de
@@ -95,6 +96,10 @@ export interface AnalyzePipelineInput {
   /** 16/12/2026: hasta cuándo puede lanzarse la continuación del juez tras un corte (`horaLimiteDelJuez`). Sólo la
    *  pasa el rápido; sin ella, sin tope. */
   horaLimiteDelJuez?: number;
+  /** 17/12/2026 (fase 1, commit 2b): el documento PROPIETARIO del resultado (`documentoPropietario` de analyze-v2), sólo
+   *  para `comparaciones_de_parejas.analizado_document_id`. NO es `excludeDocumentId`: en el reanálisis desde el chat
+   *  el excluido es el documento viejo (F-100 P2). Ausente = no consta (la subida del chat, el worker). */
+  documentoPropietario?: string | null;
   /**
    * SÓLO EL EXAMEN (26/09/2026): restringe la recuperación a EXACTAMENTE estos
    * ids, sin mirar su estado. Ausente = el camino de siempre. Quién lo pasa lo
@@ -377,7 +382,7 @@ async function runCorePipeline(
   for (const linea of lineasDeLaSegundaSeleccion(segunda)) console.log(linea);
 
   const t2 = Date.now();
-  const { judgments: rawJudgments, evidences, textoAnalizado, lecturaDeLasParejas } = await judgeAllDocuments({
+  const { judgments: rawJudgments, evidences, textoAnalizado, lecturaDeLasParejas, parejasFallidas } = await judgeAllDocuments({
     newDocumentName: input.newDocumentName,
     newDocumentSample: input.newDocumentText,
     candidates: segunda.candidates,
@@ -392,6 +397,15 @@ async function runCorePipeline(
   // F-121: las citas rescatadas al quitar la glosa, y las que no. Aquí, que es
   // cuando el juez ya corrió: quien salga antes no los lleva (F-82).
   Object.assign(counters, contadoresDeLaGlosa(rawJudgments));
+  // 17/12/2026 (fase 1, commit 2b): con la sombra encendida, las parejas comparadas quedan en `comparaciones_de_parejas`
+  // AQUÍ, antes de guardar el análisis, para que sus contadores (`parejas.*`) vayan en `pipeline_counters`. No lanza.
+  if (laSombraEstaEncendida(cribaEnSombra)) {
+    Object.assign(counters, await registrarLasParejas({
+      supabase: input.supabase, orgId: input.orgId, textoDelAnalizado: input.newDocumentText,
+      documentoDelAnalizado: input.documentoPropietario ?? null,
+      lecturas: lecturaDeLasParejas, juicios: rawJudgments, fallidas: new Set(parejasFallidas),
+    }));
+  }
 
   // Cascada del verificador (F-35): un candidato, un lote — sale gratis
   // porque rawJudgments ya viene un elemento por candidato. Secuencial, no en

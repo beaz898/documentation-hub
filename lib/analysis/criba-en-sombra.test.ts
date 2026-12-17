@@ -190,9 +190,11 @@ describe('arquitectura: la sombra sólo AÑADE', () => {
     expect(r).toContain('if (!isExhaustive && interruptorDeLaCribaEnSombra()) {');
   });
 
-  it('en el pipeline nadie la lee: sólo se recibe y se cierra en las tres salidas', () => {
+  it('en el pipeline nadie la lee: se recibe, se cierra en las tres salidas y sólo se le pregunta si estuvo encendida', () => {
     const t = leer('lib/analysis/pipeline.ts');
-    expect(t.split('cribaEnSombra').length - 1).toBe(4);
+    // 17/12/2026 (fase 1, commit 2b): la quinta, la pregunta de las parejas comparadas (`laSombraEstaEncendida`).
+    expect(t.split('cribaEnSombra').length - 1).toBe(5);
+    expect(t.split('laSombraEstaEncendida(cribaEnSombra)').length - 1).toBe(1);
     expect(t.split('cerrarLaCriba(cribaEnSombra, ').length - 1).toBe(3);
     // Las dos salidas tempranas no juzgan a nadie; la final, a los que eligió el rerank.
     expect(t.split('cerrarLaCriba(cribaEnSombra, new Set()),').length - 1).toBe(2);

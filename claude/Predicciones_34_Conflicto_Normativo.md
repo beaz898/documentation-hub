@@ -28149,3 +28149,26 @@ Organización de la casa, ventana desde el 03/12/2026 15:07 Madrid. Los tres con
 - **Caché de prompts:** 0 escrita y 0 leída en las cuatro etapas.
 - **Caídas:** el juez cayó 1 vez, en 1 análisis.
 - El precio de Haiku 5.5 de la consulta (0,10 / 0,50 USD por millón) es el de la referencia de modelos, pero sólo hasta 100.000 tokens de entrada por petición; por encima, 0,50 / 2,50. La consulta no aplica ese tramo.
+
+
+## LA PREDICCIÓN DE CODE PARA EL RÁPIDO DE NOR-11 CON LA CRIBA v2 Y LAS PAREJAS (escrita el 17/12/2026, antes de subir la fase 1 y de analizar)
+
+- **Las condiciones:** suben los commits de la fase 1 (P1, la criba v2, la tabla y la escritura de las parejas); `ANALYSIS_CRIBA_SOMBRA=1` sigue en Vercel; el resto de variables como a las 15:16. El director analiza NOR-11 en la organización de la casa, con el mismo corpus de 8 analizados. Se lee con `SQL_CRB_04_la_criba_v2.sql` (fracción 0,5; nombres CLI-13 y CLI-12), `SQL_CHG_17` y `SQL_CHG_19`.
+- **Lo que no cambia** (la sombra y las parejas no entran en ninguna etapa; lo vigilan las pruebas de arquitectura de `criba-en-sombra.test.ts` y `comparaciones-de-parejas.test.ts`): escalón 1 de `SQL_CHG_17` como a las 08:32 y a las 15:16, y en pantalla ninguna tachada. El escalón 2 varía como siempre.
+- **Lo que sale igual que a las 15:16 porque no depende del modelo** (las consultas a Pinecone son las mismas sobre el mismo corpus): 15 consultas, 8 documentos con indicios, CLI-13 en el puesto 1 con 0,9497 (8→6), CLI-12 en el 2 con 0,9475 (0→0), la consulta 0 encuentra 7 documentos, 12 encuentran 2 y 2 encuentran 3.
+- **`SQL_CRB_04`, bloques 0 y 1:** «criba de la versión 2»; con pasajes 8; corpus 8; preámbulo 1 consultas; genéricas (más de 0,5 × el corpus) 1. Los comparados del pipeline **coinciden** con los «al juez» (eran 2 a las 15:16; el número depende del rerank); pasajes recortados 0.
+- **Bloque 2, las reglas** (cuentan los 8; 0 sin pasajes):
+  - 1 · sin regla: sin suelo 8 · 0,88: 2 · 0,90: 2 · 0,92: 2;
+  - 2 · sin el preámbulo: 3 · 2 · 2 · 1 (se van los 5 que sólo encuentra el trozo 0; CLI-12 baja a 0,9101);
+  - 3 · sin las genéricas: lo mismo que la 2 (la única genérica es la consulta 0);
+  - 4 · sin la pareja 0→0: 0,88: 2 · 0,90: 2 · 0,92: 1; sin suelo, entre 3 y 8, según que la pareja de los 5 del trozo 0 sea o no contra su trozo 0 (no lo sé);
+  - 5 · sin el preámbulo ni las genéricas: 3 · 2 · 2 · 1.
+- **Bloque 3:** CLI-13, puesto 1, mejor 0,9497 (8→6, contenido), sin relleno 0,9497 (8→6). CLI-12, puesto 2, mejor 0,9475 (0→0, preámbulo), sin relleno 0,9101 (10→23).
+- **Bloque 4:** una sola línea, «consulta 0 · encuentra 7 documentos · preámbulo y genérica».
+- **Contadores:** `SQL_CHG_19` contará **106 claves** en la columna y 106 en el jsonb (97 + las 5 `criba.*` + las 4 `parejas.*`). `criba.pasajes_recortados` 0, `criba.corpus_sin_contar` 0.
+- **Las parejas:**
+  - si el director ha ejecutado `supabase-comparaciones-de-parejas.sql`, `parejas.escritas` = los comparados y `parejas.fallo_al_escribir` 0; si no, 0 y 1, y el análisis sale igual;
+  - `parejas.sin_huella_del_prompt` 0;
+  - `parejas.candidatos_sin_huella`: espero 0, pero no he comprobado que CLI-13 y CLI-12 tengan `content_hash`;
+  - en la tabla, una fila por pareja juzgada, con `analizado_document_id` el de NOR-11 y `analizado_hash` igual a su `content_hash` si el texto analizado es el guardado.
+- **Lo que no sé predecir:** el régimen de cada pareja y su estado (dependen de `ANALYSIS_PAREJA_ENTERA`, que no está en el repositorio), y cuántas van al juez.

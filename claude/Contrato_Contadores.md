@@ -330,6 +330,17 @@ abierto después del contrato:
   El tiempo de las consultas a Pinecone es una magnitud, no un recuento (cláusula 2): va en
   `analysis.criba.msBusqueda`. Ninguno lleva texto del cliente ni ids.
 
+- **Las parejas comparadas — 17/12/2026 (arquitecto, 16:35, fase 1, commit 2b; `contadores-de-las-parejas.ts`,
+  `comparaciones-de-parejas.ts`).** Sólo el rápido, sólo con la criba en sombra encendida y sólo si el juez corrió
+  (las salidas tempranas no los llevan). Entonces van los cuatro, también a cero. Cuentan la escritura de
+  `comparaciones_de_parejas` (supabase-comparaciones-de-parejas.sql), que nadie lee todavía; no deciden nada.
+  | Contador | Qué cuenta |
+  |---|---|
+  | `parejas.escritas` | Filas escritas en `comparaciones_de_parejas` en esta pasada, una por pareja juzgada. 0 si la escritura falló |
+  | `parejas.fallo_al_escribir` | Por ANÁLISIS, 1 si la escritura falló (la tabla no existe, o error de la base); el análisis salió igual |
+  | `parejas.sin_huella_del_prompt` | Parejas que no se escriben porque su lectura no trae modelo o huella del prompt. ESPERADO CERO: el juez los pone antes de llamar al modelo |
+  | `parejas.candidatos_sin_huella` | Filas con `candidato_hash` null: el candidato es anterior a `content_hash`, o la lectura de las huellas falló |
+
 ### 2 — Solo recuentos de decisión.
 
 Un contador dice **cuántas veces se tomó un camino**. No dice qué se encontró

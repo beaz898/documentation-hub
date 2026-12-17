@@ -161,6 +161,8 @@ describe('el catálogo', () => {
       // La criba en sombra (17/12/2026; contadores-de-la-criba.ts). Sólo el rápido y con su interruptor encendido.
       'criba.documentos_con_indicios', 'criba.con_indicios_no_comparados', 'criba.al_juez_fuera_de_la_cola',
       'criba.pasajes_recortados', 'criba.corpus_sin_contar', 'criba.fallo', // los dos del medio, v2 (17/12, 16:35)
+      // Las parejas comparadas (17/12/2026, fase 1, commit 2b; contadores-de-las-parejas.ts). Sólo con la sombra encendida.
+      'parejas.escritas', 'parejas.fallo_al_escribir', 'parejas.sin_huella_del_prompt', 'parejas.candidatos_sin_huella',
     ]);
   });
 
@@ -170,7 +172,7 @@ describe('el catálogo', () => {
     // La lista va DUPLICADA del tipo Stage a proposito, con el mismo criterio
     // que el canario del catalogo: anadir una etapa tiene que pasar por aqui.
     // Derivarla exportando Stage la haria automatica y dejaria de avisar.
-    const etapas = ['diff.tablas', 'diff.vision', 'diff.clave', 'diff.celdas', 'diff.clasificacion', 'seleccion', 'verificador', 'juez', 'ubicacion', 'descartes', 'memoria', 'grupos', 'arbitro', 'averia', 'criba'];
+    const etapas = ['diff.tablas', 'diff.vision', 'diff.clave', 'diff.celdas', 'diff.clasificacion', 'seleccion', 'verificador', 'juez', 'ubicacion', 'descartes', 'memoria', 'grupos', 'arbitro', 'averia', 'criba', 'parejas'];
     for (const name of COUNTER_CATALOGUE) {
       expect(etapas.some(e => name.startsWith(`${e}.`)), `"${name}" sin apellido de etapa`).toBe(true);
     }

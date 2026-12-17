@@ -901,7 +901,7 @@ async function judgeSingleDocument(args: {
   obtenerRespuesta?: ObtenerRespuestaDelJuez;
   /** 16/12/2026: hasta cuándo se puede lanzar la continuación tras un corte (`continuacion-del-juez.ts`). */
   horaLimite?: number;
-}): Promise<{ judgment: DocumentJudgment; evidence: JudgmentEvidence; lectura: LecturaDeLaPareja }> {
+}): Promise<{ judgment: DocumentJudgment; evidence: JudgmentEvidence; lectura: LecturaDeLaPareja; fallida?: true }> {
   const { newDocumentName, newDocumentText, candidate, chunksByDocument } = args;
 
   // Diagnóstico (F-36-bis): qué fragmentos recibe el juez por candidato, para
@@ -1095,6 +1095,9 @@ async function judgeSingleDocument(args: {
       // en applyCascadeToCandidate).
       evidence: { contradictions: [], overlaps: [] },
       lectura,
+      // 17/12/2026 (fase 1, commit 2b): la pareja que el juez no respondió, para `comparaciones_de_parejas`. Va aparte
+      // de `lectura`, que se guarda en el análisis: con la sombra apagada, nada de lo guardado cambia.
+      fallida: true,
     };
   }
 }
@@ -1152,6 +1155,9 @@ export interface JudgeAllResult {
   textoAnalizado?: TextoAnalizado;
   /** B.295: qué leyó el juez de cada pareja, emparejado por POSICIÓN con `judgments`. */
   lecturaDeLasParejas: LecturaDeLaPareja[];
+  /** 17/12/2026 (fase 1, commit 2b): los candidatos cuya pareja el juez no respondió. Nadie lo guarda en el análisis:
+   *  sólo lo lee `registrarLasParejas`, con la criba en sombra encendida. */
+  parejasFallidas: string[];
 }
 
 /**
@@ -1174,7 +1180,7 @@ export async function judgeAllDocuments(args: {
   /** 16/12/2026: la hora límite de la continuación tras un corte; sin ella, sin tope (`horaLimiteDelJuez`). */
   horaLimite?: number;
 }): Promise<JudgeAllResult> {
-  if (args.candidates.length === 0) return { judgments: [], evidences: [], lecturaDeLasParejas: [] };
+  if (args.candidates.length === 0) return { judgments: [], evidences: [], lecturaDeLasParejas: [], parejasFallidas: [] };
 
   const isExhaustive = args.options?.exhaustive === true;
 
@@ -1255,6 +1261,7 @@ export async function judgeAllDocuments(args: {
     // se lee distinto en cada pareja, y lo dice `lecturaDeLasParejas`.
     ...(parejaEntera ? {} : { textoAnalizado }),
     lecturaDeLasParejas: results.map(r => r.lectura),
+    parejasFallidas: results.filter(r => r.fallida === true).map(r => r.lectura.documentId),
   };
 }
 

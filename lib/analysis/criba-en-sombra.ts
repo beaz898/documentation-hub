@@ -74,6 +74,14 @@ export async function documentosEnElCorpus(supabase: SupabaseClient, orgId: stri
   }
 }
 
+/**
+ * ¿Estuvo encendida la sombra en ESTA pasada? Lo decidió la recuperación (rápido y con el interruptor); quien lo
+ * necesita después le pregunta a su estado y no vuelve a mirar el interruptor. Encendida aunque la criba fallara.
+ */
+export function laSombraEstaEncendida(estado: EstadoDeLaCriba): boolean {
+  return estado.estado !== 'apagada';
+}
+
 export function interruptorDeLaCribaEnSombra(): boolean {
   const valor = process.env[INTERRUPTOR_DE_LA_CRIBA_EN_SOMBRA];
   if (valor === '1') return true;

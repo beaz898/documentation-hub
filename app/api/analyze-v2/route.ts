@@ -623,6 +623,8 @@ export async function POST(req: NextRequest) {
         newDocumentChunks: delAnalizado.trozos,
         // 16/12/2026: la continuación del juez tras un corte no puede pasar de aquí (continuacion-del-juez.ts).
         horaLimiteDelJuez: horaLimiteDelJuez(startedAt, maxDuration),
+        // 17/12/2026 (fase 1, commit 2b): sólo para `comparaciones_de_parejas`, con la criba en sombra encendida.
+        documentoPropietario,
       })
     );
     void persistLLMUsage({
