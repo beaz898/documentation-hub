@@ -28067,3 +28067,11 @@ Escalón 1 = no depende del juez. Si el juez trae recortes nuevos, las líneas y
 **`SQL_CHG_19`** (ejecutada después):
 - «claves de contadores: 97 en la columna y 97 en el jsonb · CLAVES DEL CORTE: ninguna · limitesDeLongitud: no va»;
 - los dos controles, OK. Es exactamente lo predicho.
+
+**`SQL_CHG_18` del mismo rápido** (pegada por el director el 17/12; leída por Code): T5 (`999b4cb1…`) y el recorte que el árbitro le juntó hoy (07:32:25 UTC) son **el mismo error** según la definición del director del 14/12: cada cita contiene a la otra. En las copias locales, cada frase aparece una sola vez en su documento. El arquitecto (09:45): «El árbitro acertó con el contenedor negro: mismo error.»
+
+**La lista de la pantalla, CERRADA** (pegada por el director con el encargo de las 09:45; leída por Code el 17/12 a las 09:48): **ninguna tachada.**
+- 10 tarjetas: 6 bajo «Plazo máximo de almacenamiento intermedio de contenedores del grupo III», 1 bajo «Ubicación del punto de retirada centralizado de residuos» y 3 bajo «Habilitación de personal procedente de otro centro para operar sin supervisión».
+- Las 10 llevan «No es error» y ninguna «Es error», que es como sale una tachada (bloque «EL CIERRE DEL ÁRBITRO», 16/12).
+- El texto pegado no conserva el tachado; el criterio es el botón.
+- La pantalla enseña 3 encabezados y `SQL_CHG_17` cuenta 6 problemas (grupos distintos). Code no ha comprobado cómo pinta la pantalla los grupos; no es parte de esta casilla.
