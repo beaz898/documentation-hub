@@ -28043,3 +28043,27 @@ Escalón 1 = no depende del juez. Si el juez trae recortes nuevos, las líneas y
 - **Ninguna clave nueva:** ni `averia.respuesta_cortada_*` ni `juez.continuacion_*` en los contadores, y ningún `limitesDeLongitud` en el jsonb. ⚠️ **`SQL_CHG_17` no lo puede enseñar:** sólo lista sus claves `arbitro.*` y `memoria.fallo`. Hace falta otra consulta, que no está escrita.
   - **Añadido el 17/12:** esa consulta es `SQL_CHG_19_el_corte_apagado_NOR-11.sql`, que se ejecuta después de `SQL_CHG_17`. Lo esperado: «CLAVES DEL CORTE: ninguna · limitesDeLongitud: no va», con sus dos controles OK (un solo documento casa; la pasada tiene claves de contadores).
 - **Dos límites conocidos, que se miran el día de encender** (arquitecto, 17/12, 08:15): la plantilla del caso sin candidatos, «… puede indexarse sin conflicto.», se queda como está; y si el propio modelo escribe en su resumen que puede indexarse, saldrá detrás del aviso del límite.
+
+
+### LAS SALIDAS DEL RÁPIDO DE NOR-11 CON EL CORTE APAGADO (17/12/2026, 08:32), LEÍDAS POR CODE CONTRA LA PREDICCIÓN
+
+**Pasa, con una cifra de la predicción mal puesta y una casilla sin ver.**
+
+**`SQL_CHG_17`** (reloj de la base 08:36):
+- **Escalón 1:**
+  - 10 tarjetas en 6 problemas, 10 ids;
+  - el lugar una vez (`184cf67f…`, T2, `por arbitro`, dos juntados), y T7 una vez (`fd40cae3…`, recordada, `por reglas`);
+  - `arbitro.encendido` 1, y a 0 `ids_juntados` y `no_junta_por_descarte`;
+  - los nueve controles, OK.
+- **La cifra mal puesta:** `arbitro.llamadas` = 3, y la predicción decía 0. **El error es de la predicción, no del producto:** la precisión del 15/12 («Las llamadas a 0 pasan al escalón 2») ya la sacaba del escalón 1, y la predicción del 16/12 la puso en los dos escalones a la vez.
+- **Escalón 2,** dentro de lo predicho: `grupos_de_la_puerta` 1 y `juntadas_por_variante` 0.
+- **Lo que no estaba predicho:**
+  - `tarjetas_miradas` 11 y `por_cita_exacta` 3: el juez trajo un recorte nuevo, que hizo un grupo de la puerta;
+  - `grupos_preguntados` 1, `llamadas` 3, `votos_3` 1 y `pares_iguales` 1: las tres respuestas dijeron iguales;
+  - `alias_por_arbitro` 1 e `ids_nuevos` 0: el recorte quedó como alias de un id que ya existía;
+  - el titular dice «por el árbitro: 2», que son T2 y T5 (`999b4cb1…`). El 15/12 a las 19:54 eran T7 y el lugar; hoy T7 sale por reglas y sin juntados.
+- **La casilla sin ver:** `SQL_CHG_17` no enseña si una tarjeta sale tachada, y la lista de la pantalla no se ha pegado. «Ninguna tachada» queda sin comprobar por Code.
+
+**`SQL_CHG_19`** (ejecutada después):
+- «claves de contadores: 97 en la columna y 97 en el jsonb · CLAVES DEL CORTE: ninguna · limitesDeLongitud: no va»;
+- los dos controles, OK. Es exactamente lo predicho.
