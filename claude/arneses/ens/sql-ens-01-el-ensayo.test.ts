@@ -41,13 +41,13 @@ beforeAll(async () => {
   const docs: Array<[string, string, string, number, number]> = [
     [N11, ORG, 'NOR-11_gestion.docx', 4, 1], [C13, ORG, 'CLI-13_instr.docx', 4, 2], [R09, ORG, 'RRHH-09_manual.md', 3, 1],
     [R10, ORG, 'RRHH-10_plan.md', 3, 1], [O16, ORG, 'OPE-16_politica.md', 2, 1], [O01, ORG, 'OPE-01.docx', 3, 1],
-    [N10, ORG, 'NOR-10_protocolo.docx', 2, 1], [R91, ORG, 'RRHH-091_otro.md', 1, 1], [N12, ORG, 'NOR-12_x.docx', 1, 1],
+    [N10, ORG, 'NOR-10_protocolo.docx', 3, 1], [R91, ORG, 'RRHH-091_otro.md', 1, 1], [N12, ORG, 'NOR-12_x.docx', 1, 1],
     [N13, ORG, 'NOR-13_x.docx', 1, 1], [AJ, OTRA, 'NOR-11_gestion.docx', 4, 1],
   ];
   for (const [i, o, n, c, g] of docs) await db.query('INSERT INTO documents VALUES ($1,$2,$3,$4,$5,$6)', [i, o, n, c, 'analizado', g]);
   const trozos: Array<[string, number, number, string]> = [
     [N11, 1, 0, '# DENTAVIA\n# 9 de febrero de 2026'], [N11, 1, 1, '## 2 · Principio general\nno más de 72 horas'],
-    [N11, 1, 2, '## 6 · Retirada por gestor autorizado\nChamberí'], [N11, 1, 3, 'continuación sin encabezado'],
+    [N11, 1, 2, '## 6 · Retirada por gestor autorizado\nun punto de retirada centralizado en Chamberí'], [N11, 1, 3, 'continuación sin encabezado'],
     [C13, 1, 3, '## 9 · De la generación vieja'],
     [C13, 2, 0, '# DENTAVIA\ncabecera'], [C13, 2, 1, '## 2 · Regla general\n7 días'], [C13, 2, 3, '## 5 · Dónde se retiran'],
     [R09, 1, 0, '# Manual de acogida\n## 1. Bienvenida'], [R09, 1, 1, '## 7. Proveedores\nhasta DIEZ  días\nnaturales antes'],
@@ -57,7 +57,8 @@ beforeAll(async () => {
     [O16, 1, 0, '# Política de compras'], [O16, 1, 1, '## 6. Contratos\ncon una periodicidad trimestral: el laboratorio'],
     [O16, 1, 2, 'una periodicidad trimestral: el laboratorio (el solape)'],
     [O01, 1, 0, '# Apertura'], [O01, 1, 2, 'texto sin encabezado'],
-    [N10, 1, 0, '# DENTAVIA'], [N10, 1, 1, '## 10.2 Control biológico\nsemanalmente'],
+    [N10, 1, 0, '# DENTAVIA'], [N10, 1, 1, '## 10.2 Control biológico\nsemanalmente, todos los\nlunes'],
+    [N10, 1, 2, 'y otra vez todos los lunes'],
     [R91, 1, 0, 'diez días naturales'], [AJ, 1, 0, '# otra'],
   ];
   for (const [d, g, i, t] of trozos) {
@@ -89,10 +90,19 @@ beforeAll(async () => {
     { 'criba.con_indicios_no_comparados': 3 });
   await an(ORG, '2026-12-18T09:00:00Z', 'exhaustive', N11, { discrepancies: [] }, {});                            // no cuenta
   await an(OTRA, '2026-12-18T10:00:00Z', 'quick', AJ, { criba: { ...criba11, consultas: 777 } }, {});               // otra org
+  // v2: la consulta 1 (frase que choca) encuentra OPE-16 por su trozo sembrado, en el puesto 2 de los 2 guardados de
+  // los 4 que encuentra; la 2 (también con la frase) no lo encuentra; OPE-01 sin pasajes (tope).
   const criba10 = {
-    version: 1, consultas: 2, topK: 25, msBusqueda: 500, documentosConIndicios: 150, topeDeLaColaGuardada: 100,
-    documentosPorTrozo: [0, 1],
-    cola: [{ documentId: O16, puesto: 1, trozos: 1, mejorScore: 0.91, afin: true, alJuez: true, parejas: [pa(1, 1, 0.91)] }],
+    version: 2, consultas: 3, topK: 25, msBusqueda: 500, documentosConIndicios: 150, topeDeLaColaGuardada: 100,
+    documentosPorTrozo: [0, 1], documentosPorConsulta: [1, 4, 1], documentosEnElCorpus: 10, consultasDelPreambulo: 1,
+    topeDePasajesGuardados: 2000, documentosConPasajes: 2,
+    cola: [
+      { documentId: C13, puesto: 1, trozos: 2, mejorScore: 0.95, afin: true, alJuez: true, parejas: [pa(1, 0, 0.95), pa(2, 3, 0.8)],
+        pasajes: [pa(1, 0, 0.95), pa(2, 3, 0.8)] },
+      { documentId: O16, puesto: 2, trozos: 2, mejorScore: 0.91, afin: true, alJuez: false, parejas: [pa(1, 1, 0.91), pa(0, 0, 0.85)],
+        pasajes: [pa(0, 0, 0.85), pa(1, 1, 0.91)] },
+      { documentId: O01, puesto: 3, trozos: 1, mejorScore: 0.9, afin: false, alJuez: false, parejas: [pa(1, 2, 0.9)] },
+    ],
   };
   await an(ORG, '2026-12-18T08:30:00Z', 'quick', N10,
     { criba: criba10, coberturaDeCandidatos: { comparados: 2, afines: 2 }, discrepancies: [
@@ -123,7 +133,7 @@ describe('SQL_ENS_01, el ensayo', () => {
   it('la cola: cada pareja con lo que es el trozo del candidato, en la generación activa', async () => {
     expect(bloque(await correr(), '2 · la cola')).toEqual([
       '1 · CLI-13_instr.docx · 4 de 4 consultas · mejor 0.9500 · afín · AL JUEZ · parejas: 2→3 0.9500 (empieza en el apartado 5) · 0→0 0.9400 (el principio del documento) · 1→1 0.9300 (empieza en el apartado 2)',
-      '2 · RRHH-10_plan.md [CONTROL RRHH-10] · 2 de 4 consultas · mejor 0.9000 · afín · no juzgado · parejas: 0→0 0.8800 (el principio del documento) · 2→1 0.9000 (EL PÁRRAFO SEMBRADO (el trozo empieza en el apartado 5))',
+      '2 · RRHH-10_plan.md [CONTROL RRHH-10] · 2 de 4 consultas · mejor 0.9000 · afín · no juzgado · parejas: 0→0 0.8800 (el principio del documento) · 2→1 0.9000 (EL PÁRRAFO SEMBRADO (el trozo empieza en el apartado 5), desde la frase que choca)',
       '3 · RRHH-09_manual.md [CONTROL RRHH-09] · 1 de 4 consultas · mejor 0.8700 · NO afín · no juzgado · parejas: 0→0 0.8700 (el principio del documento)',
       '4 · OPE-01.docx · 2 de 4 consultas · mejor 0.8600 · NO afín · no juzgado · parejas: 0→5 0.8600 (trozo sin fila guardada) · 3→2 0.8500 (sin encabezado propio)',
     ]);
@@ -132,9 +142,54 @@ describe('SQL_ENS_01, el ensayo', () => {
   it('los controles: puesto, mejor pareja por los dos lados, si toca la siembra, dónde está y cuántas tarjetas', async () => {
     expect(bloque(await correr(), '3 · los controles')).toEqual([
       'RRHH-09 · CHOCA con este analizado · puesto 3 de 4 · 1 consultas lo encuentran · mejor 0.8700 · mejor pareja: trozo 0 del analizado (el principio) → trozo 0: el principio del documento · parejas guardadas que tocan el párrafo sembrado: 0 de 1 · NO afín · no juzgado · trozos con el párrafo sembrado: 1 · tarjetas contra él: 1',
-      'RRHH-10 · CHOCA con este analizado · puesto 2 de 4 · 2 consultas lo encuentran · mejor 0.9000 · mejor pareja: trozo 2 del analizado (empieza en el apartado 6) → trozo 1: EL PÁRRAFO SEMBRADO (el trozo empieza en el apartado 5) · parejas guardadas que tocan el párrafo sembrado: 1 de 2 · afín · no juzgado · trozos con el párrafo sembrado: 1 · tarjetas contra él: 1',
+      'RRHH-10 · CHOCA con este analizado · puesto 2 de 4 · 2 consultas lo encuentran · mejor 0.9000 · mejor pareja: trozo 2 del analizado (empieza en el apartado 6), CON LA FRASE QUE CHOCA → trozo 1: EL PÁRRAFO SEMBRADO (el trozo empieza en el apartado 5) · parejas guardadas que tocan el párrafo sembrado: 1 de 2 · afín · no juzgado · trozos con el párrafo sembrado: 1 · tarjetas contra él: 1',
       'OPE-16 · no choca con este analizado · NO ESTÁ EN LA COLA: ninguna consulta lo encuentra · trozos con el párrafo sembrado: 1, 2 · tarjetas contra él: 0',
     ]);
+  });
+
+  it('el choque con la criba v1: dónde está la frase del analizado, y que no se puede decir más', async () => {
+    expect(bloque(await correr(), '5 · el choque')).toEqual([
+      'RRHH-09 · trozo 1 del analizado, con la frase que choca · criba de la versión 1: no guarda todos los pasajes; no se puede decir',
+      'RRHH-10 · trozo 2 del analizado, con la frase que choca · criba de la versión 1: no guarda todos los pasajes; no se puede decir',
+    ]);
+  });
+
+  it('el choque con la criba v2: por otro trozo, sin pasajes por el tope, y fuera de la cola', async () => {
+    const v2 = (r09: object | null) => ({
+      version: 2, consultas: 4, topK: 25, msBusqueda: 800, documentosConIndicios: r09 ? 3 : 2, topeDeLaColaGuardada: 100,
+      documentosPorTrozo: [0, 1], documentosPorConsulta: [3, 1, 2, 0], documentosEnElCorpus: 9, consultasDelPreambulo: 1,
+      topeDePasajesGuardados: 2000, documentosConPasajes: 2,
+      cola: [
+        { documentId: C13, puesto: 1, trozos: 3, mejorScore: 0.95, afin: true, alJuez: true, parejas: [],
+          pasajes: [pa(0, 0, 0.94), pa(1, 1, 0.93), pa(2, 3, 0.95)] },
+        { documentId: R10, puesto: 2, trozos: 2, mejorScore: 0.9, afin: true, alJuez: false, parejas: [],
+          pasajes: [pa(0, 0, 0.88), pa(2, 0, 0.9)] },
+        ...(r09 ? [r09] : []),
+      ],
+    });
+    const linea10 = 'RRHH-10 · trozo 2 del analizado, con la frase que choca · la consulta lo encuentra con su trozo 0: el principio del documento (el sembrado puntuó esto o menos) · score 0.9000 · puesto 2 de 2 documentos de esa consulta';
+    for (const [r09, linea09] of [
+      [{ documentId: R09, puesto: 3, trozos: 1, mejorScore: 0.87, afin: false, alJuez: false, parejas: [] },
+        'RRHH-09 · trozo 1 del analizado, con la frase que choca · el control no tiene pasajes guardados (tope de la pasada): no se puede decir'],
+      [null, 'RRHH-09 · trozo 1 del analizado, con la frase que choca · el control no está en la cola guardada: ninguna consulta lo encuentra, o está fuera de los guardados'],
+    ] as const) {
+      await db.query("INSERT INTO analysis_results (org_id, created_at, analysis_type, document_id, analysis) VALUES ($1, '2026-12-18T11:00:00Z', 'quick', $2, $3)",
+        [ORG, N11, JSON.stringify({ criba: v2(r09) })]);
+      try {
+        expect(bloque(await correr(), '5 · el choque')).toEqual([linea09, linea10]);
+      } finally { await db.query("DELETE FROM analysis_results WHERE created_at = '2026-12-18T11:00:00Z'"); }
+    }
+    // Con un trozo más guardado que consultas, la consulta del choque no es su trozo: no se dice nada de ella.
+    await db.query("INSERT INTO analysis_results (org_id, created_at, analysis_type, document_id, analysis) VALUES ($1, '2026-12-18T11:00:00Z', 'quick', $2, $3)",
+      [ORG, N11, JSON.stringify({ criba: v2(null) })]);
+    await db.query('INSERT INTO document_chunks VALUES ($1,$2,1,4,$3)', [N11, ORG, '## 9 · extra']);
+    try {
+      expect(bloque(await correr(), '5 · el choque')[1]).toBe(
+        'RRHH-10 · trozo 2 del analizado, con la frase que choca · la consulta 2 no es ese trozo (hay más o menos consultas que trozos): no se puede decir');
+    } finally {
+      await db.query("DELETE FROM analysis_results WHERE created_at = '2026-12-18T11:00:00Z'");
+      await db.query('DELETE FROM document_chunks WHERE document_id = $1 AND chunk_index = 4', [N11]);
+    }
   });
 
   it('las tarjetas: título y documento, sin lo que dice cada lado; contra un control por id o por nombre', async () => {
@@ -159,24 +214,30 @@ describe('SQL_ENS_01, el ensayo', () => {
     } finally { await db.query('DELETE FROM document_chunks WHERE document_id = $1 AND chunk_index = 4', [N11]); }
   });
 
-  it('el gemelo NOR-10: OPE-16 al juez por su siembra, RRHH-09 fuera de los guardados, comparados que no coinciden', async () => {
+  it('el gemelo NOR-10 con la v2: el choque encontrado por el párrafo sembrado, con su puesto en la consulta', async () => {
     const f = await correr({ sql: SQL10 });
-    expect(bloque(f, '0 · lectura')[0]).toContain('NOR-10_protocolo.docx (analizado, 2 trozos) · rápidos guardados: 1');
+    expect(bloque(f, '0 · lectura')[0]).toContain('NOR-10_protocolo.docx (analizado, 3 trozos) · rápidos guardados: 1 · el último, 18/12/2026 09:30 · criba de la versión 2');
     expect(bloque(f, '1 · titular')[0]).toContain('al juez según la criba: 1 · comparados del pipeline: 2 (afines 2) · ⚠️ NO COINCIDEN');
     expect(bloque(f, '3 · los controles')).toEqual([
-      'RRHH-09 · no choca con este analizado · no está entre los 1 guardados de la cola · trozos con el párrafo sembrado: 1 · tarjetas contra él: 0',
-      'RRHH-10 · no choca con este analizado · no está entre los 1 guardados de la cola · trozos con el párrafo sembrado: 1 · tarjetas contra él: 0',
-      'OPE-16 · CHOCA con este analizado · puesto 1 de 150 · 1 consultas lo encuentran · mejor 0.9100 · mejor pareja: trozo 1 del analizado (empieza en el apartado 10.2) → trozo 1: EL PÁRRAFO SEMBRADO (el trozo empieza en el apartado 6) · parejas guardadas que tocan el párrafo sembrado: 1 de 1 · afín · AL JUEZ · trozos con el párrafo sembrado: 1, 2 · tarjetas contra él: 1',
+      'RRHH-09 · no choca con este analizado · no está entre los 3 guardados de la cola · trozos con el párrafo sembrado: 1 · tarjetas contra él: 0',
+      'RRHH-10 · no choca con este analizado · no está entre los 3 guardados de la cola · trozos con el párrafo sembrado: 1 · tarjetas contra él: 0',
+      'OPE-16 · CHOCA con este analizado · puesto 2 de 150 · 2 consultas lo encuentran · mejor 0.9100 · mejor pareja: trozo 1 del analizado (empieza en el apartado 10.2), CON LA FRASE QUE CHOCA → trozo 1: EL PÁRRAFO SEMBRADO (el trozo empieza en el apartado 6) · parejas guardadas que tocan el párrafo sembrado: 1 de 2 · afín · no juzgado · trozos con el párrafo sembrado: 1, 2 · tarjetas contra él: 1',
+    ]);
+    expect(bloque(f, '5 · el choque')).toEqual([
+      'OPE-16 · trozo 1 del analizado, con la frase que choca · la consulta lo encuentra con su trozo 1: EL PÁRRAFO SEMBRADO · score 0.9100 · puesto 2 de 2 documentos de esa consulta · ⚠️ esa consulta encuentra 4 documentos y sólo 2 llevan pasajes guardados: el puesto puede ser peor',
+      'OPE-16 · trozo 2 del analizado, con la frase que choca · esta consulta NO ENCUENTRA el control: ningún trozo suyo entre sus 25',
     ]);
   });
 
-  it('el gemelo sólo cambia el documento, qué control choca y la cabecera', () => {
+  it('el gemelo sólo cambia el documento, con qué frase choca cada control y la cabecera', () => {
     const cuerpo = (s: string) => s.slice(s.indexOf('WITH parametros'))
-      .replace(/'NOR-1[01]'::text AS analizado/, 'X').replace(/'(diez días naturales|no tiene un punto de retirada centralizado|periodicidad trimestral)', (true|false)\)/g, "'$1', Y)");
+      .replace(/'NOR-1[01]'::text AS analizado/, 'X')
+      .replace(/'(diez días naturales|no tiene un punto de retirada centralizado|periodicidad trimestral)', ('[^']*'|NULL::text)\)/g, "'$1', Y)");
     expect(cuerpo(SQL10)).toBe(cuerpo(SQL11));
     expect(SQL10).toContain("'NOR-10'::text AS analizado");
-    expect(SQL10).toContain("(3, 'OPE-16', 'periodicidad trimestral', true)");
-    expect(SQL10).toContain("(1, 'RRHH-09', 'diez días naturales', false)");
+    expect(SQL10).toContain("(3, 'OPE-16', 'periodicidad trimestral', 'todos los lunes')");
+    expect(SQL10).toContain("(1, 'RRHH-09', 'diez días naturales', NULL::text)");
+    expect(SQL11).toContain("(1, 'RRHH-09', 'diez días naturales', '72 horas')");
   });
 
   it('sin criba por fallo, sin rápidos, y los nombres que casan con dos o con ninguno', async () => {
@@ -195,8 +256,12 @@ describe('SQL_ENS_01, el ensayo', () => {
     await db.query('INSERT INTO documents VALUES ($1,$2,$3,1,$4,1)', [id(51), ORG, 'RRHH-09 copia.md', 'analizado']);
     await db.query("UPDATE documents SET name = 'ZZ-16.md' WHERE id = $1", [O16]);
     await db.query("UPDATE document_chunks SET text = '## 5. Preguntas' WHERE document_id = $1 AND chunk_index = 1", [R10]);
+    await db.query("UPDATE document_chunks SET text = 'sin la frase' WHERE document_id = $1 AND chunk_index = 2", [N11]);
     try {
-      const c = bloque(await correr(), '3 · los controles');
+      const f = await correr();
+      // RRHH-09 casa con dos: no sale en el choque; RRHH-10 sin la frase en el analizado: se dice.
+      expect(bloque(f, '5 · el choque')).toEqual(['RRHH-10 · ⚠️ la frase que choca no está en ningún trozo guardado del analizado']);
+      const c = bloque(f, '3 · los controles');
       expect(c[0]).toBe('RRHH-09 · CHOCA con este analizado · ⚠️ casa con 2 documentos; no se lee');
       expect(c[1]).toContain('trozo 1: empieza en el apartado 5 · parejas guardadas que tocan el párrafo sembrado: 0 de 2');
       expect(c[1]).toMatch(/trozos con el párrafo sembrado: ⚠️ NINGUNO \(la frase no está en los trozos guardados\)/);
@@ -206,6 +271,8 @@ describe('SQL_ENS_01, el ensayo', () => {
       await db.query("UPDATE documents SET name = 'OPE-16_politica.md' WHERE id = $1", [O16]);
       await db.query("UPDATE document_chunks SET text = $2 WHERE document_id = $1 AND chunk_index = 1",
         [R10, '## 5. Preguntas\nla red no tiene un punto de retirada centralizado']);
+      await db.query("UPDATE document_chunks SET text = $2 WHERE document_id = $1 AND chunk_index = 2",
+        [N11, '## 6 · Retirada por gestor autorizado\nun punto de retirada centralizado en Chamberí']);
     }
   });
 
