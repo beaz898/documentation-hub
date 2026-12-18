@@ -144,6 +144,12 @@ describe('SQL_ENS_01, el ensayo', () => {
       'RRHH-09 · CHOCA con este analizado · puesto 3 de 4 · 1 consultas lo encuentran · mejor 0.8700 · mejor pareja: trozo 0 del analizado (el principio) → trozo 0: el principio del documento · parejas guardadas que tocan el párrafo sembrado: 0 de 1 · NO afín · no juzgado · trozos con el párrafo sembrado: 1 · tarjetas contra él: 1',
       'RRHH-10 · CHOCA con este analizado · puesto 2 de 4 · 2 consultas lo encuentran · mejor 0.9000 · mejor pareja: trozo 2 del analizado (empieza en el apartado 6), CON LA FRASE QUE CHOCA → trozo 1: EL PÁRRAFO SEMBRADO (el trozo empieza en el apartado 5) · parejas guardadas que tocan el párrafo sembrado: 1 de 2 · afín · no juzgado · trozos con el párrafo sembrado: 1 · tarjetas contra él: 1',
       'OPE-16 · no choca con este analizado · NO ESTÁ EN LA COLA: ninguna consulta lo encuentra · trozos con el párrafo sembrado: 1, 2 · tarjetas contra él: 0',
+      'FIN-01 · CHOCA con este analizado · ⚠️ no está en la organización',
+      'TIC-01 · no choca con este analizado · ⚠️ no está en la organización',
+      'WEB-01 · no choca con este analizado · ⚠️ no está en la organización',
+      'OPE-17 · FALSO AMIGO (no contradice nada) · ⚠️ no está en la organización',
+      'OPE-18 · FALSO AMIGO (no contradice nada) · ⚠️ no está en la organización',
+      'CLI-21 · FALSO AMIGO (no contradice nada) · ⚠️ no está en la organización',
     ]);
   });
 
@@ -152,6 +158,7 @@ describe('SQL_ENS_01, el ensayo', () => {
       'RRHH-09 · trozo 1 del analizado, con la frase que choca · criba de la versión 1: no guarda todos los pasajes; no se puede decir',
       'RRHH-10 · trozo 2 del analizado, con la frase que choca · criba de la versión 1: no guarda todos los pasajes; no se puede decir',
     ]);
+    expect(bloque(await correr(), '6 · las parejas')).toEqual([]);
   });
 
   it('el choque con la criba v2: por otro trozo, sin pasajes por el tope, y fuera de la cola', async () => {
@@ -167,7 +174,8 @@ describe('SQL_ENS_01, el ensayo', () => {
         ...(r09 ? [r09] : []),
       ],
     });
-    const linea10 = 'RRHH-10 · trozo 2 del analizado, con la frase que choca · la consulta lo encuentra con su trozo 0: el principio del documento (el sembrado puntuó esto o menos) · score 0.9000 · puesto 2 de 2 documentos de esa consulta';
+    const linea10 = 'RRHH-10 · trozo 2 del analizado, con la frase que choca · la consulta lo encuentra con su trozo 0: el principio del documento (el sembrado puntuó esto o menos) · score 0.9000 · puesto 2 de 2 documentos de esa consulta'
+      + ' · entre los pasajes de la consulta: puesto 2 o peor, y le sobran al menos 0.0000 sobre el último de sus 25 (el peor documento guardado: 0.9000; los 25 trozos no se guardan)';
     for (const [r09, linea09] of [
       [{ documentId: R09, puesto: 3, trozos: 1, mejorScore: 0.87, afin: false, alJuez: false, parejas: [] },
         'RRHH-09 · trozo 1 del analizado, con la frase que choca · el control no tiene pasajes guardados (tope de la pasada): no se puede decir'],
@@ -195,7 +203,7 @@ describe('SQL_ENS_01, el ensayo', () => {
   it('las tarjetas: título y documento, sin lo que dice cada lado; contra un control por id o por nombre', async () => {
     const t = bloque(await correr(), '4 · las tarjetas');
     expect(t).toEqual([
-      'tarjetas publicadas en esta pasada: 4 · contra un control: 2 · solapamientos: 2 (CLI-13_instr.docx)',
+      'tarjetas publicadas en esta pasada: 4 · contra un control: 2 · contra un falso amigo: 0 · solapamientos: 2 (CLI-13_instr.docx)',
       '1 · contradicción · «Plazo de retirada» · contra CLI-13_instr.docx',
       '2 · contradicción · «Punto de retirada» · contra RRHH-10_plan.md · [CONTROL RRHH-10]',
       '3 · fila de tabla · «Fila» · contra OPE-01.docx',
@@ -218,13 +226,14 @@ describe('SQL_ENS_01, el ensayo', () => {
     const f = await correr({ sql: SQL10 });
     expect(bloque(f, '0 · lectura')[0]).toContain('NOR-10_protocolo.docx (analizado, 3 trozos) · rápidos guardados: 1 · el último, 18/12/2026 09:30 · criba de la versión 2');
     expect(bloque(f, '1 · titular')[0]).toContain('al juez según la criba: 1 · comparados del pipeline: 2 (afines 2) · ⚠️ NO COINCIDEN');
-    expect(bloque(f, '3 · los controles')).toEqual([
+    expect(bloque(f, '3 · los controles').slice(0, 3)).toEqual([
       'RRHH-09 · no choca con este analizado · no está entre los 3 guardados de la cola · trozos con el párrafo sembrado: 1 · tarjetas contra él: 0',
       'RRHH-10 · no choca con este analizado · no está entre los 3 guardados de la cola · trozos con el párrafo sembrado: 1 · tarjetas contra él: 0',
       'OPE-16 · CHOCA con este analizado · puesto 2 de 150 · 2 consultas lo encuentran · mejor 0.9100 · mejor pareja: trozo 1 del analizado (empieza en el apartado 10.2), CON LA FRASE QUE CHOCA → trozo 1: EL PÁRRAFO SEMBRADO (el trozo empieza en el apartado 6) · parejas guardadas que tocan el párrafo sembrado: 1 de 2 · afín · no juzgado · trozos con el párrafo sembrado: 1, 2 · tarjetas contra él: 1',
     ]);
     expect(bloque(f, '5 · el choque')).toEqual([
-      'OPE-16 · trozo 1 del analizado, con la frase que choca · la consulta lo encuentra con su trozo 1: EL PÁRRAFO SEMBRADO · score 0.9100 · puesto 2 de 2 documentos de esa consulta · ⚠️ esa consulta encuentra 4 documentos y sólo 2 llevan pasajes guardados: el puesto puede ser peor',
+      'OPE-16 · trozo 1 del analizado, con la frase que choca · la consulta lo encuentra con su trozo 1: EL PÁRRAFO SEMBRADO · score 0.9100 · puesto 2 de 2 documentos de esa consulta · ⚠️ esa consulta encuentra 4 documentos y sólo 2 llevan pasajes guardados: el puesto puede ser peor'
+      + ' · entre los pasajes de la consulta: puesto 2 o peor, y le sobran al menos 0.0000 sobre el último de sus 25 (el peor documento guardado: 0.9100; los 25 trozos no se guardan)',
       'OPE-16 · trozo 2 del analizado, con la frase que choca · esta consulta NO ENCUENTRA el control: ningún trozo suyo entre sus 25',
     ]);
   });
@@ -232,12 +241,76 @@ describe('SQL_ENS_01, el ensayo', () => {
   it('el gemelo sólo cambia el documento, con qué frase choca cada control y la cabecera', () => {
     const cuerpo = (s: string) => s.slice(s.indexOf('WITH parametros'))
       .replace(/'NOR-1[01]'::text AS analizado/, 'X')
-      .replace(/'(diez días naturales|no tiene un punto de retirada centralizado|periodicidad trimestral)', ('[^']*'|NULL::text)\)/g, "'$1', Y)");
+      .replace(/'(diez días naturales|no tiene un punto de retirada centralizado|periodicidad trimestral|se guardan dos años|a los doce meses|121 grados durante quince minutos)', ('[^']*'|NULL::text)\)/g, "'$1', Y)");
     expect(cuerpo(SQL10)).toBe(cuerpo(SQL11));
     expect(SQL10).toContain("'NOR-10'::text AS analizado");
-    expect(SQL10).toContain("(3, 'OPE-16', 'periodicidad trimestral', 'todos los lunes')");
-    expect(SQL10).toContain("(1, 'RRHH-09', 'diez días naturales', NULL::text)");
-    expect(SQL11).toContain("(1, 'RRHH-09', 'diez días naturales', '72 horas')");
+    expect(SQL10).toContain("(3, 'OPE-16', 'siembra', 'periodicidad trimestral', 'todos los lunes')");
+    expect(SQL10).toContain("(1, 'RRHH-09', 'siembra', 'diez días naturales', NULL::text)");
+    expect(SQL11).toContain("(1, 'RRHH-09', 'siembra', 'diez días naturales', '72 horas')");
+    expect(SQL11).toContain("(4, 'FIN-01', 'siembra', 'se guardan dos años', 'mínimo de cinco años')");
+    expect(SQL10).toContain("(4, 'FIN-01', 'siembra', 'se guardan dos años', NULL::text)");
+    expect(SQL10).toContain("(5, 'TIC-01', 'siembra', 'a los doce meses', 'de forma indefinida')");
+    expect(SQL10).toContain("(6, 'WEB-01', 'siembra', '121 grados durante quince minutos', 'durante 18 minutos')");
+    for (const s of [SQL10, SQL11]) for (const f of ['OPE-17', 'OPE-18', 'CLI-21']) expect(s).toMatch(new RegExp(`'${f}', 'falso amigo', NULL::text, NULL::text\\)`));
+  });
+
+  it('los nueve controles en NOR-10: un falso amigo con tarjeta, la cota entre pasajes y el bloque 6', async () => {
+    // Puestos y corregidos calculados aparte, en JavaScript y no en SQL (scratchpad/corregido-a-mano.mjs, 18/12/2026).
+    const T01 = id(41), O17 = id(47), O18 = id(48);
+    const pasajes: Record<string, ReturnType<typeof pa>[]> = {
+      [C13]: [pa(0, 0, 0.95), pa(1, 0, 0.93), pa(2, 3, 0.8)], [O17]: [pa(0, 0, 0.92), pa(1, 0, 0.89), pa(2, 0, 0.88)],
+      [O16]: [pa(1, 1, 0.91)], [T01]: [pa(0, 1, 0.9)],
+    };
+    const cola = [C13, O17, O16, T01].map((d, i) => ({ documentId: d, puesto: i + 1, trozos: pasajes[d].length,
+      mejorScore: Math.max(...pasajes[d].map(p => p.score)), afin: true, alJuez: d === C13,
+      parejas: [...pasajes[d]].sort((a, b) => b.score - a.score), pasajes: pasajes[d] }));
+    const criba = (porConsulta: number[]) => ({ version: 2, consultas: 3, topK: 25, msBusqueda: 1, documentosConIndicios: 4,
+      topeDeLaColaGuardada: 100, documentosPorTrozo: [0], documentosPorConsulta: porConsulta, documentosEnElCorpus: 9,
+      consultasDelPreambulo: 1, topeDePasajesGuardados: 2000, documentosConPasajes: 4, cola });
+    for (const [d, n] of [[T01, 'TIC-01_politica.md'], [O17, 'OPE-17_formulario.md'], [O18, 'OPE-18_envasado.md']]) {
+      await db.query('INSERT INTO documents VALUES ($1,$2,$3,2,$4,1)', [d, ORG, n, 'analizado']);
+    }
+    await db.query('INSERT INTO document_chunks VALUES ($1,$2,1,0,$3), ($1,$2,1,1,$4), ($5,$2,1,0,$6)',
+      [T01, ORG, '# Política de equipos', '## 6. Plazos de borrado\nse borran automáticamente a los doce  meses', O17, '# Formulario']);
+    await db.query("UPDATE document_chunks SET text = '# DENTAVIA\nse conserva de forma\nindefinida' WHERE document_id = $1 AND chunk_index = 0", [N10]);
+    const insertar = (porConsulta: number[]) => db.query("INSERT INTO analysis_results (org_id, created_at, analysis_type, document_id, analysis) VALUES ($1, '2026-12-18T12:00:00Z', 'quick', $2, $3)",
+      [ORG, N10, JSON.stringify({ criba: criba(porConsulta), discrepancies: [{ topic: 'Envasado', existingDocument: 'OPE-17_formulario.md', existingDocumentId: O17 }] })]);
+    try {
+      await insertar([3, 3, 2]);
+      const f = await correr({ sql: SQL10 });
+      const c = bloque(f, '3 · los controles');
+      expect(c[4]).toBe('TIC-01 · CHOCA con este analizado · puesto 4 de 4 · 1 consultas lo encuentran · mejor 0.9000 · mejor pareja: trozo 0 del analizado (el principio), CON LA FRASE QUE CHOCA → trozo 1: EL PÁRRAFO SEMBRADO (el trozo empieza en el apartado 6) · parejas guardadas que tocan el párrafo sembrado: 1 de 1 · afín · no juzgado · trozos con el párrafo sembrado: 1 · tarjetas contra él: 0');
+      expect(c.slice(6)).toEqual([
+        'OPE-17 · FALSO AMIGO (no contradice nada) · puesto 2 de 4 · 3 consultas lo encuentran · mejor 0.9200 · mejor pareja: trozo 0 del analizado (el principio) → trozo 0: el principio del documento · afín · no juzgado · tarjetas contra él: 1 ⚠️ FALSO POSITIVO',
+        'OPE-18 · FALSO AMIGO (no contradice nada) · NO ESTÁ EN LA COLA: ninguna consulta lo encuentra · tarjetas contra él: 0',
+        'CLI-21 · FALSO AMIGO (no contradice nada) · ⚠️ no está en la organización',
+      ]);
+      expect(bloque(f, '2 · la cola')[1]).toMatch(/^2 · OPE-17_formulario\.md \[FALSO AMIGO OPE-17\] · 3 de 3 consultas/);
+      expect(bloque(f, '4 · las tarjetas')).toEqual([
+        'tarjetas publicadas en esta pasada: 1 · contra un control: 0 · contra un falso amigo: 1 · solapamientos: 0',
+        '1 · contradicción · «Envasado» · contra OPE-17_formulario.md · [FALSO AMIGO OPE-17] ⚠️ FALSO POSITIVO',
+      ]);
+      expect(bloque(f, '5 · el choque')).toEqual([
+        'OPE-16 · trozo 1 del analizado, con la frase que choca · la consulta lo encuentra con su trozo 1: EL PÁRRAFO SEMBRADO · score 0.9100 · puesto 2 de 3 documentos de esa consulta · entre los pasajes de la consulta: puesto 2 o peor, y le sobran al menos 0.0200 sobre el último de sus 25 (el peor documento guardado: 0.8900; los 25 trozos no se guardan)',
+        'OPE-16 · trozo 2 del analizado, con la frase que choca · esta consulta NO ENCUENTRA el control: ningún trozo suyo entre sus 25',
+        'TIC-01 · trozo 0 del analizado, con la frase que choca · la consulta lo encuentra con su trozo 1: EL PÁRRAFO SEMBRADO · score 0.9000 · puesto 3 de 3 documentos de esa consulta · entre los pasajes de la consulta: puesto 3 o peor, y le sobran al menos 0.0000 sobre el último de sus 25 (el peor documento guardado: 0.9000; los 25 trozos no se guardan)',
+      ]);
+      expect(bloque(f, '6 · las parejas')).toEqual([
+        'parejas consulta→documento del análisis: 8 (la suma de los documentos de cada consulta) · con pasaje guardado: 8 · trozos que leyó la búsqueda: como mucho 75 (3 consultas × 25; no se guardan)',
+        'OPE-16 · consulta 1 → trozo 1 · por parecido: puesto 4 de 8 · corregido por lo genérico: puesto 3 de 8 (+0.0275)',
+        'TIC-01 · consulta 0 → trozo 1 · por parecido: puesto 5 de 8 · corregido por lo genérico: puesto 5 de 8 (+0.0108)',
+        'OPE-17 (falso amigo) · su mejor pareja por parecido: 0→0, puesto 3 de 8 · su mejor por lo corregido: 2→0, puesto 1 de 8',
+      ]);
+      await db.query("DELETE FROM analysis_results WHERE created_at = '2026-12-18T12:00:00Z'");
+      await insertar([4, 3, 2]);
+      const g = await correr({ sql: SQL10 });
+      expect(bloque(g, '6 · las parejas')[0]).toMatch(/del análisis: 9 .* con pasaje guardado: 8 .* ⚠️ faltan pasajes \(tope de la pasada\): los puestos son entre los guardados$/);
+    } finally {
+      await db.query("DELETE FROM analysis_results WHERE created_at = '2026-12-18T12:00:00Z'");
+      await db.query('DELETE FROM document_chunks WHERE document_id IN ($1, $2)', [T01, O17]);
+      await db.query('DELETE FROM documents WHERE id IN ($1, $2, $3)', [T01, O17, O18]);
+      await db.query("UPDATE document_chunks SET text = '# DENTAVIA' WHERE document_id = $1 AND chunk_index = 0", [N10]);
+    }
   });
 
   it('sin criba por fallo, sin rápidos, y los nombres que casan con dos o con ninguno', async () => {

@@ -59,5 +59,5 @@ propias bolsas. Mientras tanto se trabaja con el stock de seguridad.
 ## 6. Registro
 
 Las aperturas de caja, los avisos de pedido y las cajas retiradas se
-anotan en la hoja de consumibles del área de esterilización, que el
-Coordinador de Calidad revisa en cada auditoría interna.
+anotan en la hoja de consumibles del área de esterilización, que se
+revisa en cada auditoría interna.

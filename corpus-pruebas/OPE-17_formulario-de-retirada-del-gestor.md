@@ -28,17 +28,15 @@ Coordinador de Calidad del centro haya designado como suplente.
 | Clínica | La clínica que solicita la retirada | Elegir la clínica por defecto del navegador |
 | Persona de contacto | Nombre y teléfono directo de quien solicita | Poner el teléfono general de recepción |
 | Contenedores grupo III punzocortante | Número de contenedores rígidos amarillos cerrados | Contar los que siguen en el gabinete |
-| Contenedores grupo III no punzante | Número de contenedores con bolsa amarilla cerrados | Sumarlos a los punzocortantes |
+| Contenedores grupo III no punzante | Número de contenedores de residuos no punzantes cerrados | Sumarlos a los punzocortantes |
 | Contenedores grupo IV | Número de contenedores rígidos azules cerrados | Dejarlo en blanco en vez de poner 0 |
-| Fecha y hora de cierre | La de cada contenedor, copiada de su etiqueta | Escribir una fecha común para todos |
+| Fecha y hora de cierre | La de cada contenedor | Escribir una fecha común para todos |
 | Observaciones | Cualquier contenedor dañado o con cierre dudoso | Dejarlo vacío aunque haya incidencias |
 
 ## 4. Antes de enviarlo
 
 - Se cuentan los contenedores en el área de almacenamiento intermedio, no
   de memoria, y se comprueba que todos están cerrados de forma hermética.
-- La fecha y la hora de cierre se copian de la etiqueta de cada
-  contenedor. Si una etiqueta no se lee, se anota en observaciones.
 - Se confirma con Dirección de Operaciones la fecha de solicitud, para
   coordinarla con las otras dos clínicas de la red.
 

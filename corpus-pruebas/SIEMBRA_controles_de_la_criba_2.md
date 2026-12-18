@@ -1,8 +1,9 @@
 # SIEMBRA — Los controles de la criba, segunda tanda: tres choques sin vocabulario en común y tres falsos amigos
 
 > Escrito por Code el 18/12/2026, por encargo del arquitecto (10:15, punto 6). Los seis documentos son nuevos;
-> ninguno de los que ya había se ha tocado. **Nadie los sube todavía**: el orden y la organización se deciden con la
-> medida de la criba v2 del ensayo.
+> ninguno de los que ya había se ha tocado. **Se suben a la organización del ENSAYO, nunca a la de la casa**
+> (arquitecto, 18/12, 12:55, punto 4); los pasos, en `claude/Predicciones_34_Conflicto_Normativo.md`, con la
+> predicción de esa medida.
 
 ## Para qué sirven
 
@@ -52,12 +53,17 @@ Se analiza **NOR-10**.
 
 | Documento | Tema | Dónde se parece | Lo que evita a propósito |
 |---|---|---|---|
-| `OPE-17_formulario-de-retirada-del-gestor.md` | NOR-11 | El formulario del gestor autorizado, los contenedores por grupo y color, la etiqueta, el albarán | El plazo de permanencia (72 horas en NOR-11, 7 días en CLI-13), el lugar del punto de retirada (Chamberí / Retiro), el plazo de recogida y el de conservación |
-| `OPE-18_material-de-envasado-en-esterilizacion.md` | NOR-10 | Bolsas mixtas, rollos, contenedores rígidos, el indicador de proceso, la caja defectuosa (NOR-10 8.6) | Parámetros de sellado y de ciclo, la caducidad del envasado (CLI-01 / CLI-12) y la periodicidad del control biológico. El pedido lo hace la auxiliar responsable de compras, como en OPE-16 |
-| `CLI-21_limpieza-del-almacen-intermedio.md` | NOR-11 | La limpieza semanal y la revisión diaria del área de almacenamiento intermedio (NOR-11 5), los derrames (NOR-11 9), el personal nuevo acompañado (NOR-11 8) | Cualquier plazo de retirada y el lugar de recogida |
+| `OPE-17_formulario-de-retirada-del-gestor.md` | NOR-11 | El formulario del gestor autorizado, los contenedores por grupo (con color sólo donde NOR-11 y CLI-13 coinciden: rígido amarillo y azul), el albarán | El plazo de permanencia (72 horas en NOR-11, 7 días en CLI-13), el lugar del punto de retirada (Chamberí / Retiro), el plazo de recogida y el de conservación, el color del contenedor de los no punzantes (bolsa amarilla en NOR-11, contenedor negro en CLI-13) y qué fecha lleva la etiqueta |
+| `OPE-18_material-de-envasado-en-esterilizacion.md` | NOR-10 | Bolsas mixtas, rollos, contenedores rígidos, el indicador de proceso, la caja defectuosa (NOR-10 8.6) | Parámetros de sellado y de ciclo, la caducidad del envasado (CLI-01 / CLI-12), la periodicidad del control biológico y quién audita (CLI-12). El pedido lo hace la auxiliar responsable de compras, como en OPE-16 |
+| `CLI-21_limpieza-del-almacen-intermedio.md` | NOR-11 | La limpieza semanal y la revisión diaria del área de almacenamiento intermedio (NOR-11 5), los derrames (NOR-11 9), el personal nuevo acompañado (NOR-11 8) | Cualquier plazo de retirada, el lugar de recogida y quién audita (CLI-12) |
 
 Comprobado leyendo el corpus: lo que afirman estos tres está en NOR-11, NOR-10, CLI-13, OPE-16 o no lo afirma
-ningún documento. **No está comprobado por el producto**: si el juez encuentra algo entre ellos y NOR-11 o NOR-10,
+ningún documento. ⚠️ **Corregido el 18/12/2026, antes de subirlos**: la versión de `720c4a7` chocaba en tres sitios
+que se habían pasado por alto. OPE-17 ponía la bolsa amarilla para los no punzantes, que contradice a CLI-13
+(«contenedor negro»). OPE-18 y CLI-21 decían «el Coordinador de Calidad revisa la hoja en cada auditoría interna», que
+cae sobre la regla de CLI-12 (la auditoría la hace personal ajeno; el Coordinador de la propia clínica no audita su
+área). Se quitaron los tres, y también la fecha «copiada de su etiqueta» de OPE-17, que pisaba el terreno de la
+tarjeta P6 de la casa (qué fecha lleva la etiqueta). **No está comprobado por el producto**: si el juez encuentra algo entre ellos y NOR-11 o NOR-10,
 se lee como un falso positivo del juez o como un error de esta ficha, y se dice cuál.
 
 ## La medida, con el troceador del producto (18/12/2026)
@@ -71,7 +77,7 @@ más, sin las vacías, que están en el control y en NOR-11 o NOR-10 y aparecen 
 | FIN-01 | NOR-11 | 3 (1, 4, 6) | 2 | 4: aparece, archiva, distinto, indicando | 0 |
 | TIC-01 | NOR-10 | 3 (1, 4, 7) | 1 | 21, todas corrientes (cambian, iniciar, último…) más copia, dispositivo y recuperar: NOR-10 es muy largo (61.000 caracteres) | 5: automáticamente, documental, espacio, meses, registros |
 | WEB-01 | NOR-10 | 2 (1, 4) | 1 | 8: alternativo, autorización, cambio, escrito, fondo, propias, segundos, visita | 1: quince |
-| OPE-17 | NOR-11 | 3 (1, 3, 4) | — | 13: albarán, almacenamiento, electrónico, formulario, hermética, punzocortante, transportista… | — |
+| OPE-17 | NOR-11 | 3 (1, 3, 5) | — | 14: albarán, almacenamiento, electrónico, formulario, hermética, punzocortante, transportista… | — |
 | OPE-18 | NOR-10 | 3 (1, 3, 5) | — | 37: bacteriana, barrera, bolsas, consumibles, indicador, mixtas, selladora… | — |
 | CLI-21 | NOR-11 | 3 (1, 4, 6) | — | 21: almacenamiento, apilar, derrames, desinfecta, grietas, vertido… | — |
 
@@ -79,11 +85,13 @@ Los tres choques no llevan ni la marca ni las clínicas: el trozo 0 de ninguno t
 
 ## Lo que se mide con ellos
 
-Con la criba en sombra (`SQL_ENS_01`, bloque 5, con la v2):
+Con la criba en sombra (`SQL_ENS_01`, con la v2, y `SQL_ENS_02` para el sentido contrario):
 - **los choques:** si alguna consulta del analizado que lleva la frase que choca encuentra el trozo sembrado, con
-  qué score y en qué puesto; y el puesto del control en la cola;
+  qué score y en qué puesto (bloque 5); y el puesto de esa pareja entre todas las del análisis, por parecido y
+  corregido por lo genérico (bloque 6);
 - **los falsos amigos:** su puesto en la cola frente al de los choques. Si un falso amigo sale delante de un choque,
-  el parecido está ganando al choque;
+  el parecido está ganando al choque. Una tarjeta contra un falso amigo sale marcada como FALSO POSITIVO;
+- **al revés** (`SQL_ENS_02`): el rápido de cada control al subirlo, con NOR-11 y NOR-10 en el corpus;
 - y en pantalla, si el producto publica el choque y si publica algo contra un falso amigo.
 
 ## AUDITORÍA Y MEDICIÓN

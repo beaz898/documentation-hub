@@ -28211,3 +28211,58 @@ Organización de la casa, ventana desde el 03/12/2026 15:07 Madrid. Los tres con
   - el relleno, sólo en la consulta 0.
 - **`SQL_PAR_01`:** «2 rápidos». El de las 12:47 da «preparadas 2, en la tabla 2: coinciden», con 2 = los comparados. El de las 09:58 sale como «del 17/12».
 - **Sin verificar con estas salidas:** `parejas.sin_huella_del_prompt`, `parejas.candidatos_sin_huella` y `parejas.fallo_al_preparar` (ninguna de las cuatro consultas los enseña), y `huellaDelAnalizado` (no la lee ninguna).
+
+### LA HORA DEL PUSH DE LAS PAREJAS ATADAS, LEÍDA DE GIT (18/12/2026, 13:13; arquitecto, 12:55, punto 2)
+
+- **La buena es las 12:11:47.** Sale del reflog de `origin/main`: «720c4a7 refs/remotes/origin/main@{2026-12-18 12:11:47 +0100}: update by push». En el chat dije «hacia las 12:28», y no lo leí de ningún sitio: lo deduje de la hora a la que contesté. No llegó a ningún fichero (grep de «12:28» en el archivo, en los SQL y en la ficha).
+- **Consecuencia:** los dos rápidos del ensayo (NOR-11 a las 12:20 y NOR-10 a las 12:21) corrieron casi seguro con el código nuevo. El reflog da la hora del push y no la del final del despliegue, pero entre medias hay ocho minutos. Llevarían `parejas.preparadas` (3 y 5) y `huellaDelAnalizado`, con 0 filas en la tabla: se prepararon, y la escritura falló (PAREJAS_FALLO_AL_ESCRIBIR) porque la tabla no existió hasta las 12:30. `SQL_PAR_02` lo dice; si los enseña así, es lo esperado.
+- **Lo archivado no cambia:** «ninguna pareja anterior se escribió» es verdad con cualquiera de las dos horas.
+
+### LA PREDICCIÓN DE CODE PARA LA MEDIDA CON LOS NUEVE CONTROLES (escrita el 18/12/2026 a las 13:13, antes de subir nada)
+
+Todo en la organización del ensayo. «Escalón 1»: lo que no depende del modelo (la búsqueda, la criba y las huellas). «Escalón 2»: lo que pasa por el rerank, el juez o el árbitro. Los rangos son de confianza baja, y se dicen así para que se puedan falsar.
+
+**`SQL_PAR_02`, la primera vez (justo después del push)**
+- Escalón 1. La casa: el rápido de las 12:47, con preparadas 2, los otros tres contadores a 0, comparados 2 (= preparadas), en la tabla 2 y la huella IGUAL al content_hash. El ensayo: los de las 12:20 y 12:21, con preparadas 3 y 5 (= comparados), en la tabla 0 (faltan 3 y 5) y la huella IGUAL.
+- Si la huella sale DISTINTA en un documento que no ha cambiado, el texto que se analiza no es el que se indexa, y la memoria del commit 3 no puede usarla tal cual.
+
+**`SQL_ENS_02`, el sentido contrario (después de subir los seis, antes de borrar los NOR)**
+- Escalón 1:
+  - los seis tienen un rápido, con la criba v2;
+  - FIN-01 y TIC-01 encuentran su NOR desde la consulta de la frase sembrada, por el trozo de la frase que choca;
+  - WEB-01 encuentra NOR-10, pero por otro trozo, porque el ciclo del autoclave sale en varios apartados de NOR-10.
+- Escalón 2:
+  - de los tres choques, al menos dos sacan una tarjeta contra su NOR. Un control tiene pocos candidatos, y su NOR entra en el rerank;
+  - WEB-01 saca al menos una tarjeta contra NOR-10, CLI-01 u OPE-01 por el ciclo;
+  - los falsos amigos no sacan ninguna tarjeta contra NOR-11 ni NOR-10.
+
+**`SQL_ENS_01`, NOR-11 y NOR-10 vueltos a subir con los nueve en el corpus**
+- Escalón 1:
+  - NOR-11, 15 consultas; NOR-10, 67; en los dos, consulta i = trozo i;
+  - las tres parejas del choque de ayer dan el MISMO score, porque son los mismos ficheros, el mismo troceado y los mismos vectores: RRHH-09 0,8886 (consulta 2 → trozo 2), RRHH-10 0,8742 (8 → 2) y OPE-16 0,8811 (36 → 1). El puesto entre documentos puede empeorar, porque hay seis documentos más;
+  - las tres nuevas se encuentran desde su consulta y por el trozo sembrado (FIN-01 desde NOR-11; TIC-01 y WEB-01 desde NOR-10). Ninguna sale la primera de su consulta, y su score queda entre 0,85 y 0,90;
+  - en la cola, OPE-17 y CLI-21 salen por delante de FIN-01 en la de NOR-11, y OPE-18 por delante de TIC-01 y de WEB-01 en la de NOR-10;
+  - bloque 6, parejas consulta→documento: NOR-11, entre 80 y 120 (eran 74 a las 12:20, la suma de la columna «de 15 consultas» de su cola); NOR-10, entre 320 y 420 (eran 302);
+  - bloque 6, lo corregido: en al menos 5 de las 6 parejas del choque, el puesto corregido es mejor que el puesto por parecido. En cada analizado, el mejor choque queda por delante, por lo corregido, de la mejor pareja de cada falso amigo de su tema.
+- Escalón 2:
+  - comparados: 3 en NOR-11 y 5 en NOR-10, como a las 12:20 (±1);
+  - ninguno de los nueve controles llega al juez desde NOR-11 ni desde NOR-10;
+  - ninguna tarjeta contra un control ni contra un falso amigo;
+  - las llamadas del árbitro no las lee ninguna de estas consultas: si se miran, van aquí.
+
+**`SQL_PAR_02`, la segunda vez (al final)**
+- Escalón 1: los ocho rápidos nuevos (seis controles y dos NOR), con preparadas = comparados, la tabla con las mismas filas y la huella IGUAL. Los de las 12:20 y 12:21: «el documento ya no existe», si sus filas siguen (se borró el documento).
+
+### LOS PASOS PARA EL DIRECTOR (con el usuario del ENSAYO; 40 créditos)
+
+0. Escribir «git push origin main» y esperar a que Vercel termine.
+1. Ejecutar `SQL_PAR_02_los_contadores_y_la_huella.sql` y pegar la salida.
+2. Comprobar que a la organización del ensayo le quedan al menos 40 créditos: son 8 rápidos de 5.
+3. Subir los seis, en este orden: FIN-01, TIC-01, WEB-01, OPE-17, OPE-18 y CLI-21 (los ficheros de `corpus-pruebas/`). Con cada uno: «Analizar documento», esperar al resultado, y «Añadir al corpus». Nada más: ni «No es error» ni «Mejorar con IA». Son 30 créditos.
+4. Ejecutar `SQL_ENS_02_el_sentido_contrario.sql` y pegar la salida. **Antes del paso 5**: después, los NOR que leyó cada control ya no existen.
+5. Borrar NOR-11 y NOR-10. Subir NOR-11 con «Analizar documento» y «Añadir al corpus», y después NOR-10 igual. Son 10 créditos.
+6. Ejecutar `SQL_ENS_01_el_ensayo_NOR-11.sql`, `SQL_ENS_01_el_ensayo_NOR-10.sql` y otra vez `SQL_PAR_02`, y pegar las tres salidas.
+
+**El orden de los seis da casi igual para lo que se mide**, porque cada lectura mira el NOR y NOR-11 y NOR-10 ya están en el corpus desde el principio. Lo único que cambia es que el rápido de cada control ve en su cola a los controles subidos antes. Se fija el orden para poder repetirlo.
+
+**El del arquitecto es el bueno, con un paso más en medio**: `SQL_ENS_02` tiene que correr entre los controles y el borrado de los NOR.

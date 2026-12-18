@@ -57,5 +57,5 @@ incluye limpieza, salvo que se vea suciedad o un vertido.
 
 La limpieza semanal y la revisión diaria se anotan en la hoja de
 registro del área de almacenamiento intermedio, con la fecha, la hora y
-la firma de quien las hace. El Coordinador de Calidad revisa la hoja en
-cada auditoría interna.
+la firma de quien las hace. La hoja se revisa en cada auditoría
+interna.

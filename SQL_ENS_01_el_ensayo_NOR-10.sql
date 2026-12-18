@@ -1,23 +1,34 @@
 -- ============================================================================
 -- SQL_ENS_01 · EL ENSAYO: LA CRIBA, LOS CONTROLES Y LAS TARJETAS DEL ÚLTIMO RÁPIDO — SÓLO LECTURA
--- ESTADO: PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada.
+-- ESTADO: PENDIENTE DE EJECUTAR (la versión de los nueve controles). Sólo SELECT: no escribe, no borra, no cambia nada.
 -- ESTE FICHERO LEE NOR-10. Su gemelo, SQL_ENS_01_el_ensayo_NOR-11.sql, sólo cambia el documento, la frase del
 -- analizado con la que choca cada control (`choque`) y esta cabecera.
 -- 18/12/2026, 10:15: el bloque 5 (el choque, con los pasajes de la criba v2) y la marca del lado del analizado.
+-- 18/12/2026, 12:55: los nueve controles (FIN-01, TIC-01 y WEB-01 siembran un choque; OPE-17, OPE-18 y CLI-21 son
+-- falsos amigos), la cota entre pasajes en el bloque 5 y el bloque 6, las parejas del análisis.
 --
 -- QUÉ CONTESTA (arquitecto, 18/12/2026, 08:50, punto 1): del último rápido del documento en la ORGANIZACIÓN DEL
 -- ENSAYO (la excepción a «sólo la organización de la casa» la da el director con el UID de su usuario del ensayo):
 --   · 0 y 1: qué se lee; la versión de la criba; los comparados del pipeline (`coberturaDeCandidatos`) al lado de los
 --     «al juez» de la criba;
 --   · 2: la cola entera guardada, con cada pareja y QUÉ TROZO del candidato es;
---   · 3: los tres controles (RRHH-09, RRHH-10, OPE-16): puesto, mejor score, mejor pareja, y si esa pareja es EL
---     PÁRRAFO SEMBRADO, el principio del documento u otro apartado; y en qué trozo está de verdad el párrafo sembrado;
+--   · 3: los nueve controles. Los seis con siembra: puesto, mejor score, mejor pareja, y si esa pareja es EL PÁRRAFO
+--     SEMBRADO, el principio del documento u otro apartado; y en qué trozo está de verdad el párrafo sembrado. Los
+--     tres FALSOS AMIGOS (del mismo tema, no contradicen nada): puesto, mejor pareja, si llegaron al juez y las
+--     tarjetas contra ellos, que son FALSOS POSITIVOS;
 --   · 4: las tarjetas publicadas en esa pasada: el título y el documento contra el que choca. Sin citas;
---   · 5: EL CHOQUE (arquitecto, 18/12, 10:15): por cada control que choca con este analizado y cada trozo del analizado
---     que lleva la frase que choca (su consulta), si esa consulta encontró el control, con qué trozo suyo (¿el párrafo
---     sembrado?), con qué score y en qué puesto entre los documentos que encuentra ESA consulta. Sólo con la criba v2,
---     que guarda todos los pasajes (uno por documento y consulta: el mejor trozo de ese documento en esa consulta). El
---     puesto es entre DOCUMENTOS, no entre los 25 trozos de la consulta, que no se guardan.
+--   · 5: EL CHOQUE: por cada control que choca con este analizado y cada trozo del analizado que lleva la frase que
+--     choca (su consulta), si esa consulta encontró el control, con qué trozo suyo (¿el párrafo sembrado?), con qué
+--     score y en qué puesto entre los documentos que encuentra ESA consulta. Y la cota entre los PASAJES de la
+--     consulta (abajo, los límites);
+--   · 6: LAS PAREJAS DEL ANÁLISIS (arquitecto, 18/12, 12:55, punto 4b): cuántas parejas consulta→documento tiene el
+--     análisis, y el puesto de cada pareja del choque entre TODAS, por parecido y por parecido corregido por lo
+--     genérico; y la mejor pareja de cada falso amigo, por las dos cuentas.
+--
+-- LO CORREGIDO, en una línea: corregido = parecido − la media de su consulta − la media de su pasaje (el trozo del
+-- candidato) en todas las consultas + la media de todas las parejas; donde una consulta no trajo el pasaje, cuenta con
+-- el último parecido que sí trajo. La media de todas sólo centra la cifra en el cero: no cambia ningún puesto.
+-- Castiga la consulta que se parece a todo (el trozo 0) y el pasaje que se parece a todas (la cabecera).
 --
 -- CÓMO SE SABE QUÉ TROZO ES: el trozo de la pareja es el `chunk_index` del candidato (el mismo que usa el contexto del
 -- verificador, `lib/analysis/fragment-context.ts`), en la generación activa del documento (`active_generation`).
@@ -36,6 +47,10 @@
 --   · Bloque 5: si el mejor trozo del control en la consulta del choque NO es el sembrado, el sembrado puntuó eso o
 --     menos (o no entró en los 25 de la consulta). Si la consulta encuentra documentos sin pasajes guardados (tope de la
 --     pasada), el puesto puede ser peor, y se dice.
+--   · Bloque 5, LA COTA: la criba guarda el MEJOR trozo de cada documento en cada consulta, no los 25 trozos que trae la
+--     búsqueda. Así que el puesto entre los pasajes es el puesto entre documentos O PEOR, y lo que le sobra sobre el
+--     último de los 25 es AL MENOS lo que le sobra sobre el peor documento guardado de esa consulta.
+--   · Bloque 6: las parejas son las guardadas (una por documento y consulta); si alguna no lo está, se dice.
 --
 -- Probada en PGlite (claude/arneses/ens/sql-ens-01-el-ensayo.test.ts).
 -- ============================================================================
@@ -43,12 +58,18 @@ WITH parametros AS (
   SELECT 'b109fa08-c443-46e0-b5a1-eb8f784a6b26'::uuid AS usuario,   -- ← USUARIO DEL ENSAYO (UID; NO es la organización)
          'NOR-10'::text AS analizado                               -- ← EL DOCUMENTO (lo único que cambia con el gemelo)
 ),
-controles AS (   -- prefijo, la frase sembrada (sólo para buscarla; no se imprime) y si choca con ESTE analizado
+controles AS (   -- prefijo, clase, la frase sembrada (sólo para buscarla; no se imprime) y si choca con ESTE analizado
   SELECT * FROM (VALUES
-    (1, 'RRHH-09', 'diez días naturales', NULL::text),
-    (2, 'RRHH-10', 'no tiene un punto de retirada centralizado', NULL::text),
-    (3, 'OPE-16', 'periodicidad trimestral', 'todos los lunes')
-  ) v(n, prefijo, marca, choque)   -- choque: la frase del ANALIZADO con la que choca; NULL = no choca con él
+    (1, 'RRHH-09', 'siembra', 'diez días naturales', NULL::text),
+    (2, 'RRHH-10', 'siembra', 'no tiene un punto de retirada centralizado', NULL::text),
+    (3, 'OPE-16', 'siembra', 'periodicidad trimestral', 'todos los lunes'),
+    (4, 'FIN-01', 'siembra', 'se guardan dos años', NULL::text),
+    (5, 'TIC-01', 'siembra', 'a los doce meses', 'de forma indefinida'),
+    (6, 'WEB-01', 'siembra', '121 grados durante quince minutos', 'durante 18 minutos'),
+    (7, 'OPE-17', 'falso amigo', NULL::text, NULL::text),
+    (8, 'OPE-18', 'falso amigo', NULL::text, NULL::text),
+    (9, 'CLI-21', 'falso amigo', NULL::text, NULL::text)
+  ) v(n, prefijo, clase, marca, choque)   -- choque: la frase del ANALIZADO con la que choca; NULL = no choca con él
 ),
 resolucion AS (
   SELECT count(m.org_id) AS pertenencias, CASE WHEN count(m.org_id) = 1 THEN min(m.org_id::text) END AS org
@@ -77,9 +98,10 @@ cola AS (
   FROM criba, jsonb_array_elements(criba.c->'cola') e
 ),
 ctrl_docs AS (   -- cada control, por su prefijo con la guarda del dígito; tiene que casar con UNO
-  SELECT k.n, k.prefijo, k.marca, k.choque, count(d.id) AS cuantos, min(d.id) AS id, min(d.name) AS name
+  SELECT k.n, k.prefijo, k.clase, k.marca, k.choque, count(d.id) AS cuantos, min(d.id) AS id, min(d.name) AS name,
+         CASE WHEN k.clase = 'falso amigo' THEN 'FALSO AMIGO ' ELSE 'CONTROL ' END || k.prefijo AS etiqueta
   FROM controles k LEFT JOIN docs d ON d.name ~ ('^' || k.prefijo || '([^0-9]|$)')
-  GROUP BY k.n, k.prefijo, k.marca, k.choque
+  GROUP BY k.n, k.prefijo, k.clase, k.marca, k.choque
 ),
 trozos AS (   -- los trozos guardados de la generación activa, sólo de los documentos que hacen falta
   SELECT dc.document_id::text AS id, dc.chunk_index AS i,
@@ -124,8 +146,24 @@ choque AS (   -- cada control que choca, por cada trozo del analizado con la fra
 pasajes AS (   -- v2: todos los pasajes guardados, con su puesto entre los documentos de su consulta
   SELECT k.id, (p->>'consulta')::int AS consulta, (p->>'trozo')::int AS trozo, (p->>'score')::numeric AS score,
          rank() OVER (PARTITION BY (p->>'consulta')::int ORDER BY (p->>'score')::numeric DESC) AS puesto,
-         count(*) OVER (PARTITION BY (p->>'consulta')::int) AS guardados
+         count(*) OVER (PARTITION BY (p->>'consulta')::int) AS guardados,
+         min((p->>'score')::numeric) OVER (PARTITION BY (p->>'consulta')::int) AS el_ultimo
   FROM cola k CROSS JOIN LATERAL jsonb_array_elements(k.pasajes) p
+),
+-- Bloque 6: lo corregido por lo genérico (la fórmula, en la cabecera).
+por_consulta AS (SELECT consulta, avg(score) AS media, min(score) AS piso FROM pasajes GROUP BY consulta),
+pisos AS (SELECT sum(piso) AS suma, count(*) AS n, (SELECT avg(score) FROM pasajes) AS media FROM por_consulta),
+por_pasaje AS (
+  SELECT p.id, p.trozo, sum(p.score) AS suma, sum(c.piso) AS pisos_presentes
+  FROM pasajes p JOIN por_consulta c USING (consulta) GROUP BY p.id, p.trozo
+),
+corregidas AS (
+  SELECT x.*, rank() OVER (ORDER BY x.score DESC) AS r_parecido, rank() OVER (ORDER BY x.corregido DESC) AS r_corregido,
+         count(*) OVER () AS total
+  FROM (SELECT p.id, p.consulta, p.trozo, p.score,
+               p.score - c.media - (pp.suma + s.suma - pp.pisos_presentes) / s.n + s.media AS corregido
+        FROM pasajes p JOIN por_consulta c USING (consulta) JOIN por_pasaje pp ON pp.id = p.id AND pp.trozo = p.trozo
+        CROSS JOIN pisos s) x
 ),
 tarjetas AS (
   SELECT row_number() OVER (ORDER BY x.i)::int AS t, x.d->>'topic' AS titulo, x.d->>'existingDocument' AS contra,
@@ -137,7 +175,7 @@ tarjetas AS (
        WITH ORDINALITY x(d, i)
 ),
 tarjeta_control AS (   -- contra qué control choca cada tarjeta: por el id si lo trae, si no por el nombre
-  SELECT t.t, min(k.prefijo) AS control
+  SELECT t.t, min(k.prefijo) AS control, min(k.etiqueta) AS etiqueta, bool_or(k.clase = 'falso amigo') AS falso_amigo
   FROM tarjetas t JOIN ctrl_docs k ON k.cuantos = 1 AND (t.contra_id = k.id OR (t.contra_id IS NULL AND t.contra = k.name))
   GROUP BY t.t
 )
@@ -174,7 +212,7 @@ SELECT bloque, o1, texto FROM (
   SELECT '2 · la cola', k.puesto,
          format('%s · %s%s · %s de %s consultas · mejor %s · %s · %s · parejas: %s',
            k.puesto, coalesce(d.name, '¿borrado? ' || k.id),
-           coalesce(' [CONTROL ' || (SELECT prefijo FROM ctrl_docs WHERE id = k.id AND cuantos = 1) || ']', ''),
+           coalesce(' [' || (SELECT etiqueta FROM ctrl_docs WHERE id = k.id AND cuantos = 1) || ']', ''),
            k.trozos, cr.c->>'consultas', round(k.mejor, 4),
            CASE WHEN k.afin THEN 'afín' ELSE 'NO afín' END, CASE WHEN k.al_juez THEN 'AL JUEZ' ELSE 'no juzgado' END,
            coalesce((SELECT string_agg(pa.consulta || '→' || pa.trozo || ' ' || round(pa.score, 4) || ' (' || pa.que_candidato || CASE WHEN pa.desde_el_choque THEN ', desde la frase que choca' ELSE '' END || ')', ' · ' ORDER BY pa.o)
@@ -182,7 +220,8 @@ SELECT bloque, o1, texto FROM (
   FROM cola k CROSS JOIN criba cr LEFT JOIN docs d ON d.id = k.id
   UNION ALL
   SELECT '3 · los controles', k.n,
-         k.prefijo || ' · ' || CASE WHEN k.choque IS NOT NULL THEN 'CHOCA con este analizado' ELSE 'no choca con este analizado' END || ' · '
+         k.prefijo || ' · ' || CASE WHEN k.clase = 'falso amigo' THEN 'FALSO AMIGO (no contradice nada)'
+                                    WHEN k.choque IS NOT NULL THEN 'CHOCA con este analizado' ELSE 'no choca con este analizado' END || ' · '
          || CASE
               WHEN k.cuantos = 0 THEN '⚠️ no está en la organización'
               WHEN k.cuantos > 1 THEN '⚠️ casa con ' || k.cuantos || ' documentos; no se lee'
@@ -194,19 +233,23 @@ SELECT bloque, o1, texto FROM (
                    || round(q.mejor, 4) || ' · mejor pareja: '
                    || coalesce((SELECT pa.que_analizado || ' → trozo ' || pa.trozo || ': ' || pa.que_candidato
                                 FROM parejas pa WHERE pa.puesto = q.puesto ORDER BY pa.score DESC, pa.o LIMIT 1), 'ninguna guardada')
-                   || ' · parejas guardadas que tocan el párrafo sembrado: '
-                   || (SELECT count(*) FILTER (WHERE toca_la_siembra) || ' de ' || count(*) FROM parejas pa WHERE pa.puesto = q.puesto)
+                   || CASE WHEN k.clase = 'falso amigo' THEN '' ELSE ' · parejas guardadas que tocan el párrafo sembrado: '
+                           || (SELECT count(*) FILTER (WHERE toca_la_siembra) || ' de ' || count(*) FROM parejas pa WHERE pa.puesto = q.puesto) END
                    || ' · ' || CASE WHEN q.afin THEN 'afín' ELSE 'NO afín' END || ' · ' || CASE WHEN q.al_juez THEN 'AL JUEZ' ELSE 'no juzgado' END
             END
-         || CASE WHEN k.cuantos = 1 THEN ' · trozos con el párrafo sembrado: '
+         || CASE WHEN k.cuantos <> 1 THEN ''
+                 WHEN k.clase = 'falso amigo' THEN ' · tarjetas contra él: ' || (SELECT count(*) FROM tarjeta_control tc WHERE tc.control = k.prefijo)
+                   || CASE WHEN EXISTS (SELECT 1 FROM tarjeta_control tc WHERE tc.control = k.prefijo) THEN ' ⚠️ FALSO POSITIVO' ELSE '' END
+                 ELSE ' · trozos con el párrafo sembrado: '
                    || coalesce((SELECT en FROM sembrado s WHERE s.n = k.n), '⚠️ NINGUNO (la frase no está en los trozos guardados)')
-                   || ' · tarjetas contra él: ' || (SELECT count(*) FROM tarjeta_control tc WHERE tc.control = k.prefijo)
-                 ELSE '' END
+                   || ' · tarjetas contra él: ' || (SELECT count(*) FROM tarjeta_control tc WHERE tc.control = k.prefijo) END
   FROM ctrl_docs k LEFT JOIN cola q ON q.id = k.id
   WHERE EXISTS (SELECT 1 FROM ultimo)
   UNION ALL
   SELECT '4 · las tarjetas', 0,
-         'tarjetas publicadas en esta pasada: ' || (SELECT count(*) FROM tarjetas) || ' · contra un control: ' || (SELECT count(*) FROM tarjeta_control)
+         'tarjetas publicadas en esta pasada: ' || (SELECT count(*) FROM tarjetas)
+         || ' · contra un control: ' || (SELECT count(*) FROM tarjeta_control WHERE NOT falso_amigo)
+         || ' · contra un falso amigo: ' || (SELECT count(*) FROM tarjeta_control WHERE falso_amigo)
          || ' · solapamientos: ' || coalesce(jsonb_array_length(CASE WHEN jsonb_typeof(u.a->'overlaps') = 'array' THEN u.a->'overlaps' END), 0)
          || coalesce(' (' || (SELECT string_agg(DISTINCT o->>'existingDocument', ' · ') FROM jsonb_array_elements(
                 CASE WHEN jsonb_typeof(u.a->'overlaps') = 'array' THEN u.a->'overlaps' ELSE '[]'::jsonb END) o) || ')', '')
@@ -214,7 +257,7 @@ SELECT bloque, o1, texto FROM (
   UNION ALL
   SELECT '4 · las tarjetas', t.t,
          t.t || ' · ' || t.clase || ' · «' || coalesce(t.titulo, 'sin título') || '» · contra ' || coalesce(t.contra, '¿sin documento?')
-         || coalesce(' · [CONTROL ' || tc.control || ']', '')
+         || coalesce(' · [' || tc.etiqueta || ']' || CASE WHEN tc.falso_amigo THEN ' ⚠️ FALSO POSITIVO' ELSE '' END, '')
   FROM tarjetas t LEFT JOIN tarjeta_control tc ON tc.t = t.t
   UNION ALL
   SELECT '5 · el choque', k.n * 1000,
@@ -241,10 +284,36 @@ SELECT bloque, o1, texto FROM (
                            THEN ' · ⚠️ esa consulta encuentra ' || (SELECT c->'documentosPorConsulta'->>h.consulta FROM criba)
                                 || ' documentos y sólo ' || ps.guardados || ' llevan pasajes guardados: el puesto puede ser peor'
                            ELSE '' END
+                   || ' · entre los pasajes de la consulta: puesto ' || ps.puesto || ' o peor, y le sobran al menos '
+                   || round(ps.score - ps.el_ultimo, 4) || ' sobre el último de sus 25 (el peor documento guardado: '
+                   || round(ps.el_ultimo, 4) || '; los 25 trozos no se guardan)'
             END
   FROM choque h JOIN ctrl_docs k ON k.n = h.n
   LEFT JOIN cola q ON q.id = h.id
   LEFT JOIN pasajes ps ON ps.id = h.id AND ps.consulta = h.consulta
   LEFT JOIN trozos tc ON tc.id = h.id AND tc.i = ps.trozo
+  UNION ALL
+  SELECT '6 · las parejas', 0,
+         'parejas consulta→documento del análisis: ' || coalesce((SELECT sum(v::int) FROM jsonb_array_elements_text(c->'documentosPorConsulta') v)::text, '—')
+         || ' (la suma de los documentos de cada consulta) · con pasaje guardado: ' || (SELECT count(*) FROM pasajes)
+         || ' · trozos que leyó la búsqueda: como mucho ' || ((c->>'consultas')::int * (c->>'topK')::int) || ' (' || (c->>'consultas') || ' consultas × '
+         || (c->>'topK') || '; no se guardan)'
+         || CASE WHEN coalesce((SELECT sum(v::int) FROM jsonb_array_elements_text(c->'documentosPorConsulta') v), 0) > (SELECT count(*) FROM pasajes)
+                 THEN ' · ⚠️ faltan pasajes (tope de la pasada): los puestos son entre los guardados' ELSE '' END
+  FROM criba WHERE coalesce((c->>'version')::int, 1) >= 2
+  UNION ALL
+  SELECT '6 · las parejas', h.n * 1000 + h.consulta,
+         h.prefijo || ' · consulta ' || h.consulta || ' → trozo ' || x.trozo || ' · por parecido: puesto ' || x.r_parecido || ' de ' || x.total
+         || ' · corregido por lo genérico: puesto ' || x.r_corregido || ' de ' || x.total || ' (' || to_char(x.corregido, 'SG0.0000') || ')'
+  FROM choque h JOIN ctrl_docs k ON k.n = h.n JOIN corregidas x ON x.id = h.id AND x.consulta = h.consulta
+  WHERE (SELECT si FROM del_analizado)
+  UNION ALL
+  SELECT '6 · las parejas', k.n * 1000,
+         k.prefijo || ' (falso amigo) · su mejor pareja por parecido: ' || a.consulta || '→' || a.trozo || ', puesto ' || a.r_parecido || ' de ' || a.total
+         || ' · su mejor por lo corregido: ' || b.consulta || '→' || b.trozo || ', puesto ' || b.r_corregido || ' de ' || b.total
+  FROM ctrl_docs k
+  CROSS JOIN LATERAL (SELECT * FROM corregidas x WHERE x.id = k.id ORDER BY x.r_parecido, x.consulta LIMIT 1) a
+  CROSS JOIN LATERAL (SELECT * FROM corregidas x WHERE x.id = k.id ORDER BY x.r_corregido, x.consulta LIMIT 1) b
+  WHERE k.clase = 'falso amigo' AND k.cuantos = 1
 ) x
 ORDER BY bloque, o1;
