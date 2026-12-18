@@ -28172,3 +28172,28 @@ Organización de la casa, ventana desde el 03/12/2026 15:07 Madrid. Los tres con
   - `parejas.candidatos_sin_huella`: espero 0, pero no he comprobado que CLI-13 y CLI-12 tengan `content_hash`;
   - en la tabla, una fila por pareja juzgada, con `analizado_document_id` el de NOR-11 y `analizado_hash` igual a su `content_hash` si el texto analizado es el guardado.
 - **Lo que no sé predecir:** el régimen de cada pareja y su estado (dependen de `ANALYSIS_PAREJA_ENTERA`, que no está en el repositorio), y cuántas van al juez.
+
+
+## LA PREDICCIÓN DE CODE PARA EL RÁPIDO DE NOR-11 CON LAS PAREJAS ATADAS AL ANÁLISIS (escrita el 18/12/2026 a las 11:52, antes de subir y de analizar)
+
+- **Las condiciones:** se suben los cinco commits de la mañana (el bloque 5 del ensayo, las cuatro pruebas del fin de línea, las parejas atadas al análisis guardado, la huella del analizado y el análisis entero en «Mejorar con IA»). Después el director ejecuta `supabase-comparaciones-de-parejas.sql`, y sólo entonces analiza NOR-11 en la organización de la casa, con el mismo corpus de 8 analizados. `ANALYSIS_CRIBA_SOMBRA=1` sigue en Vercel y el resto de variables, como a las 09:58. Se lee con `SQL_CHG_17`, `SQL_CHG_19`, `SQL_CRB_04` (fracción 0,5; nombres CLI-13 y CLI-12) y `SQL_PAR_01` (usuario por defecto, el del director).
+- **La tabla, al ejecutarla:** «comparaciones_de_parejas: 0 filas · atada al análisis: obligatoria, se borra con él · RLS activada · 0 políticas · anon: ninguno · authenticated: ninguno · service_role: SELECT, INSERT, UPDATE, DELETE».
+  - Si el director había ejecutado la versión del 17/12, al final añade « · REHECHA: la del 17/12 tenía N filas, borradas». N son las parejas que escribió el código del 17/12 desde el push de esta mañana. Espero **N = 2**, las del rápido de las 09:58 (sus comparados eran 2), salvo que haya habido otros rápidos con la sombra encendida después.
+  - Si no la había ejecutado, no aparece esa coletilla. No sé cuál de las dos saldrá.
+- **Lo que no cambia** (ninguno de los cinco commits toca una etapa del análisis):
+  - el escalón 1 de `SQL_CHG_17`, como a las 08:32, a las 15:16 y a las 09:58;
+  - en `SQL_CRB_04`, todo lo que no depende del modelo, como a las 09:58: 15 consultas, 8 con indicios, 8 con pasajes, corpus 8, preámbulo 1, genéricas 1, las cinco reglas, CLI-13 0,9497 y CLI-12 0,9475 (sin relleno, 0,9101);
+  - los comparados coinciden con los «al juez». Su número depende del rerank: eran 2.
+- **`SQL_CHG_19`:** **106 claves** en la columna y 106 en el jsonb, las mismas que a las 09:58. Salen 2 claves de las parejas y entran otras 2, así que siguen siendo 4. Faltan `parejas.escritas` y `parejas.fallo_al_escribir`, y aparecen `parejas.preparadas` y `parejas.fallo_al_preparar`.
+- **Los contadores de las parejas:**
+  - `parejas.preparadas` = los comparados (`coberturaDeCandidatos.comparados` en el bloque 1 de `SQL_CRB_04`);
+  - `parejas.sin_huella_del_prompt` 0 y `parejas.fallo_al_preparar` 0;
+  - `parejas.candidatos_sin_huella` 0: espero que CLI-13 y CLI-12 tengan `content_hash`, pero no lo he comprobado.
+- **`SQL_PAR_01`:**
+  - la primera línea dice al menos «2 rápidos con las parejas»;
+  - el nuevo, arriba: «preparadas P, en la tabla P: coinciden», con P = los comparados;
+  - el de las 09:58, debajo: «18/12 09:58 · NOR-11… · del 17/12: se escribían antes de guardar, sin atar; no se cuentan». «Del 17/12» es la versión del código, no el día del análisis.
+  - Si la tabla no se ejecutó antes de analizar, `SQL_PAR_01` no llega a dar filas: falla con «column … analysis_result_id does not exist» (tabla vieja) o «relation … does not exist» (sin tabla). En el registro de Vercel queda `PAREJAS_FALLO_AL_ESCRIBIR`, y el análisis sale igual.
+- **Lo que no se puede leer todavía:**
+  - `huellaDelAnalizado` va en el jsonb, y no la lee ninguna consulta. Si el texto analizado es el guardado, debería ser igual al `content_hash` de NOR-11.
+  - El régimen y el estado de cada pareja dependen de `ANALYSIS_PAREJA_ENTERA`, que no está en el repositorio.
