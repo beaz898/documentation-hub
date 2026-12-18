@@ -1156,7 +1156,7 @@ export interface JudgeAllResult {
   /** B.295: qué leyó el juez de cada pareja, emparejado por POSICIÓN con `judgments`. */
   lecturaDeLasParejas: LecturaDeLaPareja[];
   /** 17/12/2026 (fase 1, commit 2b): los candidatos cuya pareja el juez no respondió. Nadie lo guarda en el análisis:
-   *  sólo lo lee `registrarLasParejas`, con la criba en sombra encendida. */
+   *  sólo lo lee `prepararLasParejas`, con la criba en sombra encendida. */
   parejasFallidas: string[];
 }
 

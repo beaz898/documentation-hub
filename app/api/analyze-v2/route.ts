@@ -13,6 +13,7 @@ import { reembolsoDelAnalisis } from '@/lib/reembolso-por-etapa';
 import type { UsageAccumulator } from '@/lib/observability/usage-context';
 import { checkUploadLock } from '@/lib/upload-lock';
 import { saveAnalysisResult } from '@/lib/persist-analysis';
+import { escribirLasParejas, type ParejaPreparada } from '@/lib/analysis/comparaciones-de-parejas';
 import { leerDescartesConCitas, leerTextosActuales, lineaDelReconocimiento, marcarSinTumbar } from '@/lib/analysis/marcar-descartes-del-rapido';
 import { leerCandidatosDelCorpus, leerMemoria, recordarSinTumbar, type Contradiccion } from '@/lib/analysis/memoria-de-hallazgos';
 import { interruptorDelArbitro, llamarAlModelo } from '@/lib/analysis/preguntar-al-arbitro';
@@ -611,6 +612,8 @@ export async function POST(req: NextRequest) {
     });
     console.log(`[analyze-v2] trozos del analizado | fuente=${delAnalizado.fuente} | n=${delAnalizado.trozos?.length ?? 0}`);
     analisisIniciado = true;
+    // 18/12/2026 (punto 4): las parejas que el pipeline prepara con la sombra encendida; se escriben tras guardar.
+    let parejasPreparadas: ParejaPreparada[] = [];
     const delPipeline = await usageContext.run(llmAcc, () =>
       runAnalysisPipeline({
         newDocumentText: stripSegmentationMarkers(text),
@@ -625,6 +628,7 @@ export async function POST(req: NextRequest) {
         horaLimiteDelJuez: horaLimiteDelJuez(startedAt, maxDuration),
         // 17/12/2026 (fase 1, commit 2b): sólo para `comparaciones_de_parejas`, con la criba en sombra encendida.
         documentoPropietario,
+        alPrepararLasParejas: filas => { parejasPreparadas = filas; },
       })
     );
     void persistLLMUsage({
@@ -770,6 +774,9 @@ export async function POST(req: NextRequest) {
       // staged usara saveResult.ok para decidir el swap en el Commit 5b.
       console.error('[analyze-v2] no se pudo persistir el analisis:', saveResult.error);
     }
+    // 18/12/2026 (arquitecto, 10:15, punto 4): las parejas comparadas, DESPUÉS de guardar y atadas al id guardado; si el
+    // análisis no se guardó, no se escriben (una pareja sólo cuenta si su resultado quedó). No lanza.
+    await escribirLasParejas({ supabase, orgId, analisisGuardado: saveResult.ok ? saveResult.id : null, filas: parejasPreparadas });
 
     // B.5-hash-a: si el analisis vino de la bandeja (hay documentId), el
     // documento ya existe: registramos que ESTE texto es el analizado. En el

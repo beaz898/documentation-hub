@@ -332,14 +332,19 @@ abierto después del contrato:
 
 - **Las parejas comparadas — 17/12/2026 (arquitecto, 16:35, fase 1, commit 2b; `contadores-de-las-parejas.ts`,
   `comparaciones-de-parejas.ts`).** Sólo el rápido, sólo con la criba en sombra encendida y sólo si el juez corrió
-  (las salidas tempranas no los llevan). Entonces van los cuatro, también a cero. Cuentan la escritura de
-  `comparaciones_de_parejas` (supabase-comparaciones-de-parejas.sql), que nadie lee todavía; no deciden nada.
+  (las salidas tempranas no los llevan). Entonces van los cuatro, también a cero. Cuentan la PREPARACIÓN de las filas
+  de `comparaciones_de_parejas` (supabase-comparaciones-de-parejas.sql), que nadie lee todavía; no deciden nada.
+  **Desde el 18/12/2026 (arquitecto, 10:15, punto 4) la fila se escribe DESPUÉS de guardar el análisis**, atada a su id
+  (una pareja sólo cuenta como comparada si su resultado quedó guardado). Lo escrito ya no cabe en `pipeline_counters`:
+  salieron `parejas.escritas` y `parejas.fallo_al_escribir`. Un fallo de escritura deja un código en el registro
+  (`PAREJAS_SIN_ANALISIS_GUARDADO`, `PAREJAS_FALLO_AL_ESCRIBIR`) y se ve con SQL: un análisis cuyo
+  `parejas.preparadas` es mayor que sus filas en la tabla.
   | Contador | Qué cuenta |
   |---|---|
-  | `parejas.escritas` | Filas escritas en `comparaciones_de_parejas` en esta pasada, una por pareja juzgada. 0 si la escritura falló |
-  | `parejas.fallo_al_escribir` | Por ANÁLISIS, 1 si la escritura falló (la tabla no existe, o error de la base); el análisis salió igual |
-  | `parejas.sin_huella_del_prompt` | Parejas que no se escriben porque su lectura no trae modelo o huella del prompt. ESPERADO CERO: el juez los pone antes de llamar al modelo |
+  | `parejas.preparadas` | Filas preparadas para `comparaciones_de_parejas` en esta pasada, una por pareja juzgada. Se escriben tras guardar el análisis; las filas de la tabla con su `analysis_result_id` tienen que ser éstas |
+  | `parejas.sin_huella_del_prompt` | Parejas que no se preparan porque su lectura no trae modelo o huella del prompt. ESPERADO CERO: el juez los pone antes de llamar al modelo |
   | `parejas.candidatos_sin_huella` | Filas con `candidato_hash` null: el candidato es anterior a `content_hash`, o la lectura de las huellas falló |
+  | `parejas.fallo_al_preparar` | Por ANÁLISIS, 1 si la preparación lanzó: ninguna fila, y el análisis salió igual |
 
 ### 2 — Solo recuentos de decisión.
 

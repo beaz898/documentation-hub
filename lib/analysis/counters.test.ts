@@ -162,7 +162,8 @@ describe('el catálogo', () => {
       'criba.documentos_con_indicios', 'criba.con_indicios_no_comparados', 'criba.al_juez_fuera_de_la_cola',
       'criba.pasajes_recortados', 'criba.corpus_sin_contar', 'criba.fallo', // los dos del medio, v2 (17/12, 16:35)
       // Las parejas comparadas (17/12/2026, fase 1, commit 2b; contadores-de-las-parejas.ts). Sólo con la sombra encendida.
-      'parejas.escritas', 'parejas.fallo_al_escribir', 'parejas.sin_huella_del_prompt', 'parejas.candidatos_sin_huella',
+      // 18/12/2026 (punto 4): se escriben tras guardar el análisis, así que lo escrito ya no va aquí.
+      'parejas.preparadas', 'parejas.sin_huella_del_prompt', 'parejas.candidatos_sin_huella', 'parejas.fallo_al_preparar',
     ]);
   });
 

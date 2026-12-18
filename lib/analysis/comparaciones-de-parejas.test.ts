@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { estadoDeLaPareja, filasDeLasParejas, huellaDelTexto, registrarLasParejas, TABLA_DE_LAS_PAREJAS } from './comparaciones-de-parejas';
+import { escribirLasParejas, estadoDeLaPareja, filasDeLasParejas, huellaDelTexto, prepararLasParejas, TABLA_DE_LAS_PAREJAS } from './comparaciones-de-parejas';
 import { CONTADORES_DE_LAS_PAREJAS } from './contadores-de-las-parejas';
 import { generateContentHash } from './hash-check';
 import { mergeCounters } from './counters';
@@ -9,9 +9,9 @@ import { judgeAllDocuments, type ObtenerRespuestaDelJuez } from './judge';
 import type { DocumentJudgment, LecturaDeLaPareja } from './types';
 
 /**
- * LAS PAREJAS COMPARADAS (17/12/2026, fase 1, commit 2b): con la sombra encendida, cada pareja que el juez comparó deja
- * una fila en `comparaciones_de_parejas`. Nadie la lee; si no se puede escribir, el análisis sigue y lo dicen los
- * contadores. Supabase va simulado con lo justo (`from().select().eq().in()` y `from().insert()`).
+ * LAS PAREJAS COMPARADAS (17/12/2026, fase 1, commit 2b; atadas al análisis guardado el 18/12): con la sombra encendida,
+ * cada pareja que el juez comparó se prepara en el pipeline y se escribe en `comparaciones_de_parejas` después de
+ * guardar el análisis, con su id. Nadie la lee; si no se puede escribir, el análisis sigue y queda un código en el registro. Supabase va simulado con lo justo (`from().select().eq().in()` y `from().insert()`).
  */
 
 const H16 = '0123456789abcdef';
@@ -80,11 +80,11 @@ describe('filasDeLasParejas (pura)', () => {
   });
 });
 
-describe('registrarLasParejas: escribe, y si no puede, el análisis sigue y lo dice', () => {
+describe('prepararLasParejas: las filas sin escribir nada, y sus contadores', () => {
   afterEach(() => { vi.restoreAllMocks(); });
 
-  /** Lo justo de Supabase. `huellas`: las filas de documents o 'error'; `insercion`: 'ok', 'error' o 'lanza'. */
-  function supabase(o: { huellas: Array<{ id: string; content_hash: string | null }> | 'error'; insercion: 'ok' | 'error' | 'lanza' }) {
+  /** Lo justo de Supabase. `huellas`: las filas de documents, 'error' o 'lanza'; `insercion`: 'ok', 'error' o 'lanza'. */
+  function supabase(o: { huellas: Array<{ id: string; content_hash: string | null }> | 'error' | 'lanza'; insercion: 'ok' | 'error' | 'lanza' }) {
     const insertadas: unknown[] = [];
     const pedidas: Array<{ tabla: string; org?: string; ids?: string[] }> = [];
     const cliente = {
@@ -92,6 +92,7 @@ describe('registrarLasParejas: escribe, y si no puede, el análisis sigue y lo d
         select: () => ({
           eq: (_c: string, org: string) => ({
             in: async (_c2: string, ids: string[]) => {
+              if (o.huellas === 'lanza') throw new Error('caída');
               pedidas.push({ tabla, org, ids });
               return o.huellas === 'error' ? { data: null, error: { message: 'red' } } : { data: o.huellas.filter(f => ids.includes(f.id)), error: null };
             },
@@ -113,47 +114,85 @@ describe('registrarLasParejas: escribe, y si no puede, el análisis sigue y lo d
     lecturas, juicios: [juicio('b', 1, 1)], fallidas: new Set<string>(),
   });
 
-  it('bien: escribe las filas en su tabla y lo cuenta; las huellas, de la organización', async () => {
+  it('bien: prepara las filas sin escribir; las huellas, de la organización', async () => {
     const s = supabase({ huellas: [{ id: 'b', content_hash: 'b'.repeat(64) }, { id: 'c', content_hash: null }], insercion: 'ok' });
-    const c = await registrarLasParejas(args(s.cliente));
-    expect(c).toEqual({ 'parejas.escritas': 2, 'parejas.fallo_al_escribir': 0, 'parejas.sin_huella_del_prompt': 0, 'parejas.candidatos_sin_huella': 1 });
-    expect(s.pedidas).toEqual([{ tabla: 'documents', org: 'org', ids: ['b', 'c'] }, { tabla: TABLA_DE_LAS_PAREJAS }]);
-    expect(s.insertadas).toHaveLength(2);
-    expect(s.insertadas[0]).toMatchObject({ analizado_hash: huellaDelTexto('texto'), analizado_document_id: 'n', hallazgos: 2 });
+    const r = await prepararLasParejas(args(s.cliente));
+    expect(r.contadores).toEqual({ 'parejas.preparadas': 2, 'parejas.sin_huella_del_prompt': 0, 'parejas.candidatos_sin_huella': 1, 'parejas.fallo_al_preparar': 0 });
+    expect(s.pedidas).toEqual([{ tabla: 'documents', org: 'org', ids: ['b', 'c'] }]);
+    expect(s.insertadas).toEqual([]);
+    expect(r.filas).toHaveLength(2);
+    expect(r.filas[0]).toMatchObject({ analizado_hash: huellaDelTexto('texto'), analizado_document_id: 'n', hallazgos: 2, candidato_hash: 'b'.repeat(64) });
+    expect(Object.keys(r.filas[0])).not.toContain('analysis_result_id');
   });
 
-  it('la tabla no existe: 0 escritas, fallo 1, no lanza', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const s = supabase({ huellas: [], insercion: 'error' });
-    const c = await registrarLasParejas(args(s.cliente));
-    expect(c['parejas.escritas']).toBe(0);
-    expect(c['parejas.fallo_al_escribir']).toBe(1);
-    expect(c['parejas.candidatos_sin_huella']).toBe(2);
+  it('una lectura sin huella del prompt no se prepara: preparadas cuenta filas, no lecturas', async () => {
+    const s = supabase({ huellas: [], insercion: 'ok' });
+    const r = await prepararLasParejas(args(s.cliente, [lectura('b'), lectura('c', { huellaDelPrompt: undefined })]));
+    expect(r.filas.map(f => f.candidato_document_id)).toEqual(['b']);
+    expect(r.contadores).toMatchObject({ 'parejas.preparadas': 1, 'parejas.sin_huella_del_prompt': 1 });
   });
 
-  it('la escritura lanza: lo mismo, no lanza', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const c = await registrarLasParejas(args(supabase({ huellas: [], insercion: 'lanza' }).cliente));
-    expect(c).toMatchObject({ 'parejas.escritas': 0, 'parejas.fallo_al_escribir': 1 });
-  });
-
-  it('la lectura de las huellas falla: escribe igual, sin huella del candidato, y lo cuenta', async () => {
+  it('la lectura de las huellas falla: prepara igual, sin huella del candidato, y lo cuenta', async () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const s = supabase({ huellas: 'error', insercion: 'ok' });
-    const c = await registrarLasParejas(args(s.cliente));
-    expect(c).toEqual({ 'parejas.escritas': 2, 'parejas.fallo_al_escribir': 0, 'parejas.sin_huella_del_prompt': 0, 'parejas.candidatos_sin_huella': 2 });
+    const r = await prepararLasParejas(args(supabase({ huellas: 'error', insercion: 'ok' }).cliente));
+    expect(r.contadores).toEqual({ 'parejas.preparadas': 2, 'parejas.sin_huella_del_prompt': 0, 'parejas.candidatos_sin_huella': 2, 'parejas.fallo_al_preparar': 0 });
+  });
+
+  it('la preparación lanza: ninguna fila, fallo 1, no lanza', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const r = await prepararLasParejas(args(supabase({ huellas: 'lanza', insercion: 'ok' }).cliente));
+    expect(r).toEqual({ filas: [], contadores: { 'parejas.preparadas': 0, 'parejas.sin_huella_del_prompt': 0, 'parejas.candidatos_sin_huella': 0, 'parejas.fallo_al_preparar': 1 } });
+    expect(String(error.mock.calls[0][0])).toContain('codigo=PAREJAS_FALLO_AL_PREPARAR');
   });
 
   it('sin parejas: ni lee ni escribe, y los cuatro a cero', async () => {
     const s = supabase({ huellas: [], insercion: 'ok' });
-    const c = await registrarLasParejas(args(s.cliente, []));
-    expect(c).toEqual({ 'parejas.escritas': 0, 'parejas.fallo_al_escribir': 0, 'parejas.sin_huella_del_prompt': 0, 'parejas.candidatos_sin_huella': 0 });
+    const r = await prepararLasParejas(args(s.cliente, []));
+    expect(r.contadores).toEqual({ 'parejas.preparadas': 0, 'parejas.sin_huella_del_prompt': 0, 'parejas.candidatos_sin_huella': 0, 'parejas.fallo_al_preparar': 0 });
     expect(s.pedidas).toEqual([]);
   });
 
   it('los cuatro contadores están en el catálogo y viajan', () => {
     const todos = Object.fromEntries(CONTADORES_DE_LAS_PAREJAS.map(k => [k, 1]));
     expect(mergeCounters(todos)).toEqual(todos);
+  });
+
+  describe('escribirLasParejas: después de guardar, atadas al análisis guardado; si no, no escribe', () => {
+    const preparadas = filasDeLasParejas({
+      orgId: 'org', analizadoHash: 'h'.repeat(64), analizadoDocumentId: null, lecturas: [lectura('b'), lectura('c')],
+      juicios: [], fallidas: new Set(), huellasDeLosCandidatos: new Map(),
+    }).filas;
+
+    it('bien: cada fila con el id del análisis, en su tabla', async () => {
+      const s = supabase({ huellas: [], insercion: 'ok' });
+      expect(await escribirLasParejas({ supabase: s.cliente, orgId: 'org', analisisGuardado: 'an-1', filas: preparadas })).toBe('escritas');
+      expect(s.pedidas).toEqual([{ tabla: TABLA_DE_LAS_PAREJAS }]);
+      expect(s.insertadas).toEqual(preparadas.map(f => ({ ...f, analysis_result_id: 'an-1' })));
+    });
+
+    it('el análisis no se guardó: no escribe, y deja su código', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const s = supabase({ huellas: [], insercion: 'ok' });
+      expect(await escribirLasParejas({ supabase: s.cliente, orgId: 'org', analisisGuardado: null, filas: preparadas })).toBe('sin_analisis_guardado');
+      expect(s.pedidas).toEqual([]);
+      expect(String(error.mock.calls[0][0])).toContain('codigo=PAREJAS_SIN_ANALISIS_GUARDADO');
+    });
+
+    it('sin filas: no escribe ni avisa', async () => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const s = supabase({ huellas: [], insercion: 'ok' });
+      expect(await escribirLasParejas({ supabase: s.cliente, orgId: 'org', analisisGuardado: 'an-1', filas: [] })).toBe('sin_filas');
+      expect(await escribirLasParejas({ supabase: s.cliente, orgId: 'org', analisisGuardado: null, filas: [] })).toBe('sin_filas');
+      expect(s.pedidas).toEqual([]);
+      expect(error).not.toHaveBeenCalled();
+    });
+
+    it.each(['error', 'lanza'] as const)('la escritura falla (%s): no lanza, y deja su código con el análisis', async modo => {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      const s = supabase({ huellas: [], insercion: modo });
+      expect(await escribirLasParejas({ supabase: s.cliente, orgId: 'org', analisisGuardado: 'an-1', filas: preparadas })).toBe('fallo');
+      expect(String(error.mock.calls[0][0])).toContain('codigo=PAREJAS_FALLO_AL_ESCRIBIR | org=org | analisis=an-1 | n=2');
+    });
   });
 });
 
@@ -177,17 +216,29 @@ describe('el juez dice qué pareja falló, sin tocar la lectura que se guarda', 
   });
 });
 
-describe('arquitectura: sólo con la sombra encendida, después del juez y con el propietario', () => {
+describe('arquitectura: se preparan tras el juez con la sombra encendida; se escriben tras guardar', () => {
   // Sin depender del final de línea: en Windows la copia de trabajo puede ir en CRLF.
   const p = readFileSync('lib/analysis/pipeline.ts', 'utf8').replace(/\r\n/g, '\n');
-  it('el pipeline escribe una vez, preguntándole a la criba si estuvo encendida', () => {
-    expect(p.split('registrarLasParejas(').length - 1).toBe(1);
-    expect(p).toContain('  if (laSombraEstaEncendida(cribaEnSombra)) {\n    Object.assign(counters, await registrarLasParejas({');
+  const ruta = readFileSync('app/api/analyze-v2/route.ts', 'utf8').replace(/\r\n/g, '\n');
+  it('el pipeline prepara una vez, preguntándole a la criba si estuvo encendida, y entrega las filas', () => {
+    expect(p.split('prepararLasParejas(').length - 1).toBe(1);
+    expect(p).toContain('  if (laSombraEstaEncendida(cribaEnSombra)) {\n    const preparadas = await prepararLasParejas({');
     expect(p).toContain('documentoDelAnalizado: input.documentoPropietario ?? null,');
-    expect(p.indexOf('registrarLasParejas(')).toBeGreaterThan(p.indexOf('await judgeAllDocuments({'));
+    expect(p).toContain('    Object.assign(counters, preparadas.contadores);\n    input.alPrepararLasParejas?.(preparadas.filas);\n  }');
+    expect(p.indexOf('prepararLasParejas(')).toBeGreaterThan(p.indexOf('await judgeAllDocuments({'));
+    expect(p).not.toContain('escribirLasParejas(');
   });
-  it('el rápido pasa el propietario (no el excluido); nadie más escribe en la tabla', () => {
-    expect(readFileSync('app/api/analyze-v2/route.ts', 'utf8').replace(/\r\n/g, '\n')).toContain('        documentoPropietario,\n      })\n    );');
+  it('la ruta del rápido pasa el propietario y recoge las filas; las escribe UNA vez, DESPUÉS de guardar, con su id', () => {
+    expect(ruta).toContain('        documentoPropietario,\n        alPrepararLasParejas: filas => { parejasPreparadas = filas; },\n      })\n    );');
+    expect(ruta.split('escribirLasParejas(').length - 1).toBe(1);
+    expect(ruta).toContain('await escribirLasParejas({ supabase, orgId, analisisGuardado: saveResult.ok ? saveResult.id : null, filas: parejasPreparadas });');
+    const guardar = ruta.indexOf('const saveResult = await saveAnalysisResult(supabase, {');
+    expect(guardar).toBeGreaterThan(0);
+    expect(ruta.indexOf('escribirLasParejas(')).toBeGreaterThan(guardar);
+    // Antes de responder: la escritura va antes del primer return que lleva `guardado`.
+    expect(ruta.indexOf('escribirLasParejas(')).toBeLessThan(ruta.indexOf('guardado: saveResult.ok'));
+  });
+  it('nadie más escribe en la tabla', () => {
     expect(readFileSync('lib/analysis/comparaciones-de-parejas.ts', 'utf8').split('.insert(').length - 1).toBe(1);
   });
 });

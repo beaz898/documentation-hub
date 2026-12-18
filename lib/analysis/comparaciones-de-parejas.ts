@@ -6,27 +6,31 @@ import { stripSegmentationMarkers } from '@/lib/chunking';
 import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
 
 /**
- * LAS PAREJAS COMPARADAS (arquitecto, 17/12/2026, 16:35, fase 1, commit 2b). Con la criba en sombra encendida, y sólo
- * en el rápido, cada pareja que el juez comparó deja una fila en `comparaciones_de_parejas`
- * (supabase-comparaciones-de-parejas.sql). HOY NADIE LA LEE: el commit 3 la leerá como memoria.
+ * LAS PAREJAS COMPARADAS (arquitecto, 17/12/2026, fase 1, commit 2b; atadas al análisis guardado el 18/12, 10:15,
+ * punto 4, camino A). Con la criba en sombra encendida, y sólo en el rápido, cada pareja que el juez comparó deja una
+ * fila en `comparaciones_de_parejas` (supabase-comparaciones-de-parejas.sql). HOY NADIE LA LEE: el commit 3 la leerá
+ * como memoria, y una pareja sólo cuenta como comparada si su resultado quedó en un análisis GUARDADO.
  *
- * Se escribe en el pipeline justo después del juez, ANTES de guardar el análisis, para que el contador de fallo entre
- * en `pipeline_counters` con todo lo demás. NO LANZA: si la tabla no existe, o la escritura o la lectura de las huellas
- * de los candidatos falla, el análisis sale igual y lo dicen los contadores (claude/Contrato_Contadores.md):
- *   · `parejas.escritas`: filas escritas (0 si falló la escritura);
- *   · `parejas.fallo_al_escribir`: 1 si la escritura falló (por análisis);
- *   · `parejas.sin_huella_del_prompt`: parejas que no se escriben porque su lectura no trae modelo o huella del
- *     prompt. ESPERADO CERO: el juez las pone antes de llamar al modelo (judge.ts);
- *   · `parejas.candidatos_sin_huella`: filas con `candidato_hash` null (documento anterior a la columna, o la lectura
- *     de las huellas falló).
- * La versión de cada lado es la huella de su texto, calculada como en todos los caminos que escriben `content_hash`.
- * Ningún texto del cliente sale de aquí: huellas, ids y números.
+ * Por eso son dos pasos, y la fila nace atada o no nace:
+ *   1. `prepararLasParejas`, en el pipeline justo después del juez: las filas SIN el id del análisis (que aún no existe)
+ *      y sus contadores, que van en `pipeline_counters` (claude/Contrato_Contadores.md):
+ *        · `parejas.preparadas`: filas preparadas. Es el número contra el que se comprueba con SQL lo escrito;
+ *        · `parejas.sin_huella_del_prompt`: lecturas sin modelo o sin huella del prompt; no se preparan. ESPERADO CERO;
+ *        · `parejas.candidatos_sin_huella`: filas con `candidato_hash` null;
+ *        · `parejas.fallo_al_preparar`: 1 si la preparación lanzó (ninguna fila).
+ *   2. `escribirLasParejas`, en la ruta DESPUÉS de `saveAnalysisResult`, con el id de la fila guardada. Si el análisis
+ *      no se guardó, no escribe. Un fallo de escritura no puede ir en `pipeline_counters` (ya está guardado): deja un
+ *      CÓDIGO en el registro (`PAREJAS_SIN_ANALISIS_GUARDADO`, `PAREJAS_FALLO_AL_ESCRIBIR`) y se ve con SQL: un análisis
+ *      con `parejas.preparadas` mayor que sus filas en la tabla.
+ * Ninguna de las dos lanza. La versión de cada lado es la huella de su texto, calculada como en todos los caminos que
+ * escriben `content_hash`. Ningún texto del cliente sale de aquí: huellas, ids y números.
  */
 export const TABLA_DE_LAS_PAREJAS = 'comparaciones_de_parejas';
 
 export type EstadoDeLaPareja = 'leida' | 'cortada' | 'fallida';
 
-export interface FilaDeLaPareja {
+/** Una fila preparada: todo menos el id del análisis, que no existe hasta que se guarda. */
+export interface ParejaPreparada {
   org_id: string;
   analizado_hash: string;
   analizado_document_id: string | null;
@@ -38,6 +42,9 @@ export interface FilaDeLaPareja {
   huella_del_prompt: string;
   hallazgos: number;
 }
+
+/** La fila que se escribe: la preparada, atada al análisis guardado. */
+export type FilaDeLaPareja = ParejaPreparada & { analysis_result_id: string };
 
 /** La huella del texto, la misma expresión que escribe `documents.content_hash` en todos sus caminos. */
 export function huellaDelTexto(texto: string): string {
@@ -62,9 +69,9 @@ export function filasDeLasParejas(a: {
   juicios: ReadonlyArray<DocumentJudgment>;
   fallidas: ReadonlySet<string>;
   huellasDeLosCandidatos: ReadonlyMap<string, string | null>;
-}): { filas: FilaDeLaPareja[]; sinHuellaDelPrompt: number } {
+}): { filas: ParejaPreparada[]; sinHuellaDelPrompt: number } {
   const juicioDe = new Map(a.juicios.map(j => [j.documentId, j]));
-  const filas: FilaDeLaPareja[] = [];
+  const filas: ParejaPreparada[] = [];
   let sinHuellaDelPrompt = 0;
   for (const l of a.lecturas) {
     if (!l.modelo || !l.huellaDelPrompt) { sinHuellaDelPrompt += 1; continue; }
@@ -99,10 +106,8 @@ async function huellasDeLosCandidatos(supabase: SupabaseClient, orgId: string, i
   return huellas;
 }
 
-/**
- * Escribe las parejas de la pasada y devuelve sus cuatro contadores. NO LANZA.
- */
-export async function registrarLasParejas(a: {
+/** Paso 1: las filas de la pasada, sin escribir nada, y sus cuatro contadores. NO LANZA. */
+export async function prepararLasParejas(a: {
   supabase: SupabaseClient;
   orgId: string;
   textoDelAnalizado: string;
@@ -110,37 +115,56 @@ export async function registrarLasParejas(a: {
   lecturas: ReadonlyArray<LecturaDeLaPareja>;
   juicios: ReadonlyArray<DocumentJudgment>;
   fallidas: ReadonlySet<string>;
-}): Promise<PipelineCounters> {
-  let escritas = 0;
-  let fallo = 0;
-  let sinHuellaDelPrompt = 0;
-  let candidatosSinHuella = 0;
+}): Promise<{ filas: ParejaPreparada[]; contadores: PipelineCounters }> {
   try {
     const huellas = await huellasDeLosCandidatos(a.supabase, a.orgId, a.lecturas.map(l => l.documentId));
     const r = filasDeLasParejas({
       orgId: a.orgId, analizadoHash: huellaDelTexto(a.textoDelAnalizado), analizadoDocumentId: a.documentoDelAnalizado,
       lecturas: a.lecturas, juicios: a.juicios, fallidas: a.fallidas, huellasDeLosCandidatos: huellas,
     });
-    sinHuellaDelPrompt = r.sinHuellaDelPrompt;
-    candidatosSinHuella = r.filas.filter(f => f.candidato_hash === null).length;
-    if (r.filas.length > 0) {
-      const { error } = await a.supabase.from(TABLA_DE_LAS_PAREJAS).insert(r.filas);
-      if (error) {
-        fallo = 1;
-        console.error(`[parejas] no se pudieron escribir las parejas; el análisis sigue | org=${a.orgId} | ${errorParaElRegistro(error)}`);
-      } else {
-        escritas = r.filas.length;
-      }
-    }
+    return {
+      filas: r.filas,
+      contadores: {
+        'parejas.preparadas': r.filas.length,
+        'parejas.sin_huella_del_prompt': r.sinHuellaDelPrompt,
+        'parejas.candidatos_sin_huella': r.filas.filter(f => f.candidato_hash === null).length,
+        'parejas.fallo_al_preparar': 0,
+      },
+    };
   } catch (e) {
-    fallo = 1;
-    escritas = 0;
-    console.error(`[parejas] el registro de las parejas falló; el análisis sigue | org=${a.orgId} | ${errorParaElRegistro(e)}`);
+    console.error(`[parejas] codigo=PAREJAS_FALLO_AL_PREPARAR; el análisis sigue | org=${a.orgId} | ${errorParaElRegistro(e)}`);
+    return {
+      filas: [],
+      contadores: { 'parejas.preparadas': 0, 'parejas.sin_huella_del_prompt': 0, 'parejas.candidatos_sin_huella': 0, 'parejas.fallo_al_preparar': 1 },
+    };
   }
-  return {
-    'parejas.escritas': escritas,
-    'parejas.fallo_al_escribir': fallo,
-    'parejas.sin_huella_del_prompt': sinHuellaDelPrompt,
-    'parejas.candidatos_sin_huella': candidatosSinHuella,
-  };
+}
+
+export type ResultadoDeLaEscritura = 'escritas' | 'sin_filas' | 'sin_analisis_guardado' | 'fallo';
+
+/**
+ * Paso 2: escribe las filas preparadas atadas al análisis GUARDADO (`analisisGuardado`, el id que devolvió
+ * `saveAnalysisResult`; null si no se guardó, y entonces no escribe). NO LANZA: el análisis ya está guardado y
+ * devuelto; un fallo deja su código en el registro.
+ */
+export async function escribirLasParejas(a: {
+  supabase: SupabaseClient;
+  orgId: string;
+  analisisGuardado: string | null;
+  filas: ReadonlyArray<ParejaPreparada>;
+}): Promise<ResultadoDeLaEscritura> {
+  if (a.filas.length === 0) return 'sin_filas';
+  if (!a.analisisGuardado) {
+    console.error(`[parejas] codigo=PAREJAS_SIN_ANALISIS_GUARDADO; no se escriben | org=${a.orgId} | n=${a.filas.length}`);
+    return 'sin_analisis_guardado';
+  }
+  const filas: FilaDeLaPareja[] = a.filas.map(f => ({ ...f, analysis_result_id: a.analisisGuardado as string }));
+  try {
+    const { error } = await a.supabase.from(TABLA_DE_LAS_PAREJAS).insert(filas);
+    if (!error) return 'escritas';
+    console.error(`[parejas] codigo=PAREJAS_FALLO_AL_ESCRIBIR | org=${a.orgId} | analisis=${a.analisisGuardado} | n=${filas.length} | ${errorParaElRegistro(error)}`);
+  } catch (e) {
+    console.error(`[parejas] codigo=PAREJAS_FALLO_AL_ESCRIBIR | org=${a.orgId} | analisis=${a.analisisGuardado} | n=${filas.length} | ${errorParaElRegistro(e)}`);
+  }
+  return 'fallo';
 }
