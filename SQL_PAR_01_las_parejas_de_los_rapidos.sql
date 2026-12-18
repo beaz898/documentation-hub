@@ -1,7 +1,8 @@
 -- ============================================================================
 -- SQL_PAR_01 · LAS PAREJAS DE LOS ÚLTIMOS RÁPIDOS: ¿SE ESCRIBIERON LAS QUE SE PREPARARON? — SÓLO LECTURA
--- ESTADO: ⏳ PENDIENTE DE EJECUTAR (después de supabase-comparaciones-de-parejas.sql y de un rápido con
--- ANALYSIS_CRIBA_SOMBRA=1). Si la tabla no existe, esta consulta falla con «relation ... does not exist».
+-- ESTADO: ✅ EJECUTADO por el director el 18/12/2026, sobre el rápido de NOR-11 de las 12:47 en la organización de la
+-- casa: «2 rápidos con las parejas»; el de las 12:47, «preparadas 2, en la tabla 2: coinciden»; el de las 09:58, «del
+-- 17/12». Se puede volver a ejecutar. Si la tabla no existe, falla con «relation ... does not exist».
 -- Sólo SELECT. No saca texto de ningún documento: nombres de documento, números y horas.
 --
 -- QUÉ CONTESTA (arquitecto, 18/12/2026, 10:15, punto 4): las parejas se escriben DESPUÉS de guardar el análisis, así

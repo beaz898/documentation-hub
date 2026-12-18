@@ -28197,3 +28197,17 @@ Organización de la casa, ventana desde el 03/12/2026 15:07 Madrid. Los tres con
 - **Lo que no se puede leer todavía:**
   - `huellaDelAnalizado` va en el jsonb, y no la lee ninguna consulta. Si el texto analizado es el guardado, debería ser igual al `content_hash` de NOR-11.
   - El régimen y el estado de cada pareja dependen de `ANALYSIS_PAREJA_ENTERA`, que no está en el repositorio.
+
+### LAS SALIDAS DEL RÁPIDO DE NOR-11 CON LAS PAREJAS ATADAS (18/12/2026, 12:47), LEÍDAS POR CODE CONTRA LA PREDICCIÓN
+
+- **La tabla:** salida esperada, sin «REHECHA». La versión del 17/12 no se había ejecutado nunca, así que ninguna pareja anterior se escribió (ni las de las 09:58, ni las del ensayo de las 12:20 y 12:21).
+- **`SQL_CHG_17` (escalón 1):** 10 tarjetas en 6 problemas, `arbitro.encendido` 1 y los nueve controles OK; 184cf67f, una vez, por el árbitro. En pantalla, ninguna tachada; 6 líneas bajo «Plazo máximo…», 1 bajo «Ubicación…» y 3 bajo «Habilitación…», como el 17/12 a las 08:32.
+- **`SQL_CHG_19`:** 106 claves en la columna y 106 en el jsonb, como se predijo.
+- **`SQL_CRB_04`:** igual que a las 09:58:
+  - 15 consultas, 8 con indicios, 8 con pasajes, corpus 8, preámbulo 1 y genéricas 1;
+  - comparados 2, que coinciden con los 2 «al juez», y 0 pasajes recortados;
+  - las cinco reglas;
+  - CLI-13 con 0,9497 (8→6); CLI-12 con 0,9475 (0→0), y 0,9101 sin relleno (10→23);
+  - el relleno, sólo en la consulta 0.
+- **`SQL_PAR_01`:** «2 rápidos». El de las 12:47 da «preparadas 2, en la tabla 2: coinciden», con 2 = los comparados. El de las 09:58 sale como «del 17/12».
+- **Sin verificar con estas salidas:** `parejas.sin_huella_del_prompt`, `parejas.candidatos_sin_huella` y `parejas.fallo_al_preparar` (ninguna de las cuatro consultas los enseña), y `huellaDelAnalizado` (no la lee ninguna).
