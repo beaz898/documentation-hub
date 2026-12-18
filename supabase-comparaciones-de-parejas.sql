@@ -2,9 +2,10 @@
 -- supabase-comparaciones-de-parejas.sql — la tabla de las parejas comparadas (fase 1, commit 2a; atada al análisis
 -- guardado el 18/12/2026)
 -- ----------------------------------------------------------------------------
--- ESTADO: ⏳ PENDIENTE DE EJECUTAR. Va en el push ANTES que el código que escribe en ella; el director la ejecuta
--- después, desde GitHub. Mientras no exista, la escritura falla con el código PAREJAS_FALLO_AL_ESCRIBIR en el registro
--- y el análisis sale igual.
+-- ESTADO: ✅ EJECUTADO por el director el 18/12/2026 (hacia las 12:30), después del push. Su salida: «comparaciones_de_
+-- parejas: 0 filas · atada al análisis: obligatoria, se borra con él · RLS activada · 0 políticas · anon: ninguno ·
+-- authenticated: ninguno · service_role: SELECT, INSERT, UPDATE, DELETE». Sin «REHECHA»: la versión del 17/12 no se
+-- había ejecutado nunca, así que ninguna pareja anterior llegó a escribirse.
 --
 -- QUÉ ES (arquitecto, 17/12/2026, 16:35): una fila por cada pareja que el juez comparó en un rápido con la criba en
 -- sombra encendida (ANALYSIS_CRIBA_SOMBRA=1). La versión de cada lado es la HUELLA DE SU TEXTO (`content_hash`,
