@@ -111,6 +111,14 @@ const CON_REGISTRO_PROPIO = [
   'RRHH-09_manual-acogida-recepcion.md',
   'OPE-16_politica-compras-proveedores.md',
   'RRHH-10_plan-comunicacion-interna.md',
+  // 18/12/2026 — la segunda tanda: tres choques de otro tema sin vocabulario en común y tres falsos amigos del mismo
+  // tema que no contradicen nada. Registro en SIEMBRA_controles_de_la_criba_2.md. Nadie los sube todavía.
+  'FIN-01_procedimiento-pago-facturas.md',
+  'TIC-01_politica-equipos-y-copias.md',
+  'WEB-01_guia-de-textos-de-la-web.md',
+  'OPE-17_formulario-de-retirada-del-gestor.md',
+  'OPE-18_material-de-envasado-en-esterilizacion.md',
+  'CLI-21_limpieza-del-almacen-intermedio.md',
 ] as const;
 
 const DOC = 'claude/Casos_Harness.md';
