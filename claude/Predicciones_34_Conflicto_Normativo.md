@@ -28266,3 +28266,9 @@ Todo en la organización del ensayo. «Escalón 1»: lo que no depende del model
 **El orden de los seis da casi igual para lo que se mide**, porque cada lectura mira el NOR y NOR-11 y NOR-10 ya están en el corpus desde el principio. Lo único que cambia es que el rápido de cada control ve en su cola a los controles subidos antes. Se fija el orden para poder repetirlo.
 
 **El del arquitecto es el bueno, con un paso más en medio**: `SQL_ENS_02` tiene que correr entre los controles y el borrado de los NOR.
+
+### CORRECCIÓN A LA PREDICCIÓN DE LAS 13:13, ANTES DE VER LA SEGUNDA SALIDA DE `SQL_PAR_02` (18/12/2026, 13:45)
+
+- **Lo que dije estaba mal.** La predicción decía que, en la segunda pasada, los ocho rápidos nuevos tendrían «la tabla con las mismas filas» que parejas preparadas. Para los seis controles no es así: `comparaciones_de_parejas.candidato_document_id` borra en cascada (`supabase-comparaciones-de-parejas.sql:89`). Al borrar NOR-11 y NOR-10 en el paso 5 se van las filas de los controles cuyo candidato era uno de los dos. Lo apuntó el arquitecto (13:40, punto 2).
+- **Lo que hay que esperar:** en cada control, «en la tabla» = preparadas − las parejas contra NOR-11 o NOR-10 que llegaron al juez en su rápido. `SQL_PAR_02` lo enseña como «⚠️ (faltan N)», y **no dice por qué**: lo diré al leerla, con el número de parejas contra los NOR que salga de `SQL_ENS_02`. En los dos NOR vueltos a subir, «en la tabla» = preparadas, salvo que un candidato suyo se borre después.
+- Lo demás de la predicción sigue igual.
