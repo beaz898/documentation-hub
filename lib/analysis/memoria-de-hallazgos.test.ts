@@ -220,7 +220,7 @@ describe('recordarSinTumbar — no tumba el análisis', () => {
 });
 
 describe('las lecturas de verdad (se lee el código: aquí no hay Supabase)', () => {
-  const src = readFileSync('lib/analysis/memoria-de-hallazgos.ts', 'utf8');
+  const src = readFileSync('lib/analysis/memoria-de-hallazgos.ts', 'utf8').replace(/\r\n/g, '\n');
   it('las pasadas: rápidos del documento, de la organización, los más recientes primero y con tope', () => {
     expect(MAX_PASADAS_RECORDADAS).toBe(50);
     expect(src).toContain(".eq('org_id', orgId).eq('document_id', documento).eq('analysis_type', 'quick')");
@@ -233,7 +233,7 @@ describe('las lecturas de verdad (se lee el código: aquí no hay Supabase)', ()
 });
 
 describe('el cableado (se lee el código)', () => {
-  const ruta = readFileSync('app/api/analyze-v2/route.ts', 'utf8');
+  const ruta = readFileSync('app/api/analyze-v2/route.ts', 'utf8').replace(/\r\n/g, '\n');
   const pos = (s: string) => { const i = ruta.indexOf(s); expect(i, s).toBeGreaterThan(-1); return i; };
 
   it('después del pipeline y antes del portero, de los descartes y del guardado; con el propietario, el mismo con que se guarda', () => {
@@ -248,7 +248,7 @@ describe('el cableado (se lee el código)', () => {
   });
 
   it('la petición del juez no cambia: el pipeline no conoce la memoria, y su entrada es la de antes', () => {
-    expect(readFileSync('lib/analysis/pipeline.ts', 'utf8')).not.toContain('memoria-de-hallazgos');
+    expect(readFileSync('lib/analysis/pipeline.ts', 'utf8').replace(/\r\n/g, '\n')).not.toContain('memoria-de-hallazgos');
     expect(ruta).toContain('newDocumentText: stripSegmentationMarkers(text),');
     expect(ruta).toContain('newDocumentChunks: delAnalizado.trozos,');
   });

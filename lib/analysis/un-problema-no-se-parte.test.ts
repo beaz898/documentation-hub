@@ -244,7 +244,7 @@ describe('los puentes unen problemas, no frases', () => {
 
 describe('la ruta pasa las fundidas de la memoria a los grupos', () => {
   it('las dos llamadas llevan `puentes`', () => {
-    const ruta = readFileSync('app/api/analyze-v2/route.ts', 'utf8');
+    const ruta = readFileSync('app/api/analyze-v2/route.ts', 'utf8').replace(/\r\n/g, '\n');
     const memoria = ruta.slice(ruta.indexOf('const recordado = await recordarSinTumbar('), ruta.indexOf('const analysis = await agruparSinTumbar('));
     const grupos = ruta.slice(ruta.indexOf('const analysis = await agruparSinTumbar('), ruta.indexOf('const analysis = await agruparSinTumbar(') + 300);
     expect(memoria).toContain('      puentes,\n');

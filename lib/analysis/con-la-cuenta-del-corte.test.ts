@@ -38,8 +38,8 @@ describe('la cuenta del corte en el análisis', () => {
 });
 
 describe('el cableado que la suite no ejecuta', () => {
-  const pipeline = readFileSync('lib/analysis/pipeline.ts', 'utf8');
-  const ruta = readFileSync('app/api/analyze-v2/route.ts', 'utf8');
+  const pipeline = readFileSync('lib/analysis/pipeline.ts', 'utf8').replace(/\r\n/g, '\n');
+  const ruta = readFileSync('app/api/analyze-v2/route.ts', 'utf8').replace(/\r\n/g, '\n');
 
   it('las dos entradas del pipeline abren la cuenta', () => {
     for (const nombre of ['runAnalysisPipeline', 'runExhaustiveAnalysisPipeline']) {
