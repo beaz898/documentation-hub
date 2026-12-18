@@ -28272,3 +28272,28 @@ Todo en la organización del ensayo. «Escalón 1»: lo que no depende del model
 - **Lo que dije estaba mal.** La predicción decía que, en la segunda pasada, los ocho rápidos nuevos tendrían «la tabla con las mismas filas» que parejas preparadas. Para los seis controles no es así: `comparaciones_de_parejas.candidato_document_id` borra en cascada (`supabase-comparaciones-de-parejas.sql:89`). Al borrar NOR-11 y NOR-10 en el paso 5 se van las filas de los controles cuyo candidato era uno de los dos. Lo apuntó el arquitecto (13:40, punto 2).
 - **Lo que hay que esperar:** en cada control, «en la tabla» = preparadas − las parejas contra NOR-11 o NOR-10 que llegaron al juez en su rápido. `SQL_PAR_02` lo enseña como «⚠️ (faltan N)», y **no dice por qué**: lo diré al leerla, con el número de parejas contra los NOR que salga de `SQL_ENS_02`. En los dos NOR vueltos a subir, «en la tabla» = preparadas, salvo que un candidato suyo se borre después.
 - Lo demás de la predicción sigue igual.
+
+### LA MEDIDA CON LOS NUEVE CONTROLES: LAS DOS PRIMERAS SALIDAS, LEÍDAS POR CODE CONTRA LA PREDICCIÓN DE LAS 13:13 (18/12/2026, 14:19)
+
+**`SQL_PAR_02`, la primera vez:** cumplida entera.
+- La casa, el de las 12:47: preparadas 2, los otros tres contadores a 0, comparados 2 (= preparadas), en la tabla 2 y la huella IGUAL al content_hash.
+- El ensayo, los de las 12:20 (NOR-11) y 12:21 (NOR-10): preparadas 3 y 5 (= comparados), en la tabla 0 (faltan 3 y 5) y la huella IGUAL.
+- Eso confirma el punto 2: corrieron con el código de las 12:11. Las parejas se prepararon, y la escritura falló porque la tabla aún no existía.
+- La huella del analizado coincide con el content_hash en los tres documentos: la memoria del commit 3 puede usarla.
+
+**`SQL_ENS_02`, el sentido contrario** (los seis rápidos, de las 13:58 a las 14:13; NOR-11 y NOR-10, los de las 12:20 y 12:21):
+
+Escalón 1:
+- seis rápidos con la criba v2: **cumplido**;
+- FIN-01 encuentra NOR-11 por el trozo de la frase que choca: **cumplido**. Trozo 9, 0,8981, el primero de los 7 documentos de esa consulta, con al menos 0,0364 de margen sobre el último de sus 25;
+- TIC-01 encuentra NOR-10 por el trozo de la frase: **FALLADA**. Lo encuentra por su trozo 49, «otro trozo», con 0,8576, el 5.º de 8; el de la frase puntuó eso o menos, o no entró en los 25;
+- WEB-01 encuentra NOR-10 por otro trozo: **cumplido**. Trozo 15, 0,8844, el 2.º de 9.
+
+Escalón 2:
+- al menos dos de los tres choques sacan una tarjeta contra su NOR: **cumplido, tres de tres**, una cada uno. ⚠️ **Sin verificar que esas tarjetas sean las del choque sembrado**: `SQL_ENS_02` no enseña los títulos;
+- WEB-01 saca al menos una tarjeta contra NOR-10, CLI-01 u OPE-01: **cumplido** (una contra NOR-10, de 2);
+- ninguna tarjeta de un falso amigo contra NOR-11 ni NOR-10: **FALLADA**. OPE-18 saca una contra NOR-10, marcada FALSO POSITIVO. Sin su título y sus citas no se sabe si es un falso positivo del juez o un error de la ficha.
+
+**Lo que no se predijo y conviene ver:** los falsos amigos se parecen a su NOR más que los choques. OPE-17 da 0,9374 contra NOR-11 y CLI-21 0,9280, frente a los 0,8981 de FIN-01; OPE-18 da 0,9634 contra NOR-10, frente a los 0,8844 de WEB-01 y los 0,8576 de TIC-01. Es lo esperado para un falso amigo. Pasa en este sentido; el otro lo dice `SQL_ENS_01`.
+
+**La cascada, antes de borrar (predicción, 14:19):** cada control llevó exactamente un NOR al juez: FIN-01, OPE-17 y CLI-21 a NOR-11, y TIC-01, WEB-01 y OPE-18 a NOR-10. Al borrar los NOR, cada control pierde **una** fila de `comparaciones_de_parejas`. Si las parejas preparadas son los comparados (3, 3, 4, 3, 3 y 4), en la tabla quedarán 2, 2, 3, 2, 2 y 3.

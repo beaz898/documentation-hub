@@ -1,6 +1,8 @@
 -- ============================================================================
 -- SQL_PAR_02 · LOS CONTADORES DE LAS PAREJAS QUE NO ENSEÑA NADIE, Y LA HUELLA DEL ANALIZADO — SÓLO LECTURA
--- ESTADO: PENDIENTE DE EJECUTAR. Sólo SELECT. Sin parámetros que tocar. No saca texto de ningún documento: nombres de
+-- ESTADO: ✅ EJECUTADO por el director el 18/12/2026 (la primera vez, antes de subir los controles; salida archivada en
+-- claude/Predicciones_34_Conflicto_Normativo.md). Se vuelve a ejecutar al final de la medida.
+-- Sólo SELECT. Sin parámetros que tocar. No saca texto de ningún documento: nombres de
 -- documento, números, horas y los 12 primeros caracteres de una huella cuando no coinciden.
 --
 -- QUÉ CONTESTA (arquitecto, 18/12/2026, 12:55, punto 4f): de los últimos 10 rápidos con las parejas ATADAS (los que

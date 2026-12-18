@@ -1,6 +1,7 @@
 -- ============================================================================
 -- SQL_ENS_02 · EL ENSAYO AL REVÉS: EL RÁPIDO DE CADA CONTROL NUEVO, CON NOR-11 Y NOR-10 EN EL CORPUS — SÓLO LECTURA
--- ESTADO: PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada. Sin parámetros que tocar.
+-- ESTADO: ✅ EJECUTADO por el director el 18/12/2026, después de subir los seis controles y antes de borrar los NOR
+-- (salida archivada en claude/Predicciones_34_Conflicto_Normativo.md). Sólo SELECT. Sin parámetros que tocar.
 --
 -- ⚠️ SE EJECUTA DESPUÉS DE SUBIR LOS SEIS CONTROLES Y ANTES DE BORRAR NOR-11 Y NOR-10. La cola de cada rápido guarda el
 -- id que NOR-11 y NOR-10 tenían al analizarlo; al borrarlos y volver a subirlos, ese id y sus trozos desaparecen, y
