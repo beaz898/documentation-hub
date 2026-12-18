@@ -35,7 +35,7 @@ import { conLaCuentaDelCorte } from './con-la-cuenta-del-corte';
 import { lineasDeLaSegundaSeleccion, segundaSeleccion } from './segunda-seleccion';
 import { candidatosConCitas, conPosiciones } from './posicion-de-las-citas';
 import { cerrarLaCriba, laSombraEstaEncendida, type CribaDeLaPasada } from './criba-en-sombra';
-import { prepararLasParejas, type ParejaPreparada } from './comparaciones-de-parejas';
+import { huellaDelTexto, prepararLasParejas, type ParejaPreparada } from './comparaciones-de-parejas';
 
 /**
  * Carga full_text de un lote de documentos. Réplica local del patrón de
@@ -726,7 +726,7 @@ export async function runAnalysisPipeline(input: AnalyzePipelineInput): Promise<
 
   if (hashResult.isDuplicateExact) {
     console.log(`[pipeline-v2] Hash match: duplicado exacto de "${hashResult.duplicateOfName}" (${Date.now() - t0}ms)`);
-    return buildExactDuplicateResponse(hashResult.duplicateOfName!, 'quick');
+    return { ...buildExactDuplicateResponse(hashResult.duplicateOfName!, 'quick'), huellaDelAnalizado: huellaDelTexto(input.newDocumentText) };
   }
 
   console.log(`[pipeline-v2] Hash check: sin duplicado exacto (${Date.now() - t0}ms)`);
@@ -745,7 +745,8 @@ export async function runAnalysisPipeline(input: AnalyzePipelineInput): Promise<
       const result = await runCorePipeline(input, { exhaustive: false }, 'pipeline-v2', trozos);
       return { ...result, analysisMode: 'quick' as const };
     }));
-    return { ...(await conLaPosicionDeLasCitas(resultado, input, trozos)), llamadasAlModelo: registro };
+    // 18/12/2026 (punto 4c): la huella del texto analizado, para la memoria de una subida sin documento (commit 3).
+    return { ...(await conLaPosicionDeLasCitas(resultado, input, trozos)), llamadasAlModelo: registro, huellaDelAnalizado: huellaDelTexto(input.newDocumentText) };
   });
 }
 
@@ -785,7 +786,8 @@ export async function runExhaustiveAnalysisPipeline(input: ExhaustivePipelineInp
   const trozos = new Map<string, StoredChunk[]>();
   return conLaCuentaDelCorte(async () => {
     const { resultado, registro } = await conRegistroDeLlamadas(() => stageFailureContext.run([], () => runExhaustivePipelineInner(input, trozos)));
-    return { ...(await conLaPosicionDeLasCitas(resultado, input, trozos)), llamadasAlModelo: registro };
+    // 18/12/2026 (punto 4c): la huella del texto analizado; aquí cubre también el duplicado exacto del exhaustivo.
+    return { ...(await conLaPosicionDeLasCitas(resultado, input, trozos)), llamadasAlModelo: registro, huellaDelAnalizado: huellaDelTexto(input.newDocumentText) };
   });
 }
 

@@ -405,4 +405,8 @@ export interface FinalAnalysis {
    * Ausente = el análisis es anterior al 21/10 o fue un duplicado exacto, que no llama al modelo.
    */
   llamadasAlModelo?: RegistroDeLlamadas;
+  /** 18/12/2026 (arquitecto, 10:15, punto 4c): la huella del texto analizado (`huellaDelTexto`, la misma que
+   *  `content_hash` y que `comparaciones_de_parejas.analizado_hash`). Nadie la lee aún: la memoria de una subida sin
+   *  documento (commit 3). La ponen las dos entradas del pipeline, también al duplicado exacto. Ausente = anterior. */
+  huellaDelAnalizado?: string;
 }
