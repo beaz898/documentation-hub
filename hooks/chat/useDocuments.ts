@@ -311,16 +311,12 @@ export function useDocuments(
         d => !tieneOriginalEnLaNube(d),
       );
 
-      // Si viene de análisis rápido, quitar contradicciones sin verificar.
-      // El chat de mejora solo debe trabajar con duplicidades (overlaps).
-      // Las contradicciones se verifican y trabajan desde el análisis exhaustivo.
-      const analysisForImprovement = analysis.analysisMode === 'quick'
-        ? { ...analysis, discrepancies: [] }
-        : analysis;
-
+      // 18/12/2026 (arquitecto, 10:15, punto 5): el análisis va ENTERO, también las contradicciones del rápido. Hasta hoy
+      // se quitaban aquí (desde el 04/05/2026), y el modal las enseñaba igual tras «Reanalizar» rápido y desde la bandeja:
+      // «No es error» se guarda en pantalla y viaja al indexar (`useIndexing`), y «Solventar» va al chat de mejora.
       setImprovementTarget({
         fileName, storagePath, ref, initialText: data.text,
-        analysis: analysisForImprovement, documentSources,
+        analysis, documentSources,
         existingDocWithSameName: existing ? { id: existing.id, name: existing.name } : null,
       });
       setPendingAnalysis(null);
