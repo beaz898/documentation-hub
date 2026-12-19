@@ -28297,3 +28297,13 @@ Escalón 2:
 **Lo que no se predijo y conviene ver:** los falsos amigos se parecen a su NOR más que los choques. OPE-17 da 0,9374 contra NOR-11 y CLI-21 0,9280, frente a los 0,8981 de FIN-01; OPE-18 da 0,9634 contra NOR-10, frente a los 0,8844 de WEB-01 y los 0,8576 de TIC-01. Es lo esperado para un falso amigo. Pasa en este sentido; el otro lo dice `SQL_ENS_01`.
 
 **La cascada, antes de borrar (predicción, 14:19):** cada control llevó exactamente un NOR al juez: FIN-01, OPE-17 y CLI-21 a NOR-11, y TIC-01, WEB-01 y OPE-18 a NOR-10. Al borrar los NOR, cada control pierde **una** fila de `comparaciones_de_parejas`. Si las parejas preparadas son los comparados (3, 3, 4, 3, 3 y 4), en la tabla quedarán 2, 2, 3, 2, 2 y 3.
+
+### PREDICCIÓN ANTES DE `SQL_ENS_03`: ¿LA MEMORIA CORRIÓ EN LOS RÁPIDOS DE LOS SEIS CONTROLES? (Code, 19/12/2026, leyendo el código)
+
+- **Lo que dice el código:**
+  - «Analizar documento» al subir desde el chat llama a `/api/analyze-v2` con `{ ref, storagePath, fileName }` y nada más (`hooks/chat/useDocuments.ts:166-170`): ni `documentoPropietario` ni `documentoEnRevision`;
+  - el documento aún no existe, así que el propietario queda nulo (`sujetosDelAnalisis`, `lib/analysis/sujetos.ts`; la ruta, `app/api/analyze-v2/route.ts:171-189`);
+  - con el propietario nulo, `recordarSinTumbar` vuelve en su primera línea (`lib/analysis/memoria-de-hallazgos.ts:132`, `if (!p.documento || analysis.isDuplicate) return analysis`): no lee pasadas, no pone marcas, no escribe contadores `memoria.*` ni `arbitro.*`. El árbitro va dentro, después de esa línea, y tampoco corre;
+  - el análisis se guarda con la ruta del fichero y sin documento (`route.ts`, `saveAnalysisResult`), y «Añadir al corpus» lo adopta después (`app/api/ingest/route.ts`, el UPDATE con `.is('document_id', null)`).
+- **La predicción para los seis:** «la memoria: NO CORRIÓ», «sin contadores arbitro.*», «guardado con ruta de fichero: sí (subida)», y todas las tarjetas «NUEVA DE ESTE ANÁLISIS (sin marca de memoria…)».
+- **Lo que la falsaría:** cualquier contador `memoria.*` o tarjeta con marca. Eso querría decir que el director no los subió por ese camino (por ejemplo, un reanálisis desde la bandeja), o que el código no hace lo que leo.

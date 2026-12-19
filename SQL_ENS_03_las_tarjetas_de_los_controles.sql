@@ -11,6 +11,17 @@
 --     En los tres que siembran un choque dice si es LA DEL CHOQUE SEMBRADO: la frase sembrada en la cita del control
 --     y la frase del NOR en la otra, y si sólo está una, cuál. La tarjeta de un FALSO AMIGO contra NOR-11 o NOR-10 es
 --     un FALSO POSITIVO, y se marca.
+--   · (19/12, 09:40) de cada rápido, los contadores de la memoria y del árbitro (`pipeline_counters`); y de cada
+--     tarjeta, su ORIGEN, por la marca `memoria` que pone la memoria (`memoria-de-hallazgos.ts`):
+--       sin marca → nueva de este análisis (la memoria no corrió o no la tocó);
+--       `encontradaPorElJuez` falso → recuperada por la memoria;
+--       verdadero y conocida desde antes del rápido anterior del mismo documento → reencontrada; si no → nueva.
+--     La comparación es con el rápido ANTERIOR y no con un margen de tiempo: una tarjeta conocida viene de una pasada
+--     anterior, y su `desde` es anterior a que esa pasada se guardara. Si el árbitro decidió su identidad, o le juntó
+--     o absorbió otras, también se dice.
+--     Lo que dice el código (Code, 19/12): una subida desde el chat («Analizar documento») llama sin documento
+--     propietario (`hooks/chat/useDocuments.ts`, el cuerpo es ref, storagePath y fileName), y la memoria vuelve sin
+--     hacer nada (`recordarSinTumbar`, `if (!p.documento …) return analysis`): ni contadores memoria.* ni árbitro.
 --
 -- ⚠️ SE PUEDE EJECUTAR DESPUÉS DE BORRAR LOS NOR. Las tarjetas viven en el análisis guardado del control, con el nombre
 -- del documento y las dos citas, y no dependen de que el documento siga. Contra qué NOR va se lee por el NOMBRE que
@@ -45,9 +56,11 @@ ctrl AS (   -- cada control con su documento (tiene que casar con UNO)
   GROUP BY k.n, k.prefijo, k.clase, k.marca, k.nor, k.choque
 ),
 ultimos AS (
-  SELECT DISTINCT ON (k.n) k.n, ar.created_at, ar.analysis AS a,
+  SELECT DISTINCT ON (k.n) k.n, ar.created_at, ar.analysis AS a, ar.pipeline_counters AS pc, ar.storage_path IS NOT NULL AS con_fichero,
          (SELECT count(*) FROM public.analysis_results r2 WHERE r2.org_id::text = (SELECT org FROM resolucion)
-            AND r2.document_id::text = k.id AND r2.analysis_type = 'quick') AS rapidos
+            AND r2.document_id::text = k.id AND r2.analysis_type = 'quick') AS rapidos,
+         (SELECT max(r2.created_at) FROM public.analysis_results r2 WHERE r2.org_id::text = (SELECT org FROM resolucion)
+            AND r2.document_id::text = k.id AND r2.analysis_type = 'quick' AND r2.created_at < ar.created_at) AS anterior
   FROM ctrl k JOIN public.analysis_results ar ON ar.org_id::text = (SELECT org FROM resolucion)
        AND ar.document_id::text = k.id AND ar.analysis_type = 'quick'
   WHERE k.cuantos = 1
@@ -58,6 +71,10 @@ tarjetas AS (
          x.d->>'topic' AS titulo, x.d->>'existingDocument' AS contra,
          CASE WHEN x.d->>'severity' = 'minor_inconsistency' THEN 'inconsistencia menor' ELSE 'contradicción' END AS clase,
          x.d->>'newDocSays' AS dice_el_control, x.d->>'existingDocSays' AS dice_el_otro,
+         x.d->>'origen' = 'diff_tabular' AS de_tabla, x.d->'memoria' AS marca, (x.d->'memoria'->>'desde')::timestamptz AS desde,
+         u.anterior, x.d->'hallazgo'->>'por' AS identidad_por,
+         CASE WHEN jsonb_typeof(x.d->'hallazgo'->'juntados') = 'array' THEN jsonb_array_length(x.d->'hallazgo'->'juntados') ELSE 0 END AS juntados,
+         CASE WHEN jsonb_typeof(x.d->'hallazgo'->'absorbidas') = 'array' THEN jsonb_array_length(x.d->'hallazgo'->'absorbidas') ELSE 0 END AS absorbidas,
          CASE WHEN x.d->>'existingDocument' ~ '^NOR-11([^0-9]|$)' THEN 'NOR-11'
               WHEN x.d->>'existingDocument' ~ '^NOR-10([^0-9]|$)' THEN 'NOR-10' END AS contra_nor
   FROM ultimos u
@@ -96,6 +113,23 @@ SELECT bloque, o1, texto FROM (
   FROM ctrl k LEFT JOIN ultimos u ON u.n = k.n
   WHERE (SELECT org FROM resolucion) IS NOT NULL
   UNION ALL
+  SELECT '1 · los controles', u.n * 1000 + 1,
+         '    la memoria: '
+         || CASE WHEN u.pc IS NULL OR jsonb_typeof(u.pc) <> 'object' THEN 'sin pipeline_counters guardados: no se puede decir'
+                 WHEN NOT EXISTS (SELECT 1 FROM jsonb_object_keys(u.pc) c WHERE c LIKE 'memoria.%')
+                   THEN 'NO CORRIÓ (ningún contador memoria.*: el análisis no tenía documento propietario)'
+                 ELSE 'recordados ' || coalesce(u.pc->>'memoria.recordados', '—') || ' · reencontrados ' || coalesce(u.pc->>'memoria.reencontrados', '—')
+                      || ' · nuevos ' || coalesce(u.pc->>'memoria.nuevos', '—') || ' · quitados por frase ' || coalesce(u.pc->>'memoria.quitados_por_frase', '—')
+                      || ' · quitados sin candidato ' || coalesce(u.pc->>'memoria.quitados_sin_candidato', '—')
+                      || ' · fundidos por cita corta ' || coalesce(u.pc->>'memoria.fundidos_por_cita_corta', '—')
+                      || ' · fallo ' || coalesce(u.pc->>'memoria.fallo', '—') END
+         || ' · el árbitro: ' || CASE WHEN jsonb_typeof(u.pc) = 'object' AND u.pc ? 'arbitro.encendido'
+                                       THEN 'encendido ' || (u.pc->>'arbitro.encendido') || ' · fallo ' || coalesce(u.pc->>'arbitro.fallo', '—')
+                                            || ' · ids juntados ' || coalesce(u.pc->>'arbitro.ids_juntados', '—')
+                                       ELSE 'sin contadores arbitro.*' END
+         || ' · guardado con ruta de fichero: ' || CASE WHEN u.con_fichero THEN 'sí (subida)' ELSE 'no' END
+  FROM ultimos u
+  UNION ALL
   SELECT '2 · las tarjetas', v.n * 1000 + v.t * 10,
          v.prefijo || ' · tarjeta ' || v.t || ' de ' || v.de || ' · ' || v.clase || ' · «' || coalesce(v.titulo, 'sin título') || '» · contra '
          || coalesce(v.contra, '¿sin documento?') || ' · '
@@ -113,5 +147,19 @@ SELECT bloque, o1, texto FROM (
   SELECT '2 · las tarjetas', v.n * 1000 + v.t * 10 + 1, '    dice el control: «' || coalesce(v.dice_el_control, '¿sin cita?') || '»' FROM veredicto v
   UNION ALL
   SELECT '2 · las tarjetas', v.n * 1000 + v.t * 10 + 2, '    dice ' || coalesce(v.contra_nor, 'el otro') || ': «' || coalesce(v.dice_el_otro, '¿sin cita?') || '»' FROM veredicto v
+  UNION ALL
+  SELECT '2 · las tarjetas', v.n * 1000 + v.t * 10 + 3,
+         '    origen: '
+         || CASE WHEN v.de_tabla THEN 'fila de tabla (la saca el diff de este análisis)'
+                 WHEN v.marca IS NULL OR jsonb_typeof(v.marca) <> 'object' THEN 'NUEVA DE ESTE ANÁLISIS (sin marca de memoria: la memoria no la tocó)'
+                 WHEN (v.marca->>'encontradaPorElJuez')::boolean IS NOT TRUE
+                   THEN 'RECUPERADA POR LA MEMORIA: el juez no la encontró en esta pasada; conocida desde ' || coalesce(to_char(v.desde AT TIME ZONE 'Europe/Madrid', 'DD/MM HH24:MI:SS'), '¿?')
+                 WHEN v.anterior IS NOT NULL AND v.desde <= v.anterior
+                   THEN 'REENCONTRADA: el juez la volvió a encontrar; conocida desde ' || to_char(v.desde AT TIME ZONE 'Europe/Madrid', 'DD/MM HH24:MI:SS')
+                 ELSE 'NUEVA DE ESTE ANÁLISIS (el juez la encontró y no se conocía de un rápido anterior)' END
+         || CASE WHEN v.identidad_por = 'arbitro' THEN ' · su identidad la decidió el árbitro' ELSE '' END
+         || CASE WHEN v.juntados > 0 THEN ' · lleva ' || v.juntados || ' juntado(s) a ella' ELSE '' END
+         || CASE WHEN v.absorbidas > 0 THEN ' · lleva ' || v.absorbidas || ' absorbida(s)' ELSE '' END
+  FROM veredicto v
 ) x
 ORDER BY bloque, o1;
