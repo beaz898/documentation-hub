@@ -28627,7 +28627,7 @@ guardados (`analyze-v2/route.ts:421`, `:597-599`), embebidos como `'passage'` (`
   medida en un caso: s > r desde un lado, y no desde el otro.
 
 **Los pasos del director, en este orden:**
-1. Escribir «git push origin main». Suben seis commits: `da6d215`, `e2c849c` y los tres de la fase 2. No hay SQL. Esperar
+1. Escribir «git push origin main». Sube todo lo que está en local: `da6d215`, `e2c849c`, los tres de la fase 2 y los dos de esta predicción. No hay SQL. Esperar
    a que Vercel termine de desplegar.
 2. En el navegador donde entra con **su sesión de siempre** (la de la casa, no la del usuario del ensayo: con esa da
    404), abrir la dirección de siempre del producto con `/api/admin/fase2-sombra` al final.
