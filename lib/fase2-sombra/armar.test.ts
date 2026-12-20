@@ -105,7 +105,7 @@ describe('de las lecturas de los lotes al estado de cada pareja', () => {
 
   it('marcada, no marcada y sin respuesta; el lote fallido deja las suyas sin leer y se cuenta por motivo', () => {
     const e = estadosDeLosLotes([
-      { lote: lotes[0], lectura: { ok: true, marcadas: [{ consulta: 1, documentId: 'y', trozo: 1 }], contestadas: [1], sinRespuesta: [2], invalidas: [{ consulta: 1, motivo: 'marca_no_entera' }] } },
+      { lote: lotes[0], lectura: { ok: true, marcadas: [{ consulta: 1, documentId: 'y', trozo: 1 }], contestadas: [1], sinRespuesta: [2], invalidas: [{ consulta: 1, marca: null, motivo: 'marca_no_entera' }] } },
       { lote: otro, fallo: 'tope_por_llamada' },
     ]);
     expect(e.estados.map(x => `${x.consulta}:${x.documentId}:${x.estado}`)).toEqual(['1:x:no_marcada', '1:y:marcada', '2:x:sin_leer', '5:z:sin_leer']);

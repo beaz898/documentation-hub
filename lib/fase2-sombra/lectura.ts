@@ -9,6 +9,12 @@ import type { Lote } from './lotes';
 
 export type MotivoDeMarcaInvalida = 'consulta_fuera_del_lote' | 'consulta_repetida' | 'pasaje_fuera_de_la_consulta' | 'marca_no_entera';
 
+export interface MarcaInvalida {
+  consulta: number | null;
+  marca: number | null;
+  motivo: MotivoDeMarcaInvalida;
+}
+
 export interface MarcaDeUnaPareja {
   consulta: number;
   documentId: string;
@@ -24,7 +30,8 @@ export type LecturaDelLote =
       contestadas: number[];
       /** Las consultas del lote que no aparecen en la respuesta. */
       sinRespuesta: number[];
-      invalidas: { consulta: number | null; motivo: MotivoDeMarcaInvalida }[];
+      /** Lo que no se guarda, con el número que marcó (null si no era un número de pasaje). */
+      invalidas: MarcaInvalida[];
     }
   | { ok: false; motivo: 'no_es_json' | 'sin_lista_de_consultas' };
 
@@ -49,22 +56,22 @@ export function leerRespuestaDelLote(texto: string, lote: Lote): LecturaDelLote 
   const delLote = new Map(lote.consultas.map(c => [c.consulta, c]));
   const vistas = new Set<number>();
   const marcadas: MarcaDeUnaPareja[] = [];
-  const invalidas: { consulta: number | null; motivo: MotivoDeMarcaInvalida }[] = [];
+  const invalidas: MarcaInvalida[] = [];
 
   for (const entrada of lista) {
     const n = (entrada as { consulta?: unknown } | null)?.consulta;
     const consulta = typeof n === 'number' && Number.isInteger(n) ? n : null;
     const c = consulta === null ? undefined : delLote.get(consulta);
-    if (!c || consulta === null) { invalidas.push({ consulta, motivo: 'consulta_fuera_del_lote' }); continue; }
-    if (vistas.has(consulta)) { invalidas.push({ consulta, motivo: 'consulta_repetida' }); continue; }
+    if (!c || consulta === null) { invalidas.push({ consulta, marca: null, motivo: 'consulta_fuera_del_lote' }); continue; }
+    if (vistas.has(consulta)) { invalidas.push({ consulta, marca: null, motivo: 'consulta_repetida' }); continue; }
     vistas.add(consulta);
     const marcados = (entrada as { marcados?: unknown }).marcados;
     const deLaConsulta = new Map(c.pasajes.map(p => [p.numero, p]));
     const yaMarcados = new Set<number>();
     for (const m of Array.isArray(marcados) ? marcados : []) {
-      if (typeof m !== 'number' || !Number.isInteger(m)) { invalidas.push({ consulta, motivo: 'marca_no_entera' }); continue; }
+      if (typeof m !== 'number' || !Number.isInteger(m)) { invalidas.push({ consulta, marca: null, motivo: 'marca_no_entera' }); continue; }
       const p = deLaConsulta.get(m);
-      if (!p) { invalidas.push({ consulta, motivo: 'pasaje_fuera_de_la_consulta' }); continue; }
+      if (!p) { invalidas.push({ consulta, marca: m, motivo: 'pasaje_fuera_de_la_consulta' }); continue; }
       if (yaMarcados.has(m)) continue;
       yaMarcados.add(m);
       marcadas.push({ consulta, documentId: p.documentId, trozo: p.trozo });

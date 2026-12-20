@@ -1,5 +1,5 @@
 import type { Lote } from './lotes';
-import type { LecturaDelLote, MotivoDeMarcaInvalida } from './lectura';
+import type { LecturaDelLote, MarcaInvalida, MotivoDeMarcaInvalida } from './lectura';
 import type { EstadoDeUnaPareja } from './cuenta';
 
 /**
@@ -16,12 +16,15 @@ export interface EstadosDeLosLotes {
   lotesFallidos: Record<string, number>;
   consultasSinRespuesta: number;
   marcasInvalidas: Partial<Record<MotivoDeMarcaInvalida, number>>;
+  /** Cada marca inválida y, si su número es un pasaje de otra consulta del mismo lote, cuál. */
+  invalidas: (MarcaInvalida & { pasajeDelLote: { documentId: string; trozo: number } | null })[];
 }
 
 export function estadosDeLosLotes(resultados: readonly ResultadoDelLote[]): EstadosDeLosLotes {
   const estados: EstadoDeUnaPareja[] = [];
   const lotesFallidos: Record<string, number> = {};
   const marcasInvalidas: Partial<Record<MotivoDeMarcaInvalida, number>> = {};
+  const invalidas: EstadosDeLosLotes['invalidas'] = [];
   let consultasSinRespuesta = 0;
 
   for (const r of resultados) {
@@ -32,7 +35,11 @@ export function estadosDeLosLotes(resultados: readonly ResultadoDelLote[]): Esta
     const contestadas = new Set(lectura?.contestadas ?? []);
     if (lectura) {
       consultasSinRespuesta += lectura.sinRespuesta.length;
-      for (const i of lectura.invalidas) marcasInvalidas[i.motivo] = (marcasInvalidas[i.motivo] ?? 0) + 1;
+      for (const i of lectura.invalidas) {
+        marcasInvalidas[i.motivo] = (marcasInvalidas[i.motivo] ?? 0) + 1;
+        const p = i.marca === null ? undefined : r.lote.pasajes.find(x => x.numero === i.marca);
+        invalidas.push({ ...i, pasajeDelLote: p ? { documentId: p.documentId, trozo: p.trozo } : null });
+      }
     }
     for (const c of r.lote.consultas) {
       for (const p of c.pasajes) {
@@ -42,5 +49,5 @@ export function estadosDeLosLotes(resultados: readonly ResultadoDelLote[]): Esta
       }
     }
   }
-  return { estados, lotes: resultados.length, lotesFallidos, consultasSinRespuesta, marcasInvalidas };
+  return { estados, lotes: resultados.length, lotesFallidos, consultasSinRespuesta, marcasInvalidas, invalidas };
 }

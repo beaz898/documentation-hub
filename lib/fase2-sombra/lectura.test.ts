@@ -29,7 +29,7 @@ describe('la lectura de la respuesta de un lote', () => {
   it('un pasaje que no es de esa consulta es una marca inválida y no se guarda', () => {
     const l = leerRespuestaDelLote('{"consultas":[{"consulta":4,"marcados":[3,9]},{"consulta":7,"marcados":[]}]}', lote);
     expect(l.ok && l.marcadas).toEqual([]);
-    expect(l.ok && l.invalidas).toEqual([{ consulta: 4, motivo: 'pasaje_fuera_de_la_consulta' }, { consulta: 4, motivo: 'pasaje_fuera_de_la_consulta' }]);
+    expect(l.ok && l.invalidas).toEqual([{ consulta: 4, marca: 3, motivo: 'pasaje_fuera_de_la_consulta' }, { consulta: 4, marca: 9, motivo: 'pasaje_fuera_de_la_consulta' }]);
   });
 
   it('una marca que no es un entero es inválida', () => {
@@ -41,7 +41,7 @@ describe('la lectura de la respuesta de un lote', () => {
   it('una consulta que no es del lote es inválida, y la que falta se cuenta sin respuesta', () => {
     const l = leerRespuestaDelLote('{"consultas":[{"consulta":5,"marcados":[1]},{"consulta":4,"marcados":[1]}]}', lote);
     expect(l.ok && l.marcadas).toEqual([{ consulta: 4, documentId: 'a', trozo: 0 }]);
-    expect(l.ok && l.invalidas).toEqual([{ consulta: 5, motivo: 'consulta_fuera_del_lote' }]);
+    expect(l.ok && l.invalidas).toEqual([{ consulta: 5, marca: null, motivo: 'consulta_fuera_del_lote' }]);
     expect(l.ok && l.contestadas).toEqual([4]);
     expect(l.ok && l.sinRespuesta).toEqual([7]);
   });
@@ -49,7 +49,7 @@ describe('la lectura de la respuesta de un lote', () => {
   it('una consulta repetida vale la primera vez; una marca repetida, una vez', () => {
     const l = leerRespuestaDelLote('{"consultas":[{"consulta":4,"marcados":[1,1]},{"consulta":4,"marcados":[2]},{"consulta":7,"marcados":[]}]}', lote);
     expect(l.ok && l.marcadas).toEqual([{ consulta: 4, documentId: 'a', trozo: 0 }]);
-    expect(l.ok && l.invalidas).toEqual([{ consulta: 4, motivo: 'consulta_repetida' }]);
+    expect(l.ok && l.invalidas).toEqual([{ consulta: 4, marca: null, motivo: 'consulta_repetida' }]);
   });
 
   it('lo que no es JSON, o no trae la lista, pierde el lote', () => {

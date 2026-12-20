@@ -6,7 +6,9 @@ import { entrarComoCasa } from '@/lib/admin/puerta-de-la-casa';
 import { aLaVez } from '@/lib/fase2-sombra/a-la-vez';
 import { organizacionQueSeLee, CADUCA_EL } from '@/lib/fase2-sombra/organizaciones';
 import { leerLosDocumentos, leerUnRapido } from '@/lib/fase2-sombra/leer-de-la-base';
-import { repartirEnLotes, type Lote } from '@/lib/fase2-sombra/lotes';
+import type { Lote } from '@/lib/fase2-sombra/lotes';
+import { variantePedida, lotesDeLaVariante, NOMBRES_DE_VARIANTE } from '@/lib/fase2-sombra/variantes';
+import { listaDeMarcadas, listaDeInvalidas } from '@/lib/fase2-sombra/pasadas';
 import { promptDelLote, ENUNCIADO, HUELLA_DEL_ENUNCIADO } from '@/lib/fase2-sombra/enunciado';
 import { leerRespuestaDelLote } from '@/lib/fase2-sombra/lectura';
 import { estadosDeLosLotes, type ResultadoDelLote } from '@/lib/fase2-sombra/estados';
@@ -28,6 +30,10 @@ import { ANALIZADOS, type CodigoDelAnalizado } from '@/lib/fase2-sombra/exigenci
  * cada NOR, sin modelo. NO COBRA CRÉDITOS, NO ESCRIBE EN LA BASE, y el análisis no la usa (prueba de arquitectura en
  * `lib/fase2-sombra/enunciado.test.ts`). El pensamiento va con su defecto, como en el árbitro: el cliente de la API no
  * tiene la opción de apagarlo, y no se toca por una medida.
+ *
+ * `?variante=` (arquitecto, 22:05, punto 2): lote-bajo (la de siempre, sin el parámetro), lote-medio, consulta-bajo o
+ * consulta-medio (`lib/fase2-sombra/variantes.ts`). Cada petición es UNA pasada; las tres de un botón las pide la página
+ * una detrás de otra. Cada pasada devuelve además sus parejas marcadas y sus marcas inválidas, sin texto.
  */
 
 export const maxDuration = 300;
@@ -37,7 +43,6 @@ const NO_LANZAR_DESDE_MS = 200_000;
 const TOPE_POR_LLAMADA_MS = 80_000;
 const INTENTOS = 2;
 const PRECIO = { entrada: 0.1, salida: 0.5 };
-const ESFUERZO = 'low' as const;
 const [SIN_LANZAR, TOPE, FALLIDA] = ['sin_lanzar_por_tiempo', 'tope_por_llamada', 'llamada_fallida'] as const;
 
 const conTope = <T,>(p: Promise<T>, ms: number) =>
@@ -52,6 +57,8 @@ export async function POST(req: NextRequest) {
       ? NextResponse.json({ error: `La lectura en sombra caducó el ${CADUCA_EL}: hay que borrarla.` }, { status: 410 })
       : NextResponse.json({ error: 'leer tiene que ser casa o ensayo' }, { status: 400 });
   }
+  const variante = variantePedida(req.nextUrl.searchParams.get('variante'));
+  if (!variante.ok) return NextResponse.json({ error: `variante tiene que ser ${NOMBRES_DE_VARIANTE.join(', ')}` }, { status: 400 });
   const supabase = entrada.supabase;
   const docs = await leerLosDocumentos(supabase, org.orgId);
   if (!docs.ok) return NextResponse.json({ error: docs.error }, { status: 500 });
@@ -60,9 +67,9 @@ export async function POST(req: NextRequest) {
   for (const analizado of ANALIZADOS) {
     const armada = await leerUnRapido(supabase, org.orgId, analizado, docs.docs);
     if (!armada.ok) return NextResponse.json({ error: armada.error }, { status: 409 });
-    porNor.push({ analizado, armada, lotes: repartirEnLotes(armada.consultas) });
+    porNor.push({ analizado, armada, lotes: lotesDeLaVariante(armada.consultas, variante.reparto) });
   }
-  const medida = `LA LECTURA BARATA EN SOMBRA (${HUELLA_DEL_ENUNCIADO}) sobre los últimos rápidos de ${ANALIZADOS.join(' y ')}, organización ${org.nombre}; ${HAIKU_55_MODEL}, esfuerzo ${ESFUERZO}`;
+  const medida = `LA LECTURA BARATA EN SOMBRA (${HUELLA_DEL_ENUNCIADO}) sobre los últimos rápidos de ${ANALIZADOS.join(' y ')}, organización ${org.nombre}; variante ${variante.nombre}: ${HAIKU_55_MODEL}, esfuerzo ${variante.esfuerzo}, ${variante.reparto === 'lote' ? 'lotes de unos 8.000 tokens' : 'una consulta por llamada'}`;
   const preparacion = porNor.map(n => ({
     analizado: n.analizado, rapido: n.armada.rapidoCreado, consultas: n.armada.consultas.length,
     parejasParaLeer: n.lotes.reduce((s, l) => s + l.consultas.reduce((t, c) => t + c.pasajes.length, 0), 0),
@@ -72,7 +79,7 @@ export async function POST(req: NextRequest) {
 
   if (req.nextUrl.searchParams.get('ensayo') === '1') {
     return NextResponse.json({
-      medida, ensayo: 'sin llamar al modelo', huella: HUELLA_DEL_ENUNCIADO, enunciado: ENUNCIADO, preparacion,
+      medida, variante: variante.nombre, ensayo: 'sin llamar al modelo', huella: HUELLA_DEL_ENUNCIADO, enunciado: ENUNCIADO, preparacion,
       primerPrompt: porNor.map(n => ({ analizado: n.analizado, prompt: n.lotes[0] ? promptDelLote(n.lotes[0]) : null })),
     });
   }
@@ -86,7 +93,7 @@ export async function POST(req: NextRequest) {
       let texto: string;
       try {
         texto = await conTope(callLLM(promptDelLote(lote), {
-          maxOutputTokens: 16000, sinTemperatura: true, modeloExacto: HAIKU_55_MODEL, outputConfig: { effort: ESFUERZO },
+          maxOutputTokens: 16000, sinTemperatura: true, modeloExacto: HAIKU_55_MODEL, outputConfig: { effort: variante.esfuerzo },
           etiqueta: { etapa: 'sin_etapa' }, intentos: INTENTOS,
         }), TOPE_POR_LLAMADA_MS);
       } catch (err) {
@@ -108,6 +115,8 @@ export async function POST(req: NextRequest) {
     return {
       ...cuenta, rapido: n.armada.rapidoCreado, controlDeLasFrases: n.armada.controlDeLasFrases, noLeiblesPorMotivo,
       lotes: { total: e.lotes, fallidos: e.lotesFallidos, consultasSinRespuesta: e.consultasSinRespuesta, marcasInvalidas: e.marcasInvalidas },
+      marcadas: listaDeMarcadas(e.estados, cuenta.cola),
+      invalidas: listaDeInvalidas(e.invalidas, cuenta.cola),
     };
   });
 
@@ -120,10 +129,10 @@ export async function POST(req: NextRequest) {
   const paradas: Record<string, number> = {};
   for (const x of registro.peticiones) if (x.motivoDeParada) paradas[x.motivoDeParada] = (paradas[x.motivoDeParada] ?? 0) + 1;
 
-  console.log(`[fase2-sombra] lotes=${trabajos.length} | peticiones=${registro.peticiones.length} | duracion_ms=${duracionMs} | ` +
+  console.log(`[fase2-sombra] variante=${variante.nombre} | lotes=${trabajos.length} | peticiones=${registro.peticiones.length} | duracion_ms=${duracionMs} | ` +
     porAnalizado.map(a => `leidas=${a.resumen.parejasLeidas} marcadas=${a.resumen.parejasMarcadas} encontrar=${a.encontrar.cumple} cribar=${a.cribar.cumple}`).join(' | '));
   return NextResponse.json({
-    medida, huella: HUELLA_DEL_ENUNCIADO, cuando: new Date().toISOString(), duracionMs,
+    medida, variante: variante.nombre, huella: HUELLA_DEL_ENUNCIADO, cuando: new Date().toISOString(), duracionMs,
     resumen: porAnalizado.map(a => ({
       analizado: a.analizado, encontrar: a.encontrar.cumple, cribar: a.cribar.cumple,
       todosLosMarcados: a.reglas.todosLosMarcados.cumple, seisPrimeros: a.reglas.seisPrimeros.cumple,
