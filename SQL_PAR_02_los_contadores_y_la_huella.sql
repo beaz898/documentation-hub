@@ -1,7 +1,8 @@
 -- ============================================================================
 -- SQL_PAR_02 · LOS CONTADORES DE LAS PAREJAS QUE NO ENSEÑA NADIE, Y LA HUELLA DEL ANALIZADO — SÓLO LECTURA
--- ESTADO: ✅ EJECUTADO por el director el 18/12/2026 (la primera vez, antes de subir los controles; salida archivada en
--- claude/Predicciones_34_Conflicto_Normativo.md). Se vuelve a ejecutar al final de la medida.
+-- ESTADO: ✅ EJECUTADO por el director dos veces: el 18/12/2026, antes de subir los controles, y el 20/12/2026, al
+-- final de la medida (los «faltan 1» de los seis controles son la cascada al borrar los NOR). Las dos salidas, leídas en
+-- claude/Predicciones_34_Conflicto_Normativo.md.
 -- Sólo SELECT. Sin parámetros que tocar. No saca texto de ningún documento: nombres de
 -- documento, números, horas y los 12 primeros caracteres de una huella cuando no coinciden.
 --

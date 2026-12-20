@@ -1,6 +1,7 @@
 -- ============================================================================
 -- SQL_ENS_01 · EL ENSAYO: LA CRIBA, LOS CONTROLES Y LAS TARJETAS DEL ÚLTIMO RÁPIDO — SÓLO LECTURA
--- ESTADO: PENDIENTE DE EJECUTAR (la versión de los nueve controles). Sólo SELECT: no escribe, no borra, no cambia nada.
+-- ESTADO: ✅ EJECUTADO por el director el 20/12/2026 (la versión de los nueve controles, sobre el rápido de NOR-10 de las
+-- 18:44; salida leída en claude/Predicciones_34_Conflicto_Normativo.md). Sólo SELECT: no escribe, no borra, no cambia nada.
 -- ESTE FICHERO LEE NOR-10. Su gemelo, SQL_ENS_01_el_ensayo_NOR-11.sql, sólo cambia el documento, la frase del
 -- analizado con la que choca cada control (`choque`) y esta cabecera.
 -- 18/12/2026, 10:15: el bloque 5 (el choque, con los pasajes de la criba v2) y la marca del lado del analizado.

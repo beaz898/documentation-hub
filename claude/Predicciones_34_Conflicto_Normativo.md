@@ -28307,3 +28307,78 @@ Escalón 2:
   - el análisis se guarda con la ruta del fichero y sin documento (`route.ts`, `saveAnalysisResult`), y «Añadir al corpus» lo adopta después (`app/api/ingest/route.ts`, el UPDATE con `.is('document_id', null)`).
 - **La predicción para los seis:** «la memoria: NO CORRIÓ», «sin contadores arbitro.*», «guardado con ruta de fichero: sí (subida)», y todas las tarjetas «NUEVA DE ESTE ANÁLISIS (sin marca de memoria…)».
 - **Lo que la falsaría:** cualquier contador `memoria.*` o tarjeta con marca. Eso querría decir que el director no los subió por ese camino (por ejemplo, un reanálisis desde la bandeja), o que el código no hace lo que leo.
+
+
+### LA MEDIDA CON LOS NUEVE CONTROLES: LAS TRES ÚLTIMAS SALIDAS, LEÍDAS POR CODE CONTRA LA PREDICCIÓN DE LAS 13:13 Y LA DE LA CASCADA (20/12/2026, 18:47)
+
+NOR-11 y NOR-10 se borraron y se volvieron a subir. Sus rápidos son de las 18:42 y las 18:44 del 20/12, y los nueve controles ya estaban en el corpus (16 documentos).
+
+**`SQL_ENS_01`, escalón 1**
+- NOR-11 tiene 15 consultas y NOR-10 tiene 67. En los dos, consulta i = trozo i: **cumplido**.
+- Las tres parejas del choque de ayer dan el MISMO score: **cumplido**.
+  - RRHH-09: 0,8886 (2 → 2).
+  - RRHH-10: 0,8742 (8 → 2).
+  - OPE-16: 0,8811 (36 → 1).
+  - Sus puestos en esas consultas: 5.º de 7, 9.º de 9 (le sobra 0,0000: es el último documento guardado de la consulta) y 3.º de 7.
+- Las tres nuevas se encuentran desde su consulta y por el trozo sembrado: **una de tres**.
+  - FIN-01 desde NOR-11: **cumplido**. La consulta 9 lo encuentra por el trozo 2 (el párrafo sembrado), con 0,8981. Sale 3.º de 8, no el primero, y el score queda entre 0,85 y 0,90.
+  - WEB-01 desde NOR-10: **FALLADA a medias**. Se encuentra por el trozo sembrado (el 1), pero desde las consultas 15, 14 y 22, no desde la 29, la de la frase que choca: esa no lo encuentra entre sus 25. Su mejor score es 0,8844 (consulta 15), dentro del rango.
+  - TIC-01 desde NOR-10: **FALLADA**. No está en la cola: ninguna de las 67 consultas lo encuentra.
+- En la cola, los falsos amigos salen por delante de su choque: **cumplido**.
+  - En NOR-11, OPE-17 es 3.º y CLI-21 4.º, y FIN-01 7.º.
+  - En NOR-10, OPE-18 es 1.º, WEB-01 12.º y TIC-01 no está.
+- Bloque 6, las parejas consulta→documento: **cumplido**. NOR-11 tiene 110 (rango 80-120) y NOR-10, 373 (rango 320-420).
+- Bloque 6, lo corregido por lo genérico: **FALLADA, las dos mitades**.
+  - **Las parejas del choque.** De las seis, sólo cuatro tienen pareja; TIC-01 y WEB-01 no la tienen, porque su consulta del choque no los encuentra. De esas cuatro, la corrección mejora el puesto en dos: FIN-01 sube del 31.º al 20.º y OPE-16 del 198.º al 186.º. En las otras dos lo empeora: RRHH-09 baja del 45.º al 70.º y RRHH-10 del 87.º al 107.º. Son dos de seis; pedía cinco.
+  - **El mejor choque frente a los falsos amigos de su tema.** En NOR-11, FIN-01 queda 20.º por lo corregido, por detrás de CLI-21 (5.º) y OPE-17 (10.º). En NOR-10, OPE-16 queda 186.º, por detrás de OPE-18 (1.º).
+  - **La conclusión.** Restar lo genérico no separa un choque de un falso amigo: el falso amigo se parece de verdad, no por ser genérico.
+
+**`SQL_ENS_01`, escalón 2**
+- Comparados: 3 en NOR-11 y 5 en NOR-10 (±1). **Cumplido.** Salen 4 y 5 (afines, 12 y 14).
+- Ninguno de los nueve controles llega al juez: **FALLADA**.
+  - Desde NOR-11 llegan FIN-01, OPE-17 y CLI-21: tres de sus cuatro comparados. El cuarto es CLI-13. CLI-12, con 15 consultas de 15 y 0,9474, no llega.
+  - Desde NOR-10 llega OPE-18. Los demás comparados son CLI-01, CLI-12, CLI-13 y OPE-01, y no llega NOR-11 (el 3.º de la cola).
+  - **Quién los eligió.** No fue el tope: 4 y 5 quedan por debajo de los 6 del rápido (`MAX_SELECTED_QUICK`, `lib/analysis/rerank.ts:29`). Tampoco fue el score, porque en las dos colas se salta documentos con mejor score: FIN-01 es el 7.º, y NOR-11 el 3.º. **Hipótesis: los eligió el modelo del rerank.** `SQL_ENS_01` no imprime el reparto, así que no lo afirmo.
+- Ninguna tarjeta contra un control: **FALLADA, en la dirección buena**.
+  - NOR-11 publica 4 tarjetas, y la 4.ª va contra FIN-01: «Plazo de conservación de los albaranes de retirada de residuos sanitarios». Por el título es el choque sembrado («se guardan dos años» frente a «mínimo de cinco años»). Esta consulta no saca las citas, así que no está verificado.
+  - NOR-10 publica 11, ninguna contra un control.
+- Ninguna tarjeta contra un falso amigo: **cumplido** en los dos.
+  - OPE-17 y CLI-21 llegaron al juez desde NOR-11, y OPE-18 desde NOR-10, y ninguno saca una contradicción.
+  - Sí salen solapamientos con ellos. En NOR-11, dos de los tres son con OPE-17 y con CLI-21; en NOR-10, uno de los tres es con OPE-18.
+  - En el sentido contrario (`SQL_ENS_02`), OPE-18 sacó una contradicción contra NOR-10. Aquí, con la pareja leída al revés, no sale.
+- Las llamadas del árbitro no las lee ninguna de estas consultas.
+
+**Lo que no se predijo y conviene ver: el choque no es simétrico.**
+
+| choque | analizando el control (`SQL_ENS_02`) | analizando el NOR (`SQL_ENS_01`) |
+|---|---|---|
+| FIN-01 ↔ NOR-11 | al juez, una tarjeta | al juez, una tarjeta |
+| TIC-01 ↔ NOR-10 | al juez, una tarjeta | no está en la cola |
+| WEB-01 ↔ NOR-10 | al juez, una tarjeta | en la cola (12.º de 14), no juzgado |
+| RRHH-09, RRHH-10 ↔ NOR-11 | — | en la cola (9.º y 8.º de 12), no juzgados |
+| OPE-16 ↔ NOR-10 | — | en la cola (6.º de 14), no juzgado |
+
+**Por qué el score cuadra en los dos sentidos.** El parecido es el mismo en las dos direcciones:
+- FIN-01 da 0,8981 y WEB-01 0,8844 en los dos sentidos;
+- son los mismos vectores, y el coseno no tiene dirección.
+
+**Lo que no es simétrico son los 25 trozos de cada consulta.**
+- Una consulta de TIC-01 tiene pocos vecinos, y el trozo 49 de NOR-10 (0,8576) entra en sus 25.
+- La consulta 49 de NOR-10 vive entre los trozos de CLI-01, CLI-12, OPE-18 y NOR-11. Sus 25 trozos puntúan, según parece, por encima de 0,8576, y TIC-01 se queda fuera. Es una cota deducida: los 25 no se guardan.
+
+**La consecuencia, como hipótesis.**
+- Un documento pequeño, analizado contra el corpus, ve su choque.
+- Un documento grande en un vecindario denso lo pierde, una de dos maneras: en la búsqueda (TIC-01) o en el paso de los afines al juez (WEB-01, OPE-16, RRHH-09, RRHH-10).
+
+**`SQL_PAR_02`, la segunda vez:** **cumplida entera**, con la corrección de las 13:45 y la cascada de las 14:19.
+- **Los dos NOR vueltos a subir.** NOR-11 (18:42) tiene preparadas 4 y en la tabla 4; NOR-10 (18:44), preparadas 5 y en la tabla 5. Coinciden con los comparados, los otros tres contadores están a 0 y la huella sale IGUAL.
+- **Los seis controles.** Las preparadas coinciden con los comparados (3, 3, 4, 3, 3 y 4), y la huella sale IGUAL en todos. En la tabla quedan 2, 2, 3, 2, 2 y 3, «⚠️ (faltan 1)» en cada uno: es exactamente lo que predijo la cascada de las 14:19.
+  - Cada control había llevado un solo NOR al juez, y al borrarlo su fila se fue: `comparaciones_de_parejas.candidato_document_id` borra en cascada (`supabase-comparaciones-de-parejas.sql:89`).
+  - Así que los seis «faltan» no son un fallo de escritura.
+- **Los de las 12:20 y las 12:21 ya no salen:** el ensayo cuenta 8 rápidos con las parejas atadas, no 10.
+  - La predicción decía «el documento ya no existe» *si sus filas siguen*, y no siguen.
+  - Borrar un documento borra sus `analysis_results` por `document_id` (`lib/delete-document.ts:56`, B.112).
+  - Con ellos se fueron también sus filas de la tabla, si las hubiera (`analysis_result_id` también borra en cascada, `supabase-comparaciones-de-parejas.sql:85`). Tenían 0.
+- **La casa** sigue igual que el 18/12: el rápido de las 12:47, con preparadas 2, en la tabla 2 y la huella IGUAL.
+
+**Lo que queda de la medida:** `SQL_ENS_03`, después del push. Lee las tarjetas de los seis controles, que siguen guardadas porque son de los documentos de los controles y no de los NOR.
