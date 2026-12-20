@@ -300,7 +300,11 @@ Sin tope ni reanudación por huella: lee todas las parejas guardadas.
 
 **La profundidad de TIC-01 (punto c del arquitecto): va aparte, en una ruta sin modelo.**
 - **Cómo busca.**
-  - Vuelve a embeber los 67 trozos de NOR-10 como consulta (`inputType: 'query'`). Los vectores del índice son `'passage'` (`lib/embeddings.ts:223-225`), así que una consulta por id no repetiría la búsqueda del análisis.
+  - ⚠️ **CORREGIDO a las 21:27 (arquitecto, 20:40, punto 3): esta línea era FALSA.** Decía que había que volver a embeber
+    como `'query'` porque el análisis busca así. No: el rápido embebe sus consultas como `'passage'`
+    (`lib/analysis/retrieval.ts:318` → `generateEmbeddingsConSello` → `planDeEmbedding('indexacion')`,
+    `lib/embeddings.ts:380`), igual que el índice. `'query'` es sólo del chat (`embeddings.ts:131`). Así que **el vector
+    guardado del trozo i ES la consulta i**, y la ruta construida busca con él, sin embeber nada.
   - Consulta con el filtro de corpus del análisis, sólo ids y parecidos.
   - Pide un topK igual a todo el namespace (`contarVectoresDelNamespace`, `lib/pinecone/vectors.ts:287`). El máximo del servicio es 10.000 (`lib/analysis/vecindario.ts:371`).
   - El id ya dice el documento y el trozo (`parseVectorId`, `vectors.ts:389`).
@@ -313,7 +317,7 @@ Sin tope ni reanudación por huella: lee todas las parejas guardadas.
   - su control positivo es otro;
   - si una de las dos falla, no tumba a la otra.
 
-  Se puede subir y pulsar primero. Cuesta 67 embeddings y unas 70 consultas, sin modelo.
+  Se puede subir y pulsar primero. Cuesta unas 70 consultas a Pinecone y ningún embedding (corregido a las 21:27: decía 67 embeddings), sin modelo.
 
 **Commits y tiempo, frente a los cinco commits y unos dos días (10 a 13 h) del plan:**
 1. **El módulo puro:** el reparto en lotes, el enunciado y su huella, la lectura de la respuesta, la cola por marcas y la condición para encender. Con pruebas y mutantes. 2 a 3 h.
@@ -329,3 +333,26 @@ Sin tope ni reanudación por huella: lee todas las parejas guardadas.
 - En NOR-10 (60.038 caracteres), esos 3.000 son el 5 %, y las frases de sus choques (trozos 29, 36 y 51) quedan fuera. En los controles, de tres trozos, los 3.000 son casi todo el documento.
 - Es una explicación posible de la asimetría: tres de tres desde el control, uno de seis desde el NOR. **Es una hipótesis, sin medir.**
 - La fase 2 lee las dos mitades de cada pareja, que es lo que le falta al rerank.
+
+**Arquitecto, 20:40, punto 4: conforme con el hallazgo del rerank. Queda archivado como HIPÓTESIS, sin medir.**
+
+## LO QUE CAMBIÓ A LAS 20:40, Y LO CONSTRUIDO (Code, 20/12/2026, 21:27)
+
+Aprobada la versión mínima, con cambios. **Lo de arriba que ya no vale:**
+- **La puerta.** No se toca `ADMIN_HOUSE_ORG_IDS`: la organización del ensayo no entra en la casa. Quien llama es de
+  la casa, con su sesión; la organización que se lee sale de la lista cerrada de `lib/fase2-sombra/organizaciones.ts`
+  (la casa y el ensayo, por id), que caduca el 31/01/2027. Son las dos únicas rutas de la casa que leen otra
+  organización (`LEEN_OTRA_ORGANIZACION`, con su prueba).
+- **El enunciado:** «de una empresa», no «de una clínica».
+- **Tres pulsaciones seguidas**, no en tres días.
+- **El criterio:**
+  - *encontrar*: las cuatro parejas del choque y al menos una de WEB-01, en las tres pulsaciones; si falla una,
+    «inestable», y vuelve al arquitecto;
+  - *cribar*: los exigidos entre los 10 primeros de la cola por marcas (dos tandas de 5), con la tanda de cada uno;
+  - *los falsos amigos*: no se exige cero; se cuentan sus parejas marcadas y su puesto.
+- **El pensamiento** va con su defecto, y no apagado (lo de «sin pensamiento» de arriba): el cliente de la API no
+  tiene la opción, y no se toca por una medida.
+
+**Construido**, en tres commits: el módulo puro, la ruta de la lectura (`/api/admin/fase2-sombra/lectura`) y la de la
+profundidad (`/api/admin/fase2-sombra/profundidad`). La página es `/api/admin/fase2-sombra`. La predicción y los pasos
+del director están en `claude/Predicciones_34_Conflicto_Normativo.md`.

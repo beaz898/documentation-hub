@@ -28571,3 +28571,69 @@ NOR-11 y NOR-10 se borraron y se volvieron a subir. Sus rápidos son de las 18:4
 - **Decisión del director (20:10), sobre la regla de los datos:** la lectura en sombra sólo funciona en una lista de
   organizaciones (la casa y el ensayo), y con fecha de caducidad. La fecha está por poner.
 - La versión mínima para medir, archivada en `claude/Plan_Fase2_En_Sombra.md` (sin construir).
+
+
+### LA FASE 2 EN SOMBRA, VERSIÓN MÍNIMA: CONSTRUIDA, Y LA PREDICCIÓN ANTES DE PULSAR (Code, 20/12/2026, 21:27)
+
+Aprobada por el arquitecto a las 20:40 con cuatro cambios: la puerta, «de una empresa», tres pulsaciones seguidas y el
+criterio. Tres commits: el módulo puro (`lib/fase2-sombra`), la ruta de la lectura y la de la profundidad. La página está
+en `/api/admin/fase2-sombra`. Ninguna salida todavía.
+
+**El punto 3 del arquitecto, comprobado: tenía razón él.** Las consultas del rápido son los textos de sus trozos
+guardados (`analyze-v2/route.ts:421`, `:597-599`), embebidos como `'passage'` (`retrieval.ts:318` →
+`generateEmbeddingsConSello` → `planDeEmbedding('indexacion')`, `embeddings.ts:380`), igual que el índice
+(`ingest/route.ts:263-264`). A las 20:04 escribí lo contrario y me equivoqué: leí el plan de la consulta del chat
+(`embeddings.ts:131`) como si fuera el del análisis. La profundidad no recodifica: busca con los vectores guardados.
+
+**Diferencias con el plan, declaradas:**
+- el pensamiento va con su defecto (adaptativo) y no apagado, y la etapa del registro es `sin_etapa`, como en el
+  árbitro. El cliente de la API no tiene la opción de apagarlo, y no se toca por una medida. Los tokens de salida
+  incluyen el pensamiento;
+- la cola por marcas desempata por el puesto de la criba, que ya es por mejor parecido;
+- en «cribar», el criterio es el del arquitecto, literal (los exigidos entre los 10 primeros). La ruta dice aparte el
+  exigido que entra sin ninguna marca (`entranSinMarcas`), porque entra por el desempate y no por la lectura;
+- en las dos reglas del punto d, una regla que elige por marcas no elige a un documento sin ninguna.
+
+**La predicción, escrita antes de pulsar:**
+
+*Lectura (tres pulsaciones seguidas):*
+- **Encontrar, NOR-11:** FIN-01 9→2, RRHH-09 2→2 y RRHH-10 8→2, marcadas en las tres. Las tres frases chocan dentro
+  del mismo par de trozos, con un plazo o un sitio que no casa.
+- **Encontrar, NOR-10:** OPE-16 36→1, marcada en las tres. WEB-01 es la duda: sus tres parejas salen de las consultas
+  15, 14 y 22, que no llevan la frase que choca («durante 18 minutos» está en la 29). Si esos trozos hablan del ciclo
+  del autoclave con un dato, se marcan; si no, no. **Predigo «inestable» por WEB-01, con poca confianza** (como una
+  moneda).
+- **Las marcas, en general:** muchas. El enunciado dice «podría chocar», que es permisivo. Predigo que se marca **entre
+  el 25 y el 60 % de las parejas leídas**, y que **los falsos amigos llevan marcas** (OPE-17 y CLI-21 en NOR-11, OPE-18
+  en NOR-10): hablan del mismo tema a propósito.
+- **Cribar:** se cumple en los dos. En NOR-10 la cola guarda 14 de los otros 15 documentos (línea 28472) y basta con que los cinco
+  exigidos queden entre los 10 primeros. CLI-12, CLI-01 y OPE-01 dan tarjeta, así que tienen varias parejas que
+  marcar. En NOR-11 entran por lo mismo.
+- **«Los 6 primeros»:** falla al menos en un NOR, porque sólo queda un sitio libre y algún falso amigo se cuela.
+  **«Todos los marcados»:** se cumple, con varios de más.
+- **Lotes fallidos:** 0. **Coste:** entre 0,02 y 0,05 USD por pulsación (con el pensamiento, más que los 0,025 del
+  plan). **Tiempo:** entre 30 y 120 s.
+
+*Profundidad:*
+- **El control:** reproduce las 67 consultas con una sola de las dos hipótesis. Predigo **«sin_propios»**, con poca
+  confianza: si NOR-10 se analizó desde el chat antes de indexarse, sus vectores no estaban en el índice a las 18:44.
+  Si no reproduce ninguna, no hay profundidades, y lo primero es saber por qué (el filtro del corpus del rápido, o un
+  documento subido o borrado después).
+- **TIC-01:** no entra entre los 25 de ninguna de las 67 consultas (ya se sabe: no está en la cola). **Su mejor puesto,
+  entre el 26 y el 60.** En la consulta de su choque (el trozo de NOR-10 con «de forma indefinida»), más abajo: entre
+  el 30 y el 150.
+- **El radio:** desde el trozo sembrado de TIC-01 («a los doce meses»), el trozo de NOR-10 con el que choca **sí** entra
+  entre sus 25. Desde TIC-01, NOR-10 estaba entre sus cinco primeros (`SQL_ENS_03`). Si se cumple, la asimetría queda
+  medida en un caso: s > r desde un lado, y no desde el otro.
+
+**Los pasos del director, en este orden:**
+1. Escribir «git push origin main». Suben seis commits: `da6d215`, `e2c849c` y los tres de la fase 2. No hay SQL. Esperar
+   a que Vercel termine de desplegar.
+2. En el navegador donde entra con **su sesión de siempre** (la de la casa, no la del usuario del ensayo: con esa da
+   404), abrir la dirección de siempre del producto con `/api/admin/fase2-sombra` al final.
+3. Pulsar **«Lectura · ensayo»** (no gasta). Copiar la salida entera y pegársela a Code.
+4. Pulsar **«Profundidad · una pulsación»** (no gasta modelo). Copiar la salida entera y pegársela a Code.
+5. Esperar a que Code diga que las dos salidas cuadran (el control de las frases, los lotes, el control de la
+   profundidad).
+6. Pulsar **«Lectura · una pulsación»** tres veces seguidas. Después de cada una, copiar la salida entera antes de la
+   siguiente, porque cada pulsación borra la anterior. Pegar las tres a Code.
