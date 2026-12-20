@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { DE_LA_CASA, DE_PRODUCTO, EXCEPCIONES, ENVOLTORIOS_DE_LA_PUERTA } from './rutas-de-administracion';
+import { DE_LA_CASA, DE_PRODUCTO, EXCEPCIONES, ENVOLTORIOS_DE_LA_PUERTA, LEEN_OTRA_ORGANIZACION } from './rutas-de-administracion';
 
 /**
  * TEST DE ARQUITECTURA DE `app/api/admin` (arquitecto, 17/12/2026, 08:50). Recorre las carpetas con `route.ts` y falla si
@@ -49,8 +49,8 @@ describe('las rutas de app/api/admin, cada una en su lista', () => {
   const todas = rutas();
   const listadas = [...DE_LA_CASA, ...DE_PRODUCTO, ...Object.keys(EXCEPCIONES)];
 
-  it('CONTROL POSITIVO: el recorrido encuentra las 25 de hoy', () => {
-    expect(todas.length).toBe(25);
+  it('CONTROL POSITIVO: el recorrido encuentra las 26 de hoy', () => {
+    expect(todas.length).toBe(26);
     expect(todas).toContain('medida-f130/arbitro');
     expect(todas).toContain('purge-expired');
   });
@@ -120,5 +120,36 @@ describe('la puerta, cableada como dice', () => {
   it('a quien no pasa, 404 sin cuerpo', () => {
     expect(t).toMatch(/new NextResponse\(null, \{ status: 404 \}\)/);
     expect(t).not.toMatch(/status: 40[13]/);
+  });
+});
+
+/**
+ * LAS QUE LEEN OTRA ORGANIZACIÓN (arquitecto, 20/12/2026, 20:40, punto 2a). La capacidad es importar la lista cerrada
+ * de `lib/fase2-sombra/organizaciones.ts`: el censo busca quién la importa en todo el código, no quién se llama así.
+ */
+describe('las rutas de la casa que leen otra organización', () => {
+  const ficheros = (dir: string): string[] => readdirSync(dir).flatMap(n => {
+    const p = join(dir, n);
+    return statSync(p).isDirectory() ? ficheros(p) : /\.(ts|tsx)$/.test(n) && !n.includes('.test.') ? [p] : [];
+  });
+  const importanLaLista = [...ficheros('app'), ...ficheros('lib'), ...ficheros('components'), ...ficheros(join('worker', 'src'))]
+    .filter(f => /(from|import)\s*\(?\s*['"][^'"]*fase2-sombra\/organizaciones['"]/.test(readFileSync(f, 'utf8')))
+    .map(f => f.split(sep).join('/'));
+
+  it('CONTROL POSITIVO: el censo encuentra la de la lectura', () => {
+    expect(importanLaLista).toContain('app/api/admin/fase2-sombra/lectura/route.ts');
+  });
+  it('sólo las de LEEN_OTRA_ORGANIZACION importan la lista, y todas son de la casa', () => {
+    expect(importanLaLista.sort()).toEqual(LEEN_OTRA_ORGANIZACION.map(r => `app/api/admin/${r}/route.ts`).sort());
+    for (const r of LEEN_OTRA_ORGANIZACION) expect(DE_LA_CASA as readonly string[]).toContain(r);
+  });
+  it('cada una lo dice en su cabecera, y pasa por la puerta ANTES de elegir la organización', () => {
+    for (const r of LEEN_OTRA_ORGANIZACION) {
+      const t = texto(r);
+      expect(t, r).toContain('ES LA ÚNICA RUTA DE LA CASA QUE LEE OTRA ORGANIZACIÓN');
+      const puerta = t.indexOf('await entrarComoCasa(req)');
+      expect(puerta, r).toBeGreaterThan(0);
+      expect(t.indexOf('organizacionQueSeLee('), r).toBeGreaterThan(puerta);
+    }
   });
 });

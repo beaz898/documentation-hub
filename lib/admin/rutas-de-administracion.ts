@@ -31,6 +31,15 @@ export const DE_LA_CASA = [
   'medida-f130/pregunta',
   'medida-f130/quinto',
   'medida-f130/vecindad',
+  'fase2-sombra/lectura',     // lee OTRA organización, de la lista cerrada; llama a Haiku 5.5 sin cobrar
+] as const;
+
+/**
+ * Las rutas de la casa que leen OTRA organización que la de su sesión: las que importan la lista cerrada de
+ * `lib/fase2-sombra/organizaciones.ts` (director, 20/12/2026, 20:10; arquitecto, 20:40). Ninguna más: el test lo vigila.
+ */
+export const LEEN_OTRA_ORGANIZACION = [
+  'fase2-sombra/lectura',
 ] as const;
 
 /**
