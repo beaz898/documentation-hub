@@ -28637,3 +28637,45 @@ guardados (`analyze-v2/route.ts:421`, `:597-599`), embebidos como `'passage'` (`
    profundidad).
 6. Pulsar **«Lectura · una pulsación»** tres veces seguidas. Después de cada una, copiar la salida entera antes de la
    siguiente, porque cada pulsación borra la anterior. Pegar las tres a Code.
+
+
+### LA FASE 2 EN SOMBRA: EL ENSAYO Y LA PRIMERA PULSACIÓN, LEÍDOS (Code, 20/12/2026, 21:45)
+
+El director pegó dos salidas: el ensayo de la lectura y **una** pulsación de la lectura (20:45:08 UTC, 21:45 en Madrid).
+La profundidad no se ha pulsado, y faltan dos pulsaciones de las tres. La predicción se archivó y se subió antes, a las
+21:27.
+
+**El ensayo cuadra:**
+- 110 y 373 parejas para leer, las de `SQL_ENS_01`;
+- 0 parejas que no se puedan leer;
+- 5 lotes en NOR-11 y 16 en NOR-10;
+- las siete frases en su sitio: el trozo del candidato con su siembra, en las siete; el del analizado con la frase que
+  choca, en las cuatro de choque;
+- la huella, `693eb84368405db5`, la misma que en las pruebas.
+
+**La pulsación 1, contra la predicción:**
+
+| | Predicho | Medido | |
+|---|---|---|---|
+| Encontrar, NOR-11 | las tres parejas marcadas | FIN-01 9→2 marcada; **RRHH-09 2→2 y RRHH-10 8→2 sin marcar** | **fallada** |
+| Encontrar, NOR-10 | OPE-16 sí; WEB-01 dudoso | OPE-16 36→1 marcada; WEB-01, ninguna de las tres | OPE-16 cumplida; WEB-01 no se cumple |
+| Proporción de marcas | 25–60 % de las leídas | 18 % (20 de 110) y 23 % (85 de 373) | **fallada**: menos marcas |
+| Falsos amigos con marcas | sí | NOR-11: CLI-21 4 (puesto 2), OPE-17 3 (puesto 3), OPE-18 0. NOR-10: OPE-18 8 (puesto 3), CLI-21 2, OPE-17 0 | cumplida |
+| Cribar | se cumple en los dos | NOR-11 sí, pero RRHH-10 entra 9.º **sin ninguna marca**, por el desempate. NOR-10 **no**: WEB-01 sale 13.º, sin marcas | **fallada** en NOR-10 |
+| «Todos los marcados» | se cumple | no en ninguno: falta RRHH-10 en NOR-11 y WEB-01 en NOR-10 | **fallada** |
+| «Los 6 primeros» | falla en alguno | falla en los dos | cumplida |
+| Lotes fallidos | 0 | 0; 4 marcas inválidas en NOR-10 (un número de pasaje de otra consulta) | cumplida |
+| Coste | 0,02–0,05 USD | 0,0379 USD | cumplida |
+| Tiempo | 30–120 s | 25 s | fallada por poco |
+
+- **Tokens:** 172.308 de entrada, frente a 152.452 estimados (un 13 % más), y 41.361 de salida, con el pensamiento.
+  Hubo 21 peticiones, sin reintentos; todas terminaron en `end_turn`.
+- **El criterio del arquitecto ya da su veredicto con esta pulsación: ENCONTRAR NO SE CUMPLE.** RRHH-09, RRHH-10 y WEB-01
+  quedan sin marcar en la primera de las tres. Según el criterio de las 20:40, eso es «inestable» como poco, y vuelve
+  al arquitecto. Las otras dos pulsaciones sólo dirían si falla siempre o a veces.
+- **RRHH-09 2→2 no es un caso difícil.** En la consulta 2 del primer prompt del ensayo, el trozo de NOR-11 dice «más de
+  72 horas». El pasaje 14, el trozo 2 de RRHH-09, dice «hasta diez días naturales». Es el mismo contenedor, el mismo
+  almacén y un plazo distinto. La lectura barata lo dejó sin marcar.
+- **Por qué, sin medir:** pueden ser el esfuerzo bajo, el tamaño del lote (5 o 6 consultas con muchos pasajes largos)
+  o la posición del pasaje en el lote. Son hipótesis. La salida no dice qué otras parejas se marcaron, sólo cuántas por
+  documento.
