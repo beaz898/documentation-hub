@@ -28751,3 +28751,33 @@ trozo 1: «Todo el instrumental pasa por autoclave a 121 grados durante quince m
 - **Tiempo por pasada:** lote-bajo, entre 20 y 40 s; lote-medio, entre 40 y 150 s; consulta-bajo, entre 30 y 90 s;
   consulta-medio, entre 60 y 220 s. Si alguna se queda sin lanzar por tiempo, será consulta-medio, y lo dirá
   «sin_lanzar_por_tiempo». En ese caso la partimos por NOR.
+
+### LA EXIGENCIA DE WEB-01, CORREGIDA POR EL ARQUITECTO, Y LA PREDICCIÓN CON LA REGLA NUEVA, ANTES DE PULSAR LAS VARIANTES (Code, 21/12/2026, 00:23)
+
+**La corrección (arquitecto, 21/12/2026, 00:05, punto 2).** Ninguna de las tres parejas de WEB-01 lleva el dato que
+choca: sólo lo lleva el trozo 29 de NOR-10 (apartado 2 de la sección de las 22:26). Así que al lector no se le puede
+pedir que las marque. Para leer las cuatro salidas de las variantes:
+- **«Encontrar» en NOR-10** = OPE-16 36→1 marcada en las tres pasadas. WEB-01 no cuenta.
+- **«Cribar» en NOR-10** = CLI-12, CLI-01, OPE-01 y OPE-16 entre los 10 primeros. WEB-01 no cuenta; dónde queda se
+  dice aparte.
+- **NOR-11**, igual que estaba.
+- WEB-01 y TIC-01 quedan como los dos casos en que la búsqueda desde la norma no trae la pareja buena.
+
+**Lo que sigue diciendo el código.** El resumen de la ruta lleva todavía la exigencia vieja: WEB-01 está en `alMenosUna`
+y en `exigidos` (`lib/fase2-sombra/exigencias.ts`). Code lee las cuatro salidas a mano con la regla nueva. No se toca
+el código antes de pulsar: `exigencias.ts` se corrige después, en un commit aparte.
+
+**La predicción de las 22:26 se queda como está.** «NOR-10 no cumple encontrar en ninguna variante, por WEB-01» se
+escribió con la regla vieja, y con la regla vieja se cuenta. Con la regla nueva, «encontrar» en NOR-10 depende sólo de
+OPE-16, y para OPE-16 la predicción ya estaba escrita: marcada 3 de 3 en las cuatro variantes, confianza media.
+
+**Lo que añado ahora, con la regla nueva y antes de pulsar:**
+- **Cribar en NOR-10 se cumple en las tres pasadas de las cuatro variantes.** Confianza media. Con la regla nueva, la
+  pulsación 1 ya lo cumplía: CLI-01 1.º, CLI-12 2.º, OPE-16 5.º y OPE-01 6.º. El que está más cerca de caerse es
+  OPE-01, con 4 marcas en 41 parejas: para salir de los 10 tienen que pasarle 5 de los 8 que lleva detrás. Si una
+  consulta por llamada reparte más marcas, puede pasar. Por eso, en las variantes de una consulta por llamada, la
+  confianza es poca.
+- **WEB-01 queda fuera de los 10 primeros** en la mayoría de las pasadas: 13.º en la pulsación 1, sin marcas. Poca
+  confianza: alguna de sus cuatro parejas puede quedar marcada sin motivo.
+- **Así que la decisión la da NOR-11:** una variante pasa si cumple en NOR-11 y además OPE-16 queda marcada 3 de 3. Lo
+  que hay que mirar en NOR-11 son RRHH-09 2→2 y RRHH-10 8→2.
