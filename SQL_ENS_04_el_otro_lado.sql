@@ -1,6 +1,7 @@
 -- ============================================================================
 -- SQL_ENS_04 · EL OTRO LADO: EL RÁPIDO DE SEIS DOCUMENTOS VUELTOS A SUBIR CON NOR-11 Y NOR-10 EN EL CORPUS — SÓLO LECTURA
--- ESTADO: PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada. Sin parámetros que tocar.
+-- ESTADO: NO SE EJECUTA. La medida 4a se descartó (arquitecto, 20/12/2026, 20:15): «mirar desde el otro lado» no
+-- criba. Se queda en el repositorio, probado y sin ejecutar. Sólo SELECT: no escribe, no borra, no cambia nada.
 --
 -- QUÉ CONTESTA (arquitecto, 20/12/2026, 19:30, punto 4a): el director borra y vuelve a subir, uno a uno, RRHH-09,
 -- RRHH-10, OPE-16, CLI-13, OPE-01 y RRHH-05, con «Analizar documento» y «Añadir al corpus». Cada rápido mira desde el

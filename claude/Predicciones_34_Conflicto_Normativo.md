@@ -28558,3 +28558,16 @@ NOR-11 y NOR-10 se borraron y se volvieron a subir. Sus rápidos son de las 18:4
 
    Nada más: ni «No es error» ni «Mejorar con IA». Y no tocar el siguiente hasta terminar el anterior.
 2. Ejecutar `SQL_ENS_04_el_otro_lado.sql` desde GitHub y pegar la salida.
+
+
+### LA RESPUESTA DEL ARQUITECTO (20/12/2026, 20:15): LA MEDIDA 4a NO SE HACE; LA FASE 2 EN SOMBRA VUELVE A SER LA LÍNEA PRINCIPAL
+
+- Conforme con la lectura de `SQL_ENS_03`, con el punto 3 y con `da6d215`.
+- «Mirar desde el otro lado» no criba, y queda descartado como criterio. **La medida 4a no se hace, y los pasos de
+  arriba no se siguen.** `SQL_ENS_04` se queda en el repositorio, probado y sin ejecutar; su cabecera lo dice. La
+  predicción de las 19:40 no se comprobará.
+- La pérdida está después de la cola: cuatro de los cinco choques perdidos, y CLI-12, estaban entre los afines. La
+  fase 2 en sombra vuelve a ser la línea principal.
+- **Decisión del director (20:10), sobre la regla de los datos:** la lectura en sombra sólo funciona en una lista de
+  organizaciones (la casa y el ensayo), y con fecha de caducidad. La fecha está por poner.
+- La versión mínima para medir, archivada en `claude/Plan_Fase2_En_Sombra.md` (sin construir).

@@ -218,3 +218,114 @@ Una entrada por cada consulta, con "marcados": [] si no marcas ninguno.
 
 En total, unos **dos días de trabajo**. Cada commit lleva su verificación entera. Nada se sube sin la frase del
 director, y nada de producto se sube mientras dure una medida.
+
+
+## LA DECISIÓN DEL DIRECTOR SOBRE LA REGLA DE LOS DATOS (20/12/2026, 20:10, la trae el arquitecto)
+
+La lectura en sombra sólo funciona en una lista de organizaciones (la casa y el ensayo), y con fecha de caducidad.
+Es lo que proponía el apartado de arriba. La fecha está por poner: la pone el director.
+
+## VERSIÓN MÍNIMA PARA MEDIR (Code, 20/12/2026, 20:04; arquitecto, 20:15, punto 4; sin construir)
+
+**Lo que pide.** Saber, con los nueve controles, si la lectura barata:
+- marca las parejas del choque que ya están en la cola;
+- no marca a los falsos amigos.
+
+Sin tope ni reanudación por huella: lee todas las parejas guardadas.
+
+**La idea: no tocar el pipeline. Una ruta de administración que relee un análisis ya guardado.**
+- **Lo que relee.** Los rápidos de NOR-11 (18:42) y NOR-10 (18:44) del 20/12 están guardados en el ensayo, con los nueve controles en el corpus. Sus colas guardan todas sus parejas con pasaje: 110 y 373 (`SQL_ENS_01`, bloque 6).
+- **Cómo.** La ruta reconstruye cada pareja en el servidor: el trozo i del analizado y el trozo del candidato, sacados de `document_chunks`.
+- **Lo que ahorra.** No hace falta otro análisis ni gastar créditos de rápidos. La misma relectura se puede repetir sobre las mismas parejas.
+- **El precedente.** Es lo que ya hace el examen del árbitro (`app/api/admin/medida-f130/arbitro/route.ts`):
+  - Haiku 5.5 por `llm-client`, con el registro de llamadas;
+  - sin cobrar créditos ni escribir en la base;
+  - con `?ensayo=1`, sin modelo.
+
+  La salida la pega el director y Code la archiva.
+- **La diferencia con el producto, declarada.** Lee las mismas parejas que leería la sombra dentro del análisis, pero sin reloj. Dentro, una sombra soltada a tiempo leería las mismas o menos. La medida da, por tanto, el techo de lo que leería.
+
+**Las guardas:**
+- **La puerta de la casa** (`lib/admin/puerta-de-la-casa.ts`). ⚠️ Para leer el ensayo, su organización tiene que estar en `ADMIN_HOUSE_ORG_IDS`. Es una variable de Vercel: lo comprueba el director.
+- **La lista de la decisión de arriba** (la casa y el ensayo) y su fecha de caducidad, como constantes en el código. Falla cerrada, y después de la fecha la ruta no existe.
+- **Lo que no se lee:**
+  - un análisis cuya `huellaDelAnalizado` no sea el `content_hash` del documento;
+  - la pareja de un candidato subido después del análisis.
+
+  Lo que no lee, lo cuenta.
+
+**Lo que se queda del plan:**
+- el enunciado de §e, tal cual, con su huella;
+- Haiku 5.5 con esfuerzo bajo y sin pensamiento;
+- lotes de unos 8.000 tokens (§c);
+- `llm-client`, y el modelo fijo en `lib/llm/modelos.ts`.
+
+**Lo que se aparta, para después si la medida sale bien:**
+- el tope y el orden (§b);
+- la reanudación por huella;
+- correr en paralelo con el rerank y el juez, y soltar a tiempo (§d);
+- los contadores `fase2.*` y su contrato;
+- las pruebas de §h. No se toca el pipeline, así que basta una prueba de arquitectura: que el pipeline no importa nada de esto;
+- `SQL_F2_00`: los tokens reales salen de la propia medida;
+- `SQL_F2_01`: la ruta devuelve su tabla;
+- los dos números de la sombra: la profundidad, abajo, mide lo que iban a medir.
+
+**Lo que devuelve, por cada NOR:**
+- **Por documento de la cola:**
+  - las parejas leídas y las marcadas;
+  - su puesto por marcas frente al de hoy por parecido;
+  - si fue al juez.
+- **Las parejas del choque, una a una,** leída y marcada o no:
+  - en NOR-11: FIN-01 (9→2), RRHH-09 (2→2) y RRHH-10 (8→2);
+  - en NOR-10: OPE-16 (36→1), y WEB-01 por las suyas (15→1, 14→1 y 22→1). TIC-01 no está en la cola: no se puede leer.
+- **Los falsos amigos** (OPE-17 y CLI-21 en NOR-11, OPE-18 en NOR-10): cuántas parejas marcadas, de las leídas.
+- **La condición del director para encender** (abajo).
+- **Lo que cuesta:** tokens, coste en dólares, llamadas, lotes fallidos, marcas inválidas y tiempo.
+
+**El criterio, escrito antes de construir:**
+- las cuatro parejas del choque, marcadas, y al menos una de WEB-01;
+- los tres falsos amigos, con cero parejas marcadas;
+- tres pulsaciones en tres días distintos, porque lo que se mide se mueve entre días (la regla de τ). Se leen las MISMAS parejas, así que lo único que varía es el modelo.
+
+**La condición para encender (punto d del arquitecto).**
+- **La cola de la fase 2:** los documentos ordenados por número de parejas marcadas; en caso de empate, por el mejor parecido.
+- **Lo que se exige,** fijado antes de ver ninguna salida:
+  - NOR-11: CLI-13 y CLI-12, que hoy dan tarjeta, y FIN-01, RRHH-09 y RRHH-10, los choques de su cola;
+  - NOR-10: CLI-12, CLI-01 y OPE-01, y OPE-16 y WEB-01. TIC-01 queda fuera por construcción, porque no está en la cola.
+- **Las dos reglas.** La selección de la fase 2 no está decidida, así que la ruta lo dice con las dos:
+  - «todos los marcados»: si están todos los exigidos, cuáles faltan y cuáles entran además;
+  - «los 6 primeros por marcas», que es el tope del rápido (`MAX_SELECTED_QUICK`, `rerank.ts:29`).
+- ⚠️ **Con el tope de 6 sólo queda un sitio libre en cada NOR,** porque los exigidos son cinco. Si un solo falso amigo queda marcado por encima de uno de ellos, la segunda regla no se cumple.
+- Si sólo se cumple la primera, mandar más de 6 al juez es una decisión de producto, y tiene su coste y su tiempo de juez.
+
+**La profundidad de TIC-01 (punto c del arquitecto): va aparte, en una ruta sin modelo.**
+- **Cómo busca.**
+  - Vuelve a embeber los 67 trozos de NOR-10 como consulta (`inputType: 'query'`). Los vectores del índice son `'passage'` (`lib/embeddings.ts:223-225`), así que una consulta por id no repetiría la búsqueda del análisis.
+  - Consulta con el filtro de corpus del análisis, sólo ids y parecidos.
+  - Pide un topK igual a todo el namespace (`contarVectoresDelNamespace`, `lib/pinecone/vectors.ts:287`). El máximo del servicio es 10.000 (`lib/analysis/vecindario.ts:371`).
+  - El id ya dice el documento y el trozo (`parseVectorId`, `vectors.ts:389`).
+- **El control positivo.** Los 25 primeros de cada consulta tienen que dar los pasajes guardados (documento, trozo y parecido a 4 decimales) en las 67 consultas. Si no, la ruta lo dice y no da profundidades.
+- **Lo que da:**
+  - el puesto del primer trozo de TIC-01 en cada consulta y el mejor de todos, con el parecido del vecino 25 en esa consulta;
+  - el radio de los trozos de TIC-01: embebidos como consulta, topK 25 sin sus propios trozos, y la comprobación de si D entraría entre sus 25.
+- **Por qué va aparte:**
+  - no llama al modelo;
+  - su control positivo es otro;
+  - si una de las dos falla, no tumba a la otra.
+
+  Se puede subir y pulsar primero. Cuesta 67 embeddings y unas 70 consultas, sin modelo.
+
+**Commits y tiempo, frente a los cinco commits y unos dos días (10 a 13 h) del plan:**
+1. **El módulo puro:** el reparto en lotes, el enunciado y su huella, la lectura de la respuesta, la cola por marcas y la condición para encender. Con pruebas y mutantes. 2 a 3 h.
+2. **La ruta de la lectura,** con su botón, las guardas y `rutas-de-administracion.ts`. 3 a 4 h.
+3. **La ruta de la profundidad.** 2 a 3 h.
+
+**Tres commits y unas 7 a 10 h: un día. Sin SQL.**
+- **Coste por pulsación de la lectura,** con los supuestos de §a: unos 240.000 tokens de entrada para las dos colas (82 trozos analizados y 483 pasajes). Son ≈ 0,025 USD, en unas 30 llamadas.
+
+**Un hallazgo para el arquitecto, sin propuesta: el rerank no ve el principio de cada documento.**
+- Del analizado ve sus 3.000 primeros caracteres (`pipeline.ts:276`, `rerank.ts`, `newDocumentSample.slice(0, 3000)`).
+- De cada candidato ve los fragmentos que encontró la búsqueda, cortados a 300 caracteres (`rerank.ts:55`).
+- En NOR-10 (60.038 caracteres), esos 3.000 son el 5 %, y las frases de sus choques (trozos 29, 36 y 51) quedan fuera. En los controles, de tres trozos, los 3.000 son casi todo el documento.
+- Es una explicación posible de la asimetría: tres de tres desde el control, uno de seis desde el NOR. **Es una hipótesis, sin medir.**
+- La fase 2 lee las dos mitades de cada pareja, que es lo que le falta al rerank.
