@@ -28382,3 +28382,179 @@ NOR-11 y NOR-10 se borraron y se volvieron a subir. Sus rápidos son de las 18:4
 - **La casa** sigue igual que el 18/12: el rápido de las 12:47, con preparadas 2, en la tabla 2 y la huella IGUAL.
 
 **Lo que queda de la medida:** `SQL_ENS_03`, después del push. Lee las tarjetas de los seis controles, que siguen guardadas porque son de los documentos de los controles y no de los NOR.
+
+
+### `SQL_ENS_03`, LAS TARJETAS DE LOS SEIS CONTROLES, LEÍDA POR CODE (20/12/2026, 19:40)
+
+**Los choques: las tres son la del choque sembrado,** y cada una lleva las dos frases en sus citas.
+- FIN-01 contra NOR-11: «se guardan dos años» frente a «durante un mínimo de cinco años».
+- TIC-01 contra NOR-10: «a los doce meses» frente a «se conserva de forma indefinida». Se publica aunque la búsqueda de TIC-01 encontró NOR-10 por otro trozo, el 49, y no por el de la frase.
+- WEB-01 contra NOR-10: «121 grados durante quince minutos» frente a «134 °C durante 18 minutos».
+- Los tres recibieron más afines de los que eligió el rerank, y ninguno llegó al tope:
+
+  | control | afines | elegidos | descartados | cortados por el tope |
+  |---|---|---|---|---|
+  | FIN-01 | 9 | 3 | 6 | 0 |
+  | TIC-01 | 11 | 3 | 8 | 0 |
+  | WEB-01 | 9 | 4 | 5 | 0 |
+
+- Dos tarjetas más, fuera de la medida:
+  - WEB-01 contra CLI-01, «121 grados» frente a «134 °C». Es el mismo dato, y la predicción del 18/12 ya contaba con ella;
+  - FIN-01 contra OPE-16, «Medio de pago»: los suministros se pagan por domiciliación, y las facturas a 60 días por transferencia. La ficha de FIN-01 no la preveía. No la juzgo aquí.
+
+**OPE-18 contra NOR-10, «Compra y pedido de los consumibles de envasado»: es un FALSO POSITIVO DEL JUEZ, y la ficha está bien.** La etiqueta no cambia.
+- **Las dos citas:**
+  - OPE-18: «Auxiliar responsable de compras de la clínica (pedido)». Es la columna «Quién repone» de la fila «Cajas cerradas de reposición», §2.
+  - NOR-10: «Los consumibles de envasado (bolsas mixtas, indicadores químicos y biológicos) se compran de forma centralizada a través de Dirección de Operaciones para las tres clínicas».
+- **Las dos pueden ser verdad a la vez:** la auxiliar de la clínica hace el pedido, y la compra va centralizada por Dirección de Operaciones.
+  - OPE-18 no dice quién compra. Dice quién pide la reposición, y en su §4 que el personal «avisa a la auxiliar responsable de compras».
+  - La cabecera de OPE-18 es «Dirección de Operaciones · Área Clínica».
+  - OPE-16 §3 dice lo mismo: cada clínica tiene una auxiliar que «hace el pedido semanal», y Dirección de Operaciones aprueba de 600 a 3.000 €.
+  - La ficha (`corpus-pruebas/SIEMBRA_controles_de_la_criba_2.md`) lo escribió así: «El pedido lo hace la auxiliar responsable de compras, como en OPE-16».
+- **Lo que no miró la ficha:** la cotejó con OPE-16, no con esa frase de NOR-10. Una lectura muy estricta de «compras de la clínica» frente a «de forma centralizada» daría, como mucho, una inconsistencia menor, no una contradicción.
+- **El mismo juez no la vio desde el otro lado:** el rápido de NOR-10 de las 18:44 llevó a OPE-18 al juez y no sacó ninguna contradicción contra él.
+
+**La memoria: la predicción del 19/12 se cumple entera.**
+- Los seis salen con «la memoria: NO CORRIÓ», «sin contadores arbitro.*» y «guardado con ruta de fichero: sí (subida)».
+- Las seis tarjetas salen como «NUEVA DE ESTE ANÁLISIS (sin marca de memoria…)».
+
+### EL PUNTO 3 DEL ARQUITECTO (20/12, 19:30): LA TARJETA DE NOR-11 CONTRA CLI-12, PERDIDA EN EL RERANK
+
+**Sí: la tarjeta ya no está en el rápido de las 18:42.**
+
+**Lo que vio el rápido de las 12:20 del 18/12.** Su fila se borró con NOR-11 (B.112); esto sale de la salida de `SQL_ENS_01` que pegó el director aquel día, y se archiva ahora.
+- El corpus tenía 10 documentos.
+- Afines 8, comparados 3: CLI-13, CLI-12 y CLI-01.
+- La línea de la cola: «CLI-12_manual-calidad-clinica.docx (corregido 17/12/2026) · 15 de 15 consultas · mejor 0.9474 · afín · AL JUEZ».
+- La 4.ª de sus cuatro tarjetas: «Revisión de cumplimiento por el Coordinador de Calidad de la propia clínica frente a la regla de auditoría por personal ajeno», contra CLI-12.
+
+**Lo que vio el rápido de las 18:42 del 20/12.**
+- El corpus tenía 15 documentos (NOR-10 estaba borrado).
+- Afines 12, comparados 4: CLI-13, OPE-17, CLI-21 y FIN-01.
+- CLI-12 sale igual: 2.º de la cola, 15 de 15 consultas, 0,9474. Pero «no juzgado».
+- Ninguna de sus cuatro tarjetas va contra CLI-12.
+
+**Qué es esa tarjeta.** Es «el quinto conflicto» (`corpus-pruebas/SIEMBRA_corpus_ampliado.md` §9): real, no sembrado y con dos lecturas defendibles. El arquitecto lo dejó el 01/11 como **guarda de no regresión**: detectarlo cuenta como acierto, y un arreglo no puede hacerlo bajar de su línea base. Esa línea base es de 5 a 9 de 13 pasadas, medida el 28/10.
+
+**Dónde se pierde.**
+- La búsqueda dio lo mismo.
+- Lo perdió el paso de los afines al juez: el rerank tenía sitio, porque 4 está por debajo de los 6 de `MAX_SELECTED_QUICK` (`rerank.ts:29`).
+- Entraron tres de los documentos nuevos (dos falsos amigos y FIN-01), y salieron CLI-12 y CLI-01.
+
+**En claro:** en esta pasada, el filtro de hoy perdió un hallazgo real que es guarda de no regresión, con el corpus más grande.
+
+**Lo que no digo:** que lo cause el crecimiento del corpus. Hay una pasada en cada lado, y el rerank es un modelo (`rerank.ts:100`, temperatura 0,1). Con 1 contra 1 no separo «más afines compitiendo» de «otra respuesta del rerank». Sólo lo separaría repetir el rápido de NOR-11 varias veces con el mismo corpus.
+
+### EL PUNTO 4 DEL ARQUITECTO (20/12, 19:30): MIRAR DESDE EL OTRO LADO (sin código de producto)
+
+**Lo que ya dicen los datos guardados.** La salida de `SQL_ENS_02` del 18/12 da el puesto de los dos NOR en la cola de cada control:
+
+| control | puesto de NOR-10 | puesto de NOR-11 |
+|---|---|---|
+| FIN-01 | 3 de 9 | 1 de 9 |
+| TIC-01 | 5 de 11 | 8 de 11 |
+| WEB-01 | 2 de 9 | no está |
+| OPE-17 | 4 de 8 | 1 de 8 |
+| OPE-18 | 1 de 6 | 4 de 6 |
+| CLI-21 | 4 de 11 | 2 de 11 |
+
+- **c) Poder de criba.** Los seis controles ponen a NOR-10 entre sus cinco primeros, y entre ellos están FIN-01, OPE-17 y CLI-21, que no tienen nada contra NOR-10.
+  - Con colas de 6 a 11 documentos, «entre los cinco primeros» es media cola.
+  - NOR-10 tiene 67 trozos sobre muchos temas, y por eso está cerca de casi todos.
+  - Para un documento como NOR-10, este criterio no criba nada en lo medido.
+  - Como orden de prioridad tampoco separa el choque: TIC-01, el que choca, lo pone 5.º, y tres que no chocan lo ponen 3.º y 4.º.
+  - De los otros nueve documentos no se sabe nada: la medida de a) da seis más, y quedan CLI-01, CLI-12 y NOR-11.
+- **Lo que la hipótesis puede arreglar y lo que no.**
+  - Desde los NOR hay seis choques, y se encontró uno (FIN-01).
+  - De los cinco perdidos, **uno** se pierde en la búsqueda: TIC-01, que no está en la cola de NOR-10.
+  - **Cuatro** se pierden después de la cola: WEB-01, OPE-16, RRHH-09 y RRHH-10 estaban entre los afines y no llegaron al juez.
+  - Lo mismo le pasa a CLI-12 en el punto 3.
+  - La cola de NOR-10 ya tiene 14 de los otros 15 documentos: para él, «quién es candidato» es casi todo el corpus.
+  - **Mirar desde el otro lado sólo añade candidatos (aquí, uno).** Para mover los otros cuatro tendría que decidir quién entra al juez, por delante del rerank o dentro de él. Eso es otra decisión, y es del arquitecto.
+
+**b) Cómo se haría dentro de un análisis de D, con coste fijo y sin modelo.**
+- **Lo que permite Pinecone, comprobado en el SDK 4.1.0 del repositorio:**
+  - consultar por vector o por el id de un registro del índice (`QueryByRecordId`, `node_modules/@pinecone-database/pinecone/dist/data/vectors/query.d.ts:36`);
+  - filtrar por metadatos;
+  - devolver sólo ids y parecidos, porque los valores y los metadatos no vienen si no se piden;
+  - traer vectores por id (`fetchVectors`, `lib/pinecone/vectors.ts:230`);
+  - el id de un vector ya dice de qué documento, generación y trozo es (`parseVectorId`, `vectors.ts:389`), así que una consulta sin metadatos basta para agrupar por documento.
+- **Lo que no permite:**
+  - no hay una consulta de «vecinos inversos»;
+  - no guarda, por registro, el parecido de su vecino 25.
+- **Lo que no he comprobado:** el topK máximo. La casa ya usó topK 1000 con metadatos el 23/09 (`lib/analysis/retrieval.ts:119`).
+- **Lo de hoy.**
+  - Una consulta por trozo, hasta 120 (`muestras.ts`), con topK 25 y metadatos (`retrieval.ts:328`), en lotes de 5 (`retrieval.ts:97`).
+  - NOR-10 son 67 consultas, en 14 tandas.
+  - Tiempos medidos en pasadas anteriores: de 0,3 s (15 consultas) a 2,3 s (30 consultas). El bloque 4 de `SQL_ENS_04` dará los de los dos NOR de hoy.
+  - El presupuesto: `maxDuration` 120 (`route.ts:54`), y 28 s de margen tras el juez.
+- **La comprobación.** El documento X es «cercano desde el otro lado» si D entraría entre los 25 vecinos de algún trozo X_j. Eso es si el parecido s(D_i, X_j) supera el del vecino 25 de X_j, que llamo radio r_j.
+  - Si X_j no salió en la consulta D_i, es que s < el último de los 25 de D_i, que llamo ρ_i.
+  - Así que un candidato nuevo por este lado cumple r_j < s < ρ_i: es un trozo con un vecindario más claro que el de D_i. Es el caso de TIC-01 frente a NOR-10.
+- **Las cuatro opciones, de más barata a más cara:**
+  1. **Leer lo ya guardado.** Cero consultas.
+     - Los rápidos anteriores de cada X guardan su cola con D y su puesto, que es lo que leyó `SQL_ENS_02`.
+     - Sólo sirve si D ya estaba en el corpus cuando se analizó X: un reanálisis desde la bandeja.
+     - No sirve para una subida nueva, que es el caso de la medida.
+  2. **Búsqueda ancha y el radio guardado.**
+     - Coste de consultas: ninguna más, las mismas C con un topK mayor (K′), sólo ids y parecidos. Con K′ = 100, NOR-10 recibe 6.700 resultados, frente a 1.675 hoy.
+     - Qué hay que guardar: r_j, un número por trozo. Ya se calcula hoy en el rápido de X, porque la consulta j es el trozo j, y se tira: es «el último score de cada consulta» de la adición de la sombra, aceptada para después.
+     - Límites:
+       - no sé a qué profundidad sale TIC-01 en la consulta 49 de NOR-10. Está más allá de 25, y no se ha medido cuánto;
+       - el radio se hace viejo. Si el corpus crece, el radio de verdad sube, y la prueba con el guardado deja pasar más (falla por exceso). Si se borra, baja, y deja pasar menos;
+       - un documento sin rápido (Drive, o de más de 120 trozos) no tiene radio.
+  3. **Una consulta por id desde cada X de la cola.** Exacta y al día.
+     - Coste: por cada X, su trozo más parecido a D, consultado por id con topK 25 más sus propios trozos, que hay que descontar. Son ⌈cola/5⌉ tandas más (14 documentos, 3 tandas).
+     - Sólo mira los X que D ya encontró, así que **no rescata a TIC-01**: sirve para ordenar, no para añadir.
+  4. **Calcularlo todo trayendo los vectores del corpus.** Exacta, pero su coste crece con el corpus. No es de coste fijo: descartada.
+- **Mi lectura:** si se quiere añadir candidatos, la única opción de coste fijo es la 2. Antes de construir nada, la pregunta de las cuatro pérdidas de después de la cola es mayor que la de la búsqueda.
+
+**a) La medida que propone el arquitecto: la veo bien, con tres condiciones.**
+1. **Uno a uno.** Se borra un documento y se vuelve a subir antes de tocar el siguiente. Así cada rápido ve los otros 15. Si se borran los seis de golpe, cada subida ve un corpus distinto. Con uno a uno el orden casi no importa; se fija para poder repetirlo: RRHH-09, RRHH-10, OPE-16, CLI-13, OPE-01 y RRHH-05.
+2. **Lo que se pierde al borrar.**
+   - Los rápidos anteriores de esos seis en el ensayo se borran con ellos (B.112).
+   - Sus filas de `comparaciones_de_parejas`, y las de otros rápidos que los tenían de candidato, se van en cascada. CLI-13 está en las de los dos NOR, y OPE-01 en la de NOR-10. Un `SQL_PAR_02` posterior saldría con más «faltan».
+   - `SQL_ENS_01` y `SQL_ENS_02` ya no se pueden volver a ejecutar con sentido: sus colas guardan los ids viejos. Sus salidas están archivadas.
+3. **Son 30 créditos:** seis rápidos de 5.
+
+### LA PREDICCIÓN DE CODE PARA `SQL_ENS_04` (escrita el 20/12/2026 a las 19:40, antes de borrar y subir nada)
+
+**Escalón 1** (la búsqueda; supone que los ficheros de `corpus-pruebas/` son los mismos que había en el ensayo)
+- Los seis tienen un rápido, con la criba v2 y tantas consultas como trozos. La memoria no corre, porque se suben desde el chat.
+- **El mejor score de cada NOR es el mejor par visto desde el NOR,** porque el coseno no tiene dirección. Igual en al menos 10 de los 12; si sale distinto, es que una de las dos consultas no tenía ese trozo entre sus 25.
+
+  | documento | NOR-11 | NOR-10 |
+  |---|---|---|
+  | RRHH-09 | 0,8886 | 0,8883 |
+  | RRHH-10 | 0,8933 | 0,8873 |
+  | OPE-16 | 0,8810 | 0,9101 |
+  | CLI-13 | 0,9498 | 0,9145 |
+  | OPE-01 | 0,8645 | 0,9029 |
+  | RRHH-05 | 0,8653 | 0,8830 |
+
+- NOR-10 está en la cola de los seis, y NOR-11 en la de al menos cinco; el dudoso es RRHH-05.
+- **El choque en este sentido, bloque 2:**
+  - RRHH-09: su consulta 2 encuentra NOR-11 por el trozo 2, el de la frase, con 0,8886.
+  - RRHH-10: su consulta 2 encuentra NOR-11 por el trozo 10 o por uno mejor, con 0,8837 o más, y no por el 8, el de la frase (0,8742). Sólo saldrá «la frase que choca» si el 10 también la lleva.
+  - OPE-16: su consulta 1 encuentra NOR-10 por el trozo 61 o por uno mejor, con 0,8827 o más, y no por el 36, el de la frase (0,8811). Si su trozo 2 también lleva la frase sembrada, sale una segunda línea, por el 43 o mejor, con 0,9101 o más.
+- c): NOR-10 entre los cinco primeros de al menos 4 de los seis.
+
+**Escalón 2** (el rerank y el juez; confianza baja)
+- De los tres choques, al menos dos llevan su NOR al juez y sacan la tarjeta del choque sembrado, como hicieron los tres controles nuevos.
+- CLI-13 lleva NOR-11 al juez y saca al menos una contradicción contra él. Desde NOR-11 salieron tres.
+- OPE-01 lleva NOR-10 al juez y saca al menos una tarjeta contra él, la del ciclo de 121 °C frente a 134 °C.
+- RRHH-05 no saca ninguna tarjeta contra un NOR.
+
+**Lo que la falsaría en lo que importa:** que los tres choques sumen menos de dos tarjetas sembradas desde su lado. Querría decir que la asimetría de la tabla del 20/12 (tres de tres desde el control, uno de seis desde el NOR) no se repite con los choques viejos.
+
+### LOS PASOS PARA EL DIRECTOR (en el ensayo, con el usuario del ensayo; 30 créditos)
+
+0. Escribir «git push origin main» (sube `SQL_ENS_04` y esta lectura; no hay código de producto) y esperar a Vercel.
+1. Para cada documento, en este orden: RRHH-09, RRHH-10, OPE-16, CLI-13, OPE-01 y RRHH-05.
+   - borrarlo;
+   - subir el fichero de `corpus-pruebas/` con «Analizar documento»;
+   - esperar al resultado;
+   - «Añadir al corpus».
+
+   Nada más: ni «No es error» ni «Mejorar con IA». Y no tocar el siguiente hasta terminar el anterior.
+2. Ejecutar `SQL_ENS_04_el_otro_lado.sql` desde GitHub y pegar la salida.

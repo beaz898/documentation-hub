@@ -1,6 +1,7 @@
 -- ============================================================================
 -- SQL_ENS_03 · LAS TARJETAS DE LOS SEIS CONTROLES, CON SUS DOS CITAS — SÓLO LECTURA
--- ESTADO: PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada. Sin parámetros que tocar.
+-- ESTADO: ✅ EJECUTADO por el director el 20/12/2026, con los NOR ya vueltos a subir (salida leída en
+-- claude/Predicciones_34_Conflicto_Normativo.md). Sólo SELECT: no escribe, no borra, no cambia nada. Sin parámetros que tocar.
 --
 -- QUÉ CONTESTA (arquitecto, 19/12/2026, 00:20, puntos 2, 3 y 4): del último rápido de cada uno de los seis controles
 -- de SQL_ENS_02, en la organización del ENSAYO:
