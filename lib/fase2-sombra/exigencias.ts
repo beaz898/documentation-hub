@@ -61,6 +61,8 @@ export const FRASES: Readonly<Record<string, { marca: string; choque: Partial<Re
   'OPE-16': { marca: 'periodicidad trimestral', choque: { 'NOR-10': 'todos los lunes' } },
   'FIN-01': { marca: 'se guardan dos años', choque: { 'NOR-11': 'mínimo de cinco años' } },
   'WEB-01': { marca: '121 grados durante quince minutos', choque: { 'NOR-10': 'durante 18 minutos' } },
+  // No está en la cola de NOR-10: no se exige a la lectura. Lo usa la profundidad, para el radio de sus trozos.
+  'TIC-01': { marca: 'a los doce meses', choque: { 'NOR-10': 'de forma indefinida' } },
 };
 
 /** Como en `SQL_ENS_01`: minúsculas y los espacios juntados. */

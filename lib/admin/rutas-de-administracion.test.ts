@@ -49,8 +49,8 @@ describe('las rutas de app/api/admin, cada una en su lista', () => {
   const todas = rutas();
   const listadas = [...DE_LA_CASA, ...DE_PRODUCTO, ...Object.keys(EXCEPCIONES)];
 
-  it('CONTROL POSITIVO: el recorrido encuentra las 26 de hoy', () => {
-    expect(todas.length).toBe(26);
+  it('CONTROL POSITIVO: el recorrido encuentra las 27 de hoy', () => {
+    expect(todas.length).toBe(27);
     expect(todas).toContain('medida-f130/arbitro');
     expect(todas).toContain('purge-expired');
   });

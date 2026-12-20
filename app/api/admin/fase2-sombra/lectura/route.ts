@@ -17,7 +17,7 @@ import { ANALIZADOS, type CodigoDelAnalizado } from '@/lib/fase2-sombra/exigenci
  * POST /api/admin/fase2-sombra/lectura?leer=ensayo — LA LECTURA BARATA DE LA FASE 2, EN SOMBRA Y FUERA DEL ANÁLISIS
  * (versión mínima para medir, `claude/Plan_Fase2_En_Sombra.md`; aprobada por el arquitecto el 20/12/2026, 20:40).
  *
- * ⚠️ ES LA ÚNICA RUTA DE LA CASA QUE LEE OTRA ORGANIZACIÓN QUE LA DE SU SESIÓN (con la de la profundidad, que vendrá).
+ * ⚠️ ES LA ÚNICA RUTA DE LA CASA QUE LEE OTRA ORGANIZACIÓN QUE LA DE SU SESIÓN, con la de la profundidad.
  * Quien llama pasa por `entrarComoCasa`, con su sesión de siempre; la organización que se lee sale de la lista cerrada de
  * `lib/fase2-sombra/organizaciones.ts` (la casa y el ensayo, por id), que caduca el 31/01/2027. Primero la puerta (a
  * quien no es de la casa, 404) y después la caducidad (410), para que el 410 no le diga a nadie de fuera que existe.

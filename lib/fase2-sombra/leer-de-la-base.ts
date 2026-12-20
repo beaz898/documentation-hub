@@ -25,18 +25,27 @@ export async function leerLosDocumentos(supabase: Supabase, orgId: string):
   };
 }
 
+/** El último rápido guardado de un documento: su fecha, su criba y la huella del texto que analizó. */
+export async function leerElUltimoRapido(supabase: Supabase, orgId: string, documentId: string, etiqueta: string):
+  Promise<{ ok: true; fila: { created_at: string; criba: unknown; huella: string | null } } | { ok: false; error: string }> {
+  const { data, error } = await supabase.from('analysis_results')
+    .select('created_at, criba:analysis->criba, huella:analysis->>huellaDelAnalizado')
+    .eq('org_id', orgId).eq('document_id', documentId).eq('analysis_type', 'quick')
+    .order('created_at', { ascending: false }).limit(1);
+  if (error) return { ok: false, error: `${etiqueta}: el rápido no se pudo leer: ${error.message}` };
+  const fila = (data ?? [])[0] as { created_at: string; criba: unknown; huella: string | null } | undefined;
+  if (!fila) return { ok: false, error: `${etiqueta}: no tiene ningún rápido guardado` };
+  return { ok: true, fila };
+}
+
 export async function leerUnRapido(
   supabase: Supabase, orgId: string, analizado: CodigoDelAnalizado, docs: readonly (DocumentoDelCorpus & { generacion: number })[],
 ): Promise<LecturaArmada> {
   const a = elAnalizado(docs, analizado);
   if (!a.ok) return a;
-  const { data, error } = await supabase.from('analysis_results')
-    .select('created_at, criba:analysis->criba, huella:analysis->>huellaDelAnalizado')
-    .eq('org_id', orgId).eq('document_id', a.doc.id).eq('analysis_type', 'quick')
-    .order('created_at', { ascending: false }).limit(1);
-  if (error) return { ok: false, error: `${analizado}: el rápido no se pudo leer: ${error.message}` };
-  const fila = (data ?? [])[0] as { created_at: string; criba: unknown; huella: string | null } | undefined;
-  if (!fila) return { ok: false, error: `${analizado}: no tiene ningún rápido guardado` };
+  const r = await leerElUltimoRapido(supabase, orgId, a.doc.id, analizado);
+  if (!r.ok) return r;
+  const fila = r.fila;
 
   const generacionDe = new Map(docs.map(d => [d.id, d.generacion]));
   const trozos = async (documentId: string) =>

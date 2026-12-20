@@ -10,7 +10,7 @@ export default function Fase2EnSombra() {
   const [salida, setSalida] = useState('');
   const [ocupado, setOcupado] = useState(false);
 
-  async function medir(ruta: 'lectura?leer=ensayo&ensayo=1' | 'lectura?leer=ensayo') {
+  async function medir(ruta: 'lectura?leer=ensayo&ensayo=1' | 'lectura?leer=ensayo' | 'profundidad?leer=ensayo') {
     setOcupado(true);
     setSalida(`Midiendo ${ruta}…`);
     try {
@@ -32,6 +32,10 @@ export default function Fase2EnSombra() {
       <p>
         <button disabled={ocupado} onClick={() => medir('lectura?leer=ensayo&ensayo=1')}>Lectura · ensayo: los lotes y el primer prompt (sin modelo, no gasta)</button>{' '}
         <button disabled={ocupado} onClick={() => medir('lectura?leer=ensayo')}>Lectura · una pulsación (gasta en la API, unos 0,03 $)</button>
+      </p>
+      <p>La profundidad de TIC-01 desde NOR-10: repite la búsqueda con los vectores guardados, sin modelo y sin embeber. Una pulsación:</p>
+      <p>
+        <button disabled={ocupado} onClick={() => medir('profundidad?leer=ensayo')}>Profundidad · una pulsación (sólo Pinecone, sin modelo)</button>
       </p>
       <pre style={{ whiteSpace: 'pre-wrap', background: '#f4f4f4', padding: '1rem', fontSize: 12 }}>{salida}</pre>
     </main>
