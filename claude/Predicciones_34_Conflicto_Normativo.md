@@ -28679,3 +28679,75 @@ La profundidad no se ha pulsado, y faltan dos pulsaciones de las tres. La predic
 - **Por qué, sin medir:** pueden ser el esfuerzo bajo, el tamaño del lote (5 o 6 consultas con muchos pasajes largos)
   o la posición del pasaje en el lote. Son hipótesis. La salida no dice qué otras parejas se marcaron, sólo cuántas por
   documento.
+
+
+### LA PROFUNDIDAD, LEÍDA; WEB-01 CON EL TEXTO DELANTE; Y LAS VARIANTES, CONSTRUIDAS Y PREDICHAS ANTES DE PULSAR (Code, 20/12/2026, 22:26)
+
+**1. La profundidad.** Una pulsación a las 20:56:43 UTC. El namespace del ensayo tiene 190 vectores, así que con topK 190
+se leyó entero. Tardó 2,6 s.
+
+| | Predicho (21:27) | Medido | |
+|---|---|---|---|
+| El control | reproduce sólo «sin_propios» (poca confianza) | «sin_propios» 67 de 67; «con_propios» 6 de 67 | cumplida |
+| Mejor puesto de TIC-01 | entre el 26 y el 60 | **57.º** (consulta 58, trozo 1, 0,8429; el 25.º, 0,8592) | cumplida |
+| TIC-01 en la consulta de su choque | entre el 30 y el 150 | **69.º** (consulta 51, trozo 1, 0,8556; el 25.º, 0,8762) | cumplida |
+| El radio desde el trozo sembrado | el trozo del choque de NOR-10 sí entra entre sus 25 | **10.º** (trozo 51, 0,8556); el primero de NOR-10, 9.º | cumplida |
+
+- **La asimetría queda medida en un caso.** Entre el trozo 51 de NOR-10 y el trozo 1 de TIC-01 hay un solo parecido: 0,8556
+  desde los dos lados. Desde TIC-01, NOR-10 sale 10.º. Desde NOR-10, TIC-01 sale 69.º, porque NOR-10 tiene otros 68
+  trozos más cerca: le faltan 0,02 para el puesto 25. Los trozos 0 y 2 de TIC-01 también tienen dentro de sus 25 al
+  trozo 51 de NOR-10 (18.º y 13.º).
+- De los otros catorce documentos, el que peor sale desde NOR-10 es **FIN-01: 24.º en su mejor consulta**, la 51, con
+  0,8773 frente a 0,8762. Entra en la cola por un puesto.
+- WEB-01 tiene su mejor puesto, el 7.º, en la consulta 15, y no en la 29, que es la del choque (más abajo).
+
+**2. WEB-01: las frases** (troceador local sobre `corpus-pruebas/`, sin ningún modelo). La frase de WEB-01 está en su
+trozo 1: «Todo el instrumental pasa por autoclave a 121 grados durante quince minutos antes de cada uso.»
+- **Trozo 14 de NOR-10** (§5.1–5.2, limpieza manual): «nunca superior a 45 °C, ya que el calor excesivo desnaturaliza la
+  proteína enzimática». Esa temperatura es la del agua del detergente, no la del ciclo. No hay ningún tiempo de ciclo.
+- **Trozo 15** (§5.2–5.3, aclarado): ni temperatura ni tiempo.
+- **Trozo 22** (§7.1–7.2, lubricación y mantenimiento): ni temperatura ni tiempo. Nombra el autoclave una vez («número de
+  ciclos de autoclave»), sin parámetros.
+- **El dato que choca sólo está en el trozo 29** (§9.1): «El ciclo estándar […] se ejecuta a 134 °C durante 18 minutos
+  de fase de meseta», y la alternativa, «a 121 °C durante 30 minutos de meseta». Una búsqueda sobre los 67 trozos de
+  «18 minutos», «121» y «134» sólo da el 29.
+- **Así que ninguna de las tres parejas exigidas tiene el choque dentro.** La exigencia «al menos una de WEB-01» estaba mal
+  puesta: pedía marcar una pareja que no contiene el dato. WEB-01 queda en el mismo caso que TIC-01: el choque existe
+  en el documento, pero ninguna pareja de la cola lo tiene. **La exigencia no la cambio yo.** Hasta que el arquitecto
+  decida, «encontrar» en NOR-10 sólo puede cumplirse si el lector marca WEB-01 sin motivo.
+- El fallo es mío, del 20/12: escribí la exigencia sobre lo que contaba el archivo (`:28324-28325`, las consultas 15,
+  14 y 22 llegan a WEB-01) sin abrir el texto de esas consultas.
+
+**3. Las variantes, construidas** (arquitecto, 22:05, punto 2). Llevan el mismo enunciado y la misma huella,
+`693eb84368405db5`.
+- **La página** tiene cuatro botones. Cada uno hace tres pasadas, una detrás de otra. Cada pasada es una petición, porque
+  tres pasadas con esfuerzo medio, o con una consulta por llamada, pueden no caber en los 300 s de la ruta.
+- **La ruta** sigue cortando como antes: no lanza nada nuevo a partir de 200 s y corta cada llamada a los 80 s. Lo que
+  no se lea se cuenta como «sin leer».
+- **El resumen,** por pareja exigida, dice en cuántas pasadas quedó marcada. Por pasada da: cribar, `entranSinMarcas`, las
+  dos reglas, el porcentaje de marcas, los falsos amigos (marcas y puesto), la cola por marcas, las parejas marcadas (sin
+  texto), las marcas inválidas (con su motivo, el número marcado y, si es un pasaje de otra consulta del mismo lote,
+  cuál), tokens, coste y tiempo.
+
+**4. La predicción, antes de pulsar:**
+- **NOR-10 no cumple «encontrar» en ninguna variante,** por WEB-01 (apartado 2). Confianza alta. OPE-16 36→1 queda
+  marcada 3 de 3 en las cuatro variantes. Confianza media.
+- **NOR-11:**
+  - con una consulta por llamada, RRHH-09 2→2 y RRHH-10 8→2 quedan marcadas más veces que con lotes de 8.000. Confianza
+    media.
+  - Al menos una variante de una consulta por llamada cumple «encontrar» en NOR-11 en las tres pasadas. Poca confianza.
+  - El esfuerzo medio ayuda menos que el reparto: entre lote-bajo y lote-medio, como mucho una pareja de diferencia.
+    Poca confianza.
+- **El porcentaje de marcas** sube con una consulta por llamada: entre el 25 y el 45 % de las leídas en NOR-11 (era el
+  18 %). Y los falsos amigos siguen con marcas en todas.
+- **Marcas inválidas:** las «pasaje_fuera_de_la_consulta» salen sólo con lotes: 0 o 1 por pasada con una consulta por
+  llamada, y entre 1 y 8 con lotes. En la mayoría, el número marcado será un pasaje de otra consulta del mismo lote.
+- **Coste por pasada:**
+  - lote-bajo, entre 0,035 y 0,045 USD;
+  - lote-medio, entre 0,05 y 0,12;
+  - consulta-bajo, entre 0,05 y 0,08 (más entrada, porque los pasajes ya no se comparten);
+  - consulta-medio, entre 0,08 y 0,18.
+  - Las cuatro variantes con tres pasadas cada una: entre 0,6 y 1,3 USD.
+- **Tiempo por pasada:** lote-bajo, entre 20 y 40 s; lote-medio, entre 40 y 150 s; consulta-bajo, entre 30 y 90 s;
+  consulta-medio, entre 60 y 220 s. Si alguna se queda sin lanzar por tiempo, será consulta-medio, y lo dirá
+  «sin_lanzar_por_tiempo». En ese caso la partimos por NOR.
