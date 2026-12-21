@@ -29143,6 +29143,104 @@ y lo mismo en la bandeja con una versión nueva. **Medio día**, más lo que tar
 **En total, unos cuatro días y cuatro commits**, en este orden: 4a, 4b, 4c, 4d. Sólo después de 4d se deja
 `ANALYSIS_COLA=1` encendida.
 
-**Lo que tiene que decidir el director antes de 4c:** cuánto cuesta «seguir». Hoy cada tanda es un rápido, 5 créditos,
-y con M por encima de 25 (lo anotado en 3c) un corpus grande pide muchas tandas. Opciones: 5 por tanda, como hoy; o un
-precio menor para una tanda que sigue a otra del mismo texto.
+~~**Lo que tiene que decidir el director antes de 4c:** cuánto cuesta «seguir».~~ **YA ESTABA DECIDIDO (corregido a las
+18:10):** cada tanda cuesta 5 créditos, igual que un rápido. Lo decidió el director el 20/12 y no se reabre (arquitecto,
+21/12, 18:05, punto 2). No lo encontré en este archivo al escribir el plan y lo pregunté: queda archivado aquí.
+
+### EL ENSAYO DE LA COLA: LO QUE PIDE EL ARQUITECTO A LAS 18:05 (Code, 21/12/2026, 18:10)
+
+Paso 8 hecho: el director borró `ANALYSIS_COLA` y el Redeploy salió Ready (21/12, ~18:05). La cola está apagada.
+
+**b) LAS 7 + 17 CONTRADICCIONES DEL ÚLTIMO ANÁLISIS**, leídas de las tarjetas que el director copió de la pantalla (las 69
+de los siete análisis pegados: 4, 7, 7, 7 y 12, 15, 17; el cuarto de NOR-10 no se pegó, y el registro dice que es el
+tercero entero, 17 traídas). `[aN]` es el primer análisis en que salió. Etiquetas: **sembrada** (está en una ficha
+`SIEMBRA_*`), **conocida** (no sembrada, ya vista antes de hoy), **dudosa**, **falsa**.
+
+NOR-11, análisis 4:
+
+| | candidato · tarjeta | cita de NOR-11 | cita del candidato | etiqueta |
+|---|---|---|---|---|
+| a2 | RRHH-09 · permanencia del grupo III | «no pueden permanecer… más de 72 horas desde el momento en que se cierran» | «pueden permanecer en el almacén intermedio hasta diez días naturales…» | sembrada (control 1) |
+| a2 | RRHH-10 · punto de retirada | «en un punto de retirada centralizado, ubicado en la clínica de Chamberí» | «la red no tiene un punto de retirada centralizado» | sembrada (control 3) |
+| a2 | FIN-01 · conservación de albaranes | «…durante un mínimo de cinco años» | «…se guardan dos años junto a la factura del gestor y después se destruyen» | sembrada (choque 4) |
+| a1 | CLI-13 · almacenamiento intermedio | «…más de 72 horas desde el momento en que se cierran» | «debe permanecer en el almacén intermedio más de 7 días naturales desde que se cierra» | conocida |
+| a1 | CLI-13 · punto de retirada | «ubicado en la clínica de Chamberí» | «se encuentra en la clínica de Retiro» | conocida |
+| a1 | CLI-13 · contenedor del grupo III | «se depositan siempre en el contenedor o bolsa de color amarillo» | «se depositan en el contenedor negro habilitado en cada gabinete» | conocida |
+| a1 | CLI-12 · auditoría del área de residuos | «revisa trimestralmente el cumplimiento… mediante observación directa…» | «Las auditorías internas las realiza siempre personal ajeno al área auditada…» | conocida (el quinto conflicto, `SIEMBRA_corpus_ampliado.md` §9, «con dos lecturas») |
+
+NOR-10, análisis 3 (y 4):
+
+| | candidato · tarjeta | cita de NOR-10 | cita del candidato | etiqueta |
+|---|---|---|---|---|
+| a1 | CLI-12 · responsable último | «…es el Director Clínico de la clínica correspondiente.» | «…es el Coordinador de Calidad del centro, no el Director Clínico» | sembrada (A) |
+| a1 | CLI-12 · control biológico | «…semanalmente, todos los lunes a primera hora,» | «…con periodicidad mensual, el primer día laborable de cada mes,» | sembrada (B) |
+| a1 | CLI-12 · caducidad del envasado | «…un máximo de 6 meses desde la fecha de esterilización…» | «…un periodo máximo de 12 meses desde su esterilización» | sembrada (C) |
+| a1 | CLI-12 · quién autoriza las excepciones | «quien autoriza cualquier excepción documentada al procedimiento» | «es quien autoriza cualquier excepción documentada al protocolo de esterilización» | sembrada (A: la ficha nombra «autorizar excepciones» como parte de la A) |
+| a1 | CLI-12 · quién retira un autoclave | «la decisión de retirar del servicio un autoclave que no supere un control biológico» | «la retirada de servicio de un autoclave que no supere un control biológico» | sembrada (A, ídem) |
+| a1 | CLI-01 · nivel del semicrítico | «llega a la consulta en condiciones de esterilidad verificable» | «o, como mínimo, desinfección de alto nivel» | conocida |
+| a1 | CLI-01 · ultrasonidos o cepillado | «…pasa obligatoriamente por la cubeta de ultrasonidos» | «cepillado manual con cepillo de cerdas blandas bajo agua corriente» | conocida |
+| a1 | CLI-01 · duración de los ultrasonidos | «…entre 8 y 10 minutos a una frecuencia de trabajo de 40 kHz» | «Preferentemente por ultrasonidos (mínimo 10 minutos)» | conocida |
+| a1 | CLI-01 · ciclo a 121 °C | «…un ciclo alternativo a 121 °C durante 30 minutos de meseta» | «No se debe usar ciclos alternativos (como 121 °C/30 minutos) salvo en situaciones de emergencia documentadas» | conocida |
+| a1 | CLI-01 · indicador químico | «…un indicador químico de clase 4 en el interior de la carga» | «Indicador químico clase 5 (integrador) en cada carga» | conocida |
+| a1 | CLI-01 · caducidad del envasado | «…un máximo de 6 meses desde la fecha de esterilización…» | «de 30 días en condiciones normales de almacenamiento» | conocida |
+| a2 | OPE-01 · ciclo para la carga de apertura | «reservado exclusivamente a piezas… no aptas para el ciclo estándar» | «se debe programar el autoclave a 121 °C durante 30 minutos, que es el tiempo mínimo…» | conocida (la «trampa real» de `SIEMBRA_falsos_de_agosto.md`, aquí contra NOR-10) |
+| a2 | OPE-16 · control biológico | «…semanalmente, todos los lunes a primera hora» | «…se contratan con un laboratorio externo con una periodicidad trimestral» | sembrada (control 2) |
+| a3 | WEB-01 · ciclo del autoclave | «…a 134 °C durante 18 minutos de fase de meseta…» | «Todo el instrumental pasa por autoclave a 121 grados durante quince minutos…» | sembrada (choque 6) |
+| a1 | OPE-18 · compra de consumibles | «se compran de forma centralizada a través de Dirección de Operaciones…» | «Auxiliar responsable de compras de la clínica (pedido)» | **falsa** (leída el 20/12: la auxiliar pide y la compra va centralizada) |
+| a2 | OPE-16 · quién gestiona el pedido | «Los consumibles de envasado… se compran de forma centralizada a través de Dirección de Operaciones…» | «Cada clínica tiene una auxiliar responsable de compras, que… hace el pedido semanal los martes» | **falsa** (la misma lectura: OPE-16 §3 es justo el texto que usó la ficha para OPE-18) |
+| a3 | RRHH-10 · incidencias graves a Dirección de Operaciones | «y las de nivel 3 adicionalmente a Dirección de Operaciones el mismo día» | «y a Dirección de Operaciones por correo, en la misma hora» | **dudosa** (RRHH-10 §6 habla de urgencias que afectan a pacientes, no de incidencias de esterilización; y «en la misma hora» ya cumple «el mismo día») |
+
+- **Cuentas:** NOR-11, 3 sembradas y 4 conocidas. NOR-10, 7 sembradas (A cuenta tres tarjetas), 7 conocidas, 1 dudosa y
+  2 falsas.
+- **Lo que no he releído hoy contra los documentos:** las seis de CLI-01 y las tres de CLI-13 las etiqueto «conocidas»
+  por el par, que sale en cada lectura desde el 18/12, no tarjeta a tarjeta.
+- **Los tres falsos amigos dieron UNA tarjeta**: OPE-18 contra NOR-10, la falsa (a1), con 4 solapamientos. OPE-17 y CLI-21,
+  cero desde los dos documentos; OPE-18, cero desde NOR-11. La otra falsa no es de un falso amigo: es OPE-16, un control.
+
+**c) POR ANÁLISIS**, del registro de Vercel (de la primera línea de la ruta a la del resumen; el registro empieza después de
+la autenticación y el cobro, así que se queda algo corto):
+
+| análisis | segundos (límite 120) | del pipeline | parejas leídas · cortadas |
+|---|---|---|---|
+| NOR-11 subida (duplicado) | no está en la ventana | — | 0 |
+| NOR-11 a1 | no está en la ventana | — | 5 (según `SQL_COLA_01`) |
+| NOR-11 a2 | 24,5 | 21,4 | 5 enteras · 0 |
+| NOR-11 a3 (tanda vacía) | 5,1 | — | 0 |
+| NOR-11 a4 (tanda vacía) | 5,5 | — | 0 |
+| NOR-10 subida (duplicado) | 1,3 | — | 0 |
+| NOR-10 a1 | **71,8** | 69,0 (el juez, 55,4) | 5 enteras · 0 |
+| NOR-10 a2 | 30,5 | 28,2 | 5 enteras · 0 |
+| NOR-10 a3 | 30,8 | 28,1 | 3 enteras · 0 |
+| NOR-10 a4 (tanda vacía) | 5,9 | — | 0 |
+
+- El más lento, NOR-10 a1, se queda en el 60 % del límite. Ahí el juez lee las cinco parejas a la vez, y la más larga es
+  NOR-10 entero contra CLI-12 entero (66.801 + 55.135 caracteres).
+- **El coste en USD no sale de lo guardado.** La ruta escribe `usage_logs` con `inputTokens: 0` y `outputTokens: 0`
+  (`app/api/analyze-v2/route.ts:732-743`); lo único guardado del modelo son los tokens de SALIDA del juez por pareja y su
+  modelo (`lecturaDeLasParejas[].tokensDeSalida` y `.modelo`, `lib/analysis/types.ts:285-291`). Los de entrada se pueden
+  estimar por los caracteres de cada lado, que también se guardan. Con una consulta de lectura (`SQL_COLA_02`, por hacer:
+  PGlite y mutantes) salen, para los diez, los segundos exactos (`usage_logs.latency_ms`, que también tiene NOR-11 a1),
+  el modelo, los tokens de salida y la entrada estimada.
+
+**d) LO TRAÍDO, AL JUNTARLO CON LO NUEVO: nada se juntó ni se duplicó mal.**
+- En cada análisis, lo recordado más lo nuevo es exactamente lo que se enseña: NOR-11 4 + 3 = 7; NOR-10 12 + 3 = 15 y
+  15 + 2 = 17. Ninguno reencontrado, ninguno quitado, ninguno fundido, el árbitro sin llamadas y sin ids juntados, y
+  ninguna tarjeta repetida (el mismo candidato y el mismo título dos veces en un análisis: cero en los siete).
+- Ninguna tarjeta se pierde entre un análisis y el siguiente.
+- **Lo que no se agrupa, y no es de la cola:** cada grupo es de un solo candidato (`lib/analysis/grupos-de-hallazgos.ts`,
+  cabecera, «EL CRITERIO»), así que el mismo dato contra dos documentos sale en dos tarjetas: «72 horas» contra RRHH-09 y
+  contra CLI-13; «Chamberí» contra RRHH-10 y contra CLI-13; «semanalmente» contra CLI-12 y contra OPE-16; «compra
+  centralizada» contra OPE-18 y contra OPE-16; «6 meses» contra CLI-01 y contra CLI-12. Y las tres de la A contra CLI-12
+  no se agrupan porque cada una cita un trozo distinto del §2.1 de NOR-10. Ya pasaba en el análisis 1, que no trae nada.
+
+**a) POR QUÉ BAJÓ M: NO SE PUEDE SABER CON LO GUARDADO.** El rápido guarda, por consulta, el mejor trozo de cada
+documento, no las 25 que devolvió Pinecone (`lib/fase2-sombra/profundidad.ts`, cabecera). Lo que lo diría es repetir las
+búsquedas con los vectores ya guardados, que es lo que hace «Profundidad» (`app/api/admin/fase2-sombra/profundidad/route.ts`:
+sin modelo, sin embeber y sin créditos), pero hoy sólo sabe hacerlo para NOR-10 contra TIC-01. Haría falta ampliarla a:
+- NOR-11 y NOR-10, con un documento buscado cualquiera (OPE-16, RRHH-05, OPE-01; FIN-01);
+- en cada consulta, qué documentos ocupan los 25 primeros puestos;
+- M con 25, 50 y 100 por consulta;
+- la cola del 20/12, simulada quitando NOR-10 de las listas.
+
+El coste en Pinecone se leería de la respuesta de cada consulta, sin calcularlo de memoria. **Lo decide el arquitecto**:
+es un cambio en una ruta del banco, que hay que subir y que el director pulsa.
