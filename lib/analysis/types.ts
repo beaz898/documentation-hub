@@ -308,6 +308,8 @@ export interface LecturaDeLaPareja {
    *  regla de deuda del 10/11: una condición que hace falta para interpretar una medición se guarda con la medición, no se consulta
    *  después. Dos pasadas con la misma huella le mandaron al juez exactamente el mismo texto. AUSENTE en los análisis anteriores. */
   huellaDelPrompt?: string;
+  /** 21/12/2026: la de la PLANTILLA del prompt (`huellaDeLaPlantilla`, judge.ts), sin los textos. AUSENTE antes. */
+  huellaDeLaPlantilla?: string;
 }
 
 /** Caracteres del texto del analizado que armó el juez, y los que vio. En el

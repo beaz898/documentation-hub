@@ -41,6 +41,16 @@ export interface ParejaPreparada {
   modelo_del_juez: string;
   huella_del_prompt: string;
   hallazgos: number;
+  /** 21/12/2026 (commit 3a): la huella de la plantilla del juez (`huellaDeLaPlantilla`); null si la lectura no la trae. */
+  huella_de_la_plantilla: string | null;
+  /** 21/12/2026 (commit 3a): la generación activa del candidato al comparar; con `candidato_hash` null, su identidad. */
+  candidato_generacion: number | null;
+}
+
+/** Lo que identifica el texto de un candidato: su `content_hash` y su generación activa. */
+export interface VersionDelCandidato {
+  hash: string | null;
+  generacion: number | null;
 }
 
 /** La fila que se escribe: la preparada, atada al análisis guardado. */
@@ -68,7 +78,7 @@ export function filasDeLasParejas(a: {
   lecturas: ReadonlyArray<LecturaDeLaPareja>;
   juicios: ReadonlyArray<DocumentJudgment>;
   fallidas: ReadonlySet<string>;
-  huellasDeLosCandidatos: ReadonlyMap<string, string | null>;
+  versionesDeLosCandidatos: ReadonlyMap<string, VersionDelCandidato>;
 }): { filas: ParejaPreparada[]; sinHuellaDelPrompt: number } {
   const juicioDe = new Map(a.juicios.map(j => [j.documentId, j]));
   const filas: ParejaPreparada[] = [];
@@ -77,32 +87,37 @@ export function filasDeLasParejas(a: {
     if (!l.modelo || !l.huellaDelPrompt) { sinHuellaDelPrompt += 1; continue; }
     const fallida = a.fallidas.has(l.documentId);
     const j = juicioDe.get(l.documentId);
+    const version = a.versionesDeLosCandidatos.get(l.documentId);
     filas.push({
       org_id: a.orgId,
       analizado_hash: a.analizadoHash,
       analizado_document_id: a.analizadoDocumentId,
       candidato_document_id: l.documentId,
-      candidato_hash: a.huellasDeLosCandidatos.get(l.documentId) ?? null,
+      candidato_hash: version?.hash ?? null,
       lectura: l.regimen,
       estado: estadoDeLaPareja(l, fallida),
       modelo_del_juez: l.modelo,
       huella_del_prompt: l.huellaDelPrompt,
       hallazgos: fallida || !j ? 0 : j.contradictions.length + j.overlappingContent.length,
+      huella_de_la_plantilla: l.huellaDeLaPlantilla ?? null,
+      candidato_generacion: version?.generacion ?? null,
     });
   }
   return { filas, sinHuellaDelPrompt };
 }
 
-/** Las huellas de los candidatos (`documents.content_hash`), de la organización. Si la lectura falla, vacío. */
-async function huellasDeLosCandidatos(supabase: SupabaseClient, orgId: string, ids: string[]): Promise<Map<string, string | null>> {
-  const huellas = new Map<string, string | null>();
+/** Las versiones de los candidatos (`content_hash` y `active_generation`), de la organización. Si la lectura falla, vacío. */
+async function versionesDeLosCandidatos(supabase: SupabaseClient, orgId: string, ids: string[]): Promise<Map<string, VersionDelCandidato>> {
+  const huellas = new Map<string, VersionDelCandidato>();
   if (ids.length === 0) return huellas;
-  const { data, error } = await supabase.from('documents').select('id, content_hash').eq('org_id', orgId).in('id', ids);
+  const { data, error } = await supabase.from('documents').select('id, content_hash, active_generation').eq('org_id', orgId).in('id', ids);
   if (error) {
     console.warn(`[parejas] no se pudieron leer las huellas de los candidatos | org=${orgId} | ${errorParaElRegistro(error)}`);
     return huellas;
   }
-  for (const f of (data ?? []) as Array<{ id: string; content_hash: string | null }>) huellas.set(f.id, f.content_hash);
+  for (const f of (data ?? []) as Array<{ id: string; content_hash: string | null; active_generation: number | null }>) {
+    huellas.set(f.id, { hash: f.content_hash, generacion: f.active_generation ?? null });
+  }
   return huellas;
 }
 
@@ -117,10 +132,10 @@ export async function prepararLasParejas(a: {
   fallidas: ReadonlySet<string>;
 }): Promise<{ filas: ParejaPreparada[]; contadores: PipelineCounters }> {
   try {
-    const huellas = await huellasDeLosCandidatos(a.supabase, a.orgId, a.lecturas.map(l => l.documentId));
+    const huellas = await versionesDeLosCandidatos(a.supabase, a.orgId, a.lecturas.map(l => l.documentId));
     const r = filasDeLasParejas({
       orgId: a.orgId, analizadoHash: huellaDelTexto(a.textoDelAnalizado), analizadoDocumentId: a.documentoDelAnalizado,
-      lecturas: a.lecturas, juicios: a.juicios, fallidas: a.fallidas, huellasDeLosCandidatos: huellas,
+      lecturas: a.lecturas, juicios: a.juicios, fallidas: a.fallidas, versionesDeLosCandidatos: huellas,
     });
     return {
       filas: r.filas,

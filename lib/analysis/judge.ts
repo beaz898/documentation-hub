@@ -741,6 +741,23 @@ export function huellaDelPrompt(prompt: string): string {
   return createHash('sha256').update(prompt, 'utf8').digest('hex').slice(0, 16);
 }
 
+/**
+ * LA HUELLA DE LA PLANTILLA (21/12/2026, commit 3a, arquitecto 09:20, b1): la de `promptDelJuez` con marcas en lugar de los
+ * nombres, la fuente y los dos textos, y con el aviso de lo omitido escrito (su plantilla también es del juez). La de
+ * `huellaDelPrompt` cambia con cada pareja; ésta sólo si cambia la plantilla, y con el modelo dice «el mismo juez» en
+ * `comparaciones_de_parejas.huella_de_la_plantilla`. ⚠️ No cubre cómo se arman los dos bloques (`buildAnalyzedDocumentText`,
+ * las tablas): eso lo dice el régimen de lectura. Ni el `effort` ni los `max_tokens` de la llamada: van en `parametros`.
+ */
+let plantillaCalculada: string | undefined;
+export function huellaDeLaPlantilla(): string {
+  plantillaCalculada ??= huellaDelPrompt(promptDelJuez({
+    nombreDelAnalizado: '{{NOMBRE_DEL_ANALIZADO}}', textoAnalizado: '{{TEXTO_DEL_ANALIZADO}}',
+    avisoDeLoOmitido: avisoDeLoOmitido({ regimen: 'corte_honesto', analizado: { caracteres: 1, mostrados: 0, dejoFuera: true } }),
+    nombreDelCandidato: '{{NOMBRE_DEL_CANDIDATO}}', fuenteDelCandidato: 'manual', bloqueCandidato: '{{BLOQUE_DEL_CANDIDATO}}',
+  }));
+  return plantillaCalculada;
+}
+
 export function promptDelJuez(p: {
   nombreDelAnalizado: string; textoAnalizado: string; avisoDeLoOmitido: string;
   nombreDelCandidato: string; fuenteDelCandidato: RerankedCandidate['source']; bloqueCandidato: string;
@@ -990,6 +1007,8 @@ async function judgeSingleDocument(args: {
   });
   // 11/11/2026: la huella de lo que se envía, guardada con la pareja (LecturaDeLaPareja.huellaDelPrompt)
   lectura.huellaDelPrompt = huellaDelPrompt(prompt);
+  // 21/12/2026 (commit 3a): y la de la plantilla, la misma en todas las parejas mientras el juez no cambie.
+  lectura.huellaDeLaPlantilla = huellaDeLaPlantilla();
 
   try {
     const response = await (args.obtenerRespuesta ?? respuestaDelProducto)(prompt, {

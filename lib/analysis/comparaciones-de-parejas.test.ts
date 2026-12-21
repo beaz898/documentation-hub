@@ -63,20 +63,33 @@ describe('filasDeLasParejas (pura)', () => {
       lecturas: [lectura('b', { regimen: 'corte_honesto' }), lectura('c'), lectura('d', { huellaDelPrompt: undefined }), lectura('e', { modelo: undefined })],
       juicios: [juicio('c', 2, 1), juicio('b', 1, 0)],
       fallidas: new Set(['c']),
-      huellasDeLosCandidatos: new Map([['b', 'f'.repeat(64)]]),
+      versionesDeLosCandidatos: new Map([['b', { hash: 'f'.repeat(64), generacion: 3 }]]),
     });
     expect(r.sinHuellaDelPrompt).toBe(2);
-    expect(r.filas.map(f => [f.candidato_document_id, f.lectura, f.estado, f.hallazgos, f.candidato_hash])).toEqual([
-      ['b', 'corte_honesto', 'leida', 1, 'f'.repeat(64)],
-      ['c', 'pareja_entera', 'fallida', 0, null],
+    expect(r.filas.map(f => [f.candidato_document_id, f.lectura, f.estado, f.hallazgos, f.candidato_hash, f.candidato_generacion])).toEqual([
+      ['b', 'corte_honesto', 'leida', 1, 'f'.repeat(64), 3],
+      ['c', 'pareja_entera', 'fallida', 0, null, null],
     ]);
     expect(r.filas[0]).toMatchObject({ org_id: 'o', analizado_hash: 'h'.repeat(64), analizado_document_id: null, modelo_del_juez: 'claude-haiku-4-5-20251001', huella_del_prompt: H16 });
   });
 
   it('sin juicio de esa pareja, 0 hallazgos', () => {
-    const r = filasDeLasParejas({ orgId: 'o', analizadoHash: 'x', analizadoDocumentId: 'n', lecturas: [lectura('z')], juicios: [], fallidas: new Set(), huellasDeLosCandidatos: new Map() });
+    const r = filasDeLasParejas({ orgId: 'o', analizadoHash: 'x', analizadoDocumentId: 'n', lecturas: [lectura('z')], juicios: [], fallidas: new Set(), versionesDeLosCandidatos: new Map() });
     expect(r.filas[0].hallazgos).toBe(0);
     expect(r.filas[0].analizado_document_id).toBe('n');
+  });
+
+  it('commit 3a: la huella de la plantilla viene de la lectura (null si no la trae); la generación, de la versión del candidato', () => {
+    const r = filasDeLasParejas({
+      orgId: 'o', analizadoHash: 'x', analizadoDocumentId: null,
+      lecturas: [lectura('b', { huellaDeLaPlantilla: 'fedcba9876543210' }), lectura('c')],
+      juicios: [], fallidas: new Set(),
+      versionesDeLosCandidatos: new Map([['b', { hash: null, generacion: 2 }], ['c', { hash: 'c'.repeat(64), generacion: null }]]),
+    });
+    expect(r.filas.map(f => [f.huella_de_la_plantilla, f.candidato_hash, f.candidato_generacion])).toEqual([
+      ['fedcba9876543210', null, 2],
+      [null, 'c'.repeat(64), null],
+    ]);
   });
 });
 
@@ -84,16 +97,16 @@ describe('prepararLasParejas: las filas sin escribir nada, y sus contadores', ()
   afterEach(() => { vi.restoreAllMocks(); });
 
   /** Lo justo de Supabase. `huellas`: las filas de documents, 'error' o 'lanza'; `insercion`: 'ok', 'error' o 'lanza'. */
-  function supabase(o: { huellas: Array<{ id: string; content_hash: string | null }> | 'error' | 'lanza'; insercion: 'ok' | 'error' | 'lanza' }) {
+  function supabase(o: { huellas: Array<{ id: string; content_hash: string | null; active_generation?: number | null }> | 'error' | 'lanza'; insercion: 'ok' | 'error' | 'lanza' }) {
     const insertadas: unknown[] = [];
-    const pedidas: Array<{ tabla: string; org?: string; ids?: string[] }> = [];
+    const pedidas: Array<{ tabla: string; org?: string; ids?: string[]; columnas?: string }> = [];
     const cliente = {
       from: (tabla: string) => ({
-        select: () => ({
+        select: (columnas: string) => ({
           eq: (_c: string, org: string) => ({
             in: async (_c2: string, ids: string[]) => {
               if (o.huellas === 'lanza') throw new Error('caída');
-              pedidas.push({ tabla, org, ids });
+              pedidas.push({ tabla, org, ids, columnas });
               return o.huellas === 'error' ? { data: null, error: { message: 'red' } } : { data: o.huellas.filter(f => ids.includes(f.id)), error: null };
             },
           }),
@@ -115,13 +128,14 @@ describe('prepararLasParejas: las filas sin escribir nada, y sus contadores', ()
   });
 
   it('bien: prepara las filas sin escribir; las huellas, de la organización', async () => {
-    const s = supabase({ huellas: [{ id: 'b', content_hash: 'b'.repeat(64) }, { id: 'c', content_hash: null }], insercion: 'ok' });
+    const s = supabase({ huellas: [{ id: 'b', content_hash: 'b'.repeat(64), active_generation: 4 }, { id: 'c', content_hash: null }], insercion: 'ok' });
     const r = await prepararLasParejas(args(s.cliente));
     expect(r.contadores).toEqual({ 'parejas.preparadas': 2, 'parejas.sin_huella_del_prompt': 0, 'parejas.candidatos_sin_huella': 1, 'parejas.fallo_al_preparar': 0 });
-    expect(s.pedidas).toEqual([{ tabla: 'documents', org: 'org', ids: ['b', 'c'] }]);
+    expect(s.pedidas).toEqual([{ tabla: 'documents', org: 'org', ids: ['b', 'c'], columnas: 'id, content_hash, active_generation' }]);
     expect(s.insertadas).toEqual([]);
     expect(r.filas).toHaveLength(2);
-    expect(r.filas[0]).toMatchObject({ analizado_hash: huellaDelTexto('texto'), analizado_document_id: 'n', hallazgos: 2, candidato_hash: 'b'.repeat(64) });
+    expect(r.filas[0]).toMatchObject({ analizado_hash: huellaDelTexto('texto'), analizado_document_id: 'n', hallazgos: 2, candidato_hash: 'b'.repeat(64), candidato_generacion: 4 });
+    expect(r.filas[1]).toMatchObject({ candidato_hash: null, candidato_generacion: null });
     expect(Object.keys(r.filas[0])).not.toContain('analysis_result_id');
   });
 
@@ -160,7 +174,7 @@ describe('prepararLasParejas: las filas sin escribir nada, y sus contadores', ()
   describe('escribirLasParejas: después de guardar, atadas al análisis guardado; si no, no escribe', () => {
     const preparadas = filasDeLasParejas({
       orgId: 'org', analizadoHash: 'h'.repeat(64), analizadoDocumentId: null, lecturas: [lectura('b'), lectura('c')],
-      juicios: [], fallidas: new Set(), huellasDeLosCandidatos: new Map(),
+      juicios: [], fallidas: new Set(), versionesDeLosCandidatos: new Map(),
     }).filas;
 
     it('bien: cada fila con el id del análisis, en su tabla', async () => {

@@ -17,7 +17,7 @@ vi.mock('./llm-client', () => ({
   callLLMWithUsage: async () => ({ text: '', usage: {} }),
 }));
 
-import { buildAnalyzedDocumentText, judgeAllDocuments, promptDelJuez } from './judge';
+import { buildAnalyzedDocumentText, huellaDeLaPlantilla, judgeAllDocuments, promptDelJuez } from './judge';
 import { INSTRUCCION_DE_SALIDA_DEL_JUEZ, INTERRUPTOR_PAREJA_ENTERA } from './judge';
 import type { StoredChunk } from '@/lib/read-chunks';
 
@@ -39,6 +39,8 @@ async function prompt(analizado: StoredChunk[], candidato: StoredChunk[], regime
   expect(r.lecturaDeLasParejas[0].regimen).toBe(regimen);
   // y que la lectura guarde la huella de LO ENVIADO (11/11, LecturaDeLaPareja.huellaDelPrompt), en los tres regímenes
   expect(r.lecturaDeLasParejas[0].huellaDelPrompt).toBe(huella(enviados[0]));
+  // 21/12 (commit 3a): y la de la plantilla, la misma en los tres regímenes y con cualquier texto
+  expect(r.lecturaDeLasParejas[0].huellaDeLaPlantilla).toBe(huellaDeLaPlantilla());
   return enviados[0];
 }
 
@@ -69,6 +71,13 @@ describe('el testigo del prompt del juez', () => {
   it('el corte honesto (interruptor a «1», no caben): el prompt enviado, byte a byte', async () => {
     vi.stubEnv(INTERRUPTOR_PAREJA_ENTERA, '1');
     expect(huella(await prompt(doc('Analizado', 12, 12_000), doc('Candidato', 12, 12_000), 'corte_honesto'))).toBe('5bb0b401cfe714a5');
+  });
+
+  it('la huella de la plantilla (21/12, commit 3a): fija mientras la plantilla no cambie; los textos de la pareja no la mueven', () => {
+    // Cambiar la plantilla o su aviso la mueve: como las de arriba, se decide a sabiendas, y la cola vuelve a comparar las parejas.
+    expect(huellaDeLaPlantilla()).toBe('19e651294d5e8f47');
+    const con = (texto: string) => promptDelJuez({ nombreDelAnalizado: 'N', textoAnalizado: texto, avisoDeLoOmitido: '', nombreDelCandidato: 'E', fuenteDelCandidato: 'manual', bloqueCandidato: 'Y' });
+    expect(huella(con('uno'))).not.toBe(huella(con('dos')));
   });
 
   it('el bloque final de la instrucción de salida es UNA constante, y el prompt acaba en ella', () => {
