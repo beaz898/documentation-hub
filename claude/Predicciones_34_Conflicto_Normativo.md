@@ -29347,3 +29347,140 @@ conectada, y el plan es Business+. Business+ lleva Drive (`lib/stripe.ts:79`, `h
    - analizarla en la bandeja: con pendientes, el portero NO la activa sola y dice cuántos quedan;
    - «Seguir comparando» hasta N = M; entonces, si sale limpia, se activa.
 5. **Al acabar:** desconectar Drive o dejarlo, y borrar `ANALYSIS_COLA`, como hoy.
+
+### LA SEGUNDA RONDA DEL BANCO Y LA PROFUNDIDAD AMPLIADA: CONSTRUIDAS, CON EL CRITERIO Y LA PREDICCIÓN, ANTES DE PULSAR (Code, 21/12/2026, 19:51)
+
+**Lo construido, en la rama local `ronda-2`, sin subir.** Las dos cosas van en el mismo push (arquitecto, 18:30, punto 3).
+Ninguna ruta se ha llamado desde esta máquina: ni modelo, ni embeddings, ni Pinecone. Los dos botones los pulsa el
+director, en producción, con el usuario de la casa y sobre la organización del ensayo.
+
+**1. La profundidad, ampliada** (botones «Profundidad · NOR-11» y «Profundidad · NOR-10»; sólo Pinecone, no gasta en la API):
+- **El rápido que reproduce:** el último de la subida del chat con el texto del analizado. Lo busca sin documento y por
+  la huella, como `SQL_COLA_01`: son los del ensayo de la cola. Si no hay ninguno, usa el último del documento, y la
+  salida dice cuál ha usado.
+- **Dos controles positivos**; sin ellos, no da cifras:
+  - los 25 primeros de cada consulta reproducen lo guardado. Es el control de antes, que elige la hipótesis sobre la
+    copia del analizado: dentro de la lista o no;
+  - con 25 sale EXACTAMENTE la cola guardada: los mismos documentos, ni uno más ni uno menos.
+- **Con ellos, M con 25, 50 y 100**, en estas simulaciones:
+  - hoy;
+  - sin la copia del analizado en el índice;
+  - con NOR-11, además, sin NOR-10 (como el 20/12), y sin NOR-10 ni la copia.
+- **Los huecos:** para OPE-16, RRHH-05 y OPE-01 (NOR-11) y FIN-01 (NOR-10):
+  - su mejor consulta y su puesto en ella;
+  - el parecido del puesto 25;
+  - quién ocupa los 25 primeros, documento a documento, con la copia del analizado nombrada aparte.
+- **El coste en Pinecone:** las mismas consultas con 25, 50 y 100 y con metadatos, como el rápido. Se suman las unidades
+  de lectura que trae cada respuesta (`usage.readUnits`); no se calculan.
+- **TIC-01:** el radio de sus trozos sigue, sólo desde NOR-10.
+
+**2. La segunda ronda de las afirmaciones** (el botón de las tres pasadas, el mismo de la primera ronda):
+- **a) Extraer.**
+  - Cada afirmación lleva su ASUNTO: de qué habla, sin el valor ni la negación. Es el único cambio del enunciado, con
+    los tres ejemplos del arquitecto; la huella nueva es `f873f924d42f8cd4`.
+  - Si falta el asunto, se usa el texto y se cuenta en `sinAsunto`.
+  - Se cuentan las partes vacías y los trozos que se quedan sin afirmaciones, por documento.
+  - La parte vacía se reintenta UNA vez, si aún queda tiempo (hasta los 130 s).
+- **b) Buscar.**
+  - Tres maneras: por la frase (como la primera ronda), por el asunto, y la mejor de las dos (el mayor de los dos cosenos).
+  - Cuatro reglas: 5, 10 y 20 vecinas desde el analizado, y la mutua: las 5 desde el analizado, más las parejas en que
+    la afirmación del analizado está entre las 5 de la del otro documento.
+  - El puesto de cada pareja del caso desde los DOS lados. Desde el candidato, cuenta entre todas las afirmaciones de
+    los demás documentos, el analizado incluido: es lo que vería el candidato si lo analizaran a él.
+- **c) Leer.**
+  - Se lee la unión de todas las parejas, una vez cada una, con el mismo lector de la primera ronda (huella
+    `8275083890155485`, sin cambios), en lotes de 20 y 20 a la vez.
+  - El orden va por niveles: (1) entre las 5 en alguna manera; (2) lo que añade la mutua; (3) de la 6 a la 10;
+    (4) de la 11 a la 20.
+  - Lo que no quepa antes de los 225 s se queda sin leer por el final. Se cuenta por nivel y por manera y regla:
+    parejas, leídas, marcadas y sin leer.
+  - **Si no cabe, no se parte:** la extracción de una pasada no se guarda y no se puede repetir igual en otra petición.
+    Una regla con parejas sin leer lo dice en su fila.
+- **d) El séptimo caso** (NOR-11 §10.5 contra CLI-12 §6.2) va como caso aparte y no entra en `FRASES`.
+  - Frases: «el coordinador de calidad de cada clínica revisa trimestralmente» y «las auditorías internas las realiza
+    siempre personal ajeno al área auditada».
+  - Datos: `/coordinador de calidad/` y `/ajeno|otra clínica|no como auditor/`.
+  - **Comprobado con el troceado de la indexación sobre los `.docx` del corpus:** cada frase está en el trozo 13 de su
+    lado, como dice `SIEMBRA_corpus_ampliado.md` §9.
+
+**Verificado en local:**
+- `tsc` a cero, en el proyecto y en el worker.
+- Suite completa: 3.091 + 4 + 435.
+- Build: «Compiled successfully» y «Collecting page data».
+- Mutantes: los 16 de la profundidad y los 40 de la segunda ronda en rojo, con el original en verde.
+- Con 1.008 afirmaciones al azar de 1.024 dimensiones, buscar tarda unos 4 s en esta máquina (2,7 s las tablas,
+  1,5 s las reglas). La unión sale de 13.930 parejas.
+
+**EL CRITERIO, ESCRITO ANTES DE PULSAR** (arquitecto, 14:45, punto 5e; director, 14:55). Se aplica a cada una de las
+doce combinaciones de manera y regla:
+- **ESTRICTO** (el de la primera ronda): los seis choques sembrados, cada uno con su pareja de los dos datos entre las
+  de la regla y marcada, en las tres pasadas.
+- **POR DOCUMENTO:** RRHH-09, RRHH-10 y FIN-01 con NOR-11, y OPE-16 y WEB-01 con NOR-10, SIN TIC-01. Cada uno queda con
+  alguna pareja suya marcada entre las de la regla, en las tres pasadas.
+- Una petición que falla no cumple.
+- TIC-01 y el séptimo caso se dan aparte, con sus puestos desde los dos lados.
+- **Es la última ronda antes del MVP:** lo que no cumpla queda como límite conocido.
+
+**LA PREDICCIÓN DE CODE** (escrita a las 19:51; se cuenta al leer la salida):
+
+*La profundidad:*
+- Los dos controles reproducen: la hipótesis `con_propios`, y M = 10 con NOR-11 y M = 13 con NOR-10, que son los de
+  `SQL_COLA_01`.
+- **Sin NOR-10 ni la copia, NOR-11 vuelve a 12 con 25. Sin la copia, NOR-10 vuelve a 14.** Si sale así, la hipótesis
+  de las 17:56 queda confirmada: los huecos los ocupan los trozos del propio documento y de NOR-10. Si no, es falsa.
+- **En la consulta de cada uno de los cuatro huecos**, la copia del analizado y NOR-10 juntas ocupan al menos 8 de los
+  25 puestos.
+- M con 50: 12 a 14 (NOR-11) y 14 a 16 (NOR-10). Con 100: 14 a 18 y 16 a 20.
+- Las unidades de lectura: **no tengo base para la cifra.** Sólo predigo que crecen con K menos que en proporción:
+  con 100, como mucho el doble que con 25.
+
+*La extracción:*
+- Afirmaciones por pasada, de 900 a 1.050.
+- `sinAsunto` por debajo del 5 %.
+- Partes vacías al primer intento: de 0 a 2 por pasada.
+- **La pérdida callada de la primera ronda** (NOR-11 con 41 afirmaciones en la pasada 2) no es una parte vacía, y el
+  reintento no la arregla. Si se repite, se verá ahora como trozos de NOR-11 sin afirmaciones.
+
+*La búsqueda, por la frase:* lo mismo que en la primera ronda.
+- OPE-16 entre el 1 y el 2; WEB-01 entre el 4 y el 5; RRHH-09 y FIN-01 entre el 2 y el 6.
+- RRHH-10 por encima del 40; TIC-01 entre el 10 y el 20.
+
+*La búsqueda, por el asunto:*
+- **RRHH-10 entre el 1 y el 3** en las tres pasadas. Su ejemplo es justo el del arquitecto: «punto de retirada
+  centralizado de los residuos», sin la negación.
+- **TIC-01 entre el 1 y el 10**, en al menos dos de las tres pasadas.
+- **WEB-01 peor que por la frase.** Muchos documentos hablan del «ciclo de esterilización en autoclave», y quitar el
+  valor quita lo que lo distinguía.
+
+*La búsqueda, la mejor de las dos:*
+- Cada caso, a lo sumo dos puestos detrás del mejor de sus dos maneras.
+
+*Desde el candidato:* puestos iguales o mejores que desde el analizado en RRHH-10 y TIC-01, que son documentos con
+pocas afirmaciones sobre ese asunto.
+
+*La lectura:*
+- **Unión:** de 1.800 a 3.500 parejas con NOR-11, y de 7.000 a 14.000 con NOR-10.
+- **NOR-10 deja parejas del nivel 4 sin leer en al menos una de sus tres pasadas.** Los niveles 1 a 3 se leen enteros.
+- El lector marca al menos 9 de cada 10 parejas de choque que le lleguen.
+- Marcas sobre lo leído: del 1 al 3 %, menos que en la primera ronda, porque se leen parejas de más abajo.
+- Falsos amigos: menos del 1 % de sus parejas marcadas.
+
+*El criterio:*
+- **ESTRICTO: no se cumple en ninguna combinación.** Con la regla más ancha, la recuperación los trae a todos. Pero la
+  extracción perdió un caso en 1 de 18 en la primera ronda, y basta una vez en tres pasadas.
+- **POR DOCUMENTO: se cumple con asunto/10, asunto/20, mejor/10 y mejor/20.** Con frase/5 no, como en la primera ronda
+  (RRHH-09 y FIN-01 tuvieron marca en dos de tres).
+- **El séptimo caso: ninguna regla lo trae**, porque las dos frases no comparten ni palabras ni asunto. Puesto por
+  encima del 20 en las tres maneras y desde los dos lados.
+
+*Tiempo y coste:*
+- NOR-11, de 80 a 140 s por pasada; NOR-10, de 200 a 290 s. Las seis peticiones, unos 20 minutos.
+- NOR-11, de 0,15 a 0,30 $ por pasada; NOR-10, de 0,40 a 0,80 $. Las seis, de 1,7 a 3,3 $.
+- El botón dice «entre 2 y 3 $».
+
+**Qué se pulsa, en este orden, después del push** (lo decide el arquitecto; aquí sólo el orden que propongo):
+1. «Afirmaciones · ensayo»: gratis. Comprueba la huella `f873f924d42f8cd4` y el enunciado con el asunto.
+2. «Profundidad · NOR-11» y «Profundidad · NOR-10»: sin modelo.
+3. Las tres pasadas.
+
+Toda salida va a Code primero.
