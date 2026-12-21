@@ -29244,3 +29244,66 @@ sin modelo, sin embeber y sin créditos), pero hoy sólo sabe hacerlo para NOR-1
 
 El coste en Pinecone se leería de la respuesta de cada consulta, sin calcularlo de memoria. **Lo decide el arquitecto**:
 es un cambio en una ruta del banco, que hay que subir y que el director pulsa.
+
+### EL PLAN DEL COMMIT 4, APROBADO CON CORRECCIONES (arquitecto, 21/12/2026, 18:30); Y LAS RESPUESTAS DE CODE A e) Y f) (18:45)
+
+**La lectura del ensayo, conforme: 21 de 24 reales.** «Quién gestiona el pedido» (OPE-18 y OPE-16 contra NOR-10) va a la
+lista de falsos positivos del juez como UNA sola causa. No se toca ahora.
+
+**Lo aprobado, con las correcciones.** Todo va detrás de la cola: sin `cola` en el análisis, nada cambia.
+- **4a se parte en dos commits:**
+  - primero el servidor: `colaPendiente`, el portero de la bandeja, `limpio` y los contadores;
+  - después, aparte, el hook del chat, que lee `limpio ?? !hasIssues`.
+- **La lógica nueva va en `lib/analysis/`.** En `route.ts`, sólo la llamada.
+- **Las frases de 4b** (vocabulario aprobado por el director el 20/12; ni «todos» ni «que tratan este tema», porque M es lo
+  que trae la búsqueda):
+  - con pendientes: «Comparado a fondo con N de M documentos con indicios. Quedan X.»
+  - con N = M: «Comparado a fondo con los M documentos con indicios.»
+  - «Incluye X problemas encontrados en análisis anteriores.», sin doblarse con el «Siguen N problemas…» del resumen.
+- **Decisiones del director (21/12, 18:25):**
+  1. Un análisis con la tanda vacía (N = M) SE COBRA, 5 créditos como siempre: no hay lógica nueva de cobro. Con N = M no se
+     enseña «Seguir comparando».
+  2. Con pendientes, «Añadir al corpus» a mano SIGUE disponible, con «Quedan X documentos sin comparar» al lado. Lo que se
+     impide es añadir o activar SOLO.
+- **«Seguir comparando» sólo con el texto sin tocar.** Si ha cambiado desde el último análisis, no se ofrece: es un análisis
+  nuevo y la cola empieza de cero.
+- **El orden de trabajo:** (i) la segunda ronda del banco y, en el mismo push, la ampliación de «Profundidad» (NOR-11 y
+  NOR-10; 25, 50 y 100 por consulta; M con cada una; qué ocupa los huecos de OPE-16, RRHH-05, OPE-01 y FIN-01; el coste en
+  Pinecone), lista para pulsar el 22/12 por la mañana; (ii) el commit 4 en el orden corregido; (iii) `SQL_COLA_02`, después
+  de 4a.
+
+**e) CÓMO SABE LA VENTANA QUE EL TEXTO NO HA CAMBIADO (Code, propuesta).**
+- **Quien decide «ya comparada» es la huella del texto:** `huellaDelTexto` (`lib/analysis/comparaciones-de-parejas.ts:60-62`)
+  es el hash del texto que llega en la petición, sin las marcas de segmentación. Lo que se compara para cada pareja es la
+  columna `analizado_hash` (`lib/analysis/cola-de-parejas.ts:232` y `:256`).
+- **La subida del chat y la ventana parten del mismo texto, comprobado leyendo:** la subida analiza
+  `joinSegments(extractSegments(...))` (`app/api/analyze-v2/route.ts:379-380`), y la ventana abre con el texto de
+  `/api/extract-text` (`hooks/chat/useDocuments.ts:276` y `:318`), que es `extractText` (`app/api/extract-text/route.ts:62`),
+  y `extractText` es exactamente `joinSegments(extractSegments(...))` (`lib/chunking.ts:1022-1028`). Misma huella.
+- **Lo que propongo, en dos piezas y con el criterio en un solo sitio:**
+  1. **La ventana enseña el botón sólo si el texto del editor es idéntico, carácter a carácter, al del último análisis.**
+     No vuelve a implementar el criterio: un mismo texto da siempre la misma huella. Lo contrario no está garantizado
+     (dos textos que sólo difieren en las marcas dan la misma), y en ese caso el botón no sale y el análisis normal se
+     salta igual lo ya comparado: el error va hacia el lado inocuo.
+  2. **El servidor lo comprueba antes de cobrar.** La respuesta de cada análisis con cola devuelve su huella, opaca, y
+     «seguir» la manda de vuelta. La ruta la compara con `huellaDelTexto(text)` ANTES de `consumeCredits`. Si no coincide,
+     contesta 409 «El texto ha cambiado desde el último análisis» y no cobra, con el contador `cola.seguir_texto_cambiado`.
+     Es la pieza que caza lo que la ventana no ve: un editor que normalice los saltos de línea cambia la huella sin que el
+     usuario haya tocado nada.
+- **⚠️ Lo que el ensayo de hoy NO ejerció:** el paso de la PRIMERA tanda, la de la subida, al primer «seguir». En el ensayo
+  la subida era un duplicado exacto (sin cola), y la primera tanda la hizo ya un «Reanalizar rápido». Que las dos huellas
+  coincidan está leído, no medido: lo mide 4d.
+
+**f) EL ENSAYO DE 4d (Code, propuesta).**
+- **Ningún documento del corpus sirve tal cual:** subido de nuevo es un duplicado exacto y no pasa por la cola.
+- **Lo escribo: un documento nuevo, sin nada sembrado, que no afirme ningún dato que afirme otro documento**, con la
+  cabecera de la red, que es la que da indicios con casi todo el corpus (§ del 20/12: la cabecera da 12 documentos en
+  NOR-11 y 11 en NOR-10). Con su ficha `SIEMBRA_*`: de qué habla, el `grep` del corpus que comprueba que nadie más habla
+  de esos datos, y la predicción de M antes de pulsar. Riesgo declarado: que el juez saque un falso positivo en la
+  primera tanda (como el de «quién gestiona el pedido»); si pasa, el ensayo no ejerce la puerta y se cuenta.
+- **La bandeja necesita una nube conectada en la organización del ensayo.** El portero sólo corre sobre una versión en
+  espera (`app/api/analyze-v2/route.ts:819`, `if (staged && documentoEnRevision)`), y esas versiones las crea la
+  sincronización de la nube (`app/api/drive/sync/route.ts`, el `upsert` de `document_staged` hacia la línea 350); la otra
+  escritura, `lib/documents/reparar.ts:167`, es la reparación del índice y no pasa por el portero. Los documentos del
+  ensayo están «sin original en la nube». **Lo sabe el director, no Code:** si la organización del ensayo tiene Drive
+  conectado y en qué plan está (Drive pide `getOrgFeatures`; la interfaz de OneDrive está deshabilitada).
