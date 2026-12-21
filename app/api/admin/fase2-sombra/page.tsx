@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import { NOMBRES_DE_VARIANTE, VARIANTES, type NombreDeVariante } from '@/lib/fase2-sombra/variantes';
 import { resumenDeLasPasadas, type SalidaDeLaPasada } from '@/lib/fase2-sombra/pasadas';
+import { resumenDeLasAfirmaciones, type PeticionHecha, type SalidaDeUnaPasada } from '@/lib/fase2-sombra/afirmaciones/pasadas';
+import { ANALIZADOS } from '@/lib/fase2-sombra/exigencias';
 
 /**
  * LA PÁGINA DE LA FASE 2 EN SOMBRA (versión mínima para medir, 20/12/2026). Los botones y el JSON de vuelta, para
@@ -31,7 +33,21 @@ export default function Fase2EnSombra() {
   const [salida, setSalida] = useState('');
   const [ocupado, setOcupado] = useState(false);
 
-  async function medir(ruta: 'lectura?leer=ensayo&ensayo=1' | 'lectura?leer=ensayo' | 'profundidad?leer=ensayo') {
+  async function afirmaciones() {
+    setOcupado(true);
+    const hechas: PeticionHecha[] = [];
+    for (let pasada = 1; pasada <= PASADAS; pasada++) {
+      for (const analizado of ANALIZADOS) {
+        setSalida(`Afirmaciones: pasada ${pasada} de ${PASADAS}, ${analizado}… (cada una tarda unos 3 minutos; no cierres la página)`);
+        hechas.push({ pasada, analizado, salida: await pedir(`afirmaciones?leer=ensayo&analizado=${analizado}`) as SalidaDeUnaPasada });
+      }
+    }
+    setSalida(JSON.stringify({ medida: 'LAS AFIRMACIONES EN EL BANCO: TRES PASADAS DE NOR-11 Y DE NOR-10', cuando: new Date().toISOString(),
+      ...resumenDeLasAfirmaciones(hechas, PASADAS) }, null, 2));
+    setOcupado(false);
+  }
+
+  async function medir(ruta: 'lectura?leer=ensayo&ensayo=1' | 'lectura?leer=ensayo' | 'profundidad?leer=ensayo' | 'afirmaciones?leer=ensayo&analizado=NOR-10&ensayo=1') {
     setOcupado(true);
     setSalida(`Midiendo ${ruta}…`);
     setSalida(JSON.stringify(await pedir(ruta), null, 2));
@@ -70,6 +86,13 @@ export default function Fase2EnSombra() {
       <p>La profundidad de TIC-01 desde NOR-10: repite la búsqueda con los vectores guardados, sin modelo y sin embeber:</p>
       <p>
         <button disabled={ocupado} onClick={() => medir('profundidad?leer=ensayo')}>Profundidad · una pulsación (sólo Pinecone, sin modelo)</button>
+      </p>
+      <p>Las afirmaciones (comparar afirmación con afirmación, no trozos), en el banco: no toca el pipeline ni el índice.</p>
+      <p>
+        <button disabled={ocupado} onClick={() => medir('afirmaciones?leer=ensayo&analizado=NOR-10&ensayo=1')}>Afirmaciones · ensayo: las partes y el primer prompt (sin modelo, no gasta)</button>
+      </p>
+      <p>
+        <button disabled={ocupado} onClick={afirmaciones}>Afirmaciones · tres pasadas de NOR-11 y de NOR-10 (seis peticiones, unos 15 minutos; gasta en la API, unos 0,50 $)</button>
       </p>
       <pre style={{ whiteSpace: 'pre-wrap', background: '#f4f4f4', padding: '1rem', fontSize: 12 }}>{salida}</pre>
     </main>

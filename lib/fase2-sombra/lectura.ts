@@ -35,8 +35,9 @@ export type LecturaDelLote =
     }
   | { ok: false; motivo: 'no_es_json' | 'sin_lista_de_consultas' };
 
-/** El JSON de la respuesta: de la primera llave a la última. Así vale también dentro de un bloque de código. */
-function jsonDe(texto: string): unknown {
+/** El JSON de la respuesta: de la primera llave a la última. Así vale también dentro de un bloque de código. Lo usan
+ *  también las afirmaciones (`./afirmaciones/`): un criterio, un sitio. */
+export function jsonDe(texto: string): unknown {
   const desde = texto.indexOf('{');
   const hasta = texto.lastIndexOf('}');
   if (desde < 0 || hasta <= desde) return undefined;

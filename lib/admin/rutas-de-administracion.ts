@@ -33,6 +33,7 @@ export const DE_LA_CASA = [
   'medida-f130/vecindad',
   'fase2-sombra/lectura',     // lee OTRA organización, de la lista cerrada; llama a Haiku 5.5 sin cobrar
   'fase2-sombra/profundidad', // lee OTRA organización, de la lista cerrada; sólo Pinecone, sin embeber
+  'fase2-sombra/afirmaciones', // lee OTRA organización, de la lista cerrada; llama a Haiku 5.5 y embebe sin cobrar ni escribir
 ] as const;
 
 /**
@@ -42,6 +43,7 @@ export const DE_LA_CASA = [
 export const LEEN_OTRA_ORGANIZACION = [
   'fase2-sombra/lectura',
   'fase2-sombra/profundidad',
+  'fase2-sombra/afirmaciones',
 ] as const;
 
 /**
