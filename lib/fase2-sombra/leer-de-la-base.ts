@@ -38,6 +38,20 @@ export async function leerElUltimoRapido(supabase: Supabase, orgId: string, docu
   return { ok: true, fila };
 }
 
+/**
+ * El último rápido de la SUBIDA DEL CHAT con este texto: sin documento y con esa huella del analizado, como los encuentra
+ * `SQL_COLA_01` (el ensayo de la cola, 21/12/2026: los rápidos de la subida no llevan `document_id`). null si no hay.
+ */
+export async function leerElUltimoRapidoDeLaSubida(supabase: Supabase, orgId: string, huella: string, etiqueta: string):
+  Promise<{ ok: true; fila: { created_at: string; criba: unknown; huella: string | null } | null } | { ok: false; error: string }> {
+  const { data, error } = await supabase.from('analysis_results')
+    .select('created_at, criba:analysis->criba, huella:analysis->>huellaDelAnalizado')
+    .eq('org_id', orgId).is('document_id', null).eq('analysis_type', 'quick').eq('analysis->>huellaDelAnalizado', huella)
+    .order('created_at', { ascending: false }).limit(1);
+  if (error) return { ok: false, error: `${etiqueta}: el rápido de la subida no se pudo leer: ${error.message}` };
+  return { ok: true, fila: ((data ?? [])[0] as { created_at: string; criba: unknown; huella: string | null } | undefined) ?? null };
+}
+
 export async function leerUnRapido(
   supabase: Supabase, orgId: string, analizado: CodigoDelAnalizado, docs: readonly (DocumentoDelCorpus & { generacion: number })[],
 ): Promise<LecturaArmada> {

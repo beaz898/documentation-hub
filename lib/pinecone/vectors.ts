@@ -64,7 +64,7 @@ interface EsperaGastada { ms: number }
  *     bucle sin reiniciar el acumulador duplicaría ids, y esa lista decide
  *     borrados.
  */
-async function conReintento<T>(
+export async function conReintento<T>(
   operacion: () => Promise<T>,
   gastada: EsperaGastada,
   etiqueta: string,

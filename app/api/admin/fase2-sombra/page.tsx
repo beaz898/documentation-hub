@@ -47,7 +47,7 @@ export default function Fase2EnSombra() {
     setOcupado(false);
   }
 
-  async function medir(ruta: 'lectura?leer=ensayo&ensayo=1' | 'lectura?leer=ensayo' | 'profundidad?leer=ensayo' | 'afirmaciones?leer=ensayo&analizado=NOR-10&ensayo=1') {
+  async function medir(ruta: 'lectura?leer=ensayo&ensayo=1' | 'lectura?leer=ensayo' | `profundidad?leer=ensayo&analizado=${'NOR-11' | 'NOR-10'}` | 'afirmaciones?leer=ensayo&analizado=NOR-10&ensayo=1') {
     setOcupado(true);
     setSalida(`Midiendo ${ruta}…`);
     setSalida(JSON.stringify(await pedir(ruta), null, 2));
@@ -83,9 +83,11 @@ export default function Fase2EnSombra() {
           </button>
         </p>
       ))}
-      <p>La profundidad de TIC-01 desde NOR-10: repite la búsqueda con los vectores guardados, sin modelo y sin embeber:</p>
+      <p>La profundidad: repite las búsquedas del último rápido con los vectores guardados, sin modelo y sin embeber. Da M con
+        25, 50 y 100 resultados por consulta, quién ocupa los huecos y lo que cobra Pinecone (sólo Pinecone, no gasta en la API):</p>
       <p>
-        <button disabled={ocupado} onClick={() => medir('profundidad?leer=ensayo')}>Profundidad · una pulsación (sólo Pinecone, sin modelo)</button>
+        <button disabled={ocupado} onClick={() => medir('profundidad?leer=ensayo&analizado=NOR-11')}>Profundidad · NOR-11</button>{' '}
+        <button disabled={ocupado} onClick={() => medir('profundidad?leer=ensayo&analizado=NOR-10')}>Profundidad · NOR-10</button>
       </p>
       <p>Las afirmaciones (comparar afirmación con afirmación, no trozos), en el banco: no toca el pipeline ni el índice.</p>
       <p>
