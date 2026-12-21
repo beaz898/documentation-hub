@@ -1,54 +1,93 @@
 import { describe, it, expect } from 'vitest';
-import { buscarVecinas, coseno, puestoReal, VECINAS } from './buscar';
+import {
+  MANERAS, NIVELES, REGLAS, buscador, clave, coseno, deLaClave, ordenDeLectura, parejasDeLaRegla, type ConDosVectores, type Manera, type Regla,
+} from './buscar';
+
+const v = (grados: number) => [Math.cos((grados * Math.PI) / 180), Math.sin((grados * Math.PI) / 180)];
+const igual = (documentId: string, grados: number): ConDosVectores => ({ documentId, frase: v(grados), asunto: v(grados) });
 
 describe('el coseno', () => {
-  it('no depende del largo; ortogonales dan 0; opuestos, -1', () => {
-    expect(coseno([1, 0], [3, 0])).toBeCloseTo(1);
-    expect(coseno([1, 0], [0, 2])).toBeCloseTo(0);
-    expect(coseno([1, 1], [-2, -2])).toBeCloseTo(-1);
-    expect(coseno([3, 4], [4, 3])).toBeCloseTo(24 / 25);
-  });
-  it('dimensiones distintas es un error, no un número', () => {
-    expect(() => coseno([1, 0], [1, 0, 0])).toThrow();
+  it('uno con sí mismo, cero en perpendicular; dimensiones distintas, error; un vector nulo, cero', () => {
+    expect(coseno([1, 0], [2, 0])).toBeCloseTo(1);
+    expect(coseno([1, 0], [0, 3])).toBeCloseTo(0);
+    expect(coseno([0, 0], [1, 0])).toBe(0);
+    expect(() => coseno([1], [1, 0])).toThrow();
   });
 });
 
-describe('las vecinas de cada afirmación del analizado', () => {
-  const v = (deg: number) => [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
-  it('las 5 más parecidas de OTROS documentos, por parecido, con su puesto; las del analizado no buscan entre las suyas', () => {
-    const afs = [
-      { documentId: 'nor', vector: v(0) },
-      { documentId: 'nor', vector: v(1) }, // la más parecida a la 0, pero es del analizado
-      ...[10, 50, 20, 40, 30, 60].map(d => ({ documentId: `c${d}`, vector: v(d) })),
-    ];
-    const ps = buscarVecinas(afs, 'nor');
-    expect(VECINAS).toBe(5);
-    expect(ps.filter(p => p.a === 0).map(p => [p.b, p.puesto])).toEqual([[2, 1], [4, 2], [6, 3], [5, 4], [3, 5]]);
-    expect(ps.every(p => afs[p.a].documentId === 'nor' && afs[p.b].documentId !== 'nor')).toBe(true);
-    expect(ps).toHaveLength(10);
-    expect(ps[0].score).toBeCloseTo(Math.cos((10 * Math.PI) / 180));
+describe('las tres maneras', () => {
+  // La 0 (del analizado N) se parece a la 1 por la frase y a la 2 por el asunto.
+  const afs: ConDosVectores[] = [
+    { documentId: 'N', frase: [1, 0], asunto: [0, 1] },
+    { documentId: 'A', frase: [1, 0], asunto: [1, 0] },
+    { documentId: 'B', frase: [0, 1], asunto: [0, 1] },
+  ];
+  const bus = buscador(afs);
+  it('frase, asunto y la mejor de las dos', () => {
+    expect([bus.parecido('frase', 0, 1), bus.parecido('asunto', 0, 1), bus.parecido('mejor', 0, 1)]).toEqual([1, 0, 1]);
+    expect([bus.parecido('frase', 0, 2), bus.parecido('asunto', 0, 2), bus.parecido('mejor', 0, 2)]).toEqual([0, 1, 1]);
+    expect(bus.parecido('frase', 1, 0)).toBe(bus.parecido('frase', 0, 1));
   });
-  it('empates: el documento por id y, dentro, el orden de extracción', () => {
-    const afs = [
-      { documentId: 'nor', vector: [1, 0] },
-      { documentId: 'zz', vector: [1, 0] }, { documentId: 'aa', vector: [1, 0] }, { documentId: 'aa', vector: [1, 0] },
-    ];
-    expect(buscarVecinas(afs, 'nor', 3).map(p => p.b)).toEqual([2, 3, 1]);
+  it('el orden cambia con la manera; en un empate, por documento', () => {
+    expect(bus.orden('frase', 0)).toEqual([1, 2]);
+    expect(bus.orden('asunto', 0)).toEqual([2, 1]);
+    expect(bus.orden('mejor', 0)).toEqual([1, 2]);
+    expect(MANERAS).toEqual(['frase', 'asunto', 'mejor']);
   });
-  it('EL PUESTO REAL sale del mismo orden que las vecinas, también fuera de las 5; null para una del analizado', () => {
-    const afs = [
-      { documentId: 'nor', vector: v(0) }, { documentId: 'nor', vector: v(1) },
-      ...[10, 50, 20, 40, 30, 60, 70].map(d => ({ documentId: `c${d}`, vector: v(d) })),
-    ];
-    const real = puestoReal(afs, 'nor');
-    for (const q of buscarVecinas(afs, 'nor')) expect(real(q.a, q.b)).toEqual({ puesto: q.puesto, score: q.score });
-    expect(real(0, 7)?.puesto).toBe(6); // c60
-    expect(real(0, 8)?.puesto).toBe(7); // c70
-    expect(real(1, 8)?.puesto).toBe(7); // otra a, su propio orden
-    expect(real(0, 1)).toBeNull();
-    expect(real(0, 7)?.puesto).toBe(6); // preguntar dos veces da lo mismo
+  it('el puesto desde los dos lados; del mismo documento, null', () => {
+    expect(bus.puesto('asunto', 0, 2)).toBe(1);
+    expect(bus.puesto('asunto', 2, 0)).toBe(1);
+    expect(bus.puesto('frase', 2, 0)).toBe(2);
+    const dos = buscador([igual('N', 0), igual('N', 1), igual('A', 2)]);
+    expect(dos.puesto('frase', 0, 1)).toBeNull();
+    expect(dos.orden('frase', 0)).toEqual([2]);
   });
-  it('con menos de 5 en los otros documentos, las que haya', () => {
-    expect(buscarVecinas([{ documentId: 'nor', vector: [1, 0] }, { documentId: 'x', vector: [0, 1] }], 'nor')).toHaveLength(1);
+  it('en un empate dentro del mismo documento, por orden de extracción', () => {
+    const t = buscador([igual('N', 0), igual('A', 10), igual('A', 10), igual('B', 10)]);
+    expect(t.orden('frase', 0)).toEqual([1, 2, 3]);
+  });
+});
+
+describe('las reglas', () => {
+  // El analizado N en 0°, veinticinco documentos D01…D25 a 3° cada uno, y Z en −70°, solo: Z queda en el puesto 24 desde N,
+  // pero desde Z, N es la primera.
+  const afs = [igual('N', 0), ...Array.from({ length: 25 }, (_, k) => igual(`D${String(k + 1).padStart(2, '0')}`, 3 * (k + 1))), igual('Z', -70)];
+  const n = afs.length;
+  const bus = buscador(afs);
+  const docs = (r: Regla, m: Manera = 'frase') => [...parejasDeLaRegla(bus, afs, 'N', m, r)].map(k => afs[deLaClave(k, n).b].documentId).sort();
+  it('5, 10 y 20 vecinas desde el analizado', () => {
+    expect(REGLAS).toEqual(['5', '10', '20', 'mutua']);
+    expect(docs('5')).toEqual(['D01', 'D02', 'D03', 'D04', 'D05']);
+    expect(docs('10')).toHaveLength(10);
+    expect(docs('20')).toEqual(Array.from({ length: 20 }, (_, k) => `D${String(k + 1).padStart(2, '0')}`));
+    expect(bus.puesto('frase', 0, n - 1)).toBe(24);
+  });
+  it('la mutua: las 5 desde el analizado, más las que tienen al analizado entre sus 5', () => {
+    expect(docs('mutua')).toEqual(['D01', 'D02', 'D03', 'D04', 'D05', 'Z']);
+    expect(bus.puesto('frase', n - 1, 0)).toBe(1);
+  });
+  it('la pareja es siempre (analizado, otro), también la que entra por el otro lado', () => {
+    for (const k of parejasDeLaRegla(bus, afs, 'N', 'asunto', 'mutua')) expect(afs[deLaClave(k, n).a].documentId).toBe('N');
+  });
+  it('la clave va y vuelve', () => {
+    expect(deLaClave(clave(3, 7, 10), 10)).toEqual({ a: 3, b: 7 });
+  });
+});
+
+describe('el orden de lectura por niveles', () => {
+  const reglas = (porRegla: Partial<Record<Regla, number[]>>) => new Map(REGLAS.map(r => [r, new Set(porRegla[r] ?? [])]));
+  it('cada pareja una vez, con el nivel más bajo en que sale en alguna manera; dentro del nivel, por clave', () => {
+    const porManera = new Map<Manera, Map<Regla, Set<number>>>([
+      ['frase', reglas({ '5': [9, 4], '10': [9, 4, 7], '20': [9, 4, 7, 8, 2], mutua: [9, 4, 6] })],
+      ['asunto', reglas({ '5': [7], '10': [7, 3], '20': [7, 3, 1], mutua: [7] })],
+      ['mejor', reglas({})],
+    ]);
+    expect(ordenDeLectura(porManera)).toEqual([
+      { clave: 4, nivel: 1 }, { clave: 7, nivel: 1 }, { clave: 9, nivel: 1 },
+      { clave: 6, nivel: 2 },
+      { clave: 3, nivel: 3 },
+      { clave: 1, nivel: 4 }, { clave: 2, nivel: 4 }, { clave: 8, nivel: 4 },
+    ]);
+    expect(NIVELES.map(x => x.regla)).toEqual(['5', 'mutua', '10', '20']);
   });
 });

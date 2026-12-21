@@ -51,7 +51,8 @@ export const ENUNCIADO_DE_EXTRAER = [
   'Cada afirmación es UNA frase corta que se entiende sola, sin el resto del documento: lleva su sujeto y su ámbito («Los albaranes de retirada de residuos se guardan dos años», no «Se guardan dos años»).',
   'Copia el dato tal como está en el texto, sin redondearlo ni cambiarlo. No inventes nada, no opines y no juntes en una afirmación cosas de trozos distintos.',
   'Las frases sin dato ni regla (presentaciones, títulos, explicaciones generales) no se sacan.',
-  'Responde SÓLO con JSON, sin nada más: {"afirmaciones":[{"trozo":<número del trozo del que sale>,"texto":"<la afirmación>"}]}',
+  'Cada afirmación lleva además su ASUNTO: de qué habla, en pocas palabras, SIN el valor y SIN la negación («punto de retirada centralizado de los residuos», «conservación de los registros de esterilización», «ciclo de esterilización en autoclave»).',
+  'Responde SÓLO con JSON, sin nada más: {"afirmaciones":[{"trozo":<número del trozo del que sale>,"texto":"<la afirmación>","asunto":"<su asunto>"}]}',
 ].join('\n');
 
 export const HUELLA_DE_EXTRAER = createHash('sha256').update(ENUNCIADO_DE_EXTRAER).digest('hex').slice(0, 16);
@@ -65,13 +66,29 @@ export interface Afirmacion {
   documentId: string;
   trozo: number;
   texto: string;
+  /** De qué habla, sin el valor ni la negación (segunda ronda, arquitecto, 21/12/2026, 15:00 punto 2). Si el modelo no lo
+   *  da, es el texto, y se cuenta en `sinAsunto`: buscar por el asunto es entonces buscar por la frase. */
+  asunto: string;
 }
 
 export type MotivoDeAfirmacionInvalida = 'trozo_fuera_de_la_parte' | 'sin_texto' | 'demasiado_larga' | 'repetida';
 
 export type LecturaDeLaParte =
-  | { ok: true; afirmaciones: Afirmacion[]; invalidas: Partial<Record<MotivoDeAfirmacionInvalida, number>> }
+  | { ok: true; afirmaciones: Afirmacion[]; invalidas: Partial<Record<MotivoDeAfirmacionInvalida, number>>; sinAsunto: number }
   | { ok: false; motivo: 'no_es_json' | 'sin_lista_de_afirmaciones' };
+
+/** Los trozos de unas partes LEÍDAS de las que no salió ninguna afirmación, por documento (segunda ronda, 14:45 punto 5a). */
+export function trozosSinAfirmaciones(partes: readonly Parte[], afirmaciones: readonly Afirmacion[]): Record<string, number[]> {
+  const con = new Set(afirmaciones.map(a => `${a.documentId}#${a.trozo}`));
+  const sin: Record<string, number[]> = {};
+  for (const p of partes) {
+    for (const t of p.trozos) {
+      if (con.has(`${p.documentId}#${t.chunkIndex}`)) continue;
+      (sin[p.documentId] ??= []).push(t.chunkIndex);
+    }
+  }
+  return sin;
+}
 
 const juntar = (t: string) => t.replace(/\s+/g, ' ').trim();
 
@@ -86,10 +103,12 @@ export function leerRespuestaDeExtraer(texto: string, parte: Parte): LecturaDeLa
   const afirmaciones: Afirmacion[] = [];
   const invalidas: Partial<Record<MotivoDeAfirmacionInvalida, number>> = {};
   const contar = (m: MotivoDeAfirmacionInvalida) => { invalidas[m] = (invalidas[m] ?? 0) + 1; };
+  let sinAsunto = 0;
 
   for (const e of lista) {
     const trozo = (e as { trozo?: unknown } | null)?.trozo;
     const crudo = (e as { texto?: unknown } | null)?.texto;
+    const asuntoCrudo = (e as { asunto?: unknown } | null)?.asunto;
     if (typeof trozo !== 'number' || !trozos.has(trozo)) { contar('trozo_fuera_de_la_parte'); continue; }
     const t = typeof crudo === 'string' ? juntar(crudo) : '';
     if (t === '') { contar('sin_texto'); continue; }
@@ -97,7 +116,9 @@ export function leerRespuestaDeExtraer(texto: string, parte: Parte): LecturaDeLa
     const clave = t.toLowerCase();
     if (vistas.has(clave)) { contar('repetida'); continue; }
     vistas.add(clave);
-    afirmaciones.push({ documentId: parte.documentId, trozo, texto: t });
+    const asunto = typeof asuntoCrudo === 'string' ? juntar(asuntoCrudo) : '';
+    if (asunto === '') sinAsunto++;
+    afirmaciones.push({ documentId: parte.documentId, trozo, texto: t, asunto: asunto === '' ? t : asunto });
   }
-  return { ok: true, afirmaciones, invalidas };
+  return { ok: true, afirmaciones, invalidas, sinAsunto };
 }

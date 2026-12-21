@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   CARACTERES_POR_PARTE, ENUNCIADO_DE_EXTRAER, HUELLA_DE_EXTRAER, LARGO_MAXIMO_DE_UNA_AFIRMACION, leerRespuestaDeExtraer,
-  partesDelDocumento, promptDeExtraer, tituloDelNombre,
+  partesDelDocumento, promptDeExtraer, tituloDelNombre, trozosSinAfirmaciones,
 } from './extraer';
 
 const trozo = (chunkIndex: number, largo: number) => ({ chunkIndex, text: 'x'.repeat(largo) });
@@ -37,7 +37,7 @@ describe('el prompt de extraer', () => {
   });
   it('la huella es la de este enunciado', () => {
     expect(HUELLA_DE_EXTRAER).toMatch(/^[0-9a-f]{16}$/);
-    expect(HUELLA_DE_EXTRAER).toBe('e5e8a186555eb4f6');
+    expect(HUELLA_DE_EXTRAER).toBe('f873f924d42f8cd4');
   });
 });
 
@@ -45,25 +45,36 @@ describe('la respuesta de extraer', () => {
   const [parte] = partesDelDocumento('d', 'D', [{ chunkIndex: 3, text: 'a' }, { chunkIndex: 4, text: 'b' }]);
   it('cada afirmación con su trozo, los espacios juntados; lo que no vale se cuenta por su motivo', () => {
     const r = leerRespuestaDeExtraer('```json\n' + JSON.stringify({ afirmaciones: [
-      { trozo: 3, texto: '  Los albaranes   se guardan\ndos años. ' },
-      { trozo: 4, texto: 'El control es semanal.' },
+      { trozo: 3, texto: '  Los albaranes   se guardan\ndos años. ', asunto: ' conservación  de los albaranes ' },
+      { trozo: 4, texto: 'El control es semanal.', asunto: '   ' },
       { trozo: 9, texto: 'De otro trozo.' },
       { trozo: '3', texto: 'Trozo en texto.' },
       { trozo: 4, texto: '   ' },
       { trozo: 4 },
       { trozo: 4, texto: 'y'.repeat(LARGO_MAXIMO_DE_UNA_AFIRMACION + 1) },
-      { trozo: 4, texto: 'y'.repeat(LARGO_MAXIMO_DE_UNA_AFIRMACION) },
-      { trozo: 3, texto: 'el control es SEMANAL.' },
+      { trozo: 4, texto: 'y'.repeat(LARGO_MAXIMO_DE_UNA_AFIRMACION), asunto: 7 },
+      { trozo: 3, texto: 'el control es SEMANAL.', asunto: 'otro' },
     ] }) + '\n```', parte);
     expect(r).toEqual({
       ok: true,
       afirmaciones: [
-        { documentId: 'd', trozo: 3, texto: 'Los albaranes se guardan dos años.' },
-        { documentId: 'd', trozo: 4, texto: 'El control es semanal.' },
-        { documentId: 'd', trozo: 4, texto: 'y'.repeat(LARGO_MAXIMO_DE_UNA_AFIRMACION) },
+        { documentId: 'd', trozo: 3, texto: 'Los albaranes se guardan dos años.', asunto: 'conservación de los albaranes' },
+        { documentId: 'd', trozo: 4, texto: 'El control es semanal.', asunto: 'El control es semanal.' },
+        { documentId: 'd', trozo: 4, texto: 'y'.repeat(LARGO_MAXIMO_DE_UNA_AFIRMACION), asunto: 'y'.repeat(LARGO_MAXIMO_DE_UNA_AFIRMACION) },
       ],
       invalidas: { trozo_fuera_de_la_parte: 2, sin_texto: 2, demasiado_larga: 1, repetida: 1 },
+      // Sin asunto: el vacío y el que no es texto; las inválidas no cuentan.
+      sinAsunto: 2,
     });
+  });
+  it('los trozos de las partes leídas que se quedan sin afirmaciones, por documento', () => {
+    const partes = [
+      ...partesDelDocumento('d', 'D', [{ chunkIndex: 0, text: 'a' }, { chunkIndex: 1, text: 'b' }, { chunkIndex: 2, text: 'c' }]),
+      ...partesDelDocumento('e', 'E', [{ chunkIndex: 5, text: 'a' }]),
+      ...partesDelDocumento('f', 'F', [{ chunkIndex: 0, text: 'a' }]),
+    ];
+    const a = (documentId: string, trozo: number) => ({ documentId, trozo, texto: 't', asunto: 't' });
+    expect(trozosSinAfirmaciones(partes, [a('d', 1), a('f', 0), a('e', 0)])).toEqual({ d: [0, 2], e: [5] });
   });
   it('sin JSON, o sin la lista, no se lee', () => {
     expect(leerRespuestaDeExtraer('no sé', parte)).toEqual({ ok: false, motivo: 'no_es_json' });

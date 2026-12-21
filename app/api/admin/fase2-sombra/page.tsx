@@ -89,12 +89,12 @@ export default function Fase2EnSombra() {
         <button disabled={ocupado} onClick={() => medir('profundidad?leer=ensayo&analizado=NOR-11')}>Profundidad · NOR-11</button>{' '}
         <button disabled={ocupado} onClick={() => medir('profundidad?leer=ensayo&analizado=NOR-10')}>Profundidad · NOR-10</button>
       </p>
-      <p>Las afirmaciones (comparar afirmación con afirmación, no trozos), en el banco: no toca el pipeline ni el índice.</p>
+      <p>Las afirmaciones (comparar afirmación con afirmación, no trozos), en el banco, segunda ronda: cada afirmación con su asunto, buscadas de tres maneras (frase, asunto, la mejor) y con cuatro reglas (5, 10, 20 y la mutua). No toca el pipeline ni el índice.</p>
       <p>
         <button disabled={ocupado} onClick={() => medir('afirmaciones?leer=ensayo&analizado=NOR-10&ensayo=1')}>Afirmaciones · ensayo: las partes y el primer prompt (sin modelo, no gasta)</button>
       </p>
       <p>
-        <button disabled={ocupado} onClick={afirmaciones}>Afirmaciones · tres pasadas de NOR-11 y de NOR-10 (seis peticiones, unos 15 minutos; gasta en la API, unos 0,50 $)</button>
+        <button disabled={ocupado} onClick={afirmaciones}>Afirmaciones · tres pasadas de NOR-11 y de NOR-10 (seis peticiones, unos 20 minutos; gasta en la API, entre 2 y 3 $)</button>
       </p>
       <pre style={{ whiteSpace: 'pre-wrap', background: '#f4f4f4', padding: '1rem', fontSize: 12 }}>{salida}</pre>
     </main>
