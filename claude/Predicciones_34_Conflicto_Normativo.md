@@ -28950,3 +28950,69 @@ mal: la unidad pequeña pierde el contexto que acercaba las dos frases. Con más
 FIN-01 de la pasada 3, pero RRHH-10 no, porque su pérdida es de la extracción. Por lo archivado a las 09:24, al no
 pasar las afirmaciones, lo siguiente son las cuatro variantes de la lectura por trozos, con sus predicciones de las
 22:26 y de las 00:23. Qué se pulsa, y cuándo, lo decide el arquitecto.
+
+### LAS CUATRO VARIANTES SIGUEN APARCADAS; Y LAS AFIRMACIONES POR DOCUMENTO, CON LA SALIDA YA GUARDADA (Code, 21/12/2026, 14:50)
+
+**Las variantes (arquitecto, 21/12/2026, 14:45, punto 2).** Siguen aparcadas por decisión del arquitecto, aunque lo
+archivado a las 09:24 decía que eran lo siguiente si las afirmaciones no pasaban. Su razón: afinan la lectura por
+trozos, y esa búsqueda no trae TIC-01 ni WEB-01 por bien que lea. Sus predicciones (22:26 y 00:23) siguen sin contar.
+
+**Lo que sigue (punto 5): una segunda ronda del banco**, en local, que no se sube hasta acabar el ensayo de la cola y
+quitar `ANALYSIS_COLA`. Su criterio y su predicción se archivan antes de pulsar.
+
+**La vista por documento (punto 4a).** Sale de la salida de las 13:26 sin pulsar nada (guion de un solo uso en el
+scratchpad). Marcadas / parejas leídas, en las pasadas 1, 2 y 3:
+
+| NOR | Documento | Clase | Pasadas | Con marca |
+|---|---|---|---|---|
+| NOR-11 | RRHH-09 | choca | 2/18 · 0/4 · 2/16 | 2 de 3 |
+| NOR-11 | RRHH-10 | choca | 1/16 · 1/12 · 1/18 | **3 de 3** |
+| NOR-11 | FIN-01 | choca | 1/5 · 1/2 · 0/1 | 2 de 3 |
+| NOR-11 | CLI-13 | tarjeta | 6/149 · 2/59 · 11/136 | 3 de 3 |
+| NOR-11 | CLI-12 | tarjeta | 0/30 · 1/25 · 0/23 | 1 de 3 |
+| NOR-11 | OPE-17 · OPE-18 · CLI-21 | falsos amigos | CLI-21 1/44 en la 3; los demás, 0 | CLI-21 1 de 3 |
+| NOR-10 | OPE-16 | choca | 1/42 · 2/35 · 1/47 | **3 de 3** |
+| NOR-10 | WEB-01 | choca | 3/27 · 2/19 · 2/24 | **3 de 3** |
+| NOR-10 | TIC-01 | choca | 0/20 · 0/15 · 0/18 | 0 de 3 |
+| NOR-10 | CLI-12 · CLI-01 · OPE-01 | tarjeta | 16-22 · 6-9 · 1-2 marcadas | 3 de 3 las tres |
+| NOR-10 | OPE-17 · OPE-18 · CLI-21 | falsos amigos | OPE-18 2/154 en la 2; los demás, 0 | OPE-18 1 de 3 |
+
+- **Por documento cumplen tres de los seis en las tres pasadas** (RRHH-10, OPE-16 y WEB-01). RRHH-09 y FIN-01, en dos;
+  TIC-01, en ninguna.
+- **RRHH-10 tiene marca en las tres** aunque su pareja estricta no llegó nunca. En la pasada 1 la marcada es la mitad
+  sin el dato (abajo); en la 2 y la 3 la salida no trae el texto, así que no sé si es la misma.
+- **Los falsos amigos:** 2 de 18 (documento, NOR, pasada) con marca. **Las tarjetas de hoy:** con marca en las tres
+  todas menos NOR-11 contra CLI-12 (1 de 3).
+- **Los documentos sin ninguna marca:** 11 de 15 en NOR-11 y entre 9 y 10 en NOR-10.
+
+**La cola ordenando por marcas** (desempate por proporción de marcadas), frente a la de la criba que predice
+`SQL_COLA_01`:
+- NOR-11: CLI-13, RRHH-09, FIN-01, RRHH-10 (1); CLI-13, FIN-01, RRHH-10, CLI-12 (2); CLI-13, RRHH-09, RRHH-10, CLI-21
+  (3). **Los tres que chocan suben a la tanda 1**; en la criba van en la 2.
+- NOR-10: CLI-12, CLI-01, WEB-01, OPE-16, OPE-01 (1); con OPE-18 entre ellos en la 2; igual en la 3. **WEB-01 pasa
+  del puesto 12 de la criba al 3, y OPE-16 del 6 al 4 o al 5.** TIC-01 queda al final de las dos colas: en la de la criba ni
+  siquiera entra.
+- Ordenar no es saltarse: los que no tienen marca siguen en la cola (N = M), detrás.
+
+**Coste y tiempo, por separado (punto 4b).** Doce llamadas a la vez (`A_LA_VEZ`, la ruta); los tiempos son de reloj,
+no por llamada.
+- **Extraer:** 0,066 $ y 44 s por pasada para los 16 documentos (183.579 caracteres, 34 partes), es decir **0,36 $ por
+  millón de caracteres**. La salida pesa más que la entrada (unos 114.000 tokens contra 86.616). Por documento, repartido
+  por caracteres porque la salida no lo da: NOR-10 0,024 $; CLI-12 0,020 $; uno de 3.000 caracteres, 0,001 $.
+- **Leer:** 0,273 $ por 6.200 parejas, **0,044 $ por 1.000 parejas**, y de 20 a 34 s de reloj por 1.000.
+- Embeber, de 4 a 5 s por pasada. Cada pasada se lleva de 55 a 86 s, contando que extrae otra vez los 16 documentos.
+
+**RRHH-10, con los textos (punto 4c).** La frase sembrada es la respuesta a una pregunta frecuente:
+«**¿Dónde se recogen los residuos sanitarios?** La recogida de residuos sanitarios la hace el gestor autorizado en cada
+clínica por separado: la red no tiene un punto de retirada centralizado y cada centro gestiona su propia recogida.»
+- **En las tres pasadas** sale partida en dos afirmaciones, igual salvo una coma: «La recogida de residuos sanitarios la
+  hace el gestor autorizado en cada clínica(,) por separado.» y «La red no tiene un punto de retirada centralizado de
+  residuos sanitarios.» La tercera parte («cada centro gestiona su propia recogida») no sale en ninguna, y la pregunta
+  tampoco.
+- **Con qué tendría que emparejarse:** la de NOR-11 del trozo 8. En la 1: «El punto de retirada centralizado del
+  gestor autorizado está ubicado en la clínica de Chamberí.» En la 2 y la 3: «El gestor autorizado recoge los residuos
+  de las tres clínicas (de Dentavia) en un punto de retirada centralizado ubicado en la clínica de Chamberí.»
+- **Las dos parejas:** la que lleva el dato (la negativa) se parece 0,85, 0,84 y 0,85, puestos 47, 126 y 103. La mitad
+  afirmativa se parece 0,90 y queda en el puesto 3 en la pasada 1, y el lector la marcó. De la 2 y la 3 no hay puesto.
+- **Lo que no sé con esto:** si el embedding castiga la negación o sólo la falta de «Chamberí» y de «tres clínicas».
+  La segunda ronda lo puede decir buscando desde los dos lados.
