@@ -28781,3 +28781,90 @@ OPE-16, y para OPE-16 la predicción ya estaba escrita: marcada 3 de 3 en las cu
   confianza: alguna de sus cuatro parejas puede quedar marcada sin motivo.
 - **Así que la decisión la da NOR-11:** una variante pasa si cumple en NOR-11 y además OPE-16 queda marcada 3 de 3. Lo
   que hay que mirar en NOR-11 son RRHH-09 2→2 y RRHH-10 8→2.
+
+### LAS AFIRMACIONES EN EL BANCO: CÓMO SE MIDE Y LA PREDICCIÓN, ANTES DE PULSAR (Code, 21/12/2026, 08:53)
+
+**El encargo (arquitecto, 21/12/2026, 00:40).** Bajar la unidad: comparar afirmación con afirmación, no trozo con trozo,
+porque el trozo de 1.000 caracteres diluye el dato. Se mide en el banco, sin tocar el pipeline ni el índice, sobre los
+16 documentos del ensayo. **CRITERIO, escrito por el arquitecto antes de pulsar:** los seis choques sembrados,
+recuperados y marcados en las tres pasadas. Lo demás se cuenta.
+
+**Cómo está construido** (`app/api/admin/fase2-sombra/afirmaciones/route.ts`, `lib/fase2-sombra/afirmaciones/`):
+- **Una petición es una pasada entera de un NOR.** Así cabe en los 300 s de la ruta. La página pide seis: por pasada,
+  NOR-11 y después NOR-10.
+- **Cada pasada extrae otra vez,** así que la variación de la extracción entra en la medida. Extraer los 16 documentos
+  cuesta poco: unos 171.000 caracteres en total.
+- **Extraer:** Haiku 5.5 con esfuerzo medio, por partes de hasta 8.000 caracteres de trozos consecutivos de la
+  generación activa. Cada trozo lleva su número y cada afirmación dice de qué trozo sale. Huella del enunciado:
+  `e5e8a186555eb4f6`.
+- **Embeber:** como el índice, en 'passage', con `generateEmbeddings`. No se escribe en Pinecone.
+- **Buscar:** en memoria, por coseno. Para cada afirmación del NOR, sus 5 más parecidas de los otros 15 documentos.
+- **Leer:** Haiku 5.5 con esfuerzo bajo, en lotes de 20 parejas. Cada pareja va con el título de los dos documentos.
+  Respuesta cerrada: una entrada por pareja, con «choque» sí o no. Huella: `8275083890155485`.
+- **Los seis choques salen de `FRASES`,** no de las parejas de consulta de `EXIGENCIAS`, que llevan la exigencia vieja
+  de WEB-01: RRHH-09, RRHH-10 y FIN-01 con NOR-11; OPE-16, WEB-01 y TIC-01 con NOR-10.
+  - **La pareja del choque** es una afirmación del trozo que lleva la frase en el NOR y una del trozo que la lleva en el
+    candidato, y cada una tiene que llevar su dato. Los datos se reconocen con una expresión escrita antes de pulsar
+    (`DATOS`), con la cifra y su forma en letra.
+  - **Así no cuenta marcar otras dos afirmaciones de los mismos trozos.** Si el choque no cumple, el motivo dice dónde se
+    perdió: frase no encontrada, dato no extraído en un lado o en el otro, no recuperada, sin leer o no marcada.
+- **Tiempos:**
+  - no se lanza ninguna extracción después de 90 s, y cada una tiene un tope de 100 s;
+  - no se lanza ninguna lectura después de 225 s, y cada una tiene un tope de 45 s.
+  - Lo que no se lanza queda «sin_lanzar_por_tiempo» y se cuenta.
+- **No cobra créditos ni escribe en la base ni en el índice.** La respuesta lleva textos del ensayo, que es corpus
+  sintético; el registro sólo lleva cifras.
+
+**Lo que esta medida no puede ver, y no es una pega para medirla:**
+1. **Una omisión** (la lista incompleta frente al corpus) no es una pareja de afirmaciones. La unidad nueva no la
+   encuentra; habría que seguir buscándola por otra vía.
+2. **El ámbito.** Una afirmación corta puede perder el ámbito que el trozo sí llevaba. Ahí es donde pueden crecer los
+   falsos amigos.
+3. **El coste en el producto.** Extraer sería un coste de indexación por documento, que habría que pagar otra vez cada
+   vez que el documento cambie.
+
+**PREDICCIÓN, antes de pulsar.**
+
+Escrita a partir de las frases sembradas leídas en el corpus del ensayo, no de una salida.
+
+- **Extracción.** El dato de los dos lados sale extraído en los seis choques, en casi todas las pasadas. Confianza
+  alta: son frases con dato explícito. La más dudosa es WEB-01, porque es una respuesta de preguntas frecuentes en una
+  guía de textos de la web.
+- **Recuperación entre las 5 vecinas.**
+
+  | Choque | Predicción | Confianza | Por qué |
+  |---|---|---|---|
+  | FIN-01 | entre las 5 | alta | albarán y archivo frente a albaranes guardados |
+  | RRHH-09 | entre las 5 | media | CLI-13 y CLI-21 tienen afirmaciones del mismo almacén que pueden quitarle sitio |
+  | RRHH-10 | entre las 5 | media | por la misma razón, con OPE-17 |
+  | OPE-16 | entre las 5 | media | CLI-01 y CLI-12 tienen afirmaciones del control biológico que compiten |
+  | TIC-01 | se recupera en alguna pasada, no en las tres | poca | — |
+  | WEB-01 | se recupera en alguna pasada, no en las tres | poca | CLI-01 y CLI-12 tienen afirmaciones del ciclo del autoclave que se le parecen más que «121 grados durante quince minutos» |
+
+- **Marca del lector, cuando la pareja llega:**
+  - **alta** en FIN-01, RRHH-09, RRHH-10 y TIC-01;
+  - **media** en OPE-16: el lector puede leer «el laboratorio externo, trimestral» y «el control del lunes» como dos
+    controles que conviven;
+  - **media** en WEB-01: puede leerlos como dos ciclos distintos.
+- **EL CRITERIO NO SE CUMPLE.**
+  - NOR-11 cumple sus tres choques en las tres pasadas; confianza media.
+  - NOR-10 no cumple los suyos en las tres; confianza media. Lo más probable es que fallen WEB-01 o TIC-01 por
+    recuperación, y OPE-16 en alguna pasada por la marca.
+- **Falsos amigos:** al menos dos de los tres tienen alguna pareja marcada en cada pasada. Confianza media: sin el
+  ámbito del trozo, «más de 72 horas» frente a la limpieza del almacén intermedio se parece más a un choque.
+- **Tarjetas de hoy:**
+
+  | Analizado | Documento | Queda marcado | Confianza |
+  |---|---|---|---|
+  | NOR-10 | CLI-12 | sí | alta |
+  | NOR-10 | CLI-01 | sí | alta |
+  | NOR-10 | OPE-01 | sí | media |
+  | NOR-11 | CLI-13 | sí | media |
+  | NOR-11 | CLI-12 | sí | media |
+
+- **Cifras:**
+  - afirmaciones del NOR-10: entre 200 y 400; del NOR-11, entre 50 y 120; en total, entre 700 y 1.400;
+  - porcentaje de marcas: entre el 5 y el 15 % de las parejas leídas;
+  - cada petición tarda entre 120 y 220 s y cuesta entre 0,05 y 0,12 USD; las seis, entre 0,30 y 0,60 USD.
+  - Poca confianza en todas las cifras.
+  - Si alguna petición de NOR-10 deja lotes «sin_lanzar_por_tiempo», la parto en dos peticiones por pasada.
