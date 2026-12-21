@@ -1,6 +1,10 @@
 -- ============================================================================
 -- SQL_F2S_02 · CUÁNTOS DOCUMENTOS NO TIENEN HUELLA (content_hash) — SÓLO LECTURA
--- ESTADO: PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada.
+-- ESTADO: ✅ EJECUTADO por el director el 21/12/2026, con el arreglo de abajo. Sólo SELECT: no escribe, no borra, no
+-- cambia nada. Salida: «TOTAL · 45 documentos; sin huella 0 (en el corpus, «analizado»: 0)»; por estado, analizado 8 y
+-- pendiente 37, 0 sin huella; por origen, onedrive 45, 0 sin huella; sin huella y sin full_text: 0.
+-- LO QUE DICE: hoy, en la casa, ningún candidato se identifica por su id con la generación (b3 del commit 3): esa rama
+-- no la ejerce ningún documento real. Es un LATENTE, con sus pruebas en el código; para ejercerla haría falta un documento sin huella.
 -- 21/12/2026: la primera vez falló en Supabase («operator does not exist: text = uuid»): `documents.org_id` es texto y
 -- el arnés lo tenía como uuid. Corregidos los dos.
 --

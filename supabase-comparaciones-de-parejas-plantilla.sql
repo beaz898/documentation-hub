@@ -2,7 +2,9 @@
 -- supabase-comparaciones-de-parejas-plantilla.sql — dos columnas nuevas en `comparaciones_de_parejas` para la cola del
 -- commit 3 (arquitecto, 21/12/2026, 09:20, punto 4, b1 y b3)
 -- ----------------------------------------------------------------------------
--- ESTADO: PENDIENTE DE EJECUTAR. Se ejecuta ANTES de subir el código que escribe estas columnas.
+-- ESTADO: ✅ EJECUTADO por el director el 21/12/2026, antes de subir el código que escribe estas columnas. Salida:
+-- «comparaciones_de_parejas: 25 filas (0 con la huella de la plantilla, 0 con la generación del candidato) ·
+-- huella_de_la_plantilla: text, admite nulo, 16 hex · candidato_generacion: integer, admite nulo, 1 o más».
 --
 -- QUÉ AÑADE:
 --   · huella_de_la_plantilla (b1): la huella de la PLANTILLA del prompt del juez (16 hex; `promptDelJuez` con marcas en
