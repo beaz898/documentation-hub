@@ -1,6 +1,6 @@
 import { FALSOS_AMIGOS, FRASES, normalizar, type CodigoDelAnalizado } from '../exigencias';
 import type { Afirmacion, TrozoDelDocumento } from './extraer';
-import type { ParejaBuscada } from './buscar';
+import type { ParejaBuscada, PuestoReal } from './buscar';
 
 /**
  * CONTAR UNA PASADA DE LAS AFIRMACIONES CONTRA LO QUE YA SABEMOS (arquitecto, 21/12/2026, 00:40, punto 4). Escrito antes
@@ -51,6 +51,12 @@ export interface CuentaDeUnChoque {
   parejasDelChoque: number;
   puesto: number | null;
   score: number | null;
+  /** EL PUESTO REAL (arquitecto, 09:20, punto 3): el mejor de las parejas posibles del choque (una afirmación con el dato
+   *  de cada lado) entre TODAS las de los otros documentos, aunque quede fuera de las 5. null si falta el dato en un lado. */
+  puestoReal: number | null;
+  scoreReal: number | null;
+  /** ¿Habría entrado con 10 vecinas? La lectura sigue con 5. */
+  entraConDiez: boolean | null;
 }
 
 export interface EntradaDeLaCuenta {
@@ -61,6 +67,8 @@ export interface EntradaDeLaCuenta {
   afirmaciones: readonly Afirmacion[];
   parejas: readonly ParejaBuscada[];
   estados: readonly EstadoDeLaPareja[];
+  /** El mismo orden que dio las vecinas (`./buscar.ts`), preguntado para cualquier pareja. */
+  puestoReal: PuestoReal;
 }
 
 const TEXTOS_POR_LADO = 12;
@@ -81,6 +89,13 @@ function contarUnChoque(e: EntradaDeLaCuenta, codigo: string): CuentaDeUnChoque 
   const B = delLado(candId, trozosB, dato.candidato);
   const delChoque = e.parejas.map((p, k) => ({ p, k })).filter(o => A.con.has(o.p.a) && B.con.has(o.p.b));
   const mejor = delChoque.reduce<(typeof delChoque)[number] | null>((m, o) => (m === null || o.p.puesto < m.p.puesto ? o : m), null);
+  let real: { puesto: number; score: number } | null = null;
+  for (const a of A.con) {
+    for (const b of B.con) {
+      const r = e.puestoReal(a, b);
+      if (r && (real === null || r.puesto < real.puesto)) real = r;
+    }
+  }
   const marcada = delChoque.some(o => e.estados[o.k] === 'marcada');
   const todasSinLeer = delChoque.length > 0 && delChoque.every(o => e.estados[o.k] === 'sin_leer');
 
@@ -98,6 +113,8 @@ function contarUnChoque(e: EntradaDeLaCuenta, codigo: string): CuentaDeUnChoque 
     extraidas: { analizado: { delTrozo: A.del.length, conElDato: A.con.size }, candidato: { delTrozo: B.del.length, conElDato: B.con.size } },
     textos: { analizado: textos(A), candidato: textos(B) },
     parejasDelChoque: delChoque.length, puesto: mejor?.p.puesto ?? null, score: mejor ? Number(mejor.p.score.toFixed(4)) : null,
+    puestoReal: real?.puesto ?? null, scoreReal: real ? Number(real.score.toFixed(4)) : null,
+    entraConDiez: real === null ? null : real.puesto <= 10,
   };
 }
 

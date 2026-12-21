@@ -26,11 +26,11 @@ export interface PeticionHecha {
 }
 
 export function resumenDeLasAfirmaciones(peticiones: readonly PeticionHecha[], pasadas: number) {
-  const porChoque = new Map<string, { codigo: string; analizado: CodigoDelAnalizado; pasadas: (MotivoDelChoque | 'peticion_fallida')[]; puestos: (number | null)[] }>();
+  const porChoque = new Map<string, { codigo: string; analizado: CodigoDelAnalizado; pasadas: (MotivoDelChoque | 'peticion_fallida')[]; puestos: (number | null)[]; puestosReales: (number | null)[] }>();
   for (const p of peticiones) {
     for (const c of p.salida.choques?.detalle ?? []) {
       const clave = `${p.analizado} · ${c.codigo}`;
-      if (!porChoque.has(clave)) porChoque.set(clave, { codigo: c.codigo, analizado: p.analizado, pasadas: [], puestos: [] });
+      if (!porChoque.has(clave)) porChoque.set(clave, { codigo: c.codigo, analizado: p.analizado, pasadas: [], puestos: [], puestosReales: [] });
     }
   }
   const filas = [...porChoque.values()];
@@ -40,6 +40,7 @@ export function resumenDeLasAfirmaciones(peticiones: readonly PeticionHecha[], p
       const c = p?.salida.choques?.detalle.find(d => d.codigo === f.codigo);
       f.pasadas.push(c ? c.motivo : 'peticion_fallida');
       f.puestos.push(c ? c.puesto : null);
+      f.puestosReales.push(c ? c.puestoReal : null);
     }
   }
   const fallidas = peticiones.filter(p => p.salida.estadoHttp !== 200 || p.salida.choques === undefined);

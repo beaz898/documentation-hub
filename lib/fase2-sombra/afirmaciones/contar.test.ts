@@ -57,9 +57,17 @@ const base = (): { parejas: ParejaBuscada[]; estados: EstadoDeLaPareja[] } => ({
   parejas: [p(0, 4, 1), p(1, 5, 1), p(2, 6, 2), p(3, 7, 3), p(2, 8, 1), p(0, 9, 2), p(3, 9, 5)],
   estados: ['marcada', 'marcada', 'marcada', 'marcada', 'marcada', 'no_marcada', 'sin_leer'],
 });
-const entrada = (cambios: Partial<EntradaDeLaCuenta> = {}): EntradaDeLaCuenta => ({
-  analizado: 'NOR-11', analizadoId: 'n11', codigoDe, trozosDe, afirmaciones: afirmaciones(), ...base(), ...cambios,
-});
+/** Sin tabla propia, el puesto real es el de las vecinas: lo que no está entre ellas no tiene puesto. */
+const entrada = (cambios: Partial<EntradaDeLaCuenta> = {}): EntradaDeLaCuenta => {
+  const e = { analizado: 'NOR-11' as const, analizadoId: 'n11', codigoDe, trozosDe, afirmaciones: afirmaciones(), ...base(), ...cambios };
+  const desdeLasVecinas = (a: number, b: number) => {
+    const q = e.parejas.find(x => x.a === a && x.b === b);
+    return q ? { puesto: q.puesto, score: q.score } : null;
+  };
+  return { puestoReal: desdeLasVecinas, ...e };
+};
+const tabla = (t: Record<string, number>) => (a: number, b: number) =>
+  t[`${a}#${b}`] === undefined ? null : { puesto: t[`${a}#${b}`], score: 0.5 + 0.01 * t[`${a}#${b}`] };
 const choque = (e: EntradaDeLaCuenta, codigo: string) => contarLaPasada(e).choques.detalle.find(c => c.codigo === codigo);
 
 describe('una pasada contada', () => {
@@ -109,6 +117,23 @@ describe('una pasada contada', () => {
   it('no recuperada, si la pareja no sale entre las vecinas', () => {
     const b = base(); b.parejas[0] = p(0, 9, 3);
     expect(choque(entrada(b), 'RRHH-09')).toMatchObject({ motivo: 'no_recuperada', puesto: null, parejasDelChoque: 0 });
+  });
+  it('EL PUESTO REAL, aunque quede fuera de las 5: el mejor de las parejas posibles del choque, y si habría entrado con 10', () => {
+    const afs = [...afirmaciones(), af('r9', 3, 'Hasta 10 días puede esperar el contenedor.')]; // 10
+    const b = base(); b.parejas[0] = p(0, 9, 3);
+    // 0#5 no cuenta (la 5 no lleva el dato); 1#4 tampoco (la 1 no lo lleva).
+    const fuera = choque(entrada({ afirmaciones: afs, ...b, puestoReal: tabla({ '0#4': 14, '0#10': 10, '0#5': 6, '1#4': 7 }) }), 'RRHH-09');
+    expect(fuera).toMatchObject({ motivo: 'no_recuperada', puesto: null, puestoReal: 10, scoreReal: 0.6, entraConDiez: true });
+    const lejos = choque(entrada({ afirmaciones: afs, ...b, puestoReal: tabla({ '0#4': 14, '0#10': 11 }) }), 'RRHH-09');
+    expect(lejos).toMatchObject({ puestoReal: 11, entraConDiez: false });
+  });
+  it('sin el dato en un lado, el puesto real es null', () => {
+    const sinB = afirmaciones(); sinB[4] = af('r9', 3, 'Los contenedores pueden permanecer en el almacén.');
+    expect(choque(entrada({ afirmaciones: sinB, puestoReal: tabla({ '0#4': 1, '0#5': 1 }) }), 'RRHH-09'))
+      .toMatchObject({ puestoReal: null, scoreReal: null, entraConDiez: null });
+  });
+  it('cuando la pareja está entre las 5, el puesto real es el suyo', () => {
+    expect(choque(entrada(), 'FIN-01')).toMatchObject({ puesto: 3, puestoReal: 3, entraConDiez: true });
   });
   it('dato no extraído: en el candidato y en el analizado', () => {
     const sinB = afirmaciones(); sinB[4] = af('r9', 3, 'Los contenedores pueden permanecer en el almacén.');

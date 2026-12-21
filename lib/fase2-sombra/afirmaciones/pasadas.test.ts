@@ -10,6 +10,7 @@ const detalle = (analizado: CodigoDelAnalizado, motivos: Partial<Record<string, 
       codigo, cumple: motivo === 'cumple', motivo, trozos: { analizado: [], candidato: [] },
       extraidas: { analizado: { delTrozo: 1, conElDato: 1 }, candidato: { delTrozo: 1, conElDato: 1 } },
       textos: { analizado: [], candidato: [] }, parejasDelChoque: 1, puesto: motivo === 'cumple' ? 2 : null, score: null,
+      puestoReal: motivo === 'cumple' ? 2 : 8, scoreReal: null, entraConDiez: true,
     };
   });
 const peticion = (pasada: number, analizado: CodigoDelAnalizado, motivos: Partial<Record<string, MotivoDelChoque>> = {}, estadoHttp = 200): PeticionHecha => {
@@ -33,7 +34,9 @@ describe('el resumen de las tres pasadas de las afirmaciones', () => {
   it('un choque que falla en una pasada tumba el criterio, y dice en cuál y por qué', () => {
     const r = resumenDeLasAfirmaciones(todas(ps => { ps[3] = peticion(2, 'NOR-10', { 'TIC-01': 'no_recuperada' }); }), 3);
     expect(r.criterio.cumple).toBe(false);
-    expect(r.criterio.porChoque.find(c => c.codigo === 'TIC-01')).toMatchObject({ pasadas: ['cumple', 'no_recuperada', 'cumple'], cumpleEnLasTres: false });
+    expect(r.criterio.porChoque.find(c => c.codigo === 'TIC-01')).toMatchObject({
+      pasadas: ['cumple', 'no_recuperada', 'cumple'], puestos: [2, null, 2], puestosReales: [2, 8, 2], cumpleEnLasTres: false,
+    });
   });
   it('una petición fallida tumba el criterio y sus choques salen como petición fallida', () => {
     const r = resumenDeLasAfirmaciones(todas(ps => { ps[4] = { pasada: 3, analizado: 'NOR-11', salida: { estadoHttp: 502, error: 'x' } }; }), 3);

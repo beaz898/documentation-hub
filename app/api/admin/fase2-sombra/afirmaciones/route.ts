@@ -14,7 +14,7 @@ import {
   ENUNCIADO_DE_EXTRAER, HUELLA_DE_EXTRAER, CARACTERES_POR_PARTE, leerRespuestaDeExtraer, partesDelDocumento, promptDeExtraer,
   tituloDelNombre, type Afirmacion, type Parte, type TrozoDelDocumento,
 } from '@/lib/fase2-sombra/afirmaciones/extraer';
-import { buscarVecinas, VECINAS } from '@/lib/fase2-sombra/afirmaciones/buscar';
+import { buscarVecinas, puestoReal, VECINAS } from '@/lib/fase2-sombra/afirmaciones/buscar';
 import { ENUNCIADO_DE_LEER, HUELLA_DE_LEER, PAREJAS_POR_LOTE, leerRespuestaDeLeer, lotesDeParejas, promptDeLeer } from '@/lib/fase2-sombra/afirmaciones/leer';
 import { contarLaPasada, type EstadoDeLaPareja } from '@/lib/fase2-sombra/afirmaciones/contar';
 
@@ -184,7 +184,8 @@ export async function POST(req: NextRequest) {
 
   // (3) BUSCAR.
   const t2 = Date.now();
-  const parejas = buscarVecinas(afirmaciones.map((x, i) => ({ documentId: x.documentId, vector: vectores[i] })), nor.doc.id);
+  const conVector = afirmaciones.map((x, i) => ({ documentId: x.documentId, vector: vectores[i] }));
+  const parejas = buscarVecinas(conVector, nor.doc.id);
   const pasoBuscar = { ms: Date.now() - t2, parejas: parejas.length };
 
   // (4) LEER.
@@ -218,7 +219,7 @@ export async function POST(req: NextRequest) {
   const pasoLeer = { ms: Date.now() - t3, lotes: lotes.length, lotesFallidos, parejasSinRespuesta: sinRespuesta, invalidas: invalidasDeLeer, ...gasto(lec.registro) };
 
   // (5) CONTAR.
-  const cuenta = contarLaPasada({ analizado, analizadoId: nor.doc.id, codigoDe, trozosDe, afirmaciones, parejas, estados });
+  const cuenta = contarLaPasada({ analizado, analizadoId: nor.doc.id, codigoDe, trozosDe, afirmaciones, parejas, estados, puestoReal: puestoReal(conVector, nor.doc.id) });
   const duracionMs = Date.now() - inicio;
   const dolares = Number((pasoExtraer.dolares + pasoLeer.dolares).toFixed(4));
   console.log(`[fase2-sombra/afirmaciones] partes=${partes.length} | afirmaciones=${afirmaciones.length} | parejas=${parejas.length} | ` +

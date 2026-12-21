@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buscarVecinas, coseno, VECINAS } from './buscar';
+import { buscarVecinas, coseno, puestoReal, VECINAS } from './buscar';
 
 describe('el coseno', () => {
   it('no depende del largo; ortogonales dan 0; opuestos, -1', () => {
@@ -34,6 +34,19 @@ describe('las vecinas de cada afirmación del analizado', () => {
       { documentId: 'zz', vector: [1, 0] }, { documentId: 'aa', vector: [1, 0] }, { documentId: 'aa', vector: [1, 0] },
     ];
     expect(buscarVecinas(afs, 'nor', 3).map(p => p.b)).toEqual([2, 3, 1]);
+  });
+  it('EL PUESTO REAL sale del mismo orden que las vecinas, también fuera de las 5; null para una del analizado', () => {
+    const afs = [
+      { documentId: 'nor', vector: v(0) }, { documentId: 'nor', vector: v(1) },
+      ...[10, 50, 20, 40, 30, 60, 70].map(d => ({ documentId: `c${d}`, vector: v(d) })),
+    ];
+    const real = puestoReal(afs, 'nor');
+    for (const q of buscarVecinas(afs, 'nor')) expect(real(q.a, q.b)).toEqual({ puesto: q.puesto, score: q.score });
+    expect(real(0, 7)?.puesto).toBe(6); // c60
+    expect(real(0, 8)?.puesto).toBe(7); // c70
+    expect(real(1, 8)?.puesto).toBe(7); // otra a, su propio orden
+    expect(real(0, 1)).toBeNull();
+    expect(real(0, 7)?.puesto).toBe(6); // preguntar dos veces da lo mismo
   });
   it('con menos de 5 en los otros documentos, las que haya', () => {
     expect(buscarVecinas([{ documentId: 'nor', vector: [1, 0] }, { documentId: 'x', vector: [0, 1] }], 'nor')).toHaveLength(1);
