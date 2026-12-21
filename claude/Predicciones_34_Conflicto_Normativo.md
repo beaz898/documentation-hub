@@ -28888,3 +28888,65 @@ las vecinas (`ordenDeLasOtras`, `lib/fase2-sombra/afirmaciones/buscar.ts`).
   - TIC-01 entra con 10 en alguna pasada.
   - Si alguno sale más allá del 30, el problema no es el tope de vecinas sino la extracción o el embedding de la
     afirmación. Lo miraré con sus textos, que la salida trae.
+
+### LAS AFIRMACIONES EN EL BANCO: LAS TRES PASADAS, LEÍDAS POR CODE (21/12/2026, 14:28)
+
+Salida de la página, `cuando` 2026-12-21T13:26:35Z, seis peticiones bien de seis. Huellas de los enunciados las
+archivadas (`e5e8a186555eb4f6`, `8275083890155485`; comprobadas en el ensayo de NOR-10 de la misma mañana).
+
+**EL CRITERIO NO SE CUMPLE.** Cumplen las tres pasadas OPE-16 y WEB-01; los otros cuatro, no.
+
+| Choque | Pasadas | Puesto real | Dónde se pierde |
+|---|---|---|---|
+| RRHH-09 · NOR-11 | cumple, falla, cumple | 2, —, 2 | la 2: el trozo 2 de NOR-11 sale con CERO afirmaciones |
+| RRHH-10 · NOR-11 | falla las tres | 47, 126, 103 | recuperación |
+| FIN-01 · NOR-11 | cumple, cumple, falla | 3, 2, 6 | la 3: puesto 6, a uno de entrar |
+| OPE-16 · NOR-10 | cumple las tres | 2, 1, 2 | — |
+| WEB-01 · NOR-10 | cumple las tres | 4, 5, 4 | — |
+| TIC-01 · NOR-10 | falla las tres | 13, 15, 17 | recuperación |
+
+**De las 18 (choque, pasada), 10 cumplen. Las 8 que fallan: 7 por la recuperación y 1 por la extracción; ninguna por
+la lectura.**
+- **El lector marcó las 10 parejas de choque que le llegaron, de 10.**
+- **Falsos amigos: 3 marcadas de 1.001 parejas** (OPE-18, 2 de 154 en la pasada 2 de NOR-10; CLI-21, 1 de 44 en la 3
+  de NOR-11). La salida sólo trae el texto de las marcadas de la pasada 1, así que no sé cuáles son.
+- **Marcas en total: 127 de 6.200 leídas, el 2,0 %.**
+
+**RRHH-10, por encima del 30 en las tres: lo miro con sus textos, como dejé escrito a las 09:24.** No es el tope de
+vecinas: es la extracción. La frase sembrada es una sola («La recogida de residuos sanitarios la hace el gestor
+autorizado en cada clínica por separado: la red no tiene un punto de retirada centralizado…»), y el extractor la parte
+en dos afirmaciones en las tres pasadas. El dato (`/centraliz/`, `contar.ts`) queda en la mitad negativa, «La red no
+tiene un punto de retirada centralizado», que se parece poco a «El punto de retirada centralizado… está ubicado en la
+clínica de Chamberí» (0,85; puestos 47 a 126). La otra mitad sí llegó y se marcó en la pasada 1 (puesto 3, «… en cada
+clínica, por separado»), pero no lleva el dato y por la regla escrita antes de pulsar no cuenta. **No la cuento:** el
+resultado es el del instrumento declarado. Queda como dato que ningún número de vecinas arregla este caso.
+
+**RRHH-09 en la pasada 2: una pérdida callada.** NOR-11 dio 41 afirmaciones (81 y 77 en las otras), sin parte fallida,
+sin inválidas que lo expliquen y con `end_turn`: el modelo devolvió menos y nada lo contó. Es la respuesta INCOMPLETA,
+no la vacía. Si la unidad entrara en el producto, necesitaría un contador para esto antes que nada.
+
+**El solape de los trozos** (anotado en el ensayo): `repetida` 0, 1, 4, 0, 1 y 0 por pasada. En los textos de los
+choques no veo copias casi iguales ocupando vecinas; con lo que trae la salida no puedo decir más.
+
+**La predicción de las 08:53 y de las 09:24, contada:**
+- «El criterio no se cumple»: **acierto.** Pero por el lado contrario: predije que NOR-11 cumplía sus tres y fallaba
+  NOR-10 (WEB-01 o TIC-01, y OPE-16 por la marca). **NOR-11 falló los tres; en NOR-10 sólo TIC-01.**
+- Extracción, el dato en los dos lados casi siempre: **acierto** (17 de 18).
+- Recuperación: FIN-01 alta, **falla una**; RRHH-09 media, **acierto** (falló por extracción, no por vecindad); RRHH-10
+  media, **fallo**; OPE-16 media, **acierto**; TIC-01 «en alguna, no en las tres», **fallo** (ninguna); WEB-01 lo
+  mismo, **fallo** (las tres).
+- Marca del lector: **acierto** en las seis (todas las que llegaron, marcadas).
+- Falsos amigos, «al menos dos de los tres con alguna marcada en cada pasada»: **fallo** (3 marcas en total).
+- Tarjetas de hoy: NOR-10 contra CLI-12, CLI-01 y OPE-01, **acierto** las tres en las tres; NOR-11 contra CLI-13,
+  **acierto**; NOR-11 contra CLI-12, **fallo** (sin marcar en la 1 y la 3).
+- Puesto real (09:24): los cuatro claros entre el 1 y el 5, **fallo en RRHH-10 y en una de FIN-01**; TIC-01 entre el
+  6 y el 30, **acierto**; «entra con 10 en alguna», **fallo**.
+- Cifras: afirmaciones de NOR-10 (342-350) y en total (970-1.020), **dentro**; NOR-11 41 en la pasada 2, **fuera**;
+  marcas entre el 5 y el 15 %, **fuera** (1,6 a 3,9); tiempo 120-220 s, **fuera** (55 a 86 s); coste por petición
+  0,05-0,12 $, **fuera en las tres de NOR-10** (0,14); las seis, 0,67 $ frente a 0,30-0,60, **fuera**.
+
+**Lo que dice para la decisión, sin decidirla.** Las afirmaciones leen bien (10 de 10, 3 falsos de 1.001) y recuperan
+mal: la unidad pequeña pierde el contexto que acercaba las dos frases. Con más vecinas entraría TIC-01 (13 a 17) y la
+FIN-01 de la pasada 3, pero RRHH-10 no, porque su pérdida es de la extracción. Por lo archivado a las 09:24, al no
+pasar las afirmaciones, lo siguiente son las cuatro variantes de la lectura por trozos, con sus predicciones de las
+22:26 y de las 00:23. Qué se pulsa, y cuándo, lo decide el arquitecto.
