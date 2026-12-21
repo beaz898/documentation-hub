@@ -29034,3 +29034,115 @@ la búsqueda no relaciona con el analizado, como TIC-01, NO bloquea el MVP.
 - sólo leer, sin cambiar nada: qué hace hoy el chat cuando los fragmentos que recupera dicen cosas distintas del mismo
   dato (si lo avisa, si cita los dos o si elige uno), y si sigue el tope de 4 documentos por respuesta (B.67). Con
   fichero y línea.
+
+### EL ENSAYO DE LA COLA, LEÍDO POR CODE; Y EL PLAN DEL COMMIT 4 (Code, 21/12/2026, 17:56)
+
+**Las fuentes.** `SQL_COLA_01` antes y después, en la organización del ensayo; el registro de Vercel de las 17:36:51 a
+las 17:49:10 (el análisis 1 de NOR-11, a las 17:25, ya no estaba en la ventana del registro); y las tarjetas que el
+director copió de la pantalla. Commit 3 en producción desde el push de `2906a67`, con `ANALYSIS_COLA=1`,
+`ANALYSIS_CRIBA_SOMBRA=1` y `ANALYSIS_PAREJA_ENTERA=1` (reescrita a «1» por el director antes del Redeploy). El registro
+lo confirma: «ANALYSIS_PAREJA_ENTERA=1 — ventana por pareja 150000» y todas las parejas en `pareja_entera`.
+
+**Lo que se hizo.** NOR-11: la subida (duplicado exacto, sin cola) y cuatro «Reanalizar rápido». NOR-10: la subida y
+CUATRO «Reanalizar rápido» (estaban previstos tres): 50 créditos en vez de 45.
+
+**LO QUE EL COMMIT 3 TENÍA QUE DEMOSTRAR, CUMPLIDO:**
+- **N crece tanda a tanda y llega a M.** NOR-11: 5 → 10 → 10 → 10 de 10. NOR-10: 5 → 10 → 13 → 13 de 13. Ninguna
+  fallida, ninguna leída en parte, ninguna sin candidato, ningún fallo al leer lo comparado. Filas de la tabla igual a
+  la tanda en cada análisis, todas con la huella de la plantilla y en pareja entera.
+- **Lo ya comparado no se pierde.** Las contradicciones a la vista no bajan nunca: NOR-11 4 → 7 → 7 → 7; NOR-10
+  12 → 15 → 17 → 17. «A la memoria» trae exactamente las de antes: NOR-11 4, 7, 7; NOR-10 12, 15, 17. Cero fallos al
+  traer y cero parejas sin análisis.
+- **Con todo comparado, la tanda va vacía y todo sale traído** (el cuarto de NOR-11 que pidió el arquitecto, y el
+  cuarto de NOR-10): «Cola: 0 en la tanda de 10/13», sin juez, con las 7 y las 17 de antes.
+- **La recomendación con la cola (`941ff93`), por primera vez en producción, y la predicción de las 17:51 acierta en
+  las siete líneas que quedan en el registro:**
+
+  | análisis | NOR-11 `sin_ver` / `de_indexar_a_revisar` | NOR-10 `sin_ver` / `de_indexar_a_revisar` |
+  |---|---|---|
+  | 1 | (fuera de la ventana del registro) | 0 / 0 (la síntesis ya dijo REVISAR) |
+  | 2 | 4 / 0 (la síntesis ya dijo REVISAR) | 12 / **1** (la síntesis dijo INDEXAR) |
+  | 3 | 7 / **1** | 15 / **1** |
+  | 4 | 7 / **1** | 17 / **1** |
+
+  Las cinco veces que la síntesis, que sólo ve la tanda, dijo INDEXAR con contradicciones a la vista, la pantalla
+  enseñó REVISAR.
+
+**LOS CHOQUES:**
+- **NOR-11: los tres sembrados en el análisis 2** (RRHH-09, RRHH-10 y FIN-01), y FIN-01 desde el 2, como se predijo. Con
+  el rerank, el 20/12 a las 18:42, sólo FIN-01 de los tres llegó al juez.
+- **NOR-10: OPE-16 en el análisis 2 y WEB-01 en el 3.** TIC-01 no está entre los 13 recuperados (límite conocido;
+  decisión del director de las 14:50).
+- **El quinto conflicto (NOR-11 §10.5 contra CLI-12 §6.2) sale en los cuatro análisis de NOR-11.** El 20/12 se perdió
+  en el rerank (sección del punto 3 de las 19:30).
+
+**DONDE FALLÉ:**
+- **M de NOR-11: 10 y no 12.** La predicción salía de la cola del 20/12 a las 18:42, cuando NOR-10 estaba borrado del
+  corpus. Hoy NOR-10 entra primero y el resto se corre un puesto (las tandas son la predicha desplazada); OPE-16, RRHH-05
+  y OPE-01 no están. **No es la criba: no los trae la recuperación** («Retrieval: 10 candidatos» en el registro).
+  HIPÓTESIS, NO VERIFICADA: cada consulta trae 25 fragmentos (`TOP_K_POR_CONSULTA`, `lib/analysis/retrieval.ts:144`), y
+  NOR-10 ocupa 30 fragmentos únicos de las 15 consultas de NOR-11; esos huecos los tenían antes los tres que faltan. Es
+  el mismo mecanismo que deja fuera a TIC-01 (la consulta 49 de NOR-10, sección del 20/12). Confirmarlo pide las listas
+  por consulta, que no se guardan.
+- **M de NOR-10: 13 y no 14.** Tandas 1 y 2 exactamente como se predijeron; falta FIN-01, el 14.º. Tampoco lo trae la
+  recuperación («Retrieval: 13 candidatos»). No sé qué cambió desde el 20/12.
+- **Tres análisis previstos en NOR-10 y fueron cuatro**: no es un fallo de la predicción, es un análisis de más.
+
+**Tarjetas que no son de la medida y que miraré:**
+- **NOR-10 contra RRHH-10, «Plazo de comunicación de incidencias graves a Dirección de Operaciones»** (nueva, análisis 3):
+  «el mismo día» frente a «en la misma hora». A primera vista se pueden cumplir las dos y los ámbitos no son el mismo
+  (incidencias de nivel 3 de esterilización; urgencias que afectan a pacientes).
+- **NOR-10 contra OPE-16, «Consumibles de envasado: quién gestiona el pedido»**: la familia del falso positivo de
+  OPE-18 (lectura de `SQL_ENS_03` del 20/12), que sigue saliendo en los cuatro análisis.
+
+**LÍMITES CONOCIDOS QUE DEJA EL ENSAYO** (decisión del director de las 14:50: no bloquean el MVP):
+- Un documento que la recuperación no trae no entra en M, y «comparado a fondo con N de M» no lo cuenta: TIC-01, y hoy
+  también OPE-16, RRHH-05 y OPE-01 desde NOR-11, y FIN-01 desde NOR-10.
+- Con la cola encendida y sin el commit 4, el chat y la bandeja pueden añadir o activar solos tras la primera tanda.
+
+---
+
+### EL PLAN DEL COMMIT 4 (arquitecto, 21/12/2026, 13:55, puntos 4 y 5), PARA APROBAR
+
+**El requisito que manda (punto 4):** con documentos pendientes en la cola, nada se añade al corpus ni se activa solo.
+«Limpio» exige N = M. Sin eso, la cola no se enciende de verdad.
+
+**4a · LA PUERTA EN EL SERVIDOR (primero, porque es la que hace segura la cola).** Backend solo.
+- Un solo criterio, calculado en un sitio: `colaPendiente(analysis)` = lleva `cola` y `comparadas < conIndicios`.
+  Quien decide «limpio» lo pregunta; nadie lo recalcula.
+- **El portero de la bandeja** (`app/api/analyze-v2/route.ts`, el bloque de `swapDocumentVectors`, hoy hacia la línea
+  846): además de «sin problemas de corpus», exige cola completa. Con pendientes: `versionPromoted: false` y un mensaje
+  que dice cuántos quedan.
+- **La respuesta de `analyze-v2` lleva `limpio`** (sin problemas Y cola completa), y el chat lo lee en vez de
+  `hasIssues` para el «Añadiendo al corpus» (`hooks/chat/useDocuments.ts:181-204`). Sin cola, `limpio` = `!hasIssues`,
+  como hoy.
+- Contadores: `cola.no_activa_por_pendientes`, `cola.no_añade_por_pendientes`.
+- Pruebas: las dos puertas, con cola completa, con pendientes y sin cola; mutantes. **Un día.**
+
+**4b · LA FRASE EN PANTALLA.** Frontend solo.
+- En el aviso de cobertura (`components/AvisoDeCobertura.tsx`, el mismo hueco del de documentos; con la cola sustituye
+  al del rerank, que ya no sale): «Comparado a fondo con N de M documentos que tratan este tema. Quedan M − N.» Con
+  N = M: «Comparado a fondo con todos (M).» Sin cola, como hoy.
+- Con lo traído: «Incluye X problemas encontrados en análisis anteriores», que es la frase acumulada que el arquitecto
+  dejó para este commit (12:55, punto 2). **Medio día.**
+
+**4c · LA PUERTA DE «SEGUIR», en los tres sitios.** Frontend; el servidor ya sabe seguir (es un rápido más con el mismo
+texto: lo ya comparado se salta).
+- **La ventana de la subida del chat** (el modal de mejora): botón «Seguir comparando (quedan M − N) · 5 créditos»,
+  que hace lo mismo que hoy «Reanalizar rápido» sin tocar el texto. Mientras queden pendientes no se ofrece «Añadir al
+  corpus» como hecho; se dice que faltan.
+- **La bandeja**: en una versión retenida por pendientes, el mismo botón (rápido sobre la versión en revisión).
+- **Un documento del corpus**: en su análisis (`components/AnalysisModal.tsx`), el mismo botón (rápido con el
+  documento como propietario).
+- **Un día y medio**, con las tres rutas probadas.
+
+**4d · EL ENSAYO DEL COMMIT 4.** Un SQL de lectura (en PGlite y con mutantes) y los pasos del director: subir NOR-11
+por el chat con la cola encendida y comprobar que con 5 de 10 NO se añade solo ni ofrece añadir; seguir hasta 10 de 10;
+y lo mismo en la bandeja con una versión nueva. **Medio día**, más lo que tarde el director.
+
+**En total, unos cuatro días y cuatro commits**, en este orden: 4a, 4b, 4c, 4d. Sólo después de 4d se deja
+`ANALYSIS_COLA=1` encendida.
+
+**Lo que tiene que decidir el director antes de 4c:** cuánto cuesta «seguir». Hoy cada tanda es un rápido, 5 créditos,
+y con M por encima de 25 (lo anotado en 3c) un corpus grande pide muchas tandas. Opciones: 5 por tanda, como hoy; o un
+precio menor para una tanda que sigue a otra del mismo texto.

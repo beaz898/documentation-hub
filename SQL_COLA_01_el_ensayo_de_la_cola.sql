@@ -1,6 +1,9 @@
 -- ============================================================================
 -- SQL_COLA_01 · EL ENSAYO DE LA COLA: NOR-11 Y NOR-10, TANDA A TANDA — SÓLO LECTURA
--- ESTADO: PENDIENTE DE EJECUTAR. Se ejecuta DOS veces: antes de subir nada (el bloque «antes») y al acabar las
+-- ESTADO: ✅ EJECUTADO por el director el 21/12/2026, las DOS veces: antes del ensayo (filas ya comparadas 0 en los
+-- dos) y al acabar (NOR-11: N 5 → 10 → 10 → 10 de M = 10; NOR-10: 5 → 10 → 13 → 13 de M = 13; las contradicciones no
+-- bajan). Leída en claude/Predicciones_34_Conflicto_Normativo.md (21/12, 17:56).
+-- Se ejecuta DOS veces: antes de subir nada (el bloque «antes») y al acabar las
 -- subidas. Sólo SELECT: no escribe, no borra, no cambia nada. Saca nombres de documento, números y horas; ningún texto.
 -- Si falla con «column ... huella_de_la_plantilla does not exist», no se ha ejecutado
 -- supabase-comparaciones-de-parejas-plantilla.sql: para ahí.
