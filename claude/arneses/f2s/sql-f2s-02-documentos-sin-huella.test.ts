@@ -18,7 +18,9 @@ const correr = async (sql = SQL) => (await db.query<Fila>(sql)).rows.map(f => `$
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(`
-    CREATE TABLE documents (id serial PRIMARY KEY, org_id uuid NOT NULL, content_hash text, analysis_status text NOT NULL,
+    -- org_id TEXT, como en producción: con uuid aquí, la comparación con un uuid sin convertir pasaba y en Supabase falló
+    -- («operator does not exist: text = uuid», 21/12/2026).
+    CREATE TABLE documents (id serial PRIMARY KEY, org_id text NOT NULL, content_hash text, analysis_status text NOT NULL,
       source text, full_text text, created_at timestamptz NOT NULL);
     INSERT INTO documents (org_id, content_hash, analysis_status, source, full_text, created_at) VALUES
       ('${CASA}', 'h1', 'analizado', 'upload', 't', '2026-12-01T10:00:00Z'),

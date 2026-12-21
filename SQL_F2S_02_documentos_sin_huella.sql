@@ -1,6 +1,8 @@
 -- ============================================================================
 -- SQL_F2S_02 · CUÁNTOS DOCUMENTOS NO TIENEN HUELLA (content_hash) — SÓLO LECTURA
 -- ESTADO: PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada.
+-- 21/12/2026: la primera vez falló en Supabase («operator does not exist: text = uuid»): `documents.org_id` es texto y
+-- el arnés lo tenía como uuid. Corregidos los dos.
 --
 -- QUÉ CONTESTA (arquitecto, 21/12/2026, 09:20, punto 4 b3): para el commit 3, un candidato sin `content_hash` se
 -- identifica por su id con la generación activa. Aquí, cuántos documentos de la ORGANIZACIÓN DE LA CASA no tienen
@@ -19,7 +21,7 @@ docs AS (
   SELECT d.analysis_status AS estado, coalesce(d.source, '(sin origen)') AS origen,
          d.content_hash IS NULL AS sin_huella, d.full_text IS NULL AS sin_texto, d.created_at
   FROM documents d, parametros p
-  WHERE d.org_id = p.org
+  WHERE d.org_id::text = p.org::text   -- documents.org_id es TEXT en producción (el 21/12 falló «text = uuid»)
 ),
 filas AS (
   SELECT 0 AS o, 'TOTAL · ' || count(*) || ' documentos; sin huella ' || count(*) FILTER (WHERE sin_huella)
