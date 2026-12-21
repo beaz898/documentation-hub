@@ -28868,3 +28868,23 @@ Escrita a partir de las frases sembradas leídas en el corpus del ensayo, no de 
   - cada petición tarda entre 120 y 220 s y cuesta entre 0,05 y 0,12 USD; las seis, entre 0,30 y 0,60 USD.
   - Poca confianza en todas las cifras.
   - Si alguna petición de NOR-10 deja lotes «sin_lanzar_por_tiempo», la parto en dos peticiones por pasada.
+
+### LAS AFIRMACIONES, PRIMERO; Y EL PUESTO REAL, ANTES DE PULSAR (Code, 21/12/2026, 09:24)
+
+**El orden de la medida cambia** (arquitecto, 21/12/2026, 09:20, punto 2). Se miden primero las afirmaciones. Las
+cuatro variantes de la lectura por trozos se aplazan: sólo se pulsan si las afirmaciones no pasan, y hoy no se pulsan.
+Las predicciones de las variantes (secciones de las 22:26 y de las 00:23) se quedan escritas y sin contar.
+
+**El retoque** (punto 3). Para cada choque, el recuento da también su PUESTO REAL entre todas las afirmaciones de los
+otros documentos, aunque quede fuera de las 5, y si habría entrado con 10. La lectura sigue con 5. El puesto real es el
+mejor de las parejas posibles del choque, es decir, una afirmación con el dato de cada lado. Sale del mismo orden que
+las vecinas (`ordenDeLasOtras`, `lib/fase2-sombra/afirmaciones/buscar.ts`).
+
+**Predicción del puesto real, antes de pulsar.** Poca confianza en las cifras.
+- **FIN-01, RRHH-09, RRHH-10 y OPE-16:** puesto real entre el 1 y el 5 en casi todas las pasadas. Es lo mismo que
+  predije a las 08:53 para su recuperación.
+- **WEB-01 y TIC-01:** si fallan por la vecindad, su puesto real cae entre el 6 y el 30.
+  - WEB-01 entra con 10 en alguna pasada, no en las tres.
+  - TIC-01 entra con 10 en alguna pasada.
+  - Si alguno sale más allá del 30, el problema no es el tope de vecinas sino la extracción o el embedding de la
+    afirmación. Lo miraré con sus textos, que la salida trae.
