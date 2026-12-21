@@ -871,6 +871,8 @@ export async function POST(req: NextRequest) {
     // respuesta; lo guardado se queda como lo escribió la síntesis (`resumen-con-lo-recordado.ts`).
     const resumen = conLoRecordado({
       summary: analysis.summary, recommendation: analysis.recommendation, discrepancies: marcado.discrepancies,
+      // Con la cola, la recomendación se decide con todo lo que se enseña (arquitecto, 21/12, 12:55, punto 2).
+      cola: analysis.cola,
     });
     console.log(lineaDeLoRecordado('analyze-v2', analisisGuardado, resumen));
 

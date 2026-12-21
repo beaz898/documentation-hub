@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import {
   conLoRecordado, fraseDeLoRecordado, lineaDeLoRecordado, problemasQueElJuezNoHaVueltoAVer, type PuntoRecordado,
 } from './resumen-con-lo-recordado';
@@ -103,6 +104,59 @@ describe('conLoRecordado', () => {
     const r = conLoRecordado({ recommendation: 'INDEXAR', discrepancies: [recordado()] });
     expect(lineaDeLoRecordado('analyze-v2', 'x1', r)).toBe('[analyze-v2] resumen | analisis=x1 | sin_ver=1 | de_indexar_a_revisar=1');
     expect(lineaDeLoRecordado('analyze-v2', 'x1', conLoRecordado({ discrepancies: [] }))).toBe('[analyze-v2] resumen | analisis=x1 | sin_ver=0 | de_indexar_a_revisar=0');
+  });
+
+  describe('con la cola: la recomendación se decide con todo lo que se enseña (arquitecto, 21/12, 12:55)', () => {
+    const cola = { comparadas: 5, total: 9 };
+
+    it('una contradicción de ESTA tanda con INDEXAR pasa a REVISAR, y el resumen no cambia', () => {
+      const a = { recommendation: 'INDEXAR', summary: 'Puede indexarse.', discrepancies: [visto()], cola };
+      const r = conLoRecordado(a);
+      expect(r.analysis.recommendation).toBe('REVISAR');
+      expect(r.analysis.summary).toBe('Puede indexarse.');
+      expect(r).toMatchObject({ sinVer: 0, deIndexarARevisar: true });
+      expect(a.recommendation).toBe('INDEXAR');
+    });
+
+    it('sin resumen, no se inventa uno', () => {
+      const r = conLoRecordado<Record<string, unknown>>({ recommendation: 'INDEXAR', discrepancies: [{}], cola });
+      expect(r.analysis.recommendation).toBe('REVISAR');
+      expect('summary' in r.analysis).toBe(false);
+    });
+
+    it('lo traído o recordado, igual que sin la cola: REVISAR y la frase', () => {
+      const r = conLoRecordado({ recommendation: 'INDEXAR', summary: 'Bien.', discrepancies: [recordado()], cola });
+      expect(r.analysis).toMatchObject({ recommendation: 'REVISAR', summary: 'Bien. Sigue 1 problema encontrado en análisis anteriores.' });
+    });
+
+    it('todo descartado, o sólo «posible», o la lista vacía: INDEXAR se queda y el objeto es el mismo', () => {
+      for (const discrepancies of [[visto({ dismissed: true })], [visto({ confidence: 'posible' })], []]) {
+        const a = { recommendation: 'INDEXAR', summary: 'Bien.', discrepancies, cola };
+        const r = conLoRecordado(a);
+        expect(r.analysis).toBe(a);
+        expect(r.deIndexarARevisar).toBe(false);
+      }
+    });
+
+    it('REVISAR y NO_INDEXAR no se tocan', () => {
+      for (const rec of ['REVISAR', 'NO_INDEXAR']) {
+        const a = { recommendation: rec, summary: 'x', discrepancies: [visto()], cola };
+        expect(conLoRecordado(a).analysis).toBe(a);
+      }
+    });
+
+    it('SIN la cola (o con cola nula), una contradicción de esta tanda deja INDEXAR como antes', () => {
+      for (const extra of [{}, { cola: null }, { cola: undefined }]) {
+        const a = { recommendation: 'INDEXAR', summary: 'Bien.', discrepancies: [visto()], ...extra };
+        expect(conLoRecordado(a).analysis).toBe(a);
+      }
+    });
+
+    it('la ruta del rápido le pasa la cola', () => {
+      const ruta = readFileSync('app/api/analyze-v2/route.ts', 'utf8');
+      const llamada = ruta.slice(ruta.indexOf('const resumen = conLoRecordado({'), ruta.indexOf('console.log(lineaDeLoRecordado('));
+      expect(llamada).toContain('cola: analysis.cola,');
+    });
   });
 
   it('ignora entradas de la lista que no son objetos', () => {
