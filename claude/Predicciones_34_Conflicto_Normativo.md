@@ -29016,3 +29016,21 @@ clínica por separado: la red no tiene un punto de retirada centralizado y cada 
   afirmativa se parece 0,90 y queda en el puesto 3 en la pasada 1, y el lector la marcó. De la 2 y la 3 no hay puesto.
 - **Lo que no sé con esto:** si el embedding castiga la negación o sólo la falta de «Chamberí» y de «tres clínicas».
   La segunda ronda lo puede decir buscando desde los dos lados.
+
+### DECISIÓN DEL DIRECTOR ANTES DE MEDIR: TIC-01 NO BLOQUEA EL MVP, Y LA SEGUNDA RONDA ES LA ÚLTIMA (Code, 21/12/2026, 14:58)
+
+**La decisión (director, 21/12/2026, 14:50; transmitida por el arquitecto en su nota de las 14:55).** Un documento que
+la búsqueda no relaciona con el analizado, como TIC-01, NO bloquea el MVP.
+
+**Sus consecuencias, escritas antes de la segunda ronda del banco:**
+- **La segunda ronda es la última antes del MVP.** No habrá una tercera: lo que quede se apunta como límite conocido.
+- **En su criterio, el escalón por documento se cuenta SIN TIC-01.** Es una decisión de producto tomada antes de medir,
+  no un ajuste a la vista del resultado.
+- **TIC-01 y el séptimo caso (NOR-11 §10.5 contra CLI-12 §6.2, el quinto conflicto) se dan aparte**, con sus puestos.
+- **El séptimo caso** se mide desde los dos lados (arquitecto, 14:55, punto 1).
+
+**Lo que queda para después del ensayo de la cola** (arquitecto, 14:55, puntos 3 y 4):
+- `SQL_F2S_01`;
+- sólo leer, sin cambiar nada: qué hace hoy el chat cuando los fragmentos que recupera dicen cosas distintas del mismo
+  dato (si lo avisa, si cita los dos o si elige uno), y si sigue el tope de 4 documentos por respuesta (B.67). Con
+  fichero y línea.
