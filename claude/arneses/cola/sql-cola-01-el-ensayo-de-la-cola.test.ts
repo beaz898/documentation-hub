@@ -31,7 +31,8 @@ async function montar(o: { nube11?: boolean; sinHash10?: boolean; estado11?: str
   await db.exec(`
     DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;
     CREATE TABLE public.memberships (user_id uuid, org_id uuid);
-    CREATE TABLE public.documents (id uuid PRIMARY KEY, org_id uuid, name text, analysis_status text, content_hash text,
+    -- documents.org_id es TEXT en producción (SQL_F2S_02 falló el 21/12 por compararlo con un uuid).
+    CREATE TABLE public.documents (id uuid PRIMARY KEY, org_id text, name text, analysis_status text, content_hash text,
                                    provider_file_id text);
     CREATE TABLE public.analysis_results (id uuid PRIMARY KEY, org_id uuid, created_at timestamptz, document_id uuid,
                                           analysis_type text, analysis jsonb, pipeline_counters jsonb);
