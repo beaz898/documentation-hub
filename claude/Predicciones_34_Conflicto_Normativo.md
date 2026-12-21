@@ -29307,3 +29307,43 @@ lista de falsos positivos del juez como UNA sola causa. No se toca ahora.
   escritura, `lib/documents/reparar.ts:167`, es la reparación del índice y no pasa por el portero. Los documentos del
   ensayo están «sin original en la nube». **Lo sabe el director, no Code:** si la organización del ensayo tiene Drive
   conectado y en qué plan está (Drive pide `getOrgFeatures`; la interfaz de OneDrive está deshabilitada).
+
+### e) Y f) APROBADOS; LA BANDEJA SE PRUEBA DE VERDAD EN 4d (arquitecto, 21/12/2026, 18:45); LO QUE PREPARA EL DIRECTOR (Code, 19:00)
+
+**Aprobado (18:45):**
+- e) Las dos piezas. Tras el rechazo de la huella, la ventana ofrece «Reanalizar rápido», que es un análisis nuevo y
+  empieza la cola de cero.
+- f) Un documento limpio con la cabecera de la red, con su ficha y la predicción de M antes de pulsar. El riesgo del falso
+  positivo en la primera tanda queda aceptado: si pasa, se cuenta y se repite con otro texto.
+- La bandeja se prueba de verdad en 4d, con una nube conectada en la organización del ensayo. No se da por buena sólo
+  con pruebas automáticas.
+- Para 4c (pendiente): qué ve el usuario en el chat tras una subida con pendientes, dónde lee la frase y por dónde llega a
+  «Seguir comparando».
+
+**Lo que dijo el director (21/12, ~18:50):** en la pantalla de Drive de la organización del ensayo no hay ninguna cuenta
+conectada, y el plan es Business+. Business+ lleva Drive (`lib/stripe.ts:79`, `hasDrive: true`).
+
+**Lo comprobado antes de pedir nada:**
+- Conectar Drive no toca lo subido a mano. La sincronización sólo cruza con el listado, y sólo puede borrar, los
+  documentos cuyo `source` es el del proveedor (`app/api/drive/sync/route.ts:127-129`).
+- Un fichero nuevo de Drive entra como `pendiente` (`:305`). Una versión nueva sólo va a la bandeja (`document_staged`)
+  si el documento ya está `analizado` (`:253`).
+- La sincronización no es automática: se pulsa en la pantalla de Drive (`hooks/chat/useDrive.ts`; `vercel.json` no tiene
+  tareas programadas).
+- Un Google Doc nativo se lee exportado a texto (`lib/drive/google.ts:177-182`). Editarlo en Drive conserva su id, que es
+  lo que hace que el siguiente sincronizado sea una VERSIÓN NUEVA y no un documento nuevo. Subir otro fichero con el
+  mismo nombre crearía otro id.
+
+**Lo que preparará el director para 4d (no ahora: cuando 4d esté listo):**
+1. **Una cuenta de Google** con la que conectar Drive, entrando con el usuario del ensayo.
+2. **Una carpeta nueva y vacía** sólo para el ensayo (por ejemplo, «Ensayo cola 4d»), que no se usará para nada más.
+3. **Dos documentos nuevos que escribe Code**, cada uno con su ficha y su predicción de M: uno para el chat (se sube
+   como fichero) y otro para la bandeja (se pega en un Google Doc nativo dentro de esa carpeta).
+4. **Los pasos de la bandeja, en este orden:**
+   - conectar Drive, elegir la carpeta y sincronizar: el documento entra `pendiente`;
+   - en la bandeja, analizarlo y marcarlo como analizado a mano: entra en el corpus;
+   - con `ANALYSIS_COLA=1` encendida, cambiar en el Google Doc una frase inocua que dé Code, y sincronizar: la versión
+     nueva va a la bandeja;
+   - analizarla en la bandeja: con pendientes, el portero NO la activa sola y dice cuántos quedan;
+   - «Seguir comparando» hasta N = M; entonces, si sale limpia, se activa.
+5. **Al acabar:** desconectar Drive o dejarlo, y borrar `ANALYSIS_COLA`, como hoy.
