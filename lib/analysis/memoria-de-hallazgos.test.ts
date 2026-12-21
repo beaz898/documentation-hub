@@ -228,7 +228,8 @@ describe('las lecturas de verdad (se lee el código: aquí no hay Supabase)', ()
   });
   it('los candidatos: sólo los del corpus de hoy, con texto; y un error de la base LANZA, no devuelve vacío', () => {
     expect(src).toContain('if (esElegibleParaCorpus(f.analysis_status) && f.full_text && f.full_text.trim().length > 0) out.set(f.id, f.full_text);');
-    expect(src.match(/if \(error\) throw new LecturaDeLaMemoriaFallida/g)).toHaveLength(2);
+    // Tres desde el 21/12 (3c): la memoria por documento, la memoria por huella y los candidatos.
+    expect(src.match(/if \(error\) throw new LecturaDeLaMemoriaFallida/g)).toHaveLength(3);
   });
 });
 

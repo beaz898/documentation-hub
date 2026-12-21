@@ -25,7 +25,7 @@ export interface CuentasDelEncendido extends CuentasDelArbitro, CuentasDeLaLlama
 export async function recordarConArbitro(a: {
   nuevas: Contradiccion[];
   memoria: PasadaRecordada[];
-  documento: string;
+  documento: string | null;
   analizado: string;
   candidatos: ReadonlyMap<string, string>;
   ahora: string;

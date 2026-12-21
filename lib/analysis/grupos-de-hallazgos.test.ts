@@ -320,7 +320,8 @@ describe('el cableado (se lee el código)', () => {
   const pos = (s: string) => { const i = ruta.indexOf(s); expect(i, s).toBeGreaterThan(-1); return i; };
 
   it('después de la memoria y antes del portero, de los descartes y del guardado (que guarda lo agrupado)', () => {
-    const grupos = pos('const analysis = await agruparSinTumbar(recordado, {');
+    // 21/12 (3c): con lo traído que no pasa por la memoria juntado delante (`lo-ya-comparado.test.ts`).
+    const grupos = pos('const analysis = await agruparSinTumbar(juntarLoTraido(recordado, loTraido.aLaVista), {');
     expect(pos('const recordado = await recordarSinTumbar(delPipeline, {')).toBeLessThan(grupos);
     for (const despues of ['const hasCorpusIssues =', 'const marcado = await marcarSinTumbar(', 'const saveResult = await saveAnalysisResult(']) {
       expect(pos(despues)).toBeGreaterThan(grupos);

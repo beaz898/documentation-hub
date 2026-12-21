@@ -243,7 +243,8 @@ describe('arquitectura: se preparan tras el juez con la sombra encendida; se esc
     expect(p).not.toContain('escribirLasParejas(');
   });
   it('la ruta del rápido pasa el propietario y recoge las filas; las escribe UNA vez, DESPUÉS de guardar, con su id', () => {
-    expect(ruta).toContain('        documentoPropietario,\n        alPrepararLasParejas: filas => { parejasPreparadas = filas; },\n      })\n    );');
+    // 21/12 (3c): detrás va la recogida de lo traído (`lo-ya-comparado.test.ts`).
+    expect(ruta).toContain('        documentoPropietario,\n        alPrepararLasParejas: filas => { parejasPreparadas = filas; },\n        alTraerLoComparado: t => { loTraido = t; },\n      })\n    );');
     expect(ruta.split('escribirLasParejas(').length - 1).toBe(1);
     expect(ruta).toContain('await escribirLasParejas({ supabase, orgId, analisisGuardado: saveResult.ok ? saveResult.id : null, filas: parejasPreparadas });');
     const guardar = ruta.indexOf('const saveResult = await saveAnalysisResult(supabase, {');

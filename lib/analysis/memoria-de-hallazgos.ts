@@ -7,6 +7,7 @@ import { deshacerLoJuntado } from './deshacer-lo-juntado';
 import { decidirConIds } from './identidad-de-hallazgos';
 import { armar, decidirSinIds, esRecordable, prepararLoRecordado, type Contradiccion, type Decision, type PasadaRecordada } from './lo-recordado';
 import type { LlamarAlArbitro } from './preguntar-al-arbitro';
+import { juntarLasPasadas, sinLaMemoria } from './lo-ya-comparado';
 import { recordarConArbitro } from './recordar-con-arbitro';
 import type { FinalAnalysis } from './tipos-del-analisis-publicado';
 
@@ -22,7 +23,8 @@ export { esRecordable, type Contradiccion, type PasadaRecordada } from './lo-rec
  * quitan. Lo nuevo se añade. Sin llamadas al modelo: es buscar texto (`posicionDeLaCita`, la de las posiciones).
  *
  * DE DÓNDE SE LEE. De los rápidos guardados del documento PROPIETARIO (`analysis_results.document_id`, la misma
- * columna en que se guarda el de ahora: la bandeja y el modal de la bandeja; la subida del chat no tiene), los
+ * columna en que se guarda el de ahora: la bandeja y el modal de la bandeja; la subida del chat no tiene, y desde el
+ * 21/12, con la cola, se lee por la huella del texto: `leerMemoriaPorHuella`), los
  * `MAX_PASADAS_RECORDADAS` más recientes, de la bandeja y del modal, también sobre texto editado (director, decisión 5):
  * como todo se comprueba contra el texto que se analiza AHORA, lo que sólo existe en un borrador no sale en la bandeja,
  * y lo que está en los dos sí. Si cambian el prompt o el modelo del juez, la memoria sigue (decisión 3).
@@ -61,7 +63,7 @@ export const MAX_PASADAS_RECORDADAS = 50;
 export function recordar(a: {
   nuevas: Contradiccion[];
   memoria: PasadaRecordada[];
-  documento: string;
+  documento: string | null;
   analizado: string;
   candidatos: ReadonlyMap<string, string>;
   ahora: string;
@@ -111,12 +113,21 @@ export function recordar(a: {
  * los candidatos devuelve error, o la decisión lanza), el análisis sale como sale hoy, sin memoria, con
  * `memoria.fallo: 1`; el registro dice sólo el tipo del error. Sin documento (la subida del chat) o con un duplicado
  * no corre: sin contadores. Lo recordado no se pierde por un fallo: sigue en las pasadas guardadas y vuelve en la siguiente.
+ *
+ * 3c (21/12/2026, sólo con la cola): sin documento, la memoria se lee por la HUELLA del texto analizado (`porHuella`,
+ * `leerMemoriaPorHuella`): los rápidos guardados sin documento con el mismo texto. Y lo recordable de las parejas que la
+ * cola saltó (`traidas`, `lo-ya-comparado.ts`) entra como pasadas de más, sin repetir las de la ventana; si la memoria
+ * falla o no corre, se enseña igual (`sinLaMemoria`).
  */
 export async function recordarSinTumbar(
   analysis: FinalAnalysis,
   p: {
     documento: string | null | undefined;
     leerMemoria: (documento: string) => Promise<PasadaRecordada[]>;
+    /** 3c, sólo con la cola: sin documento, la memoria por la huella del texto analizado. */
+    porHuella?: { huella: string; leer: (huella: string) => Promise<PasadaRecordada[]> };
+    /** 3c: lo recordable de las parejas que la cola saltó, traído de donde se compararon. */
+    traidas?: PasadaRecordada[];
     leerCandidatos: (ids: string[]) => Promise<Map<string, string>>;
     analizado: string;
     ahora: string;
@@ -129,10 +140,16 @@ export async function recordarSinTumbar(
   },
 ): Promise<FinalAnalysis> {
   // Un duplicado (exacto por el hash, o el juez con `duplicado_exacto`) no lleva memoria: su respuesta es otra.
-  if (!p.documento || analysis.isDuplicate) return analysis;
-  const documento = p.documento;
+  if (analysis.isDuplicate) return analysis;
+  const traidas = p.traidas ?? [];
+  const conLasTraidas = (a: FinalAnalysis): FinalAnalysis =>
+    (traidas.length > 0 ? { ...a, discrepancies: [...a.discrepancies, ...sinLaMemoria(traidas)] } : a);
+  const documento = p.documento ?? null;
+  const porHuella = p.porHuella;
+  const leer = documento ? () => p.leerMemoria(documento) : porHuella ? () => porHuella.leer(porHuella.huella) : null;
+  if (!leer) return conLasTraidas(analysis);
   try {
-    const memoria = await p.leerMemoria(documento);
+    const memoria = juntarLasPasadas(await leer(), traidas);
     const ids = new Set<string>();
     // Los candidatos de lo que vuelve al deshacer lo juntado también hacen falta (fase 2).
     for (const d of [...deshacerLoJuntado(memoria).memoria.flatMap(m => m.discrepancias.filter(esRecordable)), ...analysis.discrepancies]) {
@@ -172,7 +189,7 @@ export async function recordarSinTumbar(
     return { ...analysis, discrepancies: r.discrepancies, pipelineCounters: mergeCounters(analysis.pipelineCounters, { ...c, 'memoria.fallo': 0, 'arbitro.encendido': 0 }) };
   } catch (e) {
     console.warn(`[memoria] falló (${e instanceof Error ? e.name : 'error'}): el análisis sale sin memoria`);
-    return { ...analysis, pipelineCounters: mergeCounters(analysis.pipelineCounters, { 'memoria.fallo': 1 }) };
+    return { ...conLasTraidas(analysis), pipelineCounters: mergeCounters(analysis.pipelineCounters, { 'memoria.fallo': 1 }) };
   }
 }
 
@@ -182,15 +199,35 @@ export class LecturaDeLaMemoriaFallida extends Error {
   constructor(codigo: string) { super(`código ${codigo}`); this.name = 'LecturaDeLaMemoriaFallida'; }
 }
 
+const COLUMNAS_DE_LA_MEMORIA = 'id, created_at, discrepancias:analysis->discrepancies';
+
+function pasadas(data: unknown): PasadaRecordada[] {
+  return ((data ?? []) as Array<{ id: string; created_at: string; discrepancias: unknown }>).map(f => ({
+    id: f.id, creado: new Date(f.created_at).toISOString(),
+    discrepancias: Array.isArray(f.discrepancias) ? (f.discrepancias as Contradiccion[]) : [],
+  }));
+}
+
 /** Las contradicciones de los rápidos guardados del documento, de la más reciente a la más antigua. */
 export async function leerMemoria(supabase: SupabaseClient, orgId: string, documento: string): Promise<PasadaRecordada[]> {
-  const { data, error } = await supabase.from('analysis_results')
-    .select('created_at, discrepancias:analysis->discrepancies')
+  const { data, error } = await supabase.from('analysis_results').select(COLUMNAS_DE_LA_MEMORIA)
     .eq('org_id', orgId).eq('document_id', documento).eq('analysis_type', 'quick')
     .order('created_at', { ascending: false }).limit(MAX_PASADAS_RECORDADAS);
   if (error) throw new LecturaDeLaMemoriaFallida(error.code ?? 'sin_codigo');
-  return ((data ?? []) as unknown as Array<{ created_at: string; discrepancias: unknown }>)
-    .map(f => ({ creado: new Date(f.created_at).toISOString(), discrepancias: Array.isArray(f.discrepancias) ? (f.discrepancias as Contradiccion[]) : [] }));
+  return pasadas(data);
+}
+
+/**
+ * 3c: las de los rápidos guardados SIN documento con el mismo texto (`huellaDelAnalizado`, que ponen las dos entradas
+ * del pipeline desde el 18/12), de la más reciente a la más antigua. Los que ya tienen documento (los adoptó la
+ * indexación) son de la memoria por documento.
+ */
+export async function leerMemoriaPorHuella(supabase: SupabaseClient, orgId: string, huella: string): Promise<PasadaRecordada[]> {
+  const { data, error } = await supabase.from('analysis_results').select(COLUMNAS_DE_LA_MEMORIA)
+    .eq('org_id', orgId).is('document_id', null).eq('analysis->>huellaDelAnalizado', huella).eq('analysis_type', 'quick')
+    .order('created_at', { ascending: false }).limit(MAX_PASADAS_RECORDADAS);
+  if (error) throw new LecturaDeLaMemoriaFallida(error.code ?? 'sin_codigo');
+  return pasadas(data);
 }
 
 /** El `full_text` de hoy de los candidatos que HOY son del corpus. Uno borrado, fuera del corpus o sin texto no vuelve. */

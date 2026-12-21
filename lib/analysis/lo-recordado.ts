@@ -11,7 +11,7 @@ import type { FinalAnalysis, IdentidadDelHallazgo } from './tipos-del-analisis-p
  */
 export type Contradiccion = FinalAnalysis['discrepancies'][number];
 /** Una pasada guardada: cuándo, y sus contradicciones tal como se guardaron. */
-export interface PasadaRecordada { creado: string; discrepancias: Contradiccion[] }
+export interface PasadaRecordada { creado: string; discrepancias: Contradiccion[]; /** 3c: el análisis guardado, para no leerlo dos veces. */ id?: string }
 
 export function esRecordable(d: Contradiccion): boolean {
   return d.origen !== 'diff_tabular' && d.confidence !== 'posible'
@@ -50,7 +50,7 @@ const ubicadas = (p: PosicionDelHallazgo) => p.nuevo.estado === 'ubicada' && p.e
 
 /** Las posiciones, y lo recordado que sigue, sin repetir la misma cita exacta (la fecha `desde`, la más antigua). */
 export function prepararLoRecordado(a: {
-  memoria: PasadaRecordada[]; documento: string; analizado: string; candidatos: ReadonlyMap<string, string>;
+  memoria: PasadaRecordada[]; documento: string | null; analizado: string; candidatos: ReadonlyMap<string, string>;
 }): Preparado {
   const analizado = preparar({ texto: a.analizado, trozos: [] });
   const lados = new Map<string, LadoPreparado>();

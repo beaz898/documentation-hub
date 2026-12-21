@@ -13,4 +13,12 @@ export const CONTADORES_DE_LA_COLA = [
   'cola.sin_candidato',
   'cola.fallo_al_leer',
   'cola.sin_requisitos',
+  // 3c (21/12/2026): lo traído de las parejas saltadas (`lo-ya-comparado.ts`). Con la cola decidida van todos, también a cero.
+  'cola.traidas_a_la_memoria',
+  'cola.traidas_a_la_vista',
+  'cola.traidos_solapamientos',
+  'cola.traidas_menores',
+  'cola.traidos_grupos_de_tablas',
+  'cola.traidas_sin_analisis',
+  'cola.fallo_al_traer',
 ] as const;

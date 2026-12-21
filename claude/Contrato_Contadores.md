@@ -350,7 +350,7 @@ abierto después del contrato:
 - **La cola — 21/12/2026 (arquitecto, 09:20, punto 4; commit 3b; `contadores-de-la-cola.ts`, `cola-de-parejas.ts`).**
   Sólo el rápido y sólo con `ANALYSIS_COLA=1`. Con la criba calculada y `ANALYSIS_PAREJA_ENTERA=1`, la cola
   SUSTITUYE al rerank (cuyos contadores quedan ausentes: no corrió) y van los ocho, también a cero, en la salida con
-  juez y en la salida sin tanda (todo comparado). Sin esos dos requisitos corre el rerank de siempre y sólo va
+  juez y en la salida sin tanda (todo comparado); con 3c, también los siete de lo traído. Sin esos dos requisitos corre el rerank de siempre y sólo va
   `cola.sin_requisitos`. Apagada, ninguno. El N de M que verá el usuario va en `analysis.cola`.
   | Contador | Qué cuenta |
   |---|---|
@@ -362,6 +362,20 @@ abierto después del contrato:
   | `cola.sin_candidato` | Con indicios, sin comparar y sin candidato de la recuperación: no se pueden comparar. ESPERADO CERO |
   | `cola.fallo_al_leer` | Por ANÁLISIS, 1 si falló la lectura de lo comparado o de las versiones: nada contó como comparado y se comparó la primera tanda otra vez |
   | `cola.sin_requisitos` | Por ANÁLISIS, 1 si la cola estaba encendida sin la criba calculada o sin la pareja entera: corrió el rerank |
+
+  **Lo traído — 21/12/2026 (commit 3c; `lo-ya-comparado.ts`).** Con la cola decidida van los siete, también a cero.
+  De cada pareja ya comparada se lee el análisis guardado de su fila de `comparaciones_de_parejas`, y de él lo que lleva
+  el id de ese candidato. Lo que la memoria sabe recordar va a la memoria (una identidad: la memoria decide si es la
+  misma tarjeta que una suya); lo demás se añade detrás de lo de esta pasada.
+  | Contador | Qué cuenta |
+  |---|---|
+  | `cola.traidas_a_la_memoria` | Contradicciones recordables (`esRecordable`) traídas y entregadas a la memoria como pasadas de más. Las que salen son las que decide la memoria (`memoria.*`) |
+  | `cola.traidas_a_la_vista` | Contradicciones traídas que la memoria no guarda (filas de tabla, «posibles»), añadidas tal cual |
+  | `cola.traidos_solapamientos` | Solapamientos traídos |
+  | `cola.traidas_menores` | Inconsistencias menores traídas. En el rápido de hoy, ESPERADO CERO (sólo las produce el exhaustivo) |
+  | `cola.traidos_grupos_de_tablas` | Grupos de tablas (`tableDiffs`) traídos |
+  | `cola.traidas_sin_analisis` | Parejas comparadas cuyo análisis guardado no volvió en la lectura: no se trae nada de ellas. ESPERADO CERO (la fila se borra con el análisis) |
+  | `cola.fallo_al_traer` | Por ANÁLISIS, 1 si falló la lectura de los análisis guardados: lo ya comparado no sale en esta pasada |
 
 ### 2 — Solo recuentos de decisión.
 

@@ -212,7 +212,8 @@ export interface FinalAnalysis {
     posicion?: PosicionDelHallazgo;
     /** 07/12/2026, la memoria del rápido (`memoria-de-hallazgos.ts`): MARCA INTERNA, no se enseña. Si el juez la
      *  encontró en esta pasada o viene de la memoria, y desde cuándo se conoce. Ausente en lo guardado antes, y en las
-     *  pasadas sin documento (la subida del chat). */
+     *  pasadas sin documento (la subida del chat) sin la cola. Con la cola, lo traído de una pareja ya comparada sale
+     *  con `encontradaPorElJuez: false` (21/12, `lo-ya-comparado.ts`). */
     memoria?: MarcaDeMemoria;
     /** 08/12/2026, fase 1 de los grupos: qué tarjetas se enseñan juntas. Campo propio, no `groupId` (ése junta filas
      *  de tabla en UNA emisión; éste cruza pasadas). Ausente en las filas de tabla y en lo guardado antes. */
@@ -409,7 +410,9 @@ export interface FinalAnalysis {
    */
   llamadasAlModelo?: RegistroDeLlamadas;
   /** 18/12/2026 (arquitecto, 10:15, punto 4c): la huella del texto analizado (`huellaDelTexto`, la misma que
-   *  `content_hash` y que `comparaciones_de_parejas.analizado_hash`). Nadie la lee aún: la memoria de una subida sin
-   *  documento (commit 3). La ponen las dos entradas del pipeline, también al duplicado exacto. Ausente = anterior. */
+   *  `content_hash` y que `comparaciones_de_parejas.analizado_hash`). La ponen las dos entradas del pipeline, también al
+   *  duplicado exacto. Ausente = anterior. LECTOR desde el 21/12/2026 (3c): con la cola, la memoria de una subida sin
+   *  documento (`leerMemoriaPorHuella`). CONTRATO: se mueve si y sólo si cambia el texto analizado; se calcula con
+   *  `huellaDelTexto` y con ninguna otra, o la memoria dejaría de encontrar sus pasadas. */
   huellaDelAnalizado?: string;
 }

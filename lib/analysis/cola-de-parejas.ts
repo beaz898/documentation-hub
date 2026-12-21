@@ -25,7 +25,14 @@ import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro'
  * Una fallida no cuenta. Si la lectura de la tabla o de las versiones falla, nada cuenta como comparado: se compara
  * la primera tanda otra vez (`cola.fallo_al_leer`); falla hacia comparar de más, nunca hacia saltarse uno.
  *
- * Lo que NO hace: no lee los hallazgos de las parejas saltadas (3c), y no toca la pantalla.
+ * LO SALTADO NO SE PIERDE (3c): de cada pareja ya comparada se sabe en qué análisis guardado se comparó
+ * (`DondeSeComparo`, la fila de la tabla), y de ahí se traen sus hallazgos (`lo-ya-comparado.ts`).
+ *
+ * ⚠️ M PUEDE PASAR DE 25 (arquitecto, 21/12, 11:20, punto 3): la cola sale de los candidatos SIN el corte de los 25
+ * afines (`todosLosCandidatos`), así que con un corpus grande M son muchas tandas de 5. Es justo lo que tendrían que
+ * acortar las afirmaciones.
+ *
+ * Lo que NO hace: no toca la pantalla.
  */
 export const INTERRUPTOR_DE_LA_COLA = 'ANALYSIS_COLA';
 
@@ -56,7 +63,12 @@ export interface FilaComparada {
   candidato_hash: string | null;
   candidato_generacion: number | null;
   estado: EstadoComparado;
+  analysis_result_id: string;
+  created_at: string;
 }
+
+/** Dónde se comparó una pareja: el análisis guardado de su fila (de ahí se traen sus hallazgos, 3c), cuándo y cómo. */
+export interface DondeSeComparo { estado: EstadoComparado; analisis: string; creado: string }
 
 /** ¿Se comparó esta versión del candidato? Con `content_hash`, por la huella; sin él, por la generación activa. */
 export function esLaMismaVersion(f: FilaComparada, v: VersionDelCandidato | undefined): boolean {
@@ -65,15 +77,18 @@ export function esLaMismaVersion(f: FilaComparada, v: VersionDelCandidato | unde
   return f.candidato_hash === null && v.generacion !== null && f.candidato_generacion === v.generacion;
 }
 
-/** PURA: por candidato, si está comparado en su versión de hoy, y cómo; leída gana a cortada. */
+/** PURA: por candidato, si está comparado en su versión de hoy, cómo y dónde; leída gana a cortada, y a igualdad, la más reciente. */
 export function comparadasDeHoy(
   filas: ReadonlyArray<FilaComparada>,
   versiones: ReadonlyMap<string, VersionDelCandidato>,
-): Map<string, EstadoComparado> {
-  const out = new Map<string, EstadoComparado>();
+): Map<string, DondeSeComparo> {
+  const out = new Map<string, DondeSeComparo>();
   for (const f of filas) {
     if (!esLaMismaVersion(f, versiones.get(f.candidato_document_id))) continue;
-    if (out.get(f.candidato_document_id) !== 'leida') out.set(f.candidato_document_id, f.estado);
+    const ya = out.get(f.candidato_document_id);
+    const gana = !ya || (ya.estado === 'cortada' && f.estado === 'leida')
+      || (ya.estado === f.estado && Date.parse(f.created_at) > Date.parse(ya.creado));
+    if (gana) out.set(f.candidato_document_id, { estado: f.estado, analisis: f.analysis_result_id, creado: f.created_at });
   }
   return out;
 }
@@ -89,30 +104,34 @@ export interface DecisionDeLaCola {
   /** Sin comparar y sin candidato de la recuperación: no se pueden comparar. */
   sinCandidato: number;
   lecturaFallida: boolean;
+  /** De las comparadas antes, dónde se comparó cada una: de ahí se traen sus hallazgos (3c). */
+  traerDe: Map<string, DondeSeComparo>;
 }
 
 /** PURA: la tanda, los primeros sin comparar que tienen candidato, hasta `tamano`. */
 export function decidirLaTanda(a: {
   orden: ReadonlyArray<string>;
   disponibles: ReadonlySet<string>;
-  comparadas: ReadonlyMap<string, EstadoComparado>;
+  comparadas: ReadonlyMap<string, DondeSeComparo>;
   tamano: number;
   lecturaFallida: boolean;
 }): DecisionDeLaCola {
   const tanda: string[] = [];
   let comparadasAntes = 0, leidasEnParteAntes = 0, sinCandidato = 0;
   const vistos = new Set<string>();
+  const traerDe = new Map<string, DondeSeComparo>();
   for (const id of a.orden) {
     if (vistos.has(id)) continue;
     vistos.add(id);
-    const estado = a.comparadas.get(id);
-    if (estado !== undefined) {
+    const donde = a.comparadas.get(id);
+    if (donde !== undefined) {
       comparadasAntes += 1;
-      if (estado === 'cortada') leidasEnParteAntes += 1;
+      if (donde.estado === 'cortada') leidasEnParteAntes += 1;
+      traerDe.set(id, donde);
     } else if (!a.disponibles.has(id)) sinCandidato += 1;
     else if (tanda.length < a.tamano) tanda.push(id);
   }
-  return { tanda, conIndicios: vistos.size, comparadasAntes, leidasEnParteAntes, sinCandidato, lecturaFallida: a.lecturaFallida };
+  return { tanda, conIndicios: vistos.size, comparadasAntes, leidasEnParteAntes, sinCandidato, lecturaFallida: a.lecturaFallida, traerDe };
 }
 
 /** Lo que se guarda en `analysis.cola`. */
@@ -209,7 +228,7 @@ export class LecturaDeLaColaFallida extends Error {
 /** Las filas comparadas de este texto con este juez, de la organización. Lanza si la base devuelve error. */
 async function leerLasFilas(supabase: SupabaseClient, a: { orgId: string; analizadoHash: string; modelo: string; plantilla: string }): Promise<FilaComparada[]> {
   const { data, error } = await supabase.from(TABLA_DE_LAS_PAREJAS)
-    .select('candidato_document_id, candidato_hash, candidato_generacion, estado')
+    .select('candidato_document_id, candidato_hash, candidato_generacion, estado, analysis_result_id, created_at')
     .eq('org_id', a.orgId).eq('analizado_hash', a.analizadoHash)
     .eq('modelo_del_juez', a.modelo).eq('huella_de_la_plantilla', a.plantilla)
     .in('estado', ['leida', 'cortada']).in('lectura', [...REGIMENES_DE_HOY]);
@@ -230,7 +249,7 @@ export async function prepararLaCola(a: {
 }): Promise<DecisionDeLaCola> {
   const orden = (a.orden ?? ordenPorMejorParecido)(a.cola);
   const disponibles = new Set(a.candidatos.map(c => c.documentId));
-  let comparadas = new Map<string, EstadoComparado>();
+  let comparadas = new Map<string, DondeSeComparo>();
   let lecturaFallida = false;
   try {
     const [filas, versiones] = await Promise.all([

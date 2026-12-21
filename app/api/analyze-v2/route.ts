@@ -15,7 +15,8 @@ import { checkUploadLock } from '@/lib/upload-lock';
 import { saveAnalysisResult } from '@/lib/persist-analysis';
 import { escribirLasParejas, type ParejaPreparada } from '@/lib/analysis/comparaciones-de-parejas';
 import { leerDescartesConCitas, leerTextosActuales, lineaDelReconocimiento, marcarSinTumbar } from '@/lib/analysis/marcar-descartes-del-rapido';
-import { leerCandidatosDelCorpus, leerMemoria, recordarSinTumbar, type Contradiccion } from '@/lib/analysis/memoria-de-hallazgos';
+import { leerCandidatosDelCorpus, leerMemoria, leerMemoriaPorHuella, recordarSinTumbar, type Contradiccion } from '@/lib/analysis/memoria-de-hallazgos';
+import { juntarLoTraido, nadaTraido, type LoTraido } from '@/lib/analysis/lo-ya-comparado';
 import { interruptorDelArbitro, llamarAlModelo } from '@/lib/analysis/preguntar-al-arbitro';
 import { descartadasParaElArbitro, leerTextosOLanzar } from '@/lib/analysis/descartes-para-el-arbitro';
 import { agruparSinTumbar } from '@/lib/analysis/grupos-de-hallazgos';
@@ -614,6 +615,8 @@ export async function POST(req: NextRequest) {
     analisisIniciado = true;
     // 18/12/2026 (punto 4): las parejas que el pipeline prepara con la sombra encendida; se escriben tras guardar.
     let parejasPreparadas: ParejaPreparada[] = [];
+    // 21/12/2026 (commit 3c): con la cola, lo hallado en las parejas que salta, traído de donde se compararon.
+    let loTraido: LoTraido = nadaTraido();
     const delPipeline = await usageContext.run(llmAcc, () =>
       runAnalysisPipeline({
         newDocumentText: stripSegmentationMarkers(text),
@@ -629,6 +632,7 @@ export async function POST(req: NextRequest) {
         // 17/12/2026 (fase 1, commit 2b): sólo para `comparaciones_de_parejas`, con la criba en sombra encendida.
         documentoPropietario,
         alPrepararLasParejas: filas => { parejasPreparadas = filas; },
+        alTraerLoComparado: t => { loTraido = t; },
       })
     );
     void persistLLMUsage({
@@ -646,9 +650,14 @@ export async function POST(req: NextRequest) {
     // (`document_id`, abajo). No es el de los descartes, que decide sólo el marcado. NO LANZA.
     // `puentes`: las que la memoria funde, que siguen uniendo grupos en esta pasada (un problema no se parte solo, 11/12).
     const puentes: Contradiccion[] = [];
+    // 3c (21/12/2026): con la cola, sin documento (la subida del chat) la memoria se lee por la huella del texto, y lo
+    // recordable de las parejas que la cola saltó entra como pasadas de más (`lo-ya-comparado.ts`).
+    const huellaDeLaCola = delPipeline.cola && !documentoPropietario ? delPipeline.huellaDelAnalizado : undefined;
     const recordado = await recordarSinTumbar(delPipeline, {
       documento: documentoPropietario,
       leerMemoria: doc => leerMemoria(supabase, orgId, doc),
+      porHuella: huellaDeLaCola ? { huella: huellaDeLaCola, leer: h => leerMemoriaPorHuella(supabase, orgId, h) } : undefined,
+      traidas: loTraido.pasadas,
       leerCandidatos: ids => leerCandidatosDelCorpus(supabase, orgId, ids),
       analizado: stripSegmentationMarkers(text),
       ahora: new Date().toISOString(),
@@ -667,7 +676,8 @@ export async function POST(req: NextRequest) {
       } : undefined,
     });
     // Los grupos de prosa (08/12/2026, `grupos-de-hallazgos.ts`): con todo lo recordado y antes de guardar. NO LANZA.
-    const analysis = await agruparSinTumbar(recordado, {
+    // 3c: antes, lo traído que la memoria no guarda (filas de tabla, solapamientos, menores), detrás de lo de esta pasada.
+    const analysis = await agruparSinTumbar(juntarLoTraido(recordado, loTraido.aLaVista), {
       analizado: stripSegmentationMarkers(text),
       leerCandidatos: ids => leerCandidatosDelCorpus(supabase, orgId, ids),
       puentes,

@@ -37,6 +37,7 @@ import { candidatosConCitas, conPosiciones } from './posicion-de-las-citas';
 import { cerrarLaCriba, laSombraEstaEncendida, type CribaDeLaPasada } from './criba-en-sombra';
 import { estadoDeLaPareja, huellaDelTexto, prepararLasParejas, type EstadoDeLaPareja, type ParejaPreparada } from './comparaciones-de-parejas';
 import { candidatosDeLaTanda, cerrarLaCola, laColaDeLaPasada } from './cola-de-parejas';
+import { traerLoComparado, type LoTraido } from './lo-ya-comparado';
 import type { RepartoDelRerank } from './reparto-del-rerank';
 import type { RerankedCandidate } from './types';
 
@@ -106,6 +107,9 @@ export interface AnalyzePipelineInput {
   /** 18/12/2026 (arquitecto, 10:15, punto 4): recibe las parejas PREPARADAS, que la ruta escribe después de guardar el
    *  análisis (`escribirLasParejas`). Sólo se llama con la criba en sombra encendida. Ausente = nadie las escribe. */
   alPrepararLasParejas?: (filas: ParejaPreparada[]) => void;
+  /** 21/12/2026 (commit 3c): recibe lo traído de las parejas que la cola salta (`lo-ya-comparado.ts`), que la ruta junta
+   *  con la memoria. Sólo se llama con la cola decidida. Ausente = no sale. */
+  alTraerLoComparado?: (traido: LoTraido) => void;
   /**
    * SÓLO EL EXAMEN (26/09/2026): restringe la recuperación a EXACTAMENTE estos
    * ids, sin mirar su estado. Ausente = el camino de siempre. Quién lo pasa lo
@@ -288,6 +292,11 @@ async function runCorePipeline(
   if (decisionDeLaCola) {
     reranked = candidatosDeLaTanda(decisionDeLaCola.tanda, todosLosCandidatos);
     console.log(`[${label}] Cola: ${reranked.length} en la tanda de ${decisionDeLaCola.conIndicios} con indicios (${Date.now() - t1}ms)`);
+    // 3c: lo hallado en las parejas que la cola salta, del análisis guardado donde se comparó cada una
+    // (`lo-ya-comparado.ts`); la ruta lo junta con la memoria después del pipeline. No lanza.
+    const traido = await traerLoComparado({ supabase: input.supabase, orgId: input.orgId, traerDe: decisionDeLaCola.traerDe });
+    Object.assign(counters, traido.contadores);
+    input.alTraerLoComparado?.(traido.traido);
   } else {
   const delRerank = await rerankCandidates({
     newDocumentName: input.newDocumentName,

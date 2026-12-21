@@ -166,6 +166,9 @@ describe('el catálogo', () => {
       'parejas.preparadas', 'parejas.sin_huella_del_prompt', 'parejas.candidatos_sin_huella', 'parejas.fallo_al_preparar',
       'cola.en_la_tanda', 'cola.fallidas_en_la_tanda', 'cola.comparadas_antes', 'cola.leidas_en_parte', 'cola.pendientes',
       'cola.sin_candidato', 'cola.fallo_al_leer', 'cola.sin_requisitos',
+      // 3c (21/12/2026): lo traído de las parejas saltadas.
+      'cola.traidas_a_la_memoria', 'cola.traidas_a_la_vista', 'cola.traidos_solapamientos', 'cola.traidas_menores',
+      'cola.traidos_grupos_de_tablas', 'cola.traidas_sin_analisis', 'cola.fallo_al_traer',
     ]);
   });
 
