@@ -333,7 +333,7 @@ abierto después del contrato:
 - **Las parejas comparadas — 17/12/2026 (arquitecto, 16:35, fase 1, commit 2b; `contadores-de-las-parejas.ts`,
   `comparaciones-de-parejas.ts`).** Sólo el rápido, sólo con la criba en sombra encendida y sólo si el juez corrió
   (las salidas tempranas no los llevan). Entonces van los cuatro, también a cero. Cuentan la PREPARACIÓN de las filas
-  de `comparaciones_de_parejas` (supabase-comparaciones-de-parejas.sql), que nadie lee todavía; no deciden nada.
+  de `comparaciones_de_parejas` (supabase-comparaciones-de-parejas.sql), que hasta el 21/12 nadie leía; no deciden nada.
   **Desde el 18/12/2026 (arquitecto, 10:15, punto 4) la fila se escribe DESPUÉS de guardar el análisis**, atada a su id
   (una pareja sólo cuenta como comparada si su resultado quedó guardado). Lo escrito ya no cabe en `pipeline_counters`:
   salieron `parejas.escritas` y `parejas.fallo_al_escribir`. Un fallo de escritura deja un código en el registro
@@ -345,6 +345,23 @@ abierto después del contrato:
   | `parejas.sin_huella_del_prompt` | Parejas que no se preparan porque su lectura no trae modelo o huella del prompt. ESPERADO CERO: el juez los pone antes de llamar al modelo |
   | `parejas.candidatos_sin_huella` | Filas con `candidato_hash` null: el candidato es anterior a `content_hash`, o la lectura de las huellas falló |
   | `parejas.fallo_al_preparar` | Por ANÁLISIS, 1 si la preparación lanzó: ninguna fila, y el análisis salió igual |
+  Desde el 21/12/2026 (commit 3b) la tabla tiene lector: la cola, sólo con su interruptor (abajo).
+
+- **La cola — 21/12/2026 (arquitecto, 09:20, punto 4; commit 3b; `contadores-de-la-cola.ts`, `cola-de-parejas.ts`).**
+  Sólo el rápido y sólo con `ANALYSIS_COLA=1`. Con la criba calculada y `ANALYSIS_PAREJA_ENTERA=1`, la cola
+  SUSTITUYE al rerank (cuyos contadores quedan ausentes: no corrió) y van los ocho, también a cero, en la salida con
+  juez y en la salida sin tanda (todo comparado). Sin esos dos requisitos corre el rerank de siempre y sólo va
+  `cola.sin_requisitos`. Apagada, ninguno. El N de M que verá el usuario va en `analysis.cola`.
+  | Contador | Qué cuenta |
+  |---|---|
+  | `cola.en_la_tanda` | Documentos que la cola mandó al juez en esta pasada: como mucho `TAMANO_DE_LA_TANDA` (5) |
+  | `cola.fallidas_en_la_tanda` | De ésos, los que el juez no llegó a leer (fallidos o sin lectura): siguen pendientes |
+  | `cola.comparadas_antes` | Documentos de la cola ya comparados con este mismo texto y este mismo juez (modelo y plantilla), en el régimen de la pareja entera, en su versión de hoy |
+  | `cola.leidas_en_parte` | De las comparadas (antes y ahora), las de estado `cortada`: cuentan como comparadas |
+  | `cola.pendientes` | Con indicios y sin comparar al cerrar la pasada (M − N) |
+  | `cola.sin_candidato` | Con indicios, sin comparar y sin candidato de la recuperación: no se pueden comparar. ESPERADO CERO |
+  | `cola.fallo_al_leer` | Por ANÁLISIS, 1 si falló la lectura de lo comparado o de las versiones: nada contó como comparado y se comparó la primera tanda otra vez |
+  | `cola.sin_requisitos` | Por ANÁLISIS, 1 si la cola estaba encendida sin la criba calculada o sin la pareja entera: corrió el rerank |
 
 ### 2 — Solo recuentos de decisión.
 

@@ -164,6 +164,8 @@ describe('el catálogo', () => {
       // Las parejas comparadas (17/12/2026, fase 1, commit 2b; contadores-de-las-parejas.ts). Sólo con la sombra encendida.
       // 18/12/2026 (punto 4): se escriben tras guardar el análisis, así que lo escrito ya no va aquí.
       'parejas.preparadas', 'parejas.sin_huella_del_prompt', 'parejas.candidatos_sin_huella', 'parejas.fallo_al_preparar',
+      'cola.en_la_tanda', 'cola.fallidas_en_la_tanda', 'cola.comparadas_antes', 'cola.leidas_en_parte', 'cola.pendientes',
+      'cola.sin_candidato', 'cola.fallo_al_leer', 'cola.sin_requisitos',
     ]);
   });
 
@@ -173,7 +175,7 @@ describe('el catálogo', () => {
     // La lista va DUPLICADA del tipo Stage a proposito, con el mismo criterio
     // que el canario del catalogo: anadir una etapa tiene que pasar por aqui.
     // Derivarla exportando Stage la haria automatica y dejaria de avisar.
-    const etapas = ['diff.tablas', 'diff.vision', 'diff.clave', 'diff.celdas', 'diff.clasificacion', 'seleccion', 'verificador', 'juez', 'ubicacion', 'descartes', 'memoria', 'grupos', 'arbitro', 'averia', 'criba', 'parejas'];
+    const etapas = ['diff.tablas', 'diff.vision', 'diff.clave', 'diff.celdas', 'diff.clasificacion', 'seleccion', 'verificador', 'juez', 'ubicacion', 'descartes', 'memoria', 'grupos', 'arbitro', 'averia', 'criba', 'parejas', 'cola'];
     for (const name of COUNTER_CATALOGUE) {
       expect(etapas.some(e => name.startsWith(`${e}.`)), `"${name}" sin apellido de etapa`).toBe(true);
     }

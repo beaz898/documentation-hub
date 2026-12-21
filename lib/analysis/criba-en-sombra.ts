@@ -18,7 +18,8 @@ import { ESTADO_DEL_CORPUS } from '@/lib/documents/estado';
  *
  * Sólo el rápido y sólo con `ANALYSIS_CRIBA_SOMBRA=1` (falla cerrado). Apagado no hay campo ni contadores.
  * Encendido se añaden `analysis.criba` y los `criba.*`, y nada más: el resultado de esta función no lo lee
- * ninguna etapa. Ningún texto del cliente: ids, índices y scores.
+ * ninguna etapa, SALVO LA COLA (21/12/2026, commit 3b, `cola-de-parejas.ts`): con `ANALYSIS_COLA=1` su cola es el orden de
+ * las tandas, que sustituyen al rerank. Ningún texto del cliente: ids, índices y scores.
  *
  * VERSIÓN 2 (arquitecto, 17/12/2026, 16:35, commit 1 de la fase 1): para poder contar con SQL cualquier regla del
  * indicio y cualquier suelo sobre lo guardado, cada documento lleva además TODAS sus parejas (una por consulta que

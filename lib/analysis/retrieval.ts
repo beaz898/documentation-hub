@@ -263,6 +263,9 @@ export async function retrieveCandidates(args: {
   newDocumentChunks?: StoredChunk[];
 }): Promise<{
   candidates: CandidateDocument[];
+  /** 21/12/2026 (commit 3b): los candidatos ANTES del corte a los más afines, para la cola (`cola-de-parejas.ts`): sus
+   *  tandas pueden llegar más allá del puesto `MAX_CANDIDATOS_DE_RECUPERACION`. `chunksByDocument` ya los cubre a todos. */
+  todosLosCandidatos: CandidateDocument[];
   chunksByDocument: Map<string, StoredChunk[]>;
   /** F-45: colapsos de filas idénticas por documento candidato — vacío si el
    *  candidato no tuvo ninguna tabla colapsada (el caso normal).
@@ -652,6 +655,7 @@ export async function retrieveCandidates(args: {
 
   return {
     candidates: corte.candidatos,
+    todosLosCandidatos: candidates,
     termometro,
     cribaEnSombra,
     chunksByDocument,

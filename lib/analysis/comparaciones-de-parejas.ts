@@ -8,8 +8,8 @@ import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro'
 /**
  * LAS PAREJAS COMPARADAS (arquitecto, 17/12/2026, fase 1, commit 2b; atadas al análisis guardado el 18/12, 10:15,
  * punto 4, camino A). Con la criba en sombra encendida, y sólo en el rápido, cada pareja que el juez comparó deja una
- * fila en `comparaciones_de_parejas` (supabase-comparaciones-de-parejas.sql). HOY NADIE LA LEE: el commit 3 la leerá
- * como memoria, y una pareja sólo cuenta como comparada si su resultado quedó en un análisis GUARDADO.
+ * fila en `comparaciones_de_parejas` (supabase-comparaciones-de-parejas.sql). La lee la cola (`cola-de-parejas.ts`, 21/12
+ * commit 3b), sólo con su interruptor, y una pareja sólo cuenta como comparada si su resultado quedó en un análisis GUARDADO.
  *
  * Por eso son dos pasos, y la fila nace atada o no nace:
  *   1. `prepararLasParejas`, en el pipeline justo después del juez: las filas SIN el id del análisis (que aún no existe)
@@ -106,14 +106,18 @@ export function filasDeLasParejas(a: {
   return { filas, sinHuellaDelPrompt };
 }
 
-/** Las versiones de los candidatos (`content_hash` y `active_generation`), de la organización. Si la lectura falla, vacío. */
-async function versionesDeLosCandidatos(supabase: SupabaseClient, orgId: string, ids: string[]): Promise<Map<string, VersionDelCandidato>> {
+/**
+ * Las versiones de los candidatos (`content_hash` y `active_generation`), de la organización. Si la lectura devuelve
+ * error, null: «no llegó» no es «no hay nada» (B.138). La escritura lo toma como vacío; la cola, como fallo.
+ * La usan las dos, para que la versión de un candidato se lea de una sola manera.
+ */
+export async function leerVersionesDeLosCandidatos(supabase: SupabaseClient, orgId: string, ids: string[]): Promise<Map<string, VersionDelCandidato> | null> {
   const huellas = new Map<string, VersionDelCandidato>();
   if (ids.length === 0) return huellas;
   const { data, error } = await supabase.from('documents').select('id, content_hash, active_generation').eq('org_id', orgId).in('id', ids);
   if (error) {
     console.warn(`[parejas] no se pudieron leer las huellas de los candidatos | org=${orgId} | ${errorParaElRegistro(error)}`);
-    return huellas;
+    return null;
   }
   for (const f of (data ?? []) as Array<{ id: string; content_hash: string | null; active_generation: number | null }>) {
     huellas.set(f.id, { hash: f.content_hash, generacion: f.active_generation ?? null });
@@ -132,7 +136,7 @@ export async function prepararLasParejas(a: {
   fallidas: ReadonlySet<string>;
 }): Promise<{ filas: ParejaPreparada[]; contadores: PipelineCounters }> {
   try {
-    const huellas = await versionesDeLosCandidatos(a.supabase, a.orgId, a.lecturas.map(l => l.documentId));
+    const huellas = (await leerVersionesDeLosCandidatos(a.supabase, a.orgId, a.lecturas.map(l => l.documentId))) ?? new Map<string, VersionDelCandidato>();
     const r = filasDeLasParejas({
       orgId: a.orgId, analizadoHash: huellaDelTexto(a.textoDelAnalizado), analizadoDocumentId: a.documentoDelAnalizado,
       lecturas: a.lecturas, juicios: a.juicios, fallidas: a.fallidas, versionesDeLosCandidatos: huellas,

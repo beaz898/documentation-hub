@@ -35,7 +35,10 @@ import { conLaCuentaDelCorte } from './con-la-cuenta-del-corte';
 import { lineasDeLaSegundaSeleccion, segundaSeleccion } from './segunda-seleccion';
 import { candidatosConCitas, conPosiciones } from './posicion-de-las-citas';
 import { cerrarLaCriba, laSombraEstaEncendida, type CribaDeLaPasada } from './criba-en-sombra';
-import { huellaDelTexto, prepararLasParejas, type ParejaPreparada } from './comparaciones-de-parejas';
+import { estadoDeLaPareja, huellaDelTexto, prepararLasParejas, type EstadoDeLaPareja, type ParejaPreparada } from './comparaciones-de-parejas';
+import { candidatosDeLaTanda, cerrarLaCola, laColaDeLaPasada } from './cola-de-parejas';
+import type { RepartoDelRerank } from './reparto-del-rerank';
+import type { RerankedCandidate } from './types';
 
 /**
  * Carga full_text de un lote de documentos. Réplica local del patrón de
@@ -236,7 +239,7 @@ async function runCorePipeline(
   // lo que sí llegó a decidirse — que es justo lo más informativo.
   const counters: PipelineCounters = {};
 
-  const { candidates, chunksByDocument: chunksFromRetrieval, structuralOverlaps, selectionLimits, descartesDeRecuperacion, termometro, presupuestoPorCandidato, repartoPorCandidato, fragmentosOrdenados, cribaEnSombra } = await retrieveCandidates({
+  const { candidates, todosLosCandidatos, chunksByDocument: chunksFromRetrieval, structuralOverlaps, selectionLimits, descartesDeRecuperacion, termometro, presupuestoPorCandidato, repartoPorCandidato, fragmentosOrdenados, cribaEnSombra } = await retrieveCandidates({
     sampleTexts: input.sampleTexts,
     orgId: input.orgId,
     excludeDocumentId: input.excludeDocumentId,
@@ -271,12 +274,30 @@ async function runCorePipeline(
   }
 
   const t1 = Date.now();
-  const { seleccionados: reranked, sinConfianza, reparto } = await rerankCandidates({
+  // 21/12/2026 (commit 3b): LA COLA, sólo con su interruptor (`cola-de-parejas.ts`). Decidida, SUSTITUYE al rerank: la
+  // tanda son los primeros sin comparar de la cola de la criba, y los contadores del rerank quedan ausentes (no corrió).
+  // Encendida sin requisitos, corre el rerank y queda `cola.sin_requisitos`. Apagada, todo como antes.
+  const laCola = await laColaDeLaPasada({
+    exhaustivo: options?.exhaustive === true, criba: cribaEnSombra, supabase: input.supabase, orgId: input.orgId,
+    textoDelAnalizado: input.newDocumentText, candidatos: todosLosCandidatos,
+  });
+  if (laCola.estado === 'sin_requisitos') counters['cola.sin_requisitos'] = 1;
+  const decisionDeLaCola = laCola.estado === 'decidida' ? laCola.decision : null;
+  let reranked: RerankedCandidate[];
+  let reparto: RepartoDelRerank | null = null;
+  if (decisionDeLaCola) {
+    reranked = candidatosDeLaTanda(decisionDeLaCola.tanda, todosLosCandidatos);
+    console.log(`[${label}] Cola: ${reranked.length} en la tanda de ${decisionDeLaCola.conIndicios} con indicios (${Date.now() - t1}ms)`);
+  } else {
+  const delRerank = await rerankCandidates({
     newDocumentName: input.newDocumentName,
     newDocumentSample: input.newDocumentText,
     candidates,
     options,
   });
+  reranked = delRerank.seleccionados;
+  reparto = delRerank.reparto;
+  const sinConfianza = delRerank.sinConfianza;
   console.log(`[${label}] Rerank: ${reranked.length} seleccionados (${Date.now() - t1}ms)`);
   // B.244 paso 1 — SIEMPRE, incluido el cero, y por el mismo emisor que las de
   // arriba: un contador ausente no se distingue de «no se miró», y aquí «cero sin
@@ -295,19 +316,26 @@ async function runCorePipeline(
   // `recuperados − 3`, como si el modelo hubiera descartado lo que el score
   // dejó fuera. La escritura vive en reparto-del-rerank.ts y no aquí para que
   // un `?? 0` futuro rompa una prueba.
-  escribirContadoresDelReparto(counters, reparto);
+  escribirContadoresDelReparto(counters, delRerank.reparto);
+  }
 
   // SALIDA TEMPRANA 2 — había candidatos y el rerank no dejó ninguno. Se
   // distingue de la anterior por los DOS contadores: aquí `recuperados` es > 0
   // y `seleccionados` es 0; allí `seleccionados` ni siquiera existe, porque
   // esta etapa no llegó a correr.
+  // Con la cola, es que no queda ninguno sin comparar: sale con su campo (N de M) y sus contadores.
   if (reranked.length === 0) {
-    return withCounters(
-      await synthesizeFinalAnalysis({ newDocumentName: input.newDocumentName, judgments: [] }),
-      counters,
-      termometro,
-      cerrarLaCriba(cribaEnSombra, new Set()),
-    );
+    const colaCerrada = decisionDeLaCola ? cerrarLaCola(decisionDeLaCola, new Map()) : null;
+    if (colaCerrada) Object.assign(counters, colaCerrada.contadores);
+    return {
+      ...withCounters(
+        await synthesizeFinalAnalysis({ newDocumentName: input.newDocumentName, judgments: [] }),
+        counters,
+        termometro,
+        cerrarLaCriba(cribaEnSombra, new Set()),
+      ),
+      ...(colaCerrada ? { cola: colaCerrada.campo } : {}),
+    };
   }
 
   // F-27: los chunks son el haystack contra el que se verifican las citas del
@@ -412,6 +440,11 @@ async function runCorePipeline(
     Object.assign(counters, preparadas.contadores);
     input.alPrepararLasParejas?.(preparadas.filas);
   }
+  // 21/12/2026 (commit 3b): la cola se cierra con lo que pasó en la tanda, con el estado de la fila (`estadoDeLaPareja`).
+  const fallidasDelJuez = new Set(parejasFallidas);
+  const colaCerrada = decisionDeLaCola ? cerrarLaCola(decisionDeLaCola, new Map<string, EstadoDeLaPareja>(
+    lecturaDeLasParejas.map(l => [l.documentId, estadoDeLaPareja(l, fallidasDelJuez.has(l.documentId))]))) : null;
+  if (colaCerrada) Object.assign(counters, colaCerrada.contadores);
 
   // Cascada del verificador (F-35): un candidato, un lote — sale gratis
   // porque rawJudgments ya viene un elemento por candidato. Secuencial, no en
@@ -615,7 +648,8 @@ async function runCorePipeline(
    // aquí y no en el aviso: la pantalla pinta, no cuenta.
   // §5.71 — y POR DÓNDE se fueron los que no entraron: sin el reparto, el aviso
   // no puede decir la causa, y no la dice.
-  const cobertura = { comparados: reranked.length, afines: candidates.length, reparto };
+  // 21/12/2026 (commit 3b): con la cola no hubo rerank ni reparto, y la cobertura no se inventa: la dice `cola`.
+  const cobertura = reparto ? { comparados: reranked.length, afines: candidates.length, reparto } : null;
   const finalSinCobertura = withCounters(synthesized, counters, termometro, cerrarLaCriba(cribaEnSombra, new Set(reranked.map(c => c.documentId))));
 
   // F-74 P2: EL ALCANCE DECLARADO. Se funde DESPUÉS del return de synthesize —
@@ -656,7 +690,8 @@ async function runCorePipeline(
   // retrieveCandidates, que les calcula el reparto en el mismo bloque.
   const final = {
     ...finalSinCobertura,
-    coberturaDeCandidatos: cobertura,
+    ...(cobertura ? { coberturaDeCandidatos: cobertura } : {}),
+    ...(colaCerrada ? { cola: colaCerrada.campo } : {}),
     ...(textoAnalizado ? { textoAnalizado } : {}),
     // B.295: qué leyó el juez de cada pareja. La otra estación: no sustituye a
     // `presupuestoDelCandidato`, que dice qué recuperó el retrieval.
