@@ -1,7 +1,9 @@
 'use client';
 
 import SelectionLimitNotice, { type SelectionLimitItem } from './SelectionLimitNotice';
-import { resumirCobertura, textoDeCobertura, type CoberturaDeCandidatos } from '@/lib/analysis/cobertura-de-candidatos';
+import type { CoberturaDeCandidatos } from '@/lib/analysis/cobertura-de-candidatos';
+import type { CifrasDeLaCola } from '@/lib/analysis/frase-de-la-cola';
+import { textoDelAvisoDeCobertura } from './texto-del-aviso-de-cobertura';
 
 /**
  * LOS AVISOS DE COBERTURA, EN UN SOLO SITIO — B.244 paso 2.
@@ -28,11 +30,15 @@ import { resumirCobertura, textoDeCobertura, type CoberturaDeCandidatos } from '
 export default function AvisoDeCobertura({
   cobertura,
   limits,
+  cola,
 }: {
   cobertura?: CoberturaDeCandidatos;
   limits?: SelectionLimitItem[];
+  /** 4b (22/12/2026): las cifras de la cola del análisis (`cifrasDeLaCola`). Con la cola, su frase SUSTITUYE a la del
+   *  rerank, que con ella no corre; sin cola, o con M = 0, sale la de siempre. */
+  cola?: CifrasDeLaCola | null;
 }) {
-  const frase = resumirCobertura(cobertura);
+  const frase = textoDelAvisoDeCobertura(cobertura, cola);
 
   // ⚠️ SALE SIEMPRE, por decisión del director (16/09/2026). Antes llevaba un
   // `&& frase.hayResto` y sólo aparecía cuando se descartaba algo — o sea,
@@ -78,11 +84,11 @@ export default function AvisoDeCobertura({
             <line x1="12" y1="8" x2="12.01" y2="8" />
           </svg>
           <p style={{ fontSize: 11, color: 'var(--text-secondary)', margin: 0, lineHeight: 1.45 }}>
-            {/* ⚠️ LA FRASE NO SE ESCRIBE AQUÍ: viene de `textoDeCobertura`, que
+            {/* ⚠️ LA FRASE NO SE ESCRIBE AQUÍ: viene de `textoDelAvisoDeCobertura`, que
                 tiene batería. Una redacción dentro del JSX es una redacción sin
                 prueba, y ésta tiene dos casos que no son el mismo texto con un
                 cero — ver la cabecera de cobertura-de-candidatos.ts. */}
-            {textoDeCobertura(frase)}
+            {frase}
             {' '}
             <span style={{ color: 'var(--text-muted)' }}>
               {/* ⚠️ EL MATIZ QUE NO SE PUEDE PROMETER DE MÁS: los documentos NO

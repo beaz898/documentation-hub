@@ -15,6 +15,7 @@ import UnsavedAnalysisNotice from '@/components/UnsavedAnalysisNotice';
 import LengthLimitNotice from '@/components/LengthLimitNotice';
 import AvisoDeCobertura from '@/components/AvisoDeCobertura';
 import type { CoberturaDeCandidatos } from '@/lib/analysis/cobertura-de-candidatos';
+import type { CifrasDeLaCola } from '@/lib/analysis/frase-de-la-cola';
 import type { SelectionLimitItem } from '@/components/SelectionLimitNotice';
 import TableCoverageBlock from './TableCoverageBlock';
 import WritingVariantsBlock from './WritingVariantsBlock';
@@ -75,6 +76,8 @@ interface ChatPanelProps {
   /** F-74 P2: tablas cuyas filas no cupieron enteras. Alcance, no hallazgo. */
   selectionLimits?: SelectionLimitItem[];
   coberturaDeCandidatos?: CoberturaDeCandidatos;
+  /** 4b (22/12/2026): N, M y X de la cola (`cifrasDeLaCola`). */
+  colaDelAnalisis?: CifrasDeLaCola | null;
 }
 
 export default function ChatPanel({
@@ -89,6 +92,7 @@ export default function ChatPanel({
   noGuardado = false,
   selectionLimits,
   coberturaDeCandidatos,
+  colaDelAnalisis,
 }: ChatPanelProps) {
   const t = useTranslations('analysis');
 
@@ -304,7 +308,7 @@ export default function ChatPanel({
               leerla después de los hallazgos invitaría a creer que la lista
               está completa. Dentro de la caja, como todo lo que produce el
               análisis. */}
-          <AvisoDeCobertura cobertura={coberturaDeCandidatos} limits={selectionLimits} />
+          <AvisoDeCobertura cobertura={coberturaDeCandidatos} limits={selectionLimits} cola={colaDelAnalisis} />
           {/* F-88, 30/08 — EL ORDEN DE LOS GRUPOS, decidido fuera del pintado.
               «Sin correspondencia» va SEGUNDA, justo tras las contradicciones;
               si no hay contradicciones, primera. La regla y su porqué están en

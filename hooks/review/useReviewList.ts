@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { getCreditCost } from '@/lib/credits';
 import { seleccionQueSigue } from './seleccion-que-sigue';
+import type { CifrasDeLaCola } from '@/lib/analysis/frase-de-la-cola';
 
 const MAX_SELECTION = 20;
 const ANALYSIS_ENDPOINT = '/api/analyze-v2';
@@ -24,6 +25,9 @@ export interface ReviewAnalysisSummary {
     /** `false` si la cifra salió sin descontar descartes (el marcado falló en el servidor). */
     problemsMarked?: boolean;
   };
+  /** 4b (22/12/2026): N, M y X de la cola del análisis guardado (`cifrasDeLaCola`); null sin la cola, ausente si el
+   *  servidor es anterior. */
+  cola?: CifrasDeLaCola | null;
 }
 
 export interface ReviewDocument {

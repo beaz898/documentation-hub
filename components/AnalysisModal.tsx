@@ -10,6 +10,7 @@ import UnsavedAnalysisNotice from './UnsavedAnalysisNotice';
 import { avisosDelAnalisis } from '@/lib/analysis/avisos';
 import { esDuplicadoExacto } from '@/lib/analysis/duplicado-exacto';
 import AvisoDeCobertura from './AvisoDeCobertura';
+import { cifrasDeLaCola } from '@/lib/analysis/frase-de-la-cola';
 import type { CoberturaDeCandidatos } from '@/lib/analysis/cobertura-de-candidatos';
 // F-88 ficha A: extraida a componente propio — la ficha del diff necesita el
 // mismo plegado, y copiarlo habria dejado dos que se separan a la primera.
@@ -200,6 +201,7 @@ export default function AnalysisModal({ fileName, analysis, guardado, onConfirm,
         <AvisoDeCobertura
           cobertura={analysis.coberturaDeCandidatos}
           limits={analysis.selectionLimits}
+          cola={cifrasDeLaCola(analysis)}
         />
 
         {/* General summary */}

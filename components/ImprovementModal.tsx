@@ -232,6 +232,7 @@ function ImprovementModalDesktop({
     noGuardado,
     selectionLimits,
     coberturaDeCandidatos,
+    colaDelAnalisis,
     dismissProblem,
     coordenadasDescartadas,
   } = useCrossDocAnalysis(analysis, initialText, storagePath, refDeSubida, reviewedDocumentId);
@@ -608,6 +609,7 @@ function ImprovementModalDesktop({
             noGuardado={noGuardado}
             selectionLimits={selectionLimits}
             coberturaDeCandidatos={coberturaDeCandidatos}
+            colaDelAnalisis={colaDelAnalisis}
             tableDiffs={analysis.tableDiffs}
             documentName={fileName}
             messages={chatMessages}

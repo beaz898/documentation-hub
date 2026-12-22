@@ -3,6 +3,7 @@
 import { useState, useCallback, useRef } from 'react';
 import { guardadoDeJob } from '@/lib/analysis/avisos';
 import { avisoDeLimite } from '@/lib/analysis/aviso-de-limite';
+import { cifrasDeLaCola } from '@/lib/analysis/frase-de-la-cola';
 import { problemsFromAnalysis, type Problem, type RawAnalysis } from './problems';
 import { describeJobPhase } from '@/hooks/chat/useJobPolling';
 import { pollJobUntilDone } from './sondeoDelTrabajo';
@@ -67,6 +68,8 @@ export function useCrossDocAnalysis(
   const [coberturaDeCandidatos, setCobertura] = useState<RawAnalysis['coberturaDeCandidatos']>(
     () => initialAnalysis.coberturaDeCandidatos
   );
+  // 4b (22/12/2026): las cifras de la cola, hermanas de la cobertura y por el mismo camino.
+  const [colaDelAnalisis, setColaDelAnalisis] = useState(() => cifrasDeLaCola(initialAnalysis));
   // 07/12/2026: QUÉ reanálisis está en curso, para que el botón pulsado diga «Reanalizando…». `reanalyzingAll` se deriva.
   const [modoEnCurso, setModoEnCurso] = useState<ModoDelReanalisis | null>(null);
   const reanalyzingAll = modoEnCurso !== null;
@@ -198,6 +201,7 @@ export function useCrossDocAnalysis(
         setLimiteDeLongitud(avisoDeLimite(analysis));
         setSelectionLimits(analysis.selectionLimits);
         setCobertura(analysis.coberturaDeCandidatos);
+        setColaDelAnalisis(cifrasDeLaCola(analysis));
         setCrossDocProblems(withDismissed);
 
         return { problems: withDismissed };
@@ -312,5 +316,5 @@ export function useCrossDocAnalysis(
     [reviewedDocumentId],
   );
 
-  return { crossDocProblems, setCrossDocProblems, reanalyzeAll, reanalyzingAll, modoEnCurso, reanalyzePhase, lastError, dismissProblem, coordenadasDescartadas, stageFailureCount, limiteDeLongitud, noGuardado, selectionLimits, coberturaDeCandidatos };
+  return { crossDocProblems, setCrossDocProblems, reanalyzeAll, reanalyzingAll, modoEnCurso, reanalyzePhase, lastError, dismissProblem, coordenadasDescartadas, stageFailureCount, limiteDeLongitud, noGuardado, selectionLimits, coberturaDeCandidatos, colaDelAnalisis };
 }
