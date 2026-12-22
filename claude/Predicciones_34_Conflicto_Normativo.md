@@ -29484,3 +29484,110 @@ pocas afirmaciones sobre ese asunto.
 3. Las tres pasadas.
 
 Toda salida va a Code primero.
+
+### LA SEGUNDA RONDA Y LA PROFUNDIDAD, LEÍDAS POR CODE: PASADAS 1 Y 2; LA TERCERA, POR REPETIR (Code, 22/12/2026, 11:54)
+
+Salidas pegadas por el director el 22/12, después del push de la segunda ronda. Lo que no es la salida es cuenta de
+Code sobre ella, y se dice.
+
+**La tercera pasada falló entera por SALDO AGOTADO en el proveedor**, no por el banco. Registro de Vercel, 11:03:16 a
+11:03:20 (hora de España): `[anthropic 400 body]`, `invalid_request_error`, «Your credit balance is too low to access the
+Anthropic API». NOR-11 extrajo (1.146 afirmaciones) y buscó, pero sus 146 lotes de lectura fallaron en 1 s; NOR-10 no
+pudo extraer (34 partes fallidas, 502). Ninguna se reintentó: el 400 no se reintenta (`lib/llm/anthropic-client.ts:207`).
+Gasto de las seis peticiones: 1,68 $.
+- **Decisión del arquitecto (22/12, 11:40):** resuelto el saldo, se REPITE el botón de las tres pasadas tal cual. No es
+  una ronda nueva: completa esta medida. La repetición se añade aquí cuando esté.
+- **Defecto del instrumento, apuntado y SIN arreglar** (arquitecto, mismo punto): el resumen `peticiones` dijo «5 bien de
+  6» y contó como buena la pasada 3 de NOR-11, que devolvió 200 sin leer una sola pareja. El criterio sí la trató bien:
+  sus casos salen `sin_leer` y no cumplen.
+- **Otro, menor, también sin arreglar:** `motivosDeParada` del paso de leer dice `end_turn: 200` en NOR-10 con 657 y 689
+  peticiones. No es el modelo: el registro guarda detalle de las 200 primeras (`TOPE_DE_PETICIONES_CON_DETALLE`,
+  `lib/observability/registro-de-llamadas.ts:55`) y el resto va agregado sin motivo de parada.
+
+**El ensayo:** las huellas son las archivadas (extraer `f873f924d42f8cd4`, leer `8275083890155485`); 16 documentos, 34
+partes.
+
+**La profundidad (sin modelo):**
+- Controles: `con_propios` reproduce 15 de 15 consultas (NOR-11) y 67 de 67 (NOR-10); M guardada = M calculada (10 y 13).
+- M por profundidad (25 / 50 / 100):
+  - NOR-11 hoy: 10 / 12 / 13. Sin su copia (NOR-10 dentro): 11 / 13 / 13. Sin NOR-10: 10 / 12 / 14. Sin NOR-10 ni la
+    copia: 12 / 13 / 14.
+  - NOR-10 hoy: 13 / 14 / 14. Sin su copia: 14 / 14 / 15.
+- **TIC-01 en la cola de NOR-10:** no entra hoy con ninguna profundidad; sin la copia, sólo con 100. Con M = 14 (hoy con
+  50 y 100, sin la copia con 25 y 50) el que falta es siempre TIC-01: su mejor puesto es el 107 (consulta 51).
+- NOR-11 sin su copia: con 25 faltan RRHH-05, OPE-01, WEB-01 y TIC-01; con 50 y 100, WEB-01 (mejor puesto 116) y TIC-01
+  (144).
+- Huecos, ocupantes de los 25: OPE-16 y RRHH-05 (consulta 0 de NOR-11), la copia 6 y NOR-10 5; OPE-01 (consulta 1), la
+  copia 10 y NOR-10 5; FIN-01 (consulta 51 de NOR-10), la copia 12, CLI-12 12 y NOR-11 1.
+- Unidades de lectura de Pinecone: 1 por consulta con 25, 50 y 100, con 190 vectores en el namespace. No vale para uno
+  mayor.
+- TIC-01, desde NOR-10: el trozo 51 (el del choque) entra entre los 25 de los tres trozos de TIC-01, con las dos
+  hipótesis.
+
+**Las pasadas 1 y 2 de las afirmaciones:**
+- Afirmaciones por pasada: NOR-11 1.094 y 1.090 (la 3, 1.146); NOR-10 1.062 y 1.102. `sinAsunto` 0. Partes vacías 0.
+  Una parte de NOR-11 ilegible (`no_es_json`) en la pasada 1 de NOR-10, contada; la muestra viene cortada.
+- Unión leída entera en las cuatro: NOR-11 3.168 y 3.014 parejas; NOR-10 13.129 y 13.773, en unos 120 s de los 225. Sin
+  lotes fallidos ni parejas sin respuesta.
+- Marcadas sobre lo leído: NOR-11 0,98 % y 0,76 %; NOR-10 0,40 % y 0,40 %.
+- Ninguna pareja de choque recuperada y leída quedó sin marcar: el estado `no_marcada` no aparece en ningún caso.
+
+**EL CRITERIO, con lo que hay:**
+- **ESTRICTO: no se cumple en ninguna de las doce combinaciones, y no depende de la tercera pasada.** Todas tienen algún
+  caso sin traer en la 1 o en la 2; la que más, 4 de 6.
+- **POR DOCUMENTO: abierto.** La salida dice 0 de 5 en todas por la regla «una petición que falla no cumple».
+  - Ya no cumplen, por las pasadas 1 y 2: asunto/5, asunto/10, asunto/mutua (RRHH-09 sin marca en la 1); mejor/5 y
+    mejor/mutua (FIN-01).
+  - Con los cinco marcados en la 1 y la 2, a falta de la 3: frase/5, frase/10, frase/20, frase/mutua, asunto/20,
+    mejor/10 y mejor/20.
+- **«La mejor de las dos» se retira** (arquitecto, 11:40): el máximo de dos cosenos de escalas distintas. Los del asunto
+  salen de 0,92 a 1,0 y los de la frase de 0,84 a 0,95, así que el máximo es casi siempre el del asunto.
+
+**LA UNIÓN DE FRASE Y ASUNTO CON LA MISMA REGLA** (arquitecto, 11:40, punto 3b; cuenta de Code sobre la salida): cumple
+si cumple por la frase o por el asunto en esa pasada.
+- **Estricto, pasadas 1 y 2: 5 de 6 con 5, 10, 20 y la mutua.** Sólo falla TIC-01, que en la pasada 1 no lo trae
+  ninguna regla de ninguna manera.
+- **Por documento, pasadas 1 y 2: 5 de 5 con las cuatro reglas**, porque la frase sola ya los marca.
+- La pasada 3 de NOR-11 sí buscó: por la frase RRHH-09 sale el 2 y FIN-01 el 4, por el asunto RRHH-10 el 2. La unión con 5
+  los trae a los tres; falta saber si se marcan.
+- **Parejas de cada unión.** Exactas con 5 y con la mutua, porque una pareja entre las K primeras por el máximo de dos
+  cosenos está entre las K primeras de alguna de las dos maneras (salvo empates), así que el nivel 1 es la unión de 5 y
+  los niveles 1 y 2 la de la mutua:
+  - con 5: NOR-11 730 y 712; NOR-10 3.319 y 3.469;
+  - con la mutua: NOR-11 1.300 y 1.239; NOR-10 4.443 y 4.561;
+  - con 10 y 20, la salida no las separa y sólo hay horquilla: con 10, NOR-11 de 1.298 a 1.868 (pasada 1); con 20, de
+    2.598 a 3.168.
+
+**PAREJAS Y COSTE DE LEER, POR ANÁLISIS, POR LA FRASE** (punto 3c; el coste es la tarifa por pareja medida en cada pasada,
+de 37 a 40 $ por millón de parejas, por el número de parejas de la regla):
+
+| | frase/5 | frase/10 | frase/mutua |
+|---|---|---|---|
+| NOR-11 (83 y 80 afirmaciones) | 415 y 400 · 0,017 y 0,016 $ | 830 y 800 · 0,033 y 0,031 $ | 683 y 679 · 0,027 y 0,027 $ |
+| NOR-10 (364 y 380 afirmaciones) | 1.820 y 1.900 · 0,068 y 0,070 $ | 3.640 y 3.800 · 0,136 y 0,140 $ | 2.490 y 2.574 · 0,093 y 0,095 $ |
+
+Sin la extracción: el banco extrae el corpus entero en cada pasada (unos 0,09 $). Un producto guardaría lo extraído del
+corpus y sólo extraería el analizado.
+
+**LA PREDICCIÓN DE LAS 19:51, CONTADA** (sin lo que dependía de la pasada 3): 15 aciertos y 15 fallos.
+- Aciertos:
+  - la profundidad: los dos controles, la hipótesis de los huecos (12 y 14), los huecos con al menos 8 (11, 11, 15 y
+    12), M con 50, y las unidades de lectura que no crecen con K;
+  - la extracción: `sinAsunto` y las partes vacías;
+  - la búsqueda: OPE-16 por la frase; RRHH-09 y FIN-01 por la frase; RRHH-10 por el asunto (2, 2, 2);
+  - la lectura: la unión dentro de la horquilla, y el lector que marca lo que le llega;
+  - el criterio ESTRICTO, que no se cumple;
+  - el tiempo de NOR-11 y el coste por pasada.
+- Fallos:
+  - M con 100 (13 y 14; predije de 14 a 18 y de 16 a 20);
+  - afirmaciones por encima de 1.050;
+  - WEB-01 por la frase (3 en la pasada 2), RRHH-10 por la frase (14 en la 2) y TIC-01 por la frase (22 y 9);
+  - TIC-01 por el asunto (110 y 15), y WEB-01 por el asunto, peor que por la frase sólo en 1 de 2;
+  - la mejor, a dos puestos como mucho (falla en 5 de 13);
+  - desde el candidato;
+  - NOR-10 sin dejar nada del nivel 4 sin leer;
+  - las marcas por debajo del 1 %;
+  - el falso amigo CLI-21, del 1,2 al 5 % según la regla, en la pasada 1 de NOR-11;
+  - el séptimo caso (la mutua por la frase lo trae y lo marca en la 1 y la 2);
+  - el tiempo de NOR-10 (190 y 196 s);
+  - asunto/10 por documento, que ya no cumple.
