@@ -3,9 +3,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { extractSegments, joinSegments, stripSegmentationMarkers } from '@/lib/chunking';
 import type { CampoDeLaCola } from './cola-de-parejas';
 import { agruparSinTumbar } from './grupos-de-hallazgos';
-import { juntarLoTraido, nadaTraido, type LoTraido } from './lo-ya-comparado';
+import { juntarLoTraido, nadaTraido, separarLoTraido, type AnalisisGuardado, type LoTraido } from './lo-ya-comparado';
 import { recordarSinTumbar, type Contradiccion, type PasadaRecordada } from './memoria-de-hallazgos';
 import { caminoDelAnalisis, problemasDelAnalisis, puertaDeLaCola } from './puerta-de-la-cola';
+import { conLoRecordado } from './resumen-con-lo-recordado';
 import type { FinalAnalysis } from './tipos-del-analisis-publicado';
 
 /**
@@ -36,7 +37,7 @@ const COMPLETA: CampoDeLaCola = {
 };
 /** Lo que sale del pipeline con la tanda vacía (o limpia): nada nuevo, la síntesis dice INDEXAR, la cola completa. */
 const delPipeline = (): FinalAnalysis => ({
-  isDuplicate: false, overlaps: [], discrepancies: [], minorInconsistencies: [], recommendation: 'INDEXAR', styleProblems: [],
+  isDuplicate: false, overlaps: [], discrepancies: [], minorInconsistencies: [], recommendation: 'INDEXAR', styleProblems: [], summary: 'Resumen de la tanda.',
   judgments: [], pipelineCounters: {}, cola: COMPLETA,
 }) as unknown as FinalAnalysis;
 
@@ -107,6 +108,29 @@ describe('tanda vacía, N = M, la síntesis dice INDEXAR, y una contradicción t
       expect(analysis.discrepancies).toHaveLength(1);
       expect(puerta.portero.activa).toBe(false);
       expect(puerta.limpio).toBe(false);
+    }
+  });
+
+  it('4b: lo traído sale en el resumen como «Sigue 1 problema encontrado en análisis anteriores.» (no hay «Incluye…»)', async () => {
+    // Lo traído, por la pieza de la ruta (`separarLoTraido`): ella pone la marca de «no lo vio el juez en esta pasada» a
+    // lo que va a la vista; lo que va a la memoria lo marca la memoria. Una recordable (la cita) y una fila de tabla.
+    const guardado = (d: Contradiccion): AnalisisGuardado =>
+      ({ id: 'A1', creado: '2026-12-21T10:00:00.000Z', discrepancias: [d], solapamientos: [], menores: [], tablas: [] });
+    const donde = new Map([[CLI, { estado: 'leida' as const, analisis: 'A1', creado: '2026-12-21T10:00:00.000Z' }]]);
+    const traidos = [
+      separarLoTraido([guardado(C1)], donde).traido,
+      separarLoTraido([guardado({ ...C1, origen: 'diff_tabular' })], donde).traido,
+    ];
+    expect(traidos.map(t => [t.pasadas.length, t.aLaVista.discrepancies.length])).toEqual([[1, 0], [0, 1]]);
+    for (const camino of [BANDEJA, CHAT]) {
+      for (const traido of traidos) {
+        const { analysis } = await cadena({ camino, traido });
+        const r = conLoRecordado(analysis);
+        expect(r.sinVer).toBe(1);
+        expect(r.analysis.summary).toBe('Resumen de la tanda. Sigue 1 problema encontrado en análisis anteriores.');
+      }
+      // CONTROL: sin nada traído, el resumen queda como lo escribió la síntesis.
+      expect(conLoRecordado((await cadena({ camino, traido: nadaTraido() })).analysis).analysis.summary).toBe('Resumen de la tanda.');
     }
   });
 

@@ -4,7 +4,7 @@ import type { CampoDeLaCola } from './cola-de-parejas';
 import { CONTADORES_DE_LA_PUERTA } from './contadores-de-la-cola';
 import { mergeCounters } from './counters';
 import {
-  caminoDelAnalisis, colaPendiente, fraseDePendientes, MENSAJE_POR_HALLAZGOS, puertaDeLaCola, type CaminoDelAnalisis,
+  caminoDelAnalisis, colaPendiente, MENSAJE_POR_HALLAZGOS, puertaDeLaCola, type CaminoDelAnalisis,
 } from './puerta-de-la-cola';
 
 /** LA PUERTA DE LA COLA (22/12/2026, commit 4a): con documentos con indicios sin comparar, nada se activa ni se añade solo. */
@@ -15,6 +15,11 @@ const cola = (comparadas: number, conIndicios: number): CampoDeLaCola => ({
 
 describe('colaPendiente', () => {
   it('sin cola, nunca', () => expect(colaPendiente({})).toBe(false));
+  it('4b: con la cola en null (la bandeja, sin cola), nunca; y con las cifras guardadas, N < M', () => {
+    expect(colaPendiente({ cola: null })).toBe(false);
+    expect(colaPendiente({ cola: { comparadas: 5, conIndicios: 13, sinCandidato: 0 } })).toBe(true);
+    expect(colaPendiente({ cola: { comparadas: 13, conIndicios: 13, sinCandidato: 0 } })).toBe(false);
+  });
   it('con N < M, sí; con N = M, no (también con M = 0)', () => {
     expect(colaPendiente({ cola: cola(5, 10) })).toBe(true);
     expect(colaPendiente({ cola: cola(9, 10) })).toBe(true);
@@ -99,10 +104,17 @@ describe('puertaDeLaCola', () => {
     expect(p(cola(5, 10), false, false, 'version_en_espera').contadores['cola.no_anade_por_pendientes']).toBe(0);
   });
 
-  it('la frase de los pendientes', () => {
-    expect(fraseDePendientes(cola(10, 13))).toBe('Comparado a fondo con 10 de 13 documentos con indicios. Quedan 3.');
-    // Con el mismo criterio que `colaPendiente`: M − N, no el campo guardado.
-    expect(fraseDePendientes({ ...cola(10, 13), pendientes: 0 })).toBe('Comparado a fondo con 10 de 13 documentos con indicios. Quedan 3.');
+  it('el mensaje del portero lleva la frase de la cola (4b): con X, los que quedan son M − N − X, y no el campo guardado', () => {
+    const conX = { ...cola(5, 13), sinCandidato: 2, pendientes: 0 };
+    expect(p(conX, false, false, 'version_en_espera').portero).toEqual({
+      activa: false,
+      mensaje: 'La nueva versión no se ha activado todavía. Comparado a fondo con 5 de 13 documentos con indicios. Quedan 6. 2 no se han podido comparar. Revísala en la bandeja.',
+    });
+    // Sin ninguno por comparar pero con X: N < M, la versión sigue sin activarse y el mensaje dice por qué.
+    expect(p({ ...cola(11, 13), sinCandidato: 2 }, true, true, 'version_en_espera').portero).toEqual({
+      activa: false,
+      mensaje: `${MENSAJE_POR_HALLAZGOS} Comparado a fondo con 11 de 13 documentos con indicios. 2 no se han podido comparar.`,
+    });
   });
 
   it('los dos contadores están en el catálogo y viajan', () => {

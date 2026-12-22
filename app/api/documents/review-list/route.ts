@@ -7,6 +7,7 @@ import { resolverOrg } from '@/lib/org';
 import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
 import { leerDescartesConCitas, leerTextosActuales } from '@/lib/analysis/marcar-descartes-del-rapido';
 import { problemasDeLaBandeja } from '@/lib/analysis/problemas-de-la-bandeja';
+import { cifrasDeLaCola } from '@/lib/analysis/frase-de-la-cola';
 
 /**
  * GET /api/documents/review-list
@@ -200,6 +201,9 @@ export async function GET(req: NextRequest) {
       problems: problemasDe.get(a)?.problemas ?? null,
       problemsMarked: problemasDe.get(a)?.marcado ?? false,
     },
+    // 4b (22/12/2026): N, M y X de la cola, del análisis GUARDADO (`cifrasDeLaCola`); null sin la cola. Con ellas la fila
+    // dice por qué una versión no se activó (`fraseDeLaCola`).
+    cola: cifrasDeLaCola(a.analysis),
   });
 
   // 3) Cruce en memoria: cada documento con su bloque de analisis (o null).

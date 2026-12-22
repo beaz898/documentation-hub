@@ -1,4 +1,5 @@
 import type { CampoDeLaCola } from './cola-de-parejas';
+import { fraseDeLaCola, type CifrasDeLaCola } from './frase-de-la-cola';
 import type { PipelineCounters } from './counters';
 import type { FinalAnalysis } from './tipos-del-analisis-publicado';
 
@@ -44,8 +45,8 @@ export function problemasDelAnalisis(a: Pick<FinalAnalysis, 'isDuplicate' | 'ove
 }
 
 /** ¿Quedan documentos con indicios sin comparar? Con la cola, N < M; sin ella, no. */
-export function colaPendiente(a: { cola?: CampoDeLaCola }): boolean {
-  return a.cola !== undefined && a.cola.comparadas < a.cola.conIndicios;
+export function colaPendiente(a: { cola?: CampoDeLaCola | CifrasDeLaCola | null }): boolean {
+  return !!a.cola && a.cola.comparadas < a.cola.conIndicios;
 }
 
 /**
@@ -81,10 +82,9 @@ export interface PuertaDeLaCola {
 export const MENSAJE_POR_HALLAZGOS =
   'La nueva versión tiene hallazgos en el corpus y no se ha activado todavía. Revísala en la bandeja para decidir si activarla.';
 
-/** La frase de 4b con pendientes (vocabulario del director, 20/12; arquitecto, 21/12, 18:30). */
-export function fraseDePendientes(c: CampoDeLaCola): string {
-  return `Comparado a fondo con ${c.comparadas} de ${c.conIndicios} documentos con indicios. Quedan ${c.conIndicios - c.comparadas}.`;
-}
+/** El mensaje del portero con la frase de la cola detrás (`fraseDeLaCola`, 4b), si la hay. */
+const conLaFrase = (antes: string, c: CampoDeLaCola, despues = ''): string =>
+  [antes, fraseDeLaCola(c), despues].filter(t => t).join(' ');
 
 /**
  * PURA. `hasIssues`: cualquier problema, también de estilo (lo que hoy decide el chat). `hasCorpusIssues`: sólo los de
@@ -99,9 +99,9 @@ export function puertaDeLaCola(e: {
   const pendiente = colaPendiente(e);
   let portero: DecisionDelPortero;
   if (e.hasCorpusIssues) {
-    portero = { activa: false, mensaje: pendiente && e.cola ? `${MENSAJE_POR_HALLAZGOS} ${fraseDePendientes(e.cola)}` : MENSAJE_POR_HALLAZGOS };
+    portero = { activa: false, mensaje: pendiente && e.cola ? conLaFrase(MENSAJE_POR_HALLAZGOS, e.cola) : MENSAJE_POR_HALLAZGOS };
   } else if (pendiente && e.cola) {
-    portero = { activa: false, mensaje: `La nueva versión no se ha activado todavía. ${fraseDePendientes(e.cola)} Revísala en la bandeja.` };
+    portero = { activa: false, mensaje: conLaFrase('La nueva versión no se ha activado todavía.', e.cola, 'Revísala en la bandeja.') };
   } else {
     portero = { activa: true };
   }
