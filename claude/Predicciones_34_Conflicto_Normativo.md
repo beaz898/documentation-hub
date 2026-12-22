@@ -29591,3 +29591,73 @@ corpus y sólo extraería el analizado.
   - el séptimo caso (la mutua por la frase lo trae y lo marca en la 1 y la 2);
   - el tiempo de NOR-10 (190 y 196 s);
   - asunto/10 por documento, que ya no cumple.
+
+### LA REPETICIÓN DE LAS TRES PASADAS, LEÍDA POR CODE: LA MEDIDA DECLARADA (Code, 22/12/2026, 12:35)
+
+El botón, repetido tal cual tras recargar el saldo y subir 4a (salida de las 11:32 UTC, pegada por el director). **Es la
+medida declarada del criterio**: tres pasadas en una petición, «6 bien de 6», las seis con todas sus parejas leídas. Las
+pasadas 1 y 2 de la mañana no entran en el veredicto. Lo que no es la salida es cuenta de Code sobre ella, y se dice.
+
+**EL CRITERIO, tal como lo da la salida:**
+- **ESTRICTO: no se cumple en ninguna de las doce combinaciones.** La que más, frase/20, con 4 de 6.
+- **POR DOCUMENTO: no se cumple en ninguna de las doce.** Con 4 de 5: frase/10, frase/20, frase/mutua, asunto/20 y
+  mejor/20. Con 3 de 5, las otras siete, frase/5 entre ellas.
+
+**Por qué no llega la frase** (cuenta de Code sobre la salida):
+- **frase/10, frase/20 y frase/mutua fallan por UNA sola casilla**: RRHH-09 en la pasada 1, con
+  `dato_no_extraido_en_el_analizado`. La causa no está en la búsqueda ni en la lectura, sino en la extracción:
+  - una de las dos partes de NOR-11 salió ilegible (`no_es_json`) y se perdió entera;
+  - el analizado se quedó en 46 afirmaciones, frente a 82 y 87 en las otras dos pasadas;
+  - el trozo 2, el del choque, no tiene ninguna afirmación (`delTrozo: 0`).
+- **En las pasadas 2 y 3 la frase sí trae ese choque**, en el puesto 1 y en el 2 desde el analizado, y se marca.
+- **frase/5 falla además por FIN-01 en la pasada 3:** por la frase sale el 6 desde el analizado, uno por debajo del
+  corte. Desde el candidato sale el 2, y por eso la mutua sí lo trae.
+- **Asunto y mejor sí marcan RRHH-09 en la pasada 1, pero por OTRA pareja:** «Cada centro coordina con antelación la
+  fecha de solicitud de retirada con Dirección de Operaciones» contra «No hace falta llamar antes de la retirada de
+  residuos aunque el contenedor se haya llenado» (puesto 1 por el asunto). POR DOCUMENTO lo admite por definición, pero
+  no es la pareja de los dos datos.
+- **RRHH-10, por la frase, está marcado en las tres pasadas con TODAS las reglas** (POR DOCUMENTO), aunque la pareja de
+  los dos datos sale el 10, el 91 y el 253. Lo marca otra frase del mismo choque: «La recogida de residuos sanitarios la
+  hace el gestor autorizado en cada clínica por separado», puestos 5 y 3 en la pasada 1.
+
+**LA PARTE ILEGIBLE, que es lo que decide hoy:**
+- **Hay dos en esta medida, de 204 partes:**
+  - una de NOR-11, en la pasada 1;
+  - una de CLI-21, en la pasada 2. Sus tres trozos se pierden: «0 de 0» parejas en todas las reglas.
+- **En las diez pasadas completas del día hay tres, de 340 partes**: estas dos y la de NOR-11 de la mañana.
+- **La de CLI-21 se ve entera.** La rompe un salto de línea dentro de una clave: `"text` + salto + `o"`.
+- **La de NOR-11 no se ve:** la muestra se corta a 300 caracteres (`crudo`, `app/api/admin/fase2-sombra/afirmaciones/route.ts:114`).
+  Empieza con un bloque de código, y eso no es la causa, porque `jsonDe` lo tolera (`lib/fase2-sombra/afirmaciones/extraer.ts:96`).
+- **Una parte ilegible no se reintenta.** Sólo se reintenta la que sale vacía (`route.ts:118-119`). Está apuntado, no
+  arreglado.
+
+**El resto:**
+- **TIC-01:** frase/20 lo trae y lo marca en las tres pasadas (puestos 16, 19 y 20 desde NOR-10). Con 5, 10 y la mutua no
+  lo trae en ninguna.
+- **El séptimo caso**, por la frase:
+  - en la pasada 1 sale el 3, y todas las reglas lo traen y lo marcan;
+  - en la 2 sale el 81;
+  - en la 3 sale el 36, y sólo lo trae la mutua (desde el candidato es el 4).
+- **El lector marcó todas las parejas de choque que le llegaron:** `no_marcada` no aparece en ningún caso.
+- **Tiempo:** NOR-11 89, 104 y 107 s; NOR-10 184, 187 y 194 s. Sin nada sin leer.
+- **Coste:** 2,30 $ las seis peticiones.
+- **La unión de frase y asunto con la misma regla** (cuenta de Code; el asunto no sigue, arquitecto 22/12 12:05):
+  - ESTRICTO no la cumple ninguna: en la pasada 1 el dato de RRHH-09 no existe para ninguna de las dos maneras;
+  - POR DOCUMENTO la cumplen 10, 20 y mutua (5 de 5), pero sólo porque el asunto cubre RRHH-09 con la otra pareja;
+  - con 5 no la cumple: FIN-01 se queda sin marca en la pasada 3.
+
+**La predicción de las 19:51, en lo que dependía de la tercera pasada** (contada sobre esta medida; cada mitad cuenta como
+una, como por la mañana):
+- **Falla** el resto de «POR DOCUMENTO se cumple con asunto/10, asunto/20, mejor/10 y mejor/20»: ninguna de las tres que
+  quedaban (asunto/20, mejor/10 y mejor/20) lo cumple.
+- **Acierta** «con frase/5 no».
+- **El total queda en 16 aciertos y 16 fallos.**
+- **ESTRICTO** y **el séptimo caso** ya estaban contados por la mañana (acierto y fallo). Esta medida los repite.
+
+**La frase, con las cinco pasadas completas del día** (no es el criterio, es lo que hay): por documento, con 10, 20 y la
+mutua, los cinco documentos tienen marca en 24 de 25 casillas de documento y pasada. La que falta es RRHH-09 en la pasada
+de la parte ilegible.
+
+**Lo que decide el arquitecto, sin construir nada** (22/12, 12:05, punto 4): la regla era que, si la repetición confirmaba
+POR DOCUMENTO, el candidato era la frase sola, y la repetición no lo confirma. Lo que la tumba es una extracción
+ilegible que no se reintenta, no la búsqueda.
