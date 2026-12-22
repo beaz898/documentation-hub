@@ -169,6 +169,8 @@ describe('el catálogo', () => {
       // 3c (21/12/2026): lo traído de las parejas saltadas.
       'cola.traidas_a_la_memoria', 'cola.traidas_a_la_vista', 'cola.traidos_solapamientos', 'cola.traidas_menores',
       'cola.traidos_grupos_de_tablas', 'cola.traidas_sin_analisis', 'cola.fallo_al_traer',
+      // 4a (22/12/2026): la puerta de la cola (`puerta-de-la-cola.ts`).
+      'cola.no_activa_por_pendientes', 'cola.no_anade_por_pendientes',
     ]);
   });
 

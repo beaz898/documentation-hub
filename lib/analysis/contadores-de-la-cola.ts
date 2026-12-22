@@ -22,3 +22,12 @@ export const CONTADORES_DE_LA_COLA = [
   'cola.traidas_sin_analisis',
   'cola.fallo_al_traer',
 ] as const;
+
+/**
+ * LA PUERTA (22/12/2026, commit 4a; `puerta-de-la-cola.ts`). Los emite la ruta, no el pipeline: con `analysis.cola` van
+ * los dos, también a cero; sin ella, ninguno. Cuentan las veces que la cola, y SÓLO la cola, frenó lo que antes pasaba.
+ */
+export const CONTADORES_DE_LA_PUERTA = [
+  'cola.no_activa_por_pendientes',
+  'cola.no_anade_por_pendientes',
+] as const;

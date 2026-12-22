@@ -45,6 +45,6 @@ describe('huellaDelAnalizado', () => {
     expect(p).toContain("return { ...buildExactDuplicateResponse(hashResult.duplicateOfName!, 'quick'), huellaDelAnalizado: huellaDelTexto(input.newDocumentText) };");
     expect(p).toContain('llamadasAlModelo: registro, huellaDelAnalizado: huellaDelTexto(input.newDocumentText) };');
     const ruta = readFileSync('app/api/analyze-v2/route.ts', 'utf8').replace(/\r\n/g, '\n');
-    expect(ruta).toContain('analysis: { ...analysis, pipelineCounters: mergeCounters(analysis.pipelineCounters, marcado.contadores) },');
+    expect(ruta).toContain('analysis: { ...analysis, pipelineCounters: mergeCounters(analysis.pipelineCounters, marcado.contadores, puerta.contadores) },');
   });
 });

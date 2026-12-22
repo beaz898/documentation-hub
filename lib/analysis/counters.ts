@@ -2,7 +2,7 @@ import { CONTADORES_DEL_ARBITRO } from './contadores-del-arbitro';
 import { CONTADORES_DEL_CORTE } from './contadores-del-corte';
 import { CONTADORES_DE_LA_CRIBA } from './contadores-de-la-criba';
 import { CONTADORES_DE_LAS_PAREJAS } from './contadores-de-las-parejas';
-import { CONTADORES_DE_LA_COLA } from './contadores-de-la-cola';
+import { CONTADORES_DE_LA_COLA, CONTADORES_DE_LA_PUERTA } from './contadores-de-la-cola';
 /**
  * CONTADORES DE PIPELINE (F-82) — el mecanismo que hace cumplir el contrato.
  *
@@ -362,6 +362,8 @@ export const COUNTER_CATALOGUE = [
   ...CONTADORES_DE_LAS_PAREJAS,
   // la cola — 21/12/2026 (commit 3b). En `contadores-de-la-cola.ts`; su contrato, en claude/Contrato_Contadores.md.
   ...CONTADORES_DE_LA_COLA,
+  // la puerta de la cola — 22/12/2026 (commit 4a). En `contadores-de-la-cola.ts`; su contrato, en claude/Contrato_Contadores.md.
+  ...CONTADORES_DE_LA_PUERTA,
 ] as const satisfies readonly `${Stage}.${string}`[];
 
 export type CounterName = (typeof COUNTER_CATALOGUE)[number];

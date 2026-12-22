@@ -377,6 +377,15 @@ abierto después del contrato:
   | `cola.traidas_sin_analisis` | Parejas comparadas cuyo análisis guardado no volvió en la lectura: no se trae nada de ellas. ESPERADO CERO (la fila se borra con el análisis) |
   | `cola.fallo_al_traer` | Por ANÁLISIS, 1 si falló la lectura de los análisis guardados: lo ya comparado no sale en esta pasada |
 
+  **La puerta — 22/12/2026 (commit 4a; `puerta-de-la-cola.ts`).** Con documentos con indicios sin comparar (N < M), nada
+  se activa ni se añade solo. Los emite la ruta del rápido, no el pipeline: con `analysis.cola` van los dos, también a
+  cero; sin ella, ninguno. Por ANÁLISIS, 0 o 1, y cuentan sólo cuando lo frenó la cola Y NADA MÁS: con hallazgos, la
+  puerta de siempre ya frenaba, y no se cuenta.
+  | Contador | Qué cuenta |
+  |---|---|
+  | `cola.no_activa_por_pendientes` | Versión en espera (bandeja, `document_staged`) sin problemas de corpus que el portero no activa porque quedan pendientes |
+  | `cola.no_anade_por_pendientes` | Análisis sin documento (la subida del chat) sin ningún problema que sale con `limpio: false` porque quedan pendientes. Cuenta lo que decide el servidor, no lo que hace la pantalla: también una pasada nueva desde la ventana de mejora, que no añade sola |
+
 ### 2 — Solo recuentos de decisión.
 
 Un contador dice **cuántas veces se tomó un camino**. No dice qué se encontró

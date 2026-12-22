@@ -1,0 +1,90 @@
+import type { CampoDeLaCola } from './cola-de-parejas';
+import type { PipelineCounters } from './counters';
+
+/**
+ * LA PUERTA DE LA COLA (arquitecto, 21/12/2026, 13:55, punto 4, y 18:30; commit 4a). Con documentos con indicios sin
+ * comparar, NADA SE AÑADE AL CORPUS NI SE ACTIVA SOLO. «Limpio» exige N = M.
+ *
+ * EL CRITERIO SE CALCULA AQUÍ Y SÓLO AQUÍ (`colaPendiente`): quien decide «limpio» o «activar» lo pregunta.
+ * Todo va detrás de la cola: sin `analysis.cola` (cola apagada, sin requisitos, exhaustivo), nada cambia.
+ *
+ * Los dos sitios que añaden o activan SOLOS tras un análisis, contados por capacidad (22/12/2026):
+ *   grep -rn "hasIssues\|swapDocumentVectors" app components hooks lib worker --include=*.ts --include=*.tsx
+ * · el portero de la versión en espera (`app/api/analyze-v2/route.ts`, el `swapDocumentVectors` del rápido): lo
+ *   decide `portero`, abajo;
+ * · el chat tras la subida (`hooks/chat/useDocuments.ts`, «Añadiendo al corpus»): lee `limpio` (commit aparte, 4a hook).
+ * Los demás `swapDocumentVectors` son gestos del usuario (`mark-analyzed`) o la reparación del índice (`reparar.ts`),
+ * que no pasan por un análisis. Añadir a mano con pendientes SIGUE disponible (director, 21/12, 18:25).
+ */
+
+/** ¿Quedan documentos con indicios sin comparar? Con la cola, N < M; sin ella, no. */
+export function colaPendiente(a: { cola?: CampoDeLaCola }): boolean {
+  return a.cola !== undefined && a.cola.comparadas < a.cola.conIndicios;
+}
+
+/**
+ * Por dónde entró el análisis, que es lo que dice qué frena la puerta:
+ * · `version_en_espera`: la bandeja con una versión nueva en `document_staged` (el portero la activa o no);
+ * · `sin_documento`: la subida del chat, que todavía no es documento (el chat la añade o no);
+ * · `otro`: un documento que ya existe sin versión en espera; la puerta no frena nada.
+ */
+export type CaminoDelAnalisis = 'version_en_espera' | 'sin_documento' | 'otro';
+
+/** PURA: el camino, de los sujetos de la ruta (`sujetos.ts`). Una versión en espera sólo cuenta con documento en revisión. */
+export function caminoDelAnalisis(s: {
+  conVersionEnEspera: boolean;
+  documentoEnRevision: string | null;
+  documentoPropietario: string | null;
+}): CaminoDelAnalisis {
+  if (s.documentoEnRevision !== null) return s.conVersionEnEspera ? 'version_en_espera' : 'otro';
+  return s.documentoPropietario === null ? 'sin_documento' : 'otro';
+}
+
+export type DecisionDelPortero = { activa: true } | { activa: false; mensaje: string };
+
+export interface PuertaDeLaCola {
+  /** Sin problemas y sin pendientes. Sin cola, `!hasIssues`, como antes. */
+  limpio: boolean;
+  /** Sólo tiene sentido en `version_en_espera`. */
+  portero: DecisionDelPortero;
+  /** Con `analysis.cola`, los dos de la puerta (también a cero); sin ella, ninguno. */
+  contadores: PipelineCounters;
+}
+
+/** El mensaje de siempre del portero con hallazgos; no cambia. */
+export const MENSAJE_POR_HALLAZGOS =
+  'La nueva versión tiene hallazgos en el corpus y no se ha activado todavía. Revísala en la bandeja para decidir si activarla.';
+
+/** La frase de 4b con pendientes (vocabulario del director, 20/12; arquitecto, 21/12, 18:30). */
+export function fraseDePendientes(c: CampoDeLaCola): string {
+  return `Comparado a fondo con ${c.comparadas} de ${c.conIndicios} documentos con indicios. Quedan ${c.conIndicios - c.comparadas}.`;
+}
+
+/**
+ * PURA. `hasIssues`: cualquier problema, también de estilo (lo que hoy decide el chat). `hasCorpusIssues`: sólo los de
+ * corpus (lo que hoy decide el portero; el estilo no frena una versión).
+ */
+export function puertaDeLaCola(e: {
+  cola?: CampoDeLaCola;
+  hasIssues: boolean;
+  hasCorpusIssues: boolean;
+  camino: CaminoDelAnalisis;
+}): PuertaDeLaCola {
+  const pendiente = colaPendiente(e);
+  let portero: DecisionDelPortero;
+  if (e.hasCorpusIssues) {
+    portero = { activa: false, mensaje: pendiente && e.cola ? `${MENSAJE_POR_HALLAZGOS} ${fraseDePendientes(e.cola)}` : MENSAJE_POR_HALLAZGOS };
+  } else if (pendiente && e.cola) {
+    portero = { activa: false, mensaje: `La nueva versión no se ha activado todavía. ${fraseDePendientes(e.cola)} Revísala en la bandeja.` };
+  } else {
+    portero = { activa: true };
+  }
+  const contadores: PipelineCounters = e.cola === undefined ? {} : {
+    // SÓLO la cola: sin pendientes, el portero la habría activado.
+    'cola.no_activa_por_pendientes': e.camino === 'version_en_espera' && pendiente && !e.hasCorpusIssues ? 1 : 0,
+    // SÓLO la cola: sin pendientes, el análisis habría salido limpio. Cuenta lo que decide el servidor, no lo que hace la
+    // pantalla: también una nueva pasada de la ventana de mejora, que no añade sola.
+    'cola.no_anade_por_pendientes': e.camino === 'sin_documento' && pendiente && !e.hasIssues ? 1 : 0,
+  };
+  return { limpio: !e.hasIssues && !pendiente, portero, contadores };
+}

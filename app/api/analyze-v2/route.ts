@@ -22,6 +22,7 @@ import { descartadasParaElArbitro, leerTextosOLanzar } from '@/lib/analysis/desc
 import { agruparSinTumbar } from '@/lib/analysis/grupos-de-hallazgos';
 import { conLoRecordado, lineaDeLoRecordado } from '@/lib/analysis/resumen-con-lo-recordado';
 import { mergeCounters } from '@/lib/analysis/counters';
+import { caminoDelAnalisis, puertaDeLaCola } from '@/lib/analysis/puerta-de-la-cola';
 import { usageContext } from '@/lib/observability/usage-context';
 import { persistLLMUsage } from '@/lib/observability/record-usage';
 import { generateContentHash } from '@/lib/analysis/hash-check';
@@ -727,6 +728,12 @@ export async function POST(req: NextRequest) {
       analysis.discrepancies.length > 0 ||
       analysis.recommendation !== 'INDEXAR';
 
+    // 4a (22/12/2026): con documentos con indicios sin comparar, nada se activa ni se añade solo (`puerta-de-la-cola.ts`).
+    const puerta = puertaDeLaCola({
+      cola: analysis.cola, hasIssues: hasIssues === true, hasCorpusIssues,
+      camino: caminoDelAnalisis({ conVersionEnEspera: staged !== null, documentoEnRevision, documentoPropietario }),
+    });
+
     const latencyMs = Date.now() - startedAt;
 
     await logUsage(supabase, {
@@ -770,7 +777,7 @@ export async function POST(req: NextRequest) {
       orgId,
       userId,
       documentName: fileName,
-      analysis: { ...analysis, pipelineCounters: mergeCounters(analysis.pipelineCounters, marcado.contadores) },
+      analysis: { ...analysis, pipelineCounters: mergeCounters(analysis.pipelineCounters, marcado.contadores, puerta.contadores) },
       analysisType: 'quick',
       documentId: documentoPropietario,
       // F-101: el propietario PRIMARIO. En el camino del chat el documento no
@@ -821,14 +828,14 @@ export async function POST(req: NextRequest) {
         versionPromoted = false;
         versionPromotedMessage =
           'El análisis se completó pero no pudo guardarse. Reinténtalo.';
-      } else if (hasCorpusIssues) {
-        // El portero frena: hay problemas de corpus. NO se activa. La version
+      } else if (!puerta.portero.activa) {
+        // El portero frena: hay problemas de corpus o, con la cola, documentos con
+        // indicios sin comparar (4a, `puerta-de-la-cola.ts`). NO se activa. La version
         // vieja sigue sirviendo (coherente); la nueva espera en la bandeja a que
         // el humano decida (aprobar y activar, corregir en Drive, o reanalizar
         // con descartes — F-11). El staged persiste como esa version en espera.
         versionPromoted = false;
-        versionPromotedMessage =
-          'La nueva versión tiene hallazgos en el corpus y no se ha activado todavía. Revísala en la bandeja para decidir si activarla.';
+        versionPromotedMessage = puerta.portero.mensaje;
         // d-2b (F-12): vincular el staged con el analisis que lo freno, para que la
         // bandeja muestre los contadores de ESTE analisis exacto (no "el ultimo por
         // fecha"). saveResult.ok esta garantizado aqui (esta rama vive dentro del
@@ -893,6 +900,9 @@ export async function POST(req: NextRequest) {
       // Qué se hace con esto lo decide `avisosDelAnalisis`, no el pintado.
       guardado: saveResult.ok,
       hasIssues,
+      // 4a (22/12/2026): sin problemas Y sin documentos con indicios sin comparar. Sin cola, `!hasIssues`. Lo lee el chat
+      // para añadir solo; `hasIssues` se queda como estaba para quien lo lea.
+      limpio: puerta.limpio,
       analysisMode: analysis.analysisMode,
       analysis: {
         isDuplicate: analysis.isDuplicate,
@@ -927,6 +937,9 @@ export async function POST(req: NextRequest) {
         coberturaDeCandidatos: analysis.coberturaDeCandidatos,
         // 16/12/2026: la marca «límite de longitud» (se cobra; `limite-de-longitud.ts`). En los DOS sitios a la vez.
         limitesDeLongitud: analysis.limitesDeLongitud,
+        // 4a (22/12/2026): el N de M de la cola, que pinta 4b («Comparado a fondo con N de M documentos con indicios»).
+        // Sólo el rápido la lleva: el exhaustivo (`worker/src/index.ts`) no tiene cola.
+        cola: analysis.cola,
         // F-82: `pipelineCounters` NO entra en esta lista, y la omisión es
         // DELIBERADA — no el olvido que documenta el comentario de arriba. Son
         // contadores de incidencia (claude/Contrato_Contadores.md): telemetría

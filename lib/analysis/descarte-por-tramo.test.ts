@@ -322,7 +322,7 @@ describe('el cableado (se lee el código: las rutas no se ejecutan en vitest)', 
   ];
 
   it('analyze-v2 guarda el análisis SIN marcar, con los contadores, y responde con las listas marcadas', () => {
-    expect(rapido).toContain('analysis: { ...analysis, pipelineCounters: mergeCounters(analysis.pipelineCounters, marcado.contadores) },');
+    expect(rapido).toContain('analysis: { ...analysis, pipelineCounters: mergeCounters(analysis.pipelineCounters, marcado.contadores, puerta.contadores) },');
     expect(rapido).toContain('discrepancies: marcado.discrepancies,');
     expect(rapido).toContain('minorInconsistencies: marcado.minorInconsistencies,');
     // Desde el 07/12 (paso 4), el documento de los descartes (`documento-de-los-descartes.test.ts`).
