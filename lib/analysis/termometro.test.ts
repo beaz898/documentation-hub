@@ -45,6 +45,7 @@ function medida(extra: Partial<MedidaDeLaRecuperacion> = {}): MedidaDeLaRecupera
   return {
     consultas: 5,
     topK: 25,
+    msBusqueda: 412,
     denominadores: denominadores(),
     fondo: 67,
     fondo_motivo: null,
@@ -117,6 +118,9 @@ describe('⚠️ LOS TRES ESTADOS, distinguibles en la base', () => {
     expect(t.documentos_candidatos).toBe(2);
     expect(t.scores).not.toBeNull();
     expect(t.denominadores).not.toBeNull();
+    // 22/12/2026: el tiempo de la búsqueda y lo que pidió cada consulta, tal cual llegan.
+    expect(t.ms_busqueda).toBe(412);
+    expect(termometroDeLaRecuperacion(medida({ topK: 100 })).topK).toBe(100);
   });
 
   it('⚠️ con fondo 0: `fondo_vacio` — no había con qué comparar, y no es lo mismo', () => {
@@ -142,6 +146,7 @@ describe('⚠️ LOS TRES ESTADOS, distinguibles en la base', () => {
     expect(t.motivo).toBe('corte por hash: isDuplicateExact');
     expect(t.consultas).toBeNull();
     expect(t.topK).toBeNull();
+    expect(t.ms_busqueda).toBeNull();
     expect(t.denominadores).toBeNull();
     expect(t.fondo).toBeNull();
     expect(t.documentos_candidatos).toBeNull();

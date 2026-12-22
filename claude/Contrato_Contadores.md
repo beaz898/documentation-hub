@@ -386,6 +386,15 @@ abierto después del contrato:
   | `cola.no_activa_por_pendientes` | Versión en espera (bandeja, `document_staged`) sin problemas de corpus que el portero no activa porque quedan pendientes |
   | `cola.no_anade_por_pendientes` | Análisis sin documento (la subida del chat) sin ningún problema que sale con `limpio: false` porque quedan pendientes. Cuenta lo que decide el servidor, no lo que hace la pantalla: también una pasada nueva desde la ventana de mejora, que no añade sola |
 
+- **La búsqueda honda — 22/12/2026 (arquitecto, 12:05 y 13:00, punto 2; `busqueda-honda.ts`).** Sólo el rápido, y sólo
+  con `ANALYSIS_BUSQUEDA_HONDA` a «50» o «100» (cualquier otro valor, o ninguno, la deja apagada). **No añade contador:**
+  no es un camino que se toma o no, es un parámetro, y se lee en `analysis.termometro`, que va siempre:
+  | Campo | Qué dice |
+  |---|---|
+  | `termometro.topK` | Lo que pidió cada consulta: 25 apagada, 50 o 100 encendida. También `criba.topK`, con la criba en sombra |
+  | `termometro.ms_busqueda` | Desde el 22/12/2026: lo que tardaron las consultas a Pinecone, todas, en ms. Es una magnitud (cláusula 2). Ausente en los análisis anteriores |
+  | `termometro.denominadores.propios_excluidos` | **CAMBIA DE SENTIDO con la búsqueda honda.** Apagada, los trozos del propio documento que la criba tira después de la consulta. Encendida y con documento excluido, el propio va fuera EN LA CONSULTA (`$ne`) y este número es ESPERADO CERO: si sale mayor que 0, el filtro no se aplicó. En la subida del chat (sin documento excluido) no cambia nada |
+
 ### 2 — Solo recuentos de decisión.
 
 Un contador dice **cuántas veces se tomó un camino**. No dice qué se encontró

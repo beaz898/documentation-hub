@@ -116,7 +116,13 @@ export interface Termometro {
   motivo: string | null;
   modelo: SelloDelModelo;
   consultas: number | null;
+  /** Lo que pidió cada consulta: 25, o 50 o 100 con la búsqueda honda del rápido (`busqueda-honda.ts`). */
   topK: number | null;
+  /**
+   * 22/12/2026: lo que tardaron las consultas a Pinecone, todas, en milisegundos. Es una magnitud, no un contador. `null`
+   * si no hubo búsqueda; AUSENTE en los análisis anteriores al 22/12/2026, que no lo medían.
+   */
+  ms_busqueda?: number | null;
   denominadores: DenominadoresDelTermometro | null;
   /**
    * Fragmentos consultables según LA BASE, no según lo que Pinecone devolvió.
@@ -168,6 +174,7 @@ export function termometroNoRecuperado(motivo: string): Termometro {
     modelo: { pedido: EMBEDDING_MODEL, servido: null, dimension_servida: null },
     consultas: null,
     topK: null,
+    ms_busqueda: null,
     denominadores: null,
     fondo: null,
     fondo_motivo: motivo,
@@ -185,6 +192,7 @@ export function termometroNoRecuperado(motivo: string): Termometro {
 export interface MedidaDeLaRecuperacion {
   consultas: number;
   topK: number;
+  msBusqueda: number;
   denominadores: DenominadoresDelTermometro;
   fondo: number | null;
   fondo_motivo: string | null;
@@ -217,6 +225,7 @@ export function termometroDeLaRecuperacion(m: MedidaDeLaRecuperacion): Termometr
     modelo: m.modelo,
     consultas: m.consultas,
     topK: m.topK,
+    ms_busqueda: m.msBusqueda,
     denominadores: m.denominadores,
     fondo: m.fondo,
     fondo_motivo: m.fondo_motivo,

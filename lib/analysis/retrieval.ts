@@ -20,6 +20,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { cortarALosMasAfines } from './corte-de-recuperacion';
 import { calcularLaCriba, consultasDelPreambulo, documentosEnElCorpus, interruptorDeLaCribaEnSombra, type EstadoDeLaCriba } from './criba-en-sombra';
 import { errorParaElRegistro } from '@/lib/observability/error-para-el-registro';
+import { filtroDeLaConsulta, laBusquedaDeLaConsulta } from './busqueda-honda';
 
 /**
  * Etapa 1 — Retrieval amplio.
@@ -321,6 +322,9 @@ export async function retrieveCandidates(args: {
   const sello = await generateEmbeddingsConSello(sampleTexts);
   const embeddings = sello.vectores;
   const corpusFilter = elegirFiltroDeCorpus({ batchDocumentIds, idsDelCorpusExacto });
+  // 22/12/2026: la búsqueda honda del rápido (`busqueda-honda.ts`). Apagada, `TOP_K_POR_CONSULTA` y `corpusFilter` tal cual.
+  const busqueda = laBusquedaDeLaConsulta(isExhaustive, TOP_K_POR_CONSULTA);
+  const filtro = filtroDeLaConsulta({ busqueda, filtroDeCorpus: corpusFilter, excluido: excludeDocumentId });
 
   // Recoger todos los matches de Pinecone. Paralelo por lotes en los dos
   // modos (F-31 P1) — sin delayMs: aquí se paraleliza contra Pinecone, no
@@ -328,7 +332,7 @@ export async function retrieveCandidates(args: {
   const comienzoDeLaBusqueda = Date.now();
   const batchResults = await runInBatches(
     embeddings,
-    emb => queryVectors(orgId, { vector: emb, topK: TOP_K_POR_CONSULTA, includeMetadata: true, filter: corpusFilter }),
+    emb => queryVectors(orgId, { vector: emb, topK: busqueda.topK, includeMetadata: true, filter: filtro }),
     { batchSize: QUERY_BATCH_SIZE },
   );
   const msBusqueda = Date.now() - comienzoDeLaBusqueda;
@@ -611,7 +615,8 @@ export async function retrieveCandidates(args: {
 
   const termometro: Termometro = termometroDeLaRecuperacion({
     consultas: embeddings.length,
-    topK: TOP_K_POR_CONSULTA,
+    topK: busqueda.topK,
+    msBusqueda,
     denominadores,
     fondo: fondoContado.fondo,
     fondo_motivo: fondoContado.motivo,
@@ -640,7 +645,7 @@ export async function retrieveCandidates(args: {
         criba: calcularLaCriba({
           porConsulta,
           afines: new Set(corte.candidatos.map(c => c.documentId)),
-          topK: TOP_K_POR_CONSULTA,
+          topK: busqueda.topK,
           msBusqueda,
           // Consulta i = muestra i sólo si hay un vector por muestra; si no, no se marca preámbulo.
           consultasDelPreambulo: consultasDelPreambulo(batchResults.length === sampleTexts.length ? sampleTexts : []),
