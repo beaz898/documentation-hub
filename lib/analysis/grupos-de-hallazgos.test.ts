@@ -323,7 +323,7 @@ describe('el cableado (se lee el código)', () => {
     // 21/12 (3c): con lo traído que no pasa por la memoria juntado delante (`lo-ya-comparado.test.ts`).
     const grupos = pos('const analysis = await agruparSinTumbar(juntarLoTraido(recordado, loTraido.aLaVista), {');
     expect(pos('const recordado = await recordarSinTumbar(delPipeline, {')).toBeLessThan(grupos);
-    for (const despues of ['const hasCorpusIssues =', 'const marcado = await marcarSinTumbar(', 'const saveResult = await saveAnalysisResult(']) {
+    for (const despues of ['= problemasDelAnalisis(analysis);', 'const marcado = await marcarSinTumbar(', 'const saveResult = await saveAnalysisResult(']) {
       expect(pos(despues)).toBeGreaterThan(grupos);
     }
   });

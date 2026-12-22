@@ -1,5 +1,6 @@
 import type { CampoDeLaCola } from './cola-de-parejas';
 import type { PipelineCounters } from './counters';
+import type { FinalAnalysis } from './tipos-del-analisis-publicado';
 
 /**
  * LA PUERTA DE LA COLA (arquitecto, 21/12/2026, 13:55, punto 4, y 18:30; commit 4a). Con documentos con indicios sin
@@ -16,6 +17,31 @@ import type { PipelineCounters } from './counters';
  * Los demás `swapDocumentVectors` son gestos del usuario (`mark-analyzed`) o la reparación del índice (`reparar.ts`),
  * que no pasan por un análisis. Añadir a mano con pendientes SIGUE disponible (director, 21/12, 18:25).
  */
+
+/**
+ * Los dos criterios de «hay problemas» del rápido, MOVIDOS TAL CUAL de `app/api/analyze-v2/route.ts` (22/12/2026, para
+ * probar la cadena entera; arquitecto, 22/12, 09:15). `hasIssues`: cualquier problema, también de estilo (el chat).
+ * `hasCorpusIssues`: sólo los de corpus (el portero, F-4-rev / F-11): duplicados, solapamientos, contradicciones y una
+ * recomendación que no sea INDEXAR; una falta de ortografía no hace la versión incoherente con el corpus.
+ *
+ * ⚠️ SE LLAMA CON EL ANÁLISIS YA JUNTADO (el `analysis` de la ruta, salida de `agruparSinTumbar`): lleva lo de esta
+ * tanda, lo que trae la memoria y lo traído de las parejas ya comparadas (`recordarSinTumbar` con `traidas`,
+ * `juntarLoTraido`). Con la tanda vacía o limpia, una contradicción de una tanda anterior sigue siendo un problema. Y es
+ * ANTES del marcado de descartes: una contradicción descartada también cuenta (más estricto que la recomendación de la
+ * pantalla, `resumen-con-lo-recordado.ts`, que cuenta sólo las no descartadas). Falla hacia no activar.
+ */
+export function problemasDelAnalisis(a: Pick<FinalAnalysis, 'isDuplicate' | 'overlaps' | 'discrepancies' | 'recommendation' | 'styleProblems'>): {
+  hasIssues: boolean;
+  hasCorpusIssues: boolean;
+} {
+  const hasCorpusIssues =
+    a.isDuplicate ||
+    a.overlaps.length > 0 ||
+    a.discrepancies.length > 0 ||
+    a.recommendation !== 'INDEXAR';
+  const hasIssues = hasCorpusIssues || (a.styleProblems?.length ?? 0) > 0;
+  return { hasIssues, hasCorpusIssues };
+}
 
 /** ¿Quedan documentos con indicios sin comparar? Con la cola, N < M; sin ella, no. */
 export function colaPendiente(a: { cola?: CampoDeLaCola }): boolean {

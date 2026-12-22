@@ -22,7 +22,7 @@ import { descartadasParaElArbitro, leerTextosOLanzar } from '@/lib/analysis/desc
 import { agruparSinTumbar } from '@/lib/analysis/grupos-de-hallazgos';
 import { conLoRecordado, lineaDeLoRecordado } from '@/lib/analysis/resumen-con-lo-recordado';
 import { mergeCounters } from '@/lib/analysis/counters';
-import { caminoDelAnalisis, puertaDeLaCola } from '@/lib/analysis/puerta-de-la-cola';
+import { caminoDelAnalisis, problemasDelAnalisis, puertaDeLaCola } from '@/lib/analysis/puerta-de-la-cola';
 import { usageContext } from '@/lib/observability/usage-context';
 import { persistLLMUsage } from '@/lib/observability/record-usage';
 import { generateContentHash } from '@/lib/analysis/hash-check';
@@ -708,29 +708,13 @@ export async function POST(req: NextRequest) {
       documentSources[j.documentName] = j.source;
     }
 
-    const hasIssues =
-      analysis.isDuplicate ||
-      analysis.overlaps.length > 0 ||
-      analysis.discrepancies.length > 0 ||
-      analysis.recommendation !== 'INDEXAR' ||
-      (analysis.styleProblems && analysis.styleProblems.length > 0);
-
-    // Portero de calidad (F-4-rev / F-11): que frena la activacion automatica de
-    // una version nueva. Solo cuentan los problemas de CORPUS (coherencia con el
-    // resto de documentos): duplicados, solapamientos, contradicciones y una
-    // recomendacion que no sea INDEXAR. Los problemas de ESTILO NO frenan: una
-    // falta de ortografia no hace la version incoherente con el corpus, y frenar
-    // por estilo dejaria casi todo atascado. Si hay problemas de corpus, la vieja
-    // sigue sirviendo (coherente) y la nueva espera decision humana en la bandeja.
-    const hasCorpusIssues =
-      analysis.isDuplicate ||
-      analysis.overlaps.length > 0 ||
-      analysis.discrepancies.length > 0 ||
-      analysis.recommendation !== 'INDEXAR';
+    // Los dos criterios de «hay problemas» (el del chat y el del portero, F-4-rev / F-11), sobre `analysis` YA JUNTADO:
+    // lo de esta tanda, lo recordado y lo traído de las tandas anteriores (`problemasDelAnalisis`, `puerta-de-la-cola.ts`).
+    const { hasIssues, hasCorpusIssues } = problemasDelAnalisis(analysis);
 
     // 4a (22/12/2026): con documentos con indicios sin comparar, nada se activa ni se añade solo (`puerta-de-la-cola.ts`).
     const puerta = puertaDeLaCola({
-      cola: analysis.cola, hasIssues: hasIssues === true, hasCorpusIssues,
+      cola: analysis.cola, hasIssues, hasCorpusIssues,
       camino: caminoDelAnalisis({ conVersionEnEspera: staged !== null, documentoEnRevision, documentoPropietario }),
     });
 

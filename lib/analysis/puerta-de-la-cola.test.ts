@@ -116,9 +116,9 @@ describe('la ruta sólo llama (app/api/analyze-v2/route.ts)', () => {
   const ruta = readFileSync('app/api/analyze-v2/route.ts', 'utf8').replace(/\r\n/g, '\n');
   it('la puerta se decide con la cola y los sujetos, después de los dos criterios de problemas y antes de guardar', () => {
     expect(ruta.split('puertaDeLaCola(').length - 1).toBe(1);
-    expect(ruta).toContain('const puerta = puertaDeLaCola({\n      cola: analysis.cola, hasIssues: hasIssues === true, hasCorpusIssues,\n      camino: caminoDelAnalisis({ conVersionEnEspera: staged !== null, documentoEnRevision, documentoPropietario }),\n    });');
+    expect(ruta).toContain('const puerta = puertaDeLaCola({\n      cola: analysis.cola, hasIssues, hasCorpusIssues,\n      camino: caminoDelAnalisis({ conVersionEnEspera: staged !== null, documentoEnRevision, documentoPropietario }),\n    });');
     const decide = ruta.indexOf('const puerta = puertaDeLaCola(');
-    expect(decide).toBeGreaterThan(ruta.indexOf('const hasCorpusIssues ='));
+    expect(decide).toBeGreaterThan(ruta.indexOf('const { hasIssues, hasCorpusIssues } = problemasDelAnalisis(analysis);'));
     expect(decide).toBeLessThan(ruta.indexOf('const saveResult = await saveAnalysisResult('));
   });
   it('sus contadores se guardan con el análisis', () => {

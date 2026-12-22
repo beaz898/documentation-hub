@@ -240,7 +240,7 @@ describe('el cableado (se lee el código)', () => {
   it('después del pipeline y antes del portero, de los descartes y del guardado; con el propietario, el mismo con que se guarda', () => {
     const memoria = pos('const recordado = await recordarSinTumbar(delPipeline, {');
     expect(pos('const delPipeline = await usageContext.run(llmAcc, () =>')).toBeLessThan(memoria);
-    for (const despues of ['const hasCorpusIssues =', 'const marcado = await marcarSinTumbar(', 'const saveResult = await saveAnalysisResult(']) {
+    for (const despues of ['= problemasDelAnalisis(analysis);', 'const marcado = await marcarSinTumbar(', 'const saveResult = await saveAnalysisResult(']) {
       expect(pos(despues)).toBeGreaterThan(memoria);
     }
     expect(ruta).toContain('documento: documentoPropietario,\n      leerMemoria: doc => leerMemoria(supabase, orgId, doc),');
