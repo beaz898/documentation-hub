@@ -5,6 +5,7 @@ import { tieneOriginalEnLaNube } from '@/lib/documents/origen-en-la-nube';
 import { homonimoParaReemplazar } from '@/lib/documents/nombre-corregido';
 import { createClient } from '@/lib/supabase';
 import { useJobPolling } from './useJobPolling';
+import { anadirSolo } from './limpio-de-la-respuesta';
 import type { SessionInfo, Document, Message, PendingAnalysis, ImprovementTarget } from './types';
 import type { CambioEnElCorpus } from '@/lib/chat/aviso-de-corpus-cambiado';
 
@@ -178,7 +179,8 @@ export function useDocuments(
         setAnalysisProgress(95);
         setAnalysisPhase('Análisis completado');
 
-        if (analyzeData.hasIssues) {
+        // 4a: con documentos con indicios sin comparar, nada se añade solo (`anadirSolo`).
+        if (!anadirSolo(analyzeData)) {
           await new Promise(r => setTimeout(r, 500));
           setAnalysisProgress(100);
           await new Promise(r => setTimeout(r, 300));
