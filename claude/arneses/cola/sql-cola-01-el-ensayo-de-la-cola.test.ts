@@ -107,6 +107,8 @@ const sinTraer = '   · lo traído: a la memoria 0, a la vista 0, solapamientos 
 beforeAll(async () => { db = new PGlite(); }, 120_000);
 afterAll(async () => { await db.close(); });
 
+// 60 s por caso, como los demás arneses: el 22/12/2026 el primero tardó 32,9 s de pared con la suite cargada y 15 s lo
+// tumbó; a solas, y en la vuelta siguiente, verde (arquitecto, 22/12, 09:00, punto 3). Un tope de pared mide la máquina.
 describe('SQL_COLA_01', () => {
   it('antes de subir: los dos documentos, sin nada todavía', async () => {
     await montar();
@@ -117,7 +119,7 @@ describe('SQL_COLA_01', () => {
       antes('NOR-10', 0, 0, 0),
       'NOR-10 · AL FINAL: N ningún análisis con la cola (predicho 5 → 10 → 14) · contradicciones a la vista — · la de FIN-01: ninguna',
     ]);
-  });
+  }, 60_000);
 
   it('la escena entera: la entrada, las tandas, lo traído, los avisos; lo que no es de esta subida no sale', async () => {
     await montar();
@@ -175,7 +177,7 @@ describe('SQL_COLA_01', () => {
       '   · lo traído: a la memoria 1, a la vista 0, solapamientos 0, menores 1, grupos de tablas 0, sin análisis 2, fallo al traer 1 · ⚠️ NO SE PUDO TRAER (COLA_FALLO_AL_TRAER) · ⚠️ parejas cuyo análisis no volvió · ⚠️ menores traídas (el rápido no las produce)',
       'NOR-10 · AL FINAL: N 5 → 9 (predicho 5 → 10 → 14) · contradicciones a la vista 2 → 1 · ⚠️ BAJAN en el análisis 2 · la de FIN-01: ninguna',
     ]);
-  });
+  }, 60_000);
 
   it('los avisos de antes: en la nube, fuera del corpus, sin huella, dos que casan, un predicho que falta', async () => {
     await montar({ nube11: true, estado11: 'en_revision', sinHash10: true, sinWeb01: true });
@@ -192,11 +194,11 @@ describe('SQL_COLA_01', () => {
     expect(l[1]).toBe('NOR-11 · ANTES: ⚠️ 2 documentos empiezan por NOR-11: tiene que ser uno');
     expect(l.some(x => x.startsWith('NOR-11 · AL FINAL'))).toBe(false);
     expect(l).toContain('⚠️ el predicho NOR-11 casa con 2 documentos (tiene que ser uno): su línea no se puede comparar');
-  });
+  }, 60_000);
 
   it('con dos pertenencias no lee nada', async () => {
     await montar();
     await db.exec(`INSERT INTO public.memberships VALUES ('${USUARIO}', '${OTRA}');`);
     expect(await lineas()).toEqual(['⚠️ el usuario tiene 2 pertenencias (tiene que ser una): no se lee nada']);
-  });
+  }, 60_000);
 });
