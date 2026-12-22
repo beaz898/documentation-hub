@@ -29661,3 +29661,58 @@ de la parte ilegible.
 **Lo que decide el arquitecto, sin construir nada** (22/12, 12:05, punto 4): la regla era que, si la repetición confirmaba
 POR DOCUMENTO, el candidato era la frase sola, y la repetición no lo confirma. Lo que la tumba es una extracción
 ilegible que no se reintenta, no la búsqueda.
+
+### LO ARCHIVADO DEL BANCO: EL ORDEN POR FRASES, PARA DESPUÉS DEL MVP (Code, 22/12/2026, 13:50)
+
+**La decisión** (arquitecto, 22/12, 13:40, punto 1): el orden por frases queda para DESPUÉS del MVP. No se arregla la
+casilla, no se repiten las pasadas y el código del banco no se toca. Se archiva lo que sigue.
+
+**Las salidas crudas del día**, literales y con su huella, en `claude/Salidas_Banco_2026-12-22.md`:
+
+| # | Qué es | Huella |
+|---|---|---|
+| 1 | La segunda ronda: una pasada de NOR-10, extraer con su asunto | `94ba363f497d8b0b` |
+| 2 | «Profundidad» desde NOR-11 | `e5d7829ab71f55b2` |
+| 3 | «Profundidad» desde NOR-10 | `28db06168ef8659f` |
+| 4 | Las tres pasadas de la mañana, con la tercera fallida | `6fe29deb662ad428` |
+| 5 | El registro de Vercel de la tercera pasada fallida | `4b0ba197357a52e5` |
+| 6 | La repetición de las tres pasadas | `bd109a067c0140d2` |
+
+**Las dos huellas del banco**, las mismas en todas las pasadas de hoy:
+- extraer: `f873f924d42f8cd4` (`HUELLA_DE_EXTRAER`, `lib/fase2-sombra/afirmaciones/extraer.ts:58`);
+- leer: `8275083890155485`.
+
+Un cambio del modelo detrás del mismo nombre no lo cazan las huellas: sellan el enunciado, no lo que contesta.
+
+**Los tres defectos apuntados, SIN ARREGLAR:**
+1. **La parte ilegible no se reintenta.** Sólo se reintentan las partes vacías
+   (`app/api/admin/fase2-sombra/afirmaciones/route.ts:117-119`), y de una ilegible se guardan sólo los 300 primeros
+   caracteres de la respuesta (`:114`). Es lo que tumbó RRHH-09 en la pasada 1 de la repetición.
+2. **«5 bien de 6».** `peticiones` cuenta como buena la pasada 3 de NOR-11 de la mañana, que devolvió 200 sin leer una
+   sola pareja (`lib/fase2-sombra/afirmaciones/pasadas.ts:85`). El criterio sí la trató bien.
+3. **`motivosDeParada` truncado a 200.** El registro guarda detalle de las 200 primeras peticiones
+   (`TOPE_DE_PETICIONES_CON_DETALLE`, `lib/observability/registro-de-llamadas.ts:55`) y el resto va agregado sin motivo
+   de parada.
+
+**El diseño de b), PROPUESTA NO CONSTRUIDA** (Code, 22/12, 13:30; nada de esto existe en `lib/`, `app/` ni `worker/`):
+- **Coste: 8 días en cinco piezas.** El almacén, 1,5. El productor en el worker, 2. El orden, 2,5. Los contadores, 1. El
+  ensayo, 1.
+- **La pieza de riesgo es calcular las afirmaciones en el worker.**
+- **Dónde entra.** Entra después del commit 4, como otro `OrdenDeLaCola` (`lib/analysis/cola-de-parejas.ts:52`). La cola
+  salta lo ya comparado por su identidad, así que cambiar el orden entre tandas no rompe nada.
+- **Dónde viven los vectores.** En Supabase, buscados en memoria sobre los documentos de la cola. No van al namespace de
+  la organización en Pinecone.
+- **Tope:** 4.000 parejas.
+- **El orden sólo actuaría desde «Seguir comparando».** No cabe en los 120 s de la ruta (`maxDuration`,
+  `app/api/analyze-v2/route.ts:56`).
+- **Con 5 o menos en la cola no cambia nada**: la primera tanda se los lleva todos.
+
+**Lo que se pierde al esperar:**
+- **La caducidad del banco**, el 31/01/2027 (`CADUCA_EL`, `lib/fase2-sombra/organizaciones.ts:22`). El banco lee la
+  organización del ensayo.
+- **La comparabilidad**, cuando 4d meta Drive en la organización del ensayo. Para poder decir si el corpus es el mismo,
+  `SQL_COLA_02` lista los documentos de esa organización con su `content_hash`. El ensayo del banco tenía 16.
+
+**Apuntado como pendiente** (arquitecto, 13:40, punto 5): el censo de vecindario no se alinea ahora. Se alinea cuando
+la búsqueda honda se quede encendida. Hoy busca con `TOP_K_POR_CONSULTA`, es decir 25, y no lee el interruptor
+(`app/api/admin/vecindario/route.ts:113` y `:432`).
