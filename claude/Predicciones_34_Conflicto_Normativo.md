@@ -29716,3 +29716,49 @@ Un cambio del modelo detrás del mismo nombre no lo cazan las huellas: sellan el
 **Apuntado como pendiente** (arquitecto, 13:40, punto 5): el censo de vecindario no se alinea ahora. Se alinea cuando
 la búsqueda honda se quede encendida. Hoy busca con `TOP_K_POR_CONSULTA`, es decir 25, y no lee el interruptor
 (`app/api/admin/vecindario/route.ts:113` y `:432`).
+
+### LA BÚSQUEDA HONDA, MEDIDA: LEÍDA POR CODE (Code, 22/12/2026, 14:40)
+
+**Qué se midió.** Fue el producto, en la organización del ensayo, por el camino (d): subir el fichero por el chat, que
+sale «Duplicado exacto», y después «Reanalizar rápido» en la ventana. Se hizo un rápido de NOR-11 y otro de NOR-10 con
+`ANALYSIS_BUSQUEDA_HONDA` a 100, y lo mismo con 50. La cola estuvo apagada. Después se borró la variable y se ejecutó
+`SQL_COLA_02`. Las salidas literales están en `claude/Salidas_Busqueda_Honda_2026-12-22.md`; la consulta lleva la
+huella `dfa3d417f26ece6a`.
+- **El orden fue 100 y después 50**, al revés que en los pasos. No cambia nada: cada rápido es independiente.
+- **Los primeros análisis los hizo el director con su usuario de siempre**, el de la organización de la casa, por error.
+  No entran en la medida: la consulta sólo lee la organización del ensayo.
+- **El corpus es el de «Profundidad»**: 16 documentos, todos en el corpus y con huella.
+
+| Análisis | topK | Búsqueda | Propios excluidos | M (predicha) | Segundos de la ruta | Coste del modelo |
+|---|---|---|---|---|---|---|
+| NOR-11, 14:20 | 100 | 431 ms | 0 | 13 (13) | 60,4 | 0,0421 $ (8 peticiones) |
+| NOR-11, 14:26 | 50 | 199 ms | 0 | 13 (13) | 39,8 | 0,0363 $ (8) |
+| NOR-10, 14:22 | 100 | 905 ms | 0 | 15 (15) | 73,6 | 0,0761 $ (10) |
+| NOR-10, 14:28 | 50 | 788 ms | 0 | 14 (14) | 78,7 | 0,0861 $ (12) |
+
+**La predicción escrita antes (14:00), contada: se cumple entera.** M, 4 de 4; propios a 0, 4 de 4; el control, 1 de 1; el tiempo, 2 de 2.
+- M salió como se predijo en las cuatro.
+- Los propios excluidos fueron 0 en las cuatro.
+- El control salió por encima de 0, como se predijo. Los rápidos del 21/12, con topK 25, dan 136 en NOR-11 y 1.036 en
+  NOR-10, en todos. Así que el contador sabe subir, y el 0 de hoy demuestra que el filtro deja fuera la copia.
+- Con 100 la búsqueda tardó más que con 50 en los dos documentos: 431 frente a 199 ms y 905 frente a 788.
+- Además, los ocho rápidos del 21/12 dan la M «de hoy» de «Profundidad»: 10 y 13.
+
+**Lo que dicen las cifras:**
+- **La búsqueda no pesa en el tiempo.** Es como mucho el 1,2 % de la ruta, entre 0,2 y 0,9 s de entre 40 y 79 s. Lo que
+  mueve los segundos es el modelo. Con 100, NOR-11 tardó más que con 50, y NOR-10, menos. El más lento fue NOR-10 con
+  50: 78,7 s, el 66 % del límite de 120 s.
+- **El coste tampoco depende de topK.** Las diferencias van en los dos sentidos y salen del número de peticiones al
+  modelo (8 y 8; 10 y 12), con la cola apagada y el rerank eligiendo. En Pinecone, «Profundidad» midió 1 unidad de
+  lectura por consulta con 25, 50 y 100, con 190 vectores en el namespace (arriba, 22/12, 11:54).
+- **M sólo cambia en NOR-10**, de 14 a 15. Según «Profundidad», el que entra con 100 es TIC-01. Esta consulta no lista
+  la cola, así que aquí no está comprobado.
+- **Con la cola, ninguno de los dos añade una tanda:** 13 son tres tandas, y 14 o 15 también.
+
+**La recomendación de Code: 100.** Cuesta lo mismo en tiempo, en modelo y en Pinecone, y trae un documento más en NOR-10
+sin añadir tandas. Tiene cuatro límites:
+- Es una sola respuesta por casilla, en un solo día.
+- Si TIC-01 viene al caso para NOR-10 lo decide el director abriendo los dos ficheros, no esta consulta.
+- **Tiene fecha de caducidad.** Con 190 vectores, topK no cuesta nada. En un corpus de cliente con miles, las unidades de
+  lectura y los milisegundos crecerán con K, y la cifra hay que volver a medirla.
+- El interruptor sólo se deja encendido junto con la cola (arquitecto, 22/12, 13:40, punto 4). Hoy está borrado.

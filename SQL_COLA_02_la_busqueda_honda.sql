@@ -1,6 +1,8 @@
 -- ============================================================================
 -- SQL_COLA_02 · LA BÚSQUEDA HONDA, MEDIDA: NOR-11 Y NOR-10 POR LA SUBIDA DEL CHAT — SÓLO LECTURA
--- ESTADO: PENDIENTE DE EJECUTAR. Sólo SELECT: no escribe, no borra, no cambia nada. Saca nombres de documento,
+-- ESTADO: ✅ EJECUTADO por el director el 22/12/2026, tras borrar la variable (salida pegada a las 14:36, archivada en
+-- claude/Salidas_Busqueda_Honda_2026-12-22.md; leída en claude/Predicciones_34_Conflicto_Normativo.md, 22/12, 14:40).
+-- Sólo SELECT: no escribe, no borra, no cambia nada. Saca nombres de documento,
 -- huellas, números y horas; ningún texto.
 --
 -- QUÉ CONTESTA (arquitecto, 22/12/2026, 13:40, punto 4), en la ORGANIZACIÓN DEL ENSAYO (la excepción a «sólo la
