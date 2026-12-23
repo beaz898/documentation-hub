@@ -4,6 +4,13 @@ import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { resolverOrg } from '@/lib/org';
 import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
 import { buildVectorId, deleteVectorsByIds } from '@/lib/pinecone/vectors';
+import { decisionAMano, mensajeLlegoOtra, VERSION_NO_REVISADA } from '@/lib/documents/aprobacion-a-mano';
+
+/** 23/12/2026: la versión en espera ya no es la que el usuario ha revisado. No se descarta. */
+function noEsLaRevisada(mensaje: string, documentId: string, orgId: string): NextResponse {
+  console.warn(`[discard-staged] codigo=DESCARTE_DE_OTRA_VERSION | org=${orgId} | doc=${documentId}`);
+  return NextResponse.json({ error: mensaje, errorType: VERSION_NO_REVISADA }, { status: 409 });
+}
 
 /**
  * POST /api/documents/[id]/discard-staged
@@ -16,11 +23,16 @@ import { buildVectorId, deleteVectorsByIds } from '@/lib/pinecone/vectors';
  * usuario edita de nuevo el archivo en Drive, su modifiedTime avanza por encima del
  * sello y el sync crea un staged nuevo con normalidad.
  *
- * Orden: vectores PRIMERO, sello del cerrojo DESPUES, fila AL FINAL. Si el borrado de
- * vectores falla, la fila sigue (con su generation) y se puede reintentar; si el sello
- * falla, tampoco se borra la fila (mismo motivo: reintentable). Solo se borra la fila
- * cuando las dos patas anteriores tuvieron exito — al reves quedarian vectores
- * huerfanos, o el staged borrado con el cerrojo sin avanzar (el sync lo resucitaria).
+ * Orden (cambiado el 23/12/2026; antes, vectores, sello y fila): sello del cerrojo, FILA y vectores.
+ * · La fila se borra con la condicion DENTRO de la consulta: solo si sigue apuntando al analisis que el usuario ha visto.
+ *   Si Drive ha traido otra version, no se borra nada.
+ * · Los vectores van DESPUES porque la version que llega reutiliza la generacion de la que habia, y por tanto sus ids:
+ *   borrarlos antes de saber que fila hay podia dejar sin vectores una version que sigue en espera.
+ * · El sello, antes de la fila, como estaba: si falla, no se ha borrado nada y se reintenta. Al reves, el sync la
+ *   resucitaria. Si despues la fila no se borra, el sello no estorba: con version en espera, el sync mira la fecha de ella.
+ * · Si falla el borrado de los vectores, la version YA esta descartada: queda el codigo DESCARTE_CON_RESTOS. Esos vectores
+ *   son 'pendiente' (el chat y los analisis buscan 'analizado'), salvo si una activacion anterior se quedo a medias; y la
+ *   version siguiente, que usa la misma generacion, los pisa.
  */
 export async function POST(
   req: NextRequest,
@@ -36,11 +48,12 @@ export async function POST(
   const orgId = org.orgId;
 
   const { id } = await params;
+  const body = await req.json().catch(() => ({}));
 
-  // Leer la version staged (necesitamos su generacion para borrar sus vectores).
+  // Leer la version staged.
   const { data: staged, error: stagedError } = await supabase
     .from('document_staged')
-    .select('document_id, generation, chunk_count, source_modified_at')
+    .select('document_id, source_modified_at, analysis_result_id')
     .eq('document_id', id)
     .eq('org_id', orgId)
     .maybeSingle();
@@ -53,26 +66,11 @@ export async function POST(
     return NextResponse.json({ error: 'Este documento no tiene ninguna versión nueva pendiente.' }, { status: 404 });
   }
 
-  // 1) Borrar los vectores de la version staged en Pinecone. Se generan sus IDs con
-  // buildVectorId (mismo formato con el que el sync los subio al versionar:
-  // buildVectorId(documentId, generation, i) para cada chunk) y se borran por lista.
-  // Via probada (deleteVectorsByIds), determinista: se borran EXACTAMENTE los ids de
-  // esta generacion staged, nunca los de la version activa (llevan otra generacion).
-  try {
-    const stagedIds = Array.from(
-      { length: staged.chunk_count },
-      (_, i) => buildVectorId(id, staged.generation, i),
-    );
-    await deleteVectorsByIds(orgId, stagedIds);
-  } catch (e) {
-    console.error('[discard-staged] error borrando vectores staged:', e);
-    return NextResponse.json(
-      { error: 'No se pudieron borrar los vectores de la versión nueva. Inténtalo de nuevo.' },
-      { status: 500 },
-    );
-  }
+  // 23/12/2026: se descarta lo que el usuario ha revisado (`aprobacion-a-mano.ts`).
+  const decision = decisionAMano('descartar', staged.analysis_result_id, body?.analysisResultId);
+  if (!decision.sigue) return noEsLaRevisada(decision.mensaje, id, orgId);
 
-  // 2) Sellar el cerrojo del sync (F-16 Q5). Descartar ES procesar la version remota:
+  // 1) Sellar el cerrojo del sync (F-16 Q5). Descartar ES procesar la version remota:
   // el humano la vio y la rechazo. Si no se sella, documents.source_modified_at sigue
   // congelado en la fecha de la version activa y el proximo sync reconstruye este mismo
   // staged aunque nadie haya tocado Drive (el bucle que arreglo el Fix A, por otra
@@ -100,19 +98,34 @@ export async function POST(
     }
   }
 
-  // 3) Borrar la fila document_staged. Los vectores y el contenido de la version activa
-  // no se tocan; solo se ha avanzado su cerrojo.
-  const { error: delError } = await supabase
+  // 2) Borrar la fila document_staged, SOLO si sigue siendo la revisada. La version activa no se toca.
+  const { data: descartada, error: delError } = await supabase
     .from('document_staged')
     .delete()
     .eq('document_id', id)
-    .eq('org_id', orgId);
+    .eq('org_id', orgId)
+    .eq('analysis_result_id', staged.analysis_result_id)
+    .select('generation, chunk_count')
+    .maybeSingle();
 
   if (delError) {
     console.error('[discard-staged] error borrando fila staged:', delError.message);
-    return NextResponse.json(
-      { error: 'Los vectores se borraron pero no se pudo limpiar la versión pendiente. Recarga la bandeja.' },
-      { status: 500 },
+    return NextResponse.json({ error: 'No se pudo descartar la versión nueva. Inténtalo de nuevo.' }, { status: 500 });
+  }
+  if (!descartada) return noEsLaRevisada(mensajeLlegoOtra('descartar'), id, orgId);
+
+  // 3) Borrar sus vectores en Pinecone, por lista: EXACTAMENTE los ids de la generacion de la fila borrada (el formato con
+  // el que el sync los subio), nunca los de la version activa, que llevan otra.
+  try {
+    const stagedIds = Array.from(
+      { length: descartada.chunk_count },
+      (_, i) => buildVectorId(id, descartada.generation, i),
+    );
+    await deleteVectorsByIds(orgId, stagedIds);
+  } catch (e) {
+    console.error(
+      `[discard-staged] codigo=DESCARTE_CON_RESTOS | org=${orgId} | doc=${id} | generacion=${descartada.generation}`,
+      e instanceof Error ? e.message : e,
     );
   }
 

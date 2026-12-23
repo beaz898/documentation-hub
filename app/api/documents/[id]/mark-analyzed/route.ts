@@ -5,6 +5,14 @@ import { resolverOrg } from '@/lib/org';
 import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
 import { updateVectorMetadata, buildVectorId } from '@/lib/pinecone/vectors';
 import { swapDocumentVectors } from '@/lib/document-swap';
+import { huellaDelTexto } from '@/lib/analysis/comparaciones-de-parejas';
+import { decisionAMano, mensajeLlegoOtra, VERSION_NO_REVISADA } from '@/lib/documents/aprobacion-a-mano';
+
+/** 23/12/2026: la versión en espera ya no es la que el usuario ha revisado. No se toca nada. */
+function noEsLaRevisada(mensaje: string, documentId: string, orgId: string): NextResponse {
+  console.warn(`[mark-analyzed] codigo=APROBACION_DE_OTRA_VERSION | org=${orgId} | doc=${documentId}`);
+  return NextResponse.json({ error: mensaje, errorType: VERSION_NO_REVISADA }, { status: 409 });
+}
 
 /**
  * POST /api/documents/[id]/mark-analyzed
@@ -69,7 +77,7 @@ export async function POST(
   // vectores viejos g1, que el swap va a borrar).
   const { data: stagedRow, error: stagedCheckError } = await supabase
     .from('document_staged')
-    .select('document_id')
+    .select('document_id, analysis_result_id, full_text')
     .eq('document_id', id)
     .eq('org_id', orgId)
     .maybeSingle();
@@ -94,8 +102,13 @@ export async function POST(
         { status: 409 },
       );
     }
+    // 23/12/2026: se activa lo que el usuario ha revisado (`aprobacion-a-mano.ts`). La huella del texto leído aquí cubre lo
+    // que llegue entre esta lectura y la de la activación.
+    const decision = decisionAMano('activar', stagedRow.analysis_result_id, body?.analysisResultId);
+    if (!decision.sigue) return noEsLaRevisada(decision.mensaje, id, orgId);
     // Aprobacion humana (F-11): activar la version nueva (swap) y marcarla revisada.
-    const swapResult = await swapDocumentVectors(supabase, orgId, id, 'contenido_validado');
+    const swapResult = await swapDocumentVectors(supabase, orgId, id, 'contenido_validado', huellaDelTexto(stagedRow.full_text));
+    if (swapResult.otraVersion) return noEsLaRevisada(mensajeLlegoOtra('activar'), id, orgId);
     if (!swapResult.swapped && !swapResult.ok) {
       console.error('[mark-analyzed] swap fallo al aprobar:', swapResult.error);
       return NextResponse.json(

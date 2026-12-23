@@ -44,8 +44,8 @@ export async function swapDocumentVectors(
   orgId: string,
   documentId: string,
   motivo: MotivoDeConmutacion,
-  /** `huellaDelTexto` de lo analizado: sólo se promueve si el staged es ESE texto. La pasa quien activa tras un análisis
-   *  (`analyze-v2`). Sin ella, como siempre: la aprobación a mano y la reparación del índice no la mandan. */
+  /** `huellaDelTexto` de lo analizado: sólo se promueve si el staged es ESE texto. La pasan quien activa tras un análisis
+   *  (`analyze-v2`) y la aprobación a mano (`mark-analyzed`). Sin ella, como siempre: la reparación del índice no la manda. */
   huellaDelAnalizado?: string,
 ): Promise<SwapResult> {
   const result: SwapResult = { ok: false, swapped: false, noop: false };
