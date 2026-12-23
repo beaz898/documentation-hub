@@ -5,7 +5,7 @@ export const definicion: Definicion = {
   fichero: 'lib/documents/version-analizada.ts',
   arnes: 'lib/documents/version-analizada',
   proyecto: 'suite',
-  tests: 18,
+  tests: 20,
   mutantes: [
     { nombre: 'siempre es la misma', ancla: 'huellaDelTexto(fullText) === huellaDelAnalizado', cambio: 'true' },
     { nombre: 'nunca es la misma (ninguna limpia se activaría)', ancla: 'huellaDelTexto(fullText) === huellaDelAnalizado', cambio: 'false' },

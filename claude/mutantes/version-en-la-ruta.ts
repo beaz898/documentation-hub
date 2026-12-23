@@ -5,7 +5,7 @@ export const definicion: Definicion = {
   fichero: 'app/api/analyze-v2/route.ts',
   arnes: 'lib/documents/version-analizada',
   proyecto: 'suite',
-  tests: 18,
+  tests: 20,
   mutantes: [
     { nombre: 'no se vuelve a leer al cerrar', ancla: 'const stagedAlCerrar = staged && documentoEnRevision ? await getStagedForDocument(supabase, documentoEnRevision, orgId) : null;', cambio: 'const stagedAlCerrar = staged;' },
     { nombre: 'la puerta no se entera', ancla: 'otraVersion: haLlegadoOtraVersion([staged, stagedAlCerrar], huellaDeLoAnalizado),', cambio: 'otraVersion: false,' },

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { generateContentHash } from '@/lib/analysis/hash-check';
 import { huellaDelTexto } from '@/lib/analysis/comparaciones-de-parejas';
+import { TAMANO_VENTANA } from '@/lib/analysis/reparto-de-la-pareja';
 import { extractSegments, joinSegments, stripSegmentationMarkers } from '@/lib/chunking';
 import { esLaVersionAnalizada, haLlegadoOtraVersion } from './version-analizada';
 
@@ -57,6 +58,16 @@ describe('sin cambios, las huellas coinciden (ficheros del corpus)', () => {
     const medio = Math.floor(text.length / 2);
     expect(esLaVersionAnalizada(`${text.slice(0, medio)}#${text.slice(medio)}`, huellaDelTexto(text))).toBe(false);
   });
+  it('por encima del límite de lectura del juez (150.000), la huella es la del texto ENTERO: cuenta hasta el último carácter', () => {
+    const uno = stripSegmentationMarkers(textos.get('CLI-12_manual-calidad-clinica.docx')!);
+    const largo = uno.repeat(Math.ceil((TAMANO_VENTANA + 1) / uno.length) + 1);
+    expect(largo.length).toBeGreaterThan(TAMANO_VENTANA);
+    const text = (JSON.parse(JSON.stringify({ text: largo })) as { text: string }).text;
+    expect(esLaVersionAnalizada(largo, huellaDelTexto(text))).toBe(true);
+    expect(esLaVersionAnalizada(`${largo}#`, huellaDelTexto(text))).toBe(false);
+    // El control: si la huella saliera del texto recortado, esa versión no se activaría nunca.
+    expect(esLaVersionAnalizada(largo, huellaDelTexto(text.slice(0, TAMANO_VENTANA)))).toBe(false);
+  });
   it('el control: al menos una hoja lleva marcas de segmentación, que es donde podían separarse', () => {
     expect([...textos.values()].some(t => t !== stripSegmentationMarkers(t))).toBe(true);
   });
@@ -73,6 +84,10 @@ describe('el cableado (se lee el código)', () => {
     expect(lee).toBeGreaterThan(una('const { hasIssues, hasCorpusIssues } = problemasDelAnalisis(analysis);'));
     expect(una('otraVersion: haLlegadoOtraVersion([staged, stagedAlCerrar], huellaDeLoAnalizado),')).toBeGreaterThan(lee);
     expect(una('const saveResult = await saveAnalysisResult(')).toBeGreaterThan(lee);
+  });
+  it('en la ruta, `text` es el que llegó o el extraído del fichero, y nada lo cambia después', () => {
+    expect([...ruta.matchAll(/^\s*text\s*\+?=\s*(.+)$/gm)].map(m => m[1])).toEqual(['directText;', 'extracted;']);
+    una('    let text: string;');
   });
   it('la activación recibe la huella; el análisis de la versión anterior no se ata a la nueva', () => {
     una("swapDocumentVectors(supabase, orgId, documentoEnRevision, 'contenido_validado', huellaDeLoAnalizado)");

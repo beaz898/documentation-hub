@@ -229,6 +229,22 @@ SÍ ve imports cuando los hay», 15 s) bajo carga. **Repetida sola, la suite sal
 commit sólo toca dos ficheros `.md`. Es el mismo trato que `d46990eb` dio a la fecha mal puesta: se deja escrito en un
 commit aparte, no se reescribe.
 
+## PENDIENTE PARA DESPUÉS DEL MVP: LA SINCRONIZACIÓN DE DRIVE DURANTE LA ACTIVACIÓN (arquitecto, 23/12/2026, 09:45)
+
+**El hueco** (leído en el código, no medido). `swapDocumentVectors` (`lib/document-swap.ts`) comprueba que la versión en
+espera es la analizada y después la activa en varios pasos. Si la sincronización (`app/api/drive/sync/route.ts`) guarda otra
+versión del mismo documento en esos segundos, reutiliza la generación de la que se está activando, y pueden quedar mezcladas.
+
+**La idea del arquitecto, a valorar:** que la activación tome el bloqueo que ya mira la sincronización (`checkUploadLock`).
+**Lo que ve Code:** tal cual no basta, por dos razones.
+1. `checkUploadLock` no frena al propio usuario que tiene el bloqueo, y quien analiza y quien sincroniza pueden ser el mismo.
+2. La sincronización lo mira una vez, al empezar: una que ya está en marcha no se entera.
+
+Haría falta un bloqueo que frene también al mismo usuario, y que la sincronización lo mire antes de escribir cada documento.
+
+**Estimación de Code:** menos de una hora suya, casi toda de comprobaciones, más un SQL del director si el bloqueo
+necesita columna propia.
+
 ## ⚠️⚠️ EL PENDIENTE PRINCIPAL, POR ENCIMA DE TODO LO DEL 3.4 (arquitecto, 30/10/2026): EL TAMAÑO DEL PROBLEMA NUNCA SE HA MEDIDO
 
 **El «2 de 7» de D con la lista abierta, el número que define el problema entero de F-130, es de SIETE tiradas.** Al 95 %

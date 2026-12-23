@@ -5,7 +5,7 @@ export const definicion: Definicion = {
   fichero: 'lib/document-swap.ts',
   arnes: 'lib/documents/version-analizada',
   proyecto: 'suite',
-  tests: 18,
+  tests: 20,
   mutantes: [
     { nombre: 'no compara', ancla: 'if (huellaDelAnalizado !== undefined && !esLaVersionAnalizada(staged.full_text, huellaDelAnalizado)) {', cambio: 'if (false) {' },
     { nombre: 'compara y sigue', ancla: '    result.otraVersion = true;\n    return result;\n', cambio: '    result.otraVersion = true;\n' },
