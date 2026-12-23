@@ -12,6 +12,10 @@
 --       decidió la puerta (`portero.version_cambiada`, `cola.no_activa_por_pendientes`, `cola.no_anade_por_pendientes`).
 --   3 · LOS «SEGUIR» RECHAZADOS POR TEXTO CAMBIADO y los créditos que se anotaron (tienen que ser 0).
 --   4 · LOS CRÉDITOS anotados en la ruta de análisis desde `desde`.
+--   5 · NOR-10, LO YA COMPARADO (arquitecto, 23/12, 16:45, punto 2f): qué documentos del corpus le constan comparados a la cola
+--       con el texto, el juez y la plantilla de hoy, cuándo, y si aquel rápido llevaba cola o no; y cuáles faltan. Es el
+--       criterio de `cola-de-parejas.ts` (`leerLasFilas` y `comparadasDeHoy`). Si falta alguno con indicios, ése se lee.
+-- Se ejecuta TAL CUAL las dos veces: no hay que editar nada.
 --
 -- ⚠️ LO QUE NO DICE:
 --   · los 409 de «Activar» y «Descartar» no dejan fila: se ven en la pantalla y en que el bloque 1 no cambia;
@@ -22,14 +26,15 @@
 -- ============================================================================
 WITH parametros AS (
   SELECT 'b109fa08-c443-46e0-b5a1-eb8f784a6b26'::uuid AS usuario,             -- ← USUARIO DEL ENSAYO (UID; NO es la organización)
-         '2026-12-23 00:00:00 Europe/Madrid'::timestamptz AS desde            -- ← el ensayo empieza después
+         '2026-12-23 00:00:00 Europe/Madrid'::timestamptz AS desde,           -- ← el ensayo empieza después
+         '19e651294d5e8f47'::text AS plantilla, 'claude-haiku-5-5'::text AS juez  -- ← el juez de hoy (lo comprueba el arnés)
 ),
 resolucion AS (
   SELECT count(m.org_id) AS pertenencias, CASE WHEN count(m.org_id) = 1 THEN min(m.org_id::text) END AS org
   FROM parametros p LEFT JOIN public.memberships m ON m.user_id = p.usuario
 ),
 docs AS (
-  SELECT d.id, d.name, d.analysis_status, d.active_generation, coalesce(length(d.provider_file_id), 0) > 0 AS en_la_nube,
+  SELECT d.id, d.name, d.analysis_status, d.active_generation, d.content_hash, coalesce(length(d.provider_file_id), 0) > 0 AS en_la_nube,
          s.document_id IS NOT NULL AS espera, s.generation AS gen_espera, s.analysis_result_id IS NOT NULL AS espera_analizada
   FROM public.documents d
   LEFT JOIN public.document_staged s ON s.document_id = d.id AND s.org_id::text = d.org_id::text
@@ -66,6 +71,31 @@ uso AS (
   FROM public.usage_logs ul
   WHERE ul.org_id::text = (SELECT org FROM resolucion) AND ul.endpoint = '/api/analyze-v2'
     AND ul.created_at >= (SELECT desde FROM parametros)
+),
+nor10 AS (
+  SELECT count(*) AS cuantos, min(content_hash) AS hash, min(id::text) AS id
+  FROM docs WHERE name LIKE 'NOR-10%' AND analysis_status = 'analizado'
+),
+filas10 AS (   -- todas las filas del texto de NOR-10, y si cuentan hoy
+  SELECT cp.candidato_document_id AS candidato, cp.estado, cp.created_at, cp.hallazgos, cp.analysis_result_id,
+         cp.huella_de_la_plantilla = p.plantilla AND cp.modelo_del_juez = p.juez AND cp.estado IN ('leida', 'cortada')
+           AND cp.lectura IN ('pareja_entera', 'corte_honesto')
+           AND (cp.candidato_hash = d.content_hash
+                OR (d.content_hash IS NULL AND cp.candidato_hash IS NULL AND cp.candidato_generacion = d.active_generation)) AS cuenta
+  FROM public.comparaciones_de_parejas cp CROSS JOIN parametros p
+  LEFT JOIN docs d ON d.id = cp.candidato_document_id
+  WHERE cp.org_id::text = (SELECT org FROM resolucion) AND cp.analizado_hash = (SELECT hash FROM nor10)
+),
+ya10 AS (   -- por documento, la que vale: leída gana a cortada, y a igualdad, la más reciente
+  SELECT DISTINCT ON (f.candidato) f.*, jsonb_typeof(ar.analysis->'cola') = 'object' AS con_cola
+  FROM filas10 f LEFT JOIN public.analysis_results ar ON ar.id = f.analysis_result_id
+  WHERE f.cuenta
+  ORDER BY f.candidato, (f.estado = 'leida') DESC, f.created_at DESC
+),
+otros10 AS (
+  SELECT d.name, y.candidato IS NOT NULL AS comparado, y.estado, y.created_at, y.hallazgos, y.con_cola
+  FROM docs d LEFT JOIN ya10 y ON y.candidato = d.id
+  WHERE d.analysis_status = 'analizado' AND d.id::text <> (SELECT id FROM nor10)
 ),
 lineas AS (
   SELECT 0 AS n, 0 AS orden, NULL::timestamptz AS cuando, ''::text AS clave,
@@ -117,6 +147,19 @@ lineas AS (
            coalesce(sum(credits_consumed), 0), count(*),
            count(*) FILTER (WHERE error_message IS NOT NULL AND error_message <> 'cola.seguir_texto_cambiado'))
   FROM uso
+  UNION ALL
+  SELECT 5, 0, NULL, '',
+    CASE WHEN (SELECT cuantos FROM nor10) <> 1 OR (SELECT hash FROM nor10) IS NULL
+      THEN format('5 · ⚠️ NOR-10: %s documentos en el corpus con ese código, o sin huella: no se puede decir', (SELECT cuantos FROM nor10))
+      ELSE format('5 · NOR-10, ya comparado con el juez y la plantilla de hoy: %s de los otros %s del corpus · sin comparar: %s · filas de este texto: %s, de ellas no cuentan %s',
+             count(*) FILTER (WHERE comparado), count(*), coalesce(string_agg(name, ', ' ORDER BY name) FILTER (WHERE NOT comparado), 'ninguno'),
+             (SELECT count(*) FROM filas10), (SELECT count(*) FROM filas10 WHERE cuenta IS NOT TRUE)) END
+  FROM otros10
+  UNION ALL
+  SELECT 5, 1, NULL, o.name,
+    format('   %s · %s · %s · en un rápido %s · hallazgos %s', o.name, o.estado,
+           to_char(o.created_at AT TIME ZONE 'Europe/Madrid', 'DD/MM HH24:MI'), CASE WHEN o.con_cola THEN 'con cola' ELSE 'sin cola' END, o.hallazgos)
+  FROM otros10 o WHERE o.comparado AND (SELECT cuantos FROM nor10) = 1
 )
 SELECT linea FROM lineas
 WHERE n = 0 OR (SELECT pertenencias FROM resolucion) = 1

@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { PGlite } from '@electric-sql/pglite';
+import { huellaDeLaPlantilla } from '@/lib/analysis/judge';
 import { SEGUIR_TEXTO_CAMBIADO } from '@/lib/analysis/seguir-comparando';
+import { HAIKU_55_MODEL } from '@/lib/llm/modelos';
 
 /**
  * EL ARNÉS DE SQL_COLA_03 (23/12/2026), en PGlite: el ensayo de 4d. Escenas: los documentos y las versiones en espera; cada
  * rápido, por el chat y por la bandeja, con su tanda, lo encontrado y la puerta; cada aviso; lo que no es del ensayo no
- * sale; el texto cambiado y los créditos; dos pertenencias.
+ * sale; el texto cambiado y los créditos; dos pertenencias; lo que NOR-10 tiene ya comparado.
  */
 const SQL = readFileSync('SQL_COLA_03_el_ensayo_de_4d.sql', 'utf8');
 const USUARIO = 'b109fa08-c443-46e0-b5a1-eb8f784a6b26';
@@ -23,9 +25,9 @@ const bloque = async (n: number) => {
   return l.slice(desde, hasta === -1 ? undefined : hasta);
 };
 
-async function documento(n: number, o: { name: string; org?: string; estado?: string | null; nube?: string | null; gen?: number | null }) {
-  await db.query('INSERT INTO public.documents VALUES ($1, $2, $3, $4, $5, $6)',
-    [doc(n), o.org ?? ORG, o.name, o.estado === undefined ? 'analizado' : o.estado, o.nube ?? null, o.gen === undefined ? 1 : o.gen]);
+async function documento(n: number, o: { name: string; org?: string; estado?: string | null; nube?: string | null; gen?: number | null; hash?: string | null }) {
+  await db.query('INSERT INTO public.documents VALUES ($1, $2, $3, $4, $5, $6, $7)',
+    [doc(n), o.org ?? ORG, o.name, o.estado === undefined ? 'analizado' : o.estado, o.nube ?? null, o.gen === undefined ? 1 : o.gen, o.hash ?? null]);
 }
 async function analisis(n: number, o: {
   hora: string; name?: string; org?: string; documento?: number; tipo?: string; a?: Record<string, unknown>; c?: Record<string, number> | null;
@@ -39,6 +41,12 @@ async function analisis(n: number, o: {
 }
 const pareja = (analisisN: number, candidato: number, estado = 'leida') =>
   db.query('INSERT INTO public.comparaciones_de_parejas VALUES ($1, $2, $3)', [an(analisisN), doc(candidato), estado]);
+const J55 = HAIKU_55_MODEL, HOY = '19e651294d5e8f47';
+/** Una fila del texto de NOR-10 (huella `h10`) contra un candidato cuya huella de hoy es `h<n>`. */
+const comparada = (analisisN: number, candidato: number, hora: string, o: Partial<Record<'estado' | 'org' | 'texto' | 'hash' | 'lectura' | 'juez' | 'plantilla', string | null>> & { gen?: number; hallazgos?: number } = {}) =>
+  db.query('INSERT INTO public.comparaciones_de_parejas VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)', [
+    an(analisisN), doc(candidato), o.estado ?? 'leida', hora, o.org ?? ORG, o.texto ?? 'h10', o.hash === undefined ? `h${candidato}` : o.hash,
+    o.gen ?? 1, o.lectura ?? 'pareja_entera', o.juez ?? J55, o.plantilla === undefined ? HOY : o.plantilla, o.hallazgos ?? 0]);
 const uso = (hora: string, creditos: number, error: string | null = null, org = ORG, endpoint = '/api/analyze-v2') =>
   db.query('INSERT INTO public.usage_logs VALUES ($1, $2, $3, $4, $5)', [hora, org, endpoint, creditos, error]);
 const cola = (n: number, m: number, antes: number, tanda: number, x = 0, fallidas = 0) =>
@@ -51,12 +59,14 @@ beforeEach(async () => {
   await db.exec(`
     DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;
     CREATE TABLE public.memberships (user_id uuid, org_id uuid);
-    CREATE TABLE public.documents (id uuid PRIMARY KEY, org_id text, name text, analysis_status text, provider_file_id text, active_generation integer);
+    CREATE TABLE public.documents (id uuid PRIMARY KEY, org_id text, name text, analysis_status text, provider_file_id text, active_generation integer, content_hash text);
     CREATE TABLE public.document_staged (document_id uuid PRIMARY KEY, org_id text, generation integer, analysis_result_id uuid);
     CREATE TABLE public.analysis_results (id uuid PRIMARY KEY, org_id text, created_at timestamptz, document_id uuid, document_name text,
       analysis_type text, contradictions_found integer, overlaps_found integer, style_problems_found integer, recommendation text,
       analysis jsonb, pipeline_counters jsonb);
-    CREATE TABLE public.comparaciones_de_parejas (analysis_result_id uuid, candidato_document_id uuid, estado text);
+    CREATE TABLE public.comparaciones_de_parejas (analysis_result_id uuid, candidato_document_id uuid, estado text, created_at timestamptz,
+      org_id uuid, analizado_hash text, candidato_hash text, candidato_generacion integer, lectura text, modelo_del_juez text,
+      huella_de_la_plantilla text, hallazgos integer);
     CREATE TABLE public.usage_logs (created_at timestamptz, org_id text, endpoint text, credits_consumed integer, error_message text);
     INSERT INTO public.memberships VALUES ('${USUARIO}', '${ORG}');
   `);
@@ -75,6 +85,7 @@ describe('SQL_COLA_03', () => {
       '2 · rápidos desde el 23/12: 0',
       '3 · «seguir» rechazados por texto cambiado: 0 · créditos anotados en ellos: 0 (tienen que ser 0)',
       '4 · créditos anotados en análisis desde el 23/12: 0, en 0 llamadas · fallos que no son de texto cambiado: 0',
+      '5 · ⚠️ NOR-10: 0 documentos en el corpus con ese código, o sin huella: no se puede decir',
     ]);
   }, 60_000);
 
@@ -143,10 +154,40 @@ describe('SQL_COLA_03', () => {
     await uso('2026-12-24T09:04:00Z', 100, SEGUIR_TEXTO_CAMBIADO, OTRA);
     await uso('2026-12-24T09:05:00Z', 100, null, ORG, '/api/ask');
     await uso('2026-12-22T22:59:59Z', 100);
-    expect((await lineas()).slice(-2)).toEqual([
+    expect((await lineas()).slice(-3, -1)).toEqual([
       '3 · «seguir» rechazados por texto cambiado: 2 · créditos anotados en ellos: 3 (tienen que ser 0)',
       '4 · créditos anotados en análisis desde el 23/12: 13, en 4 llamadas · fallos que no son de texto cambiado: 1',
     ]);
+  }, 60_000);
+
+  it('NOR-10: cuentan las del 21/12 con cola y las del 22/12 sin ella; la que vale es la leída más reciente; el resto no cuenta', async () => {
+    expect(huellaDeLaPlantilla()).toBe(HOY);   // si cambia la plantilla, la consulta miente: se cambian las dos
+    expect(SQL).toContain(`'${HAIKU_55_MODEL}'::text AS juez`);
+    await documento(10, { name: 'NOR-10_x.docx', hash: 'h10' });
+    for (const [n, name] of [[1, 'CLI-01'], [2, 'CLI-12'], [3, 'FIN-01'], [4, 'OPE-16'], [5, 'TIC-01']] as const) await documento(n, { name, hash: `h${n}` });
+    await documento(6, { name: 'Sin huella', gen: 3 });
+    await documento(7, { name: 'Pendiente', estado: 'pendiente', hash: 'h7' });
+    await analisis(1, { hora: '2026-12-21T16:42:00Z', a: { cola: cola(5, 13, 0, 5) } });
+    await analisis(2, { hora: '2026-12-22T13:22:00Z' });
+    await comparada(1, 1, '2026-12-21T16:42:00Z', { hallazgos: 9 }); await comparada(2, 1, '2026-12-22T13:22:00Z', { hallazgos: 6 });
+    await comparada(1, 2, '2026-12-21T16:42:00Z', { hallazgos: 4 }); await comparada(2, 2, '2026-12-22T13:22:00Z', { estado: 'cortada', lectura: 'corte_honesto' });
+    await comparada(2, 6, '2026-12-22T13:22:00Z', { hash: null, gen: 3 });
+    await comparada(2, 7, '2026-12-22T13:22:00Z');   // un pendiente no está en el corpus: ni se cuenta ni se lista
+    // Ninguna de éstas cuenta: otra plantilla, sin plantilla, otro juez, la tijera, fallida, otra versión del candidato.
+    await comparada(2, 3, '2026-12-22T13:22:00Z', { plantilla: 'aaaaaaaaaaaaaaaa' }); await comparada(2, 3, '2026-12-22T13:22:00Z', { plantilla: null });
+    await comparada(2, 4, '2026-12-22T13:22:00Z', { juez: 'claude-haiku-4-5-20251001' }); await comparada(2, 4, '2026-12-22T13:22:00Z', { lectura: 'tijera_vieja' });
+    await comparada(2, 5, '2026-12-22T13:22:00Z', { estado: 'fallida' }); await comparada(2, 5, '2026-12-22T13:22:00Z', { hash: 'viejo' });
+    await comparada(2, 6, '2026-12-22T14:00:00Z', { hash: null, gen: 2 });
+    // Ni se ven: otra organización y otro texto.
+    await comparada(2, 5, '2026-12-22T13:22:00Z', { org: OTRA }); await comparada(2, 5, '2026-12-22T13:22:00Z', { texto: 'h11' });
+    expect(await bloque(5)).toEqual([
+      '5 · NOR-10, ya comparado con el juez y la plantilla de hoy: 3 de los otros 6 del corpus · sin comparar: FIN-01, OPE-16, TIC-01 · filas de este texto: 13, de ellas no cuentan 7',
+      '   CLI-01 · leida · 22/12 14:22 · en un rápido sin cola · hallazgos 6',
+      '   CLI-12 · leida · 21/12 17:42 · en un rápido con cola · hallazgos 4',
+      '   Sin huella · leida · 22/12 14:22 · en un rápido sin cola · hallazgos 0',
+    ]);
+    await documento(11, { name: 'NOR-10_copia.docx', hash: 'h10' });
+    expect(await bloque(5)).toEqual(['5 · ⚠️ NOR-10: 2 documentos en el corpus con ese código, o sin huella: no se puede decir']);
   }, 60_000);
 
   it('dos pertenencias: sólo el aviso', async () => {

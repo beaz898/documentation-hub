@@ -29777,3 +29777,17 @@ en `SQL_COLA_03_el_ensayo_de_4d.sql`. Lo central, copiado aquí:
 **⚠️ Corrige lo escrito el 21/12 a las 19:00**, «conectar Drive, elegir la carpeta y sincronizar» y «una carpeta nueva y
 vacía»: ninguna pantalla deja elegir la carpeta, y al conectar se sincroniza sola la raíz entera del Drive. Hace falta una
 cuenta de Google con el Drive vacío.
+
+### EL ENSAYO DE 4d, CORREGIDO ANTES DE PULSAR (arquitecto, 23/12/2026, 16:45; Code, mismo día)
+
+El plan entero, con la predicción corregida, está en `claude/ensayo-4d/PLAN_4d.md`. Lo que cambia de la predicción de arriba:
+- **NOR-10:** N 15 de M 15 se mantiene. «13 de antes y 2 nuevas» pasa a K de antes y 15 − K nuevas, con K de 13 a 15: los
+  rápidos del 22/12 también apuntaron parejas. K se fija con el bloque 5 de `SQL_COLA_03`, antes de encender.
+- **TIC-01 en la bandeja:** se retira «en la primera tanda». El punto 6 son 167 de los 624 caracteres de su trozo. Queda «en
+  alguna tanda».
+- **Nueva:** si llega una versión mientras se analiza la anterior, `portero.version_cambiada` = 1 y no se activa.
+
+**⚠️ LA BANDEJA LEE LA VERSIÓN VIEJA, y el ensayo espera a que se arregle.** Con una versión en espera, `analyze-v2` toma los
+trozos de la generación activa: las consultas de la búsqueda y el texto del juez son de la versión anterior, y el portero
+activa la nueva por lo que decía aquélla. Desde `44043be` (21/08/2026). Demostrado sin modelo el 23/12: con el texto de V3 y
+los trozos de V2, el enunciado del juez no lleva «ciento ochenta»; con los trozos de V3, sí. Sin arreglar.
