@@ -10,6 +10,8 @@
 --   2 · CADA RÁPIDO desde `desde`, en orden: por dónde entró (chat, sin documento; bandeja, con él), N de M, los de antes
 --       y los de esta tanda con sus nombres (`comparaciones_de_parejas`), lo encontrado y contra qué documento, y lo que
 --       decidió la puerta (`portero.version_cambiada`, `cola.no_activa_por_pendientes`, `cola.no_anade_por_pendientes`).
+--       En los de la bandeja, DE DÓNDE SALIERON LOS TROZOS que leyeron la búsqueda y el juez (arquitecto, 23/12, 19:26, 3c;
+--       `trozos-del-revisado.ts`): de la versión en espera, o del texto recibido. «No consta» es de antes del arreglo.
 --   3 · LOS «SEGUIR» RECHAZADOS POR TEXTO CAMBIADO y los créditos que se anotaron (tienen que ser 0).
 --   4 · LOS CRÉDITOS anotados en la ruta de análisis desde `desde`.
 --   5 · NOR-10, LO YA COMPARADO (arquitecto, 23/12, 16:45, punto 2f): qué documentos del corpus le constan comparados a la cola
@@ -133,6 +135,12 @@ lineas AS (
               coalesce(' (' || k.nombres || ')', ''), r.overlaps_found, r.style_problems_found, coalesce(r.recommendation, 'sin recomendación'))
     || CASE WHEN r.c ? 'portero.version_cambiada' THEN format(' · portero: versión cambiada %s, retenida sólo por pendientes %s',
               r.c->>'portero.version_cambiada', coalesce(r.c->>'cola.no_activa_por_pendientes', '—')) ELSE '' END
+    || CASE
+         WHEN r.document_id IS NULL THEN ''
+         WHEN r.c->>'trozos.de_la_version_en_espera' = '1' THEN ' · trozos: de la versión en espera'
+         WHEN r.c->>'trozos.del_texto_recibido' = '1' THEN ' · ⚠️ trozos: del texto recibido'
+         WHEN r.c ? 'portero.version_cambiada' THEN ' · ⚠️ trozos: no consta (anterior al arreglo)'
+         ELSE ' · trozos: los suyos (sin versión en espera)' END
     || CASE WHEN r.document_id IS NULL AND r.cola IS NOT NULL THEN format(' · no añadida sólo por pendientes %s', coalesce(r.c->>'cola.no_anade_por_pendientes', '—')) ELSE '' END
     || CASE WHEN jsonb_typeof(r.a->'stageFailures') = 'array' AND jsonb_array_length(r.a->'stageFailures') > 0
             THEN format(' · ⚠️ INCOMPLETO (%s etapas): créditos devueltos', jsonb_array_length(r.a->'stageFailures')) ELSE '' END

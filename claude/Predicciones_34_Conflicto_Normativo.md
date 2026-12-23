@@ -29791,3 +29791,7 @@ El plan entero, con la predicción corregida, está en `claude/ensayo-4d/PLAN_4d
 trozos de la generación activa: las consultas de la búsqueda y el texto del juez son de la versión anterior, y el portero
 activa la nueva por lo que decía aquélla. Desde `44043be` (21/08/2026). Demostrado sin modelo el 23/12: con el texto de V3 y
 los trozos de V2, el enunciado del juez no lleva «ciento ochenta»; con los trozos de V3, sí. Sin arreglar.
+
+**El arreglo, escrito el 23/12 por la tarde (arquitecto, 19:26; SIN SUBIR).** Con una versión en espera, las consultas y el
+juez leen los trozos de esa versión (`lib/analysis/trozos-del-revisado.ts`). Predicción que se añade, antes de pulsar: en
+`SQL_COLA_03`, todos los rápidos de versiones en espera dicen «trozos: de la versión en espera»; el del paso 17, «los suyos».

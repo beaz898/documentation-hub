@@ -3,7 +3,8 @@
 Escrito por Code el 23/12/2026, ANTES de pulsar nada, y corregido el mismo día con el bloque del arquitecto de las 16:45.
 Hasta que él revise la lista de pasos, el director no enciende ni pulsa nada.
 
-> **⚠️ NO EMPIEZA HASTA ARREGLAR UN FALLO DEL PRODUCTO, visto el 23/12 al revisar este plan.** Al analizar una versión en
+> **⚠️ NO EMPIEZA HASTA QUE EL ARREGLO DE ESTE FALLO ESTÉ EN PRODUCCIÓN** (escrito el 23/12, sin subir:
+> `lib/analysis/trozos-del-revisado.ts`). Al analizar una versión en
 > espera, la ruta lee los trozos de la generación ACTIVA, o sea de la versión VIEJA (`app/api/analyze-v2/route.ts`,
 > `getActiveGeneration` y `getDocumentChunks`, desde `44043be`, 21/08/2026). De ahí salen las consultas de la búsqueda y
 > el texto que lee el juez; del texto nuevo salen la huella, el estilo y la comprobación de lo recordado.
@@ -11,6 +12,8 @@ Hasta que él revise la lista de pasos, el director no enciende ni pulsa nada.
 > los de V3, sí. Consecuencia: una versión nueva se activa sola por lo que decía la anterior. Con el fallo, d) saldría bien
 > sin haber leído V2, y la contradicción de V3 no podría salir. Además, las parejas quedarían apuntadas como comparadas con
 > el texto nuevo. a), b) y c) no pasan por ahí: son del chat.
+> **Cómo se ve el arreglo sin depender del juez:** `SQL_COLA_03` dice en cada rápido de la bandeja de dónde salieron los
+> trozos. Se predice «de la versión en espera» en todos, menos el del paso 17: «los suyos (sin versión en espera)».
 
 Organización del ensayo, con su usuario. Consulta de lectura: `SQL_COLA_03_el_ensayo_de_4d.sql`.
 
@@ -169,7 +172,7 @@ TIC-01 y no encontró nada, la cola lo da por comparado, no lo vuelve a leer y *
 bloque 5; en las pantallas del 22/12 no hay ninguna tarjeta de TIC-01.
 
 **Qué la suspende:** que se añada o se active algo con N < M; que una comparación ya hecha se repita con el mismo texto; que
-el paso 25 cobre, active o descarte; o que `portero.version_cambiada` no sea 0 en el paso 21.
+el paso 25 cobre, active o descarte; que un rápido de una versión en espera no diga «trozos: de la versión en espera»; o que `portero.version_cambiada` no sea 0 en el paso 21.
 
 **Qué no la suspende, y se cuenta aparte:**
 - **un falso positivo del juez o un aviso de estilo** en las novelas: a) se repite con otro texto. En la bandeja el estilo no

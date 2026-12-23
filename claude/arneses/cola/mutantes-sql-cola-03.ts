@@ -6,7 +6,7 @@ export const definicion: Definicion = {
   fichero: 'SQL_COLA_03_el_ensayo_de_4d.sql',
   arnes: 'claude/arneses/cola/sql-cola-03',
   proyecto: 'arneses',
-  tests: 8,
+  tests: 9,
   mutantes: [
     { nombre: 'el corte del día, en UTC', ancla: '00:00:00 Europe/Madrid', cambio: '00:00:00 UTC' },
     { nombre: 'la versión en espera de otra organización cuenta', ancla: ' AND s.org_id::text = d.org_id::text', cambio: '' },
@@ -42,6 +42,10 @@ export const definicion: Definicion = {
     { nombre: 'NOR-10: entran los pendientes', ancla: "WHERE d.analysis_status = 'analizado' AND d.id", cambio: 'WHERE d.id' },
     { nombre: 'NOR-10: con cola y sin cola, al revés', ancla: "WHEN o.con_cola THEN 'con cola' ELSE 'sin cola'", cambio: "WHEN o.con_cola THEN 'sin cola' ELSE 'con cola'" },
     { nombre: 'NOR-10: con dos copias se lista igual', ancla: ' AND (SELECT cuantos FROM nor10) = 1', cambio: '' },
+    { nombre: 'trozos: salen también en el chat', ancla: "         WHEN r.document_id IS NULL THEN ''\n", cambio: '' },
+    { nombre: 'trozos: la versión en espera no se distingue', ancla: "r.c->>'trozos.de_la_version_en_espera' = '1'", cambio: "r.c ? 'trozos.de_la_version_en_espera'" },
+    { nombre: 'trozos: el texto recibido no se dice', ancla: "r.c->>'trozos.del_texto_recibido' = '1'", cambio: 'false' },
+    { nombre: 'trozos: lo anterior al arreglo no se avisa', ancla: "WHEN r.c ? 'portero.version_cambiada' THEN ' · ⚠️ trozos", cambio: "WHEN false THEN ' · ⚠️ trozos" },
     { nombre: 'con dos pertenencias se lee todo', ancla: 'WHERE n = 0 OR (SELECT pertenencias FROM resolucion) = 1', cambio: 'WHERE true' },
   ],
 };

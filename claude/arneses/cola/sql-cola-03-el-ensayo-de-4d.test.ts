@@ -119,9 +119,23 @@ describe('SQL_COLA_03', () => {
     expect(await bloque(2)).toEqual([
       '2 · rápidos desde el 23/12: 4',
       '   24/12 10:00:00 · Novelas.md · chat · N 7 de M 12 (antes 5, en esta tanda 2, sin candidato 0) · comparados ahora: CLI-12 (cortada), OPE-16 · contradicciones 0 · solapamientos 0 · estilo 2 · INDEXAR · no añadida sólo por pendientes 1',
-      '   24/12 10:10:00 · Geranios · bandeja · N 5 de M 12 (antes 0, en esta tanda 5, sin candidato 0) · comparados ahora: ¿borrado? · contradicciones 3 (CLI-12 1, OPE-16 2) · solapamientos 1 · estilo 0 · REVISAR · portero: versión cambiada 0, retenida sólo por pendientes 0',
+      '   24/12 10:10:00 · Geranios · bandeja · N 5 de M 12 (antes 0, en esta tanda 5, sin candidato 0) · comparados ahora: ¿borrado? · contradicciones 3 (CLI-12 1, OPE-16 2) · solapamientos 1 · estilo 0 · REVISAR · portero: versión cambiada 0, retenida sólo por pendientes 0 · ⚠️ trozos: no consta (anterior al arreglo)',
       '   24/12 10:20:00 · NOR-10 · chat · duplicado exacto: no busca · contradicciones 0 · solapamientos 0 · estilo 0 · NO_INDEXAR',
-      '   24/12 10:30:00 · Geranios · bandeja · N 12 de M 12 (antes 12, en esta tanda 0, sin candidato 0) · comparados ahora: ninguno · contradicciones 0 · solapamientos 0 · estilo 0 · INDEXAR · portero: versión cambiada 0, retenida sólo por pendientes 0',
+      '   24/12 10:30:00 · Geranios · bandeja · N 12 de M 12 (antes 12, en esta tanda 0, sin candidato 0) · comparados ahora: ninguno · contradicciones 0 · solapamientos 0 · estilo 0 · INDEXAR · portero: versión cambiada 0, retenida sólo por pendientes 0 · ⚠️ trozos: no consta (anterior al arreglo)',
+    ]);
+  }, 60_000);
+
+  it('de dónde salieron los trozos: sólo en la bandeja, y se distingue lo anterior al arreglo', async () => {
+    await documento(9, { name: 'Geranios', nube: 'g' });
+    const c = (de: number, del: number) => ({ 'portero.version_cambiada': 0, 'trozos.de_la_version_en_espera': de, 'trozos.del_texto_recibido': del });
+    await analisis(1, { hora: '2026-12-24T09:00:00Z', documento: 9, c: c(1, 0) });
+    await analisis(2, { hora: '2026-12-24T09:01:00Z', documento: 9, c: c(0, 1) });
+    await analisis(3, { hora: '2026-12-24T09:02:00Z', documento: 9, c: { 'portero.version_cambiada': 0 } });
+    await analisis(4, { hora: '2026-12-24T09:03:00Z', documento: 9 });
+    await analisis(5, { hora: '2026-12-24T09:04:00Z', c: c(1, 0) });
+    expect((await bloque(2)).slice(1).map(l => /trozos: .*$/.exec(l)?.[0] ?? 'nada')).toEqual([
+      'trozos: de la versión en espera', 'trozos: del texto recibido', 'trozos: no consta (anterior al arreglo)',
+      'trozos: los suyos (sin versión en espera)', 'nada',
     ]);
   }, 60_000);
 
