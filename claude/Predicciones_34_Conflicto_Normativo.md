@@ -29762,3 +29762,18 @@ sin añadir tandas. Tiene cuatro límites:
 - **Tiene fecha de caducidad.** Con 190 vectores, topK no cuesta nada. En un corpus de cliente con miles, las unidades de
   lectura y los milisegundos crecerán con K, y la cifra hay que volver a medirla.
 - El interruptor sólo se deja encendido junto con la cola (arquitecto, 22/12, 13:40, punto 4). Hoy está borrado.
+
+### EL ENSAYO DE 4d: LA PREDICCIÓN, ANTES DE PULSAR (Code, 23/12/2026)
+
+El plan, las fichas de los dos documentos y la predicción paso a paso están en `claude/ensayo-4d/PLAN_4d.md`; la consulta,
+en `SQL_COLA_03_el_ensayo_de_4d.sql`. Lo central, copiado aquí:
+- **NOR-10 por la cola:** N 15 de M 15 en un solo «Reanalizar rápido» (13 de antes y 2 nuevas), con TIC-01 entre las nuevas y
+  su tarjeta.
+- **El documento nuevo del chat:** M 16 (acepto de 12 a 16); 5, 10, 15 y 16; se añade solo a la última, no antes.
+- **El de la bandeja:** M 17 (acepto de 13 a 17); la versión nueva se retiene con pendientes y se activa con N = M y
+  `portero.version_cambiada` = 0.
+- **Con otra versión llegada:** los tres botones contestan su mensaje, no tocan nada, y «Seguir comparando» no cobra.
+
+**⚠️ Corrige lo escrito el 21/12 a las 19:00**, «conectar Drive, elegir la carpeta y sincronizar» y «una carpeta nueva y
+vacía»: ninguna pantalla deja elegir la carpeta, y al conectar se sincroniza sola la raíz entera del Drive. Hace falta una
+cuenta de Google con el Drive vacío.
