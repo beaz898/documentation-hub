@@ -78,9 +78,6 @@ describe('el cableado de las dos ventanas (se lee el código)', () => {
     expect(leer('components/AnalysisModal/UploadActions.tsx')).toContain('{onSeguir && <BotonDeSeguir onClick={onSeguir} />}');
     expect(leer('app/(authenticated)/chat/page.tsx')).toContain('onSeguir={handleSeguirComparando}');
   });
-  it('la bandeja no pasa el botón todavía (4c-3)', () => {
-    expect(leer('app/(authenticated)/settings/review/page.tsx')).not.toContain('onSeguir');
-  });
   it('la de mejora: el botón y la frase, según seguirEnLaMejora, con el texto y la huella del último análisis', () => {
     const panel = leer('components/improvement/ChatPanel.tsx');
     expect(panel).toContain("coletilla={seguir === 'texto_cambiado' ? FRASE_DEL_TEXTO_CAMBIADO : undefined}");

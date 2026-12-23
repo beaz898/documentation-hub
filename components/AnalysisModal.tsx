@@ -81,7 +81,7 @@ interface AnalysisModalProps {
   onCancel: () => void;
   onImprove: () => void;
   onExhaustive?: () => void;
-  /** 4c-2 (23/12/2026): la tanda siguiente de la cola. Ausente en la bandeja. */
+  /** 4c-2 y 4c-3 (23/12/2026): la tanda siguiente de la cola. */
   onSeguir?: () => void;
   onMinimize?: () => void;
   mode?: 'upload' | 'review';
@@ -90,6 +90,8 @@ interface AnalysisModalProps {
   stagedDecision?: boolean;
   onApproveStaged?: () => void | Promise<void>;
   onDiscardStaged?: () => void | Promise<void>;
+  /** 4c-3: lo que ha contestado el servidor, junto a los botones de la bandeja. */
+  aviso?: string | null;
 }
 
 // ============================================================
@@ -130,7 +132,7 @@ function AnalysisModeBadge({ mode }: { mode: 'quick' | 'exhaustive' }) {
 // ============================================================
 // Main modal
 // ============================================================
-export default function AnalysisModal({ fileName, analysis, guardado, onConfirm, onCancel, onImprove, onExhaustive, onSeguir, onMinimize, mode = 'upload', onMarkAnalyzed, onRemove, stagedDecision = false, onApproveStaged, onDiscardStaged }: AnalysisModalProps) {
+export default function AnalysisModal({ fileName, analysis, guardado, onConfirm, onCancel, onImprove, onExhaustive, onSeguir, onMinimize, mode = 'upload', onMarkAnalyzed, onRemove, stagedDecision = false, onApproveStaged, onDiscardStaged, aviso }: AnalysisModalProps) {
   const t = useTranslations('analysis');
 
   // Los dos avisos se deciden en un solo sitio y con batería (lib/analysis/
@@ -483,6 +485,8 @@ export default function AnalysisModal({ fileName, analysis, guardado, onConfirm,
             stagedDecision={stagedDecision}
             onApprove={onApproveStaged}
             onDiscard={onDiscardStaged}
+            onSeguir={seOfreceSeguir(cola) ? onSeguir : undefined}
+            aviso={aviso}
           />
         ) : (
           <UploadActions

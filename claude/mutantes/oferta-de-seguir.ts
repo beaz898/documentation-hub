@@ -5,7 +5,7 @@ export const definicion: Definicion = {
   fichero: 'lib/analysis/oferta-de-seguir.ts',
   arnes: 'lib/analysis/oferta-de-seguir',
   proyecto: 'suite',
-  tests: 19,
+  tests: 18,
   mutantes: [
     { nombre: 'se ofrece con la tanda vacía', ancla: 'return !!cola && quedanPorComparar(cola) > 0;', cambio: 'return !!cola && quedanPorComparar(cola) >= 0;' },
     { nombre: 'se ofrece mientras N < M, aunque sólo queden los X', ancla: 'return !!cola && quedanPorComparar(cola) > 0;', cambio: 'return !!cola && cola.comparadas < cola.conIndicios;' },

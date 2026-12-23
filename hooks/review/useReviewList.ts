@@ -62,7 +62,8 @@ export function useReviewList() {
   // `enSilencio` (10/12/2026, al cerrar «Mejorar con IA»): sin el estado de carga, que quita la lista de la pantalla,
   // y sin vaciar la selección (`seleccionQueSigue`). Si falla, la lista de antes se queda y sólo lo dice la consola:
   // es la cifra que ya enseñaba la fila antes de existir esta recarga.
-  const fetchList = useCallback(async (enSilencio = false) => {
+  // Devuelve la lista recién leída, o null si falló: quien reabre una ventana tras recargar la necesita ya (4c-3).
+  const fetchList = useCallback(async (enSilencio = false): Promise<ReviewDocument[] | null> => {
     if (!enSilencio) {
       setLoading(true);
       setError(null);
@@ -78,11 +79,13 @@ export function useReviewList() {
       const docs: ReviewDocument[] = Array.isArray(data.documents) ? data.documents : [];
       setDocuments(docs);
       if (enSilencio) setSelectedIds((prev) => seleccionQueSigue(prev, docs.map((d) => d.id)));
+      return docs;
     } catch (err) {
       console.error('[useReviewList] fetch:', err);
-      if (enSilencio) return;
+      if (enSilencio) return null;
       setError('No se pudo cargar la lista de documentos por revisar.');
       setDocuments([]);
+      return null;
     } finally {
       if (!enSilencio) setLoading(false);
     }

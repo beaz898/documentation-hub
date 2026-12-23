@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import BotonDeSeguir from '../BotonDeSeguir';
 
 interface ReviewActionsProps {
   onMarkAnalyzed: () => void | Promise<void>;
@@ -15,6 +16,10 @@ interface ReviewActionsProps {
   onApprove?: () => void | Promise<void>;
   // Descartar la version nueva: discard-staged (la activa sigue sirviendo).
   onDiscard?: () => void | Promise<void>;
+  /** 4c-3 (23/12/2026): la tanda siguiente de la cola. Ausente si estaría vacía. */
+  onSeguir?: () => void;
+  /** Lo que ha contestado el servidor. Aquí, porque la página queda detrás de la ventana. */
+  aviso?: string | null;
 }
 
 export default function ReviewActions({
@@ -25,6 +30,8 @@ export default function ReviewActions({
   stagedDecision = false,
   onApprove,
   onDiscard,
+  onSeguir,
+  aviso,
 }: ReviewActionsProps) {
   const [confirmingRemove, setConfirmingRemove] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -118,6 +125,16 @@ export default function ReviewActions({
   }
 
   return (
+    <>
+    {aviso && (
+      <div role="status" style={{
+        marginTop: 16, padding: '10px 12px', borderRadius: 8, fontSize: 12,
+        background: 'var(--warning-light)', color: 'var(--warning-text)', border: '0.5px solid var(--warning)',
+      }}>
+        {aviso}
+      </div>
+    )}
+    {onSeguir && <BotonDeSeguir onClick={onSeguir} disabled={busy} />}
     <div style={{ display: 'flex', gap: 8, marginTop: 20, flexWrap: 'wrap' }}>
       <button
         onClick={onClose}
@@ -242,5 +259,6 @@ export default function ReviewActions({
         </button>
       )}
     </div>
+    </>
   );
 }

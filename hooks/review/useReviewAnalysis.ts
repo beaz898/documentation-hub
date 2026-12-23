@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react';
 import type { ReviewDocument } from './useReviewList';
 import { useJobPolling, describeJobPhase } from '@/hooks/chat/useJobPolling';
+import { mensajeDelPortero } from './seguir-en-la-bandeja';
 
 export interface ReviewAnalysisError {
   documentId: string;
@@ -25,6 +26,8 @@ export interface ReviewAnalysisSummary {
    *  criterio que `blocked` — no llamar "error" a algo que no lo es. */
   incomplete: number;
   errors: ReviewAnalysisError[];
+  /** 4c-3 (23/12/2026): lo que dice el servidor de cada versión nueva analizada que no se ha activado. No son fallos. */
+  sinActivar: ReviewAnalysisError[];
 }
 
 interface Progress {
@@ -39,15 +42,16 @@ interface Progress {
 /**
  * Lanza el analisis de UN documento.
  *
- * En rapido devuelve null: el efecto ya ocurrio en el servidor y la bandeja se
- * refresca al terminar la tanda. En exhaustivo devuelve el jobId, porque ahi el
- * analisis todavia no ha pasado — solo esta encolado.
+ * En rapido, jobId null: el efecto ya ocurrio en el servidor y la bandeja se
+ * refresca al terminar la tanda; `mensaje` es lo que dice de la version nueva si
+ * no se ha activado. En exhaustivo devuelve el jobId, porque ahi el analisis
+ * todavia no ha pasado — solo esta encolado.
  */
 async function analyzeOneDocument(
   doc: ReviewDocument,
   batchDocumentIds: string[],
   exhaustive: boolean,
-): Promise<string | null> {
+): Promise<{ jobId: string | null; mensaje: string | null }> {
   // 1) Leer el texto del documento.
   const textRes = await fetch(`/api/documents/${doc.id}/text`, {
     credentials: 'include',
@@ -89,13 +93,13 @@ async function analyzeOneDocument(
     throw err;
   }
 
-  if (!exhaustive) return null;
-
   const data = await analyzeRes.json().catch(() => ({}));
+  if (!exhaustive) return { jobId: null, mensaje: mensajeDelPortero(data) };
+
   if (!data?.jobId) {
     throw new Error('El analisis exhaustivo se encolo pero no devolvio un identificador de trabajo.');
   }
-  return data.jobId as string;
+  return { jobId: data.jobId as string, mensaje: null };
 }
 
 export function useReviewAnalysis() {
@@ -113,6 +117,7 @@ export function useReviewAnalysis() {
       setAnalyzing(true);
       setSummary(null);
       const errors: ReviewAnalysisError[] = [];
+      const sinActivar: ReviewAnalysisError[] = [];
       let analyzed = 0;
       let incomplete = 0;
 
@@ -124,7 +129,8 @@ export function useReviewAnalysis() {
         setProgress({ current: i + 1, total: documents.length, currentName: doc.name });
         try {
           const batchDocumentIds = documents.filter(d => d.id !== doc.id).map(d => d.id);
-          const jobId = await analyzeOneDocument(doc, batchDocumentIds, exhaustive);
+          const { jobId, mensaje } = await analyzeOneDocument(doc, batchDocumentIds, exhaustive);
+          if (mensaje) sinActivar.push({ documentId: doc.id, documentName: doc.name, message: mensaje });
 
           if (jobId) {
             const job = await pollJob(jobId, (status, elapsed) => {
@@ -165,6 +171,7 @@ export function useReviewAnalysis() {
         blocked: blockedCount,
         incomplete,
         errors,
+        sinActivar,
       };
       setSummary(result);
       setProgress(null);

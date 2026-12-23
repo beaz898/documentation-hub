@@ -7,17 +7,20 @@ import { useReviewList } from '@/hooks/review/useReviewList';
 import type { ReviewDocument } from '@/hooks/review/useReviewList';
 import { useReviewAnalysis } from '@/hooks/review/useReviewAnalysis';
 import { useIndexarSeleccion } from '@/hooks/review/useIndexarSeleccion';
+import { comoReabrir, seguirEnLaBandeja } from '@/hooks/review/seguir-en-la-bandeja';
+import { FASE_DE_SEGUIR } from '@/hooks/chat/seguir-en-el-chat';
 import { seleccionIndexable } from '@/lib/documents/seleccion-indexable';
 import AnalysisModal from '@/components/AnalysisModal';
 import ImprovementModal from '@/components/ImprovementModal';
 import ReviewFolderGroup from '@/components/review/ReviewFolderGroup';
 import ReviewSelectionBar from '@/components/review/ReviewSelectionBar';
+import AvisosDeLaBandeja from '@/components/review/AvisosDeLaBandeja';
 import FeedbackButton from '@/components/feedback/FeedbackButton';
 import { uploadLockMessage } from '@/lib/upload-lock-message';
 
 export default function ReviewPage() {
   const vvHeight = useVisualViewportHeight();
-  const { credits } = useAccount();
+  const { credits, refresh: recargarCreditos } = useAccount();
   const {
     groups,
     loading,
@@ -58,6 +61,10 @@ export default function ReviewPage() {
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [reviewStagedDecision, setReviewStagedDecision] = useState(false);
+  // 23/12/2026: el id del análisis que enseña la ventana. Aprobar una versión lo exige (`aprobacion-a-mano.ts`).
+  const [reviewAnalysisId, setReviewAnalysisId] = useState<string | null>(null);
+  const [siguiendo, setSiguiendo] = useState(false);
+  const [activada, setActivada] = useState<string | null>(null);
 
   // Modal de mejora abierto desde la bandeja (el documento ya esta indexado).
   const [improveTarget, setImproveTarget] = useState<{
@@ -71,10 +78,12 @@ export default function ReviewPage() {
 
   const handleOpenDocument = async (doc: { id: string; name: string; tiene_original_en_la_nube?: boolean }) => {
     setActionError(null);
+    setActivada(null);
     setReviewStagedDecision(false);
     setLoadingAnalysis(true);
     setReviewDoc(doc);
     setReviewAnalysis(null);
+    setReviewAnalysisId(null);
     try {
       const res = await fetch(`/api/documents/${doc.id}/analysis`, {
         credentials: 'include',
@@ -105,10 +114,12 @@ export default function ReviewPage() {
       return;
     }
     setActionError(null);
+    setActivada(null);
     setLoadingAnalysis(true);
     setReviewStagedDecision(true);
     setReviewDoc({ id: doc.id, name: doc.name });
     setReviewAnalysis(null);
+    setReviewAnalysisId(null);
     try {
       const res = await fetch(`/api/analysis-results/${resultId}`, {
         credentials: 'include',
@@ -122,6 +133,7 @@ export default function ReviewPage() {
         return;
       }
       setReviewAnalysis(data.analysis);
+      setReviewAnalysisId(data.analysisResultId ?? null);
     } catch (err) {
       console.error('[review] cargar analisis del staged:', err);
       setActionError('No se pudo cargar el analisis de la version nueva.');
@@ -135,7 +147,40 @@ export default function ReviewPage() {
   const closeReviewModal = () => {
     setReviewDoc(null);
     setReviewAnalysis(null);
+    setReviewAnalysisId(null);
     setReviewStagedDecision(false);
+  };
+
+  // 4c-3: la tanda siguiente de la cola (`seguir-en-la-bandeja.ts`). La ventana se esconde mientras tanto; si algo falla,
+  // vuelve como estaba, con el aviso.
+  const huellaDelAnalisis = typeof reviewAnalysis?.huellaDelAnalizado === 'string' ? reviewAnalysis.huellaDelAnalizado : null;
+  const handleSeguir = async () => {
+    if (!reviewDoc || !huellaDelAnalisis || siguiendo) return;
+    const { id, name } = reviewDoc;
+    setActionError(null);
+    setSiguiendo(true);
+    await seguirEnLaBandeja({ id, name, huella: huellaDelAnalisis }, {
+      leerTexto: () => fetch(`/api/documents/${id}/text`, { credentials: 'include' }),
+      pedir: (cuerpo) => fetch('/api/analyze-v2', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cuerpo),
+      }),
+      cerrarYRecargar: async () => { closeReviewModal(); await recargarEnSilencio(); },
+      recargarYReabrir: async () => {
+        const lista = await recargarEnSilencio();
+        if (!lista) setActionError('El análisis ha terminado, pero no se pudo recargar la lista. Recarga la página.');
+        const doc = lista?.find((d) => d.id === id);
+        const como = comoReabrir(doc);
+        if (!doc || como === 'cerrar') closeReviewModal();
+        else if (como === 'decidir') await handleDecideDocument(doc);
+        else await handleOpenDocument(doc);
+      },
+      avisar: (texto, bueno) => { if (bueno) setActivada(texto); else setActionError(texto); },
+    });
+    setSiguiendo(false);
+    void recargarCreditos();
   };
 
   const handleMarkAnalyzed = async () => {
@@ -177,6 +222,17 @@ export default function ReviewPage() {
     }
   };
 
+  // El fallo de activar o de descartar la versión nueva. Si ya no es la que se ve (409), se cierra la ventana y se refresca
+  // la lista; el motivo lo pinta quien llama.
+  const errorDeLaDecision = async (res: Response): Promise<Error> => {
+    const data = await res.json().catch(() => ({}));
+    if (data.errorType === 'version_no_revisada') {
+      closeReviewModal();
+      await recargarEnSilencio();
+    }
+    return new Error(data.error || `Error ${res.status}`);
+  };
+
   // Activar la version nueva (F-11): mark-analyzed con approveStaged:true. El endpoint
   // dispara swapDocumentVectors (la generacion staged pasa a activa, la vieja se borra)
   // y rellena reviewed_at DESPUES del swap, que lo habia reseteado a NULL en su P2: el
@@ -190,11 +246,10 @@ export default function ReviewPage() {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ approveStaged: true }),
+        body: JSON.stringify({ approveStaged: true, analysisResultId: reviewAnalysisId }),
       });
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || `Error ${res.status}`);
+        throw await errorDeLaDecision(res);
       }
       closeReviewModal();
       await refetch();
@@ -214,10 +269,11 @@ export default function ReviewPage() {
       const res = await fetch(`/api/documents/${reviewDoc.id}/discard-staged`, {
         method: 'POST',
         credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ analysisResultId: reviewAnalysisId }),
       });
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || `Error ${res.status}`);
+        throw await errorDeLaDecision(res);
       }
       closeReviewModal();
       await refetch();
@@ -262,6 +318,7 @@ export default function ReviewPage() {
     // La lista de seleccionados la da useReviewList: aqui no se vuelve a derivar.
     if (selectedDocs.length === 0) return;
     clearSummary();
+    setActivada(null);
     await analyze(selectedDocs, { exhaustive });
     await refetch();
   };
@@ -327,6 +384,10 @@ export default function ReviewPage() {
           </div>
         )}
 
+        {!loading && !error && (
+          <AvisosDeLaBandeja error={actionError} activada={activada} analisis={summary} indexado={resumenIndexado} />
+        )}
+
         {!loading && !error && totalPending === 0 && (
           <div style={{ padding: '48px 20px', textAlign: 'center' }}>
             <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', margin: 0 }}>
@@ -340,89 +401,6 @@ export default function ReviewPage() {
 
         {!loading && !error && totalPending > 0 && (
           <>
-            {actionError && (
-              <div
-                style={{
-                  marginBottom: 16,
-                  padding: '10px 12px',
-                  borderRadius: 8,
-                  fontSize: 12,
-                  background: '#fef3c7',
-                  color: '#92400e',
-                  border: '0.5px solid var(--border)',
-                }}
-              >
-                {actionError}
-              </div>
-            )}
-
-            {summary && (
-              <div
-                style={{
-                  marginBottom: 16,
-                  padding: '10px 12px',
-                  borderRadius: 8,
-                  fontSize: 12,
-                  background: summary.failed > 0 ? '#fef3c7' : summary.blocked > 0 ? '#dbeafe' : '#dcfce7',
-                  color: summary.failed > 0 ? '#92400e' : summary.blocked > 0 ? '#1e40af' : '#166534',
-                  border: '0.5px solid var(--border)',
-                }}
-              >
-                {summary.analyzed} analizado{summary.analyzed === 1 ? '' : 's'}
-                {summary.failed > 0 && `, ${summary.failed} con error`}
-                {summary.blocked > 0 && `, ${summary.blocked} sin analizar (hay un análisis en curso)`}
-                {/* F-71 paso 2: incompleto NO es error — el análisis existe y sus
-                    créditos se devolvieron. Se dice aparte, como blocked. */}
-                {summary.incomplete > 0 && `, ${summary.incomplete} incompleto${summary.incomplete === 1 ? '' : 's'} (fallaron etapas; no se cobraron)`}
-                {summary.blocked > 0 && (
-                  <div style={{ marginTop: 4 }}>
-                    {summary.errors.find((e) => e.blocked)?.message}
-                  </div>
-                )}
-                {summary.errors.filter((e) => !e.blocked).length > 0 && (
-                  <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
-                    {summary.errors.filter((e) => !e.blocked).map((e) => (
-                      <li key={e.documentId}>
-                        {e.documentName}: {e.message}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
-
-            {/* Resultado de la tanda de indexado. Mismo formato que el del
-                análisis a propósito: la pantalla tiene dos tandas y no debe
-                obligar a leerlas de dos maneras distintas. */}
-            {resumenIndexado && (
-              <div
-                style={{
-                  marginBottom: 16,
-                  padding: '10px 12px',
-                  borderRadius: 8,
-                  fontSize: 12,
-                  background: resumenIndexado.fallidos > 0 ? '#fef3c7' : '#dcfce7',
-                  color: resumenIndexado.fallidos > 0 ? '#92400e' : '#166534',
-                  border: '0.5px solid var(--border)',
-                }}
-              >
-                {resumenIndexado.indexados} anadido{resumenIndexado.indexados === 1 ? '' : 's'} al corpus
-                {/* Los que fallaron siguen en la bandeja: no hay nada que
-                    recuperar, sólo que volver a pulsar. */}
-                {resumenIndexado.fallidos > 0 &&
-                  `, ${resumenIndexado.fallidos} con error (siguen en la bandeja)`}
-                {resumenIndexado.errores.length > 0 && (
-                  <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
-                    {resumenIndexado.errores.map((e) => (
-                      <li key={e.documentId}>
-                        {e.documentName}: {e.message}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
-
             {/* Controles superiores */}
             <div
               style={{
@@ -490,7 +468,7 @@ export default function ReviewPage() {
         )}
       </div>
 
-      {loadingAnalysis && (
+      {(loadingAnalysis || siguiendo) && (
         <div
           style={{
             position: 'fixed',
@@ -504,11 +482,11 @@ export default function ReviewPage() {
             zIndex: 50,
           }}
         >
-          Cargando analisis...
+          {siguiendo ? FASE_DE_SEGUIR : 'Cargando analisis...'}
         </div>
       )}
 
-      {reviewDoc && reviewAnalysis && (
+      {reviewDoc && reviewAnalysis && !siguiendo && (
         <AnalysisModal
           fileName={reviewDoc.name}
           analysis={reviewAnalysis}
@@ -521,6 +499,8 @@ export default function ReviewPage() {
           stagedDecision={reviewStagedDecision}
           onApproveStaged={handleApproveStaged}
           onDiscardStaged={handleDiscardStaged}
+          onSeguir={huellaDelAnalisis ? handleSeguir : undefined}
+          aviso={actionError}
         />
       )}
 
