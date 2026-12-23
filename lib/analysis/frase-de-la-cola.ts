@@ -45,6 +45,12 @@ export function fraseDeLaCola(c: CifrasDeLaCola): string | null {
   ].join(' ');
 }
 
+/** 4c (arquitecto, 22/12/2026, 22:30): el texto no es el del último análisis. La dicen el servidor (409) y la ventana de mejora. */
+export const FRASE_DEL_TEXTO_CAMBIADO = 'El texto ha cambiado desde el último análisis: al reanalizar, la comparación empieza de nuevo.';
+
+/** 4c (arquitecto, 23/12/2026, 08:20): SÓLO al seguir comparando; en los demás casos, el mensaje de `lib/subida/referencia.ts`. */
+export const FRASE_DEL_FICHERO_CADUCADO = 'El fichero subido ha caducado. Vuelve a subirlo: lo ya comparado no se pierde.';
+
 const entero = (v: unknown): number | null => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null);
 
 /**

@@ -413,6 +413,7 @@ export interface FinalAnalysis {
    *  `content_hash` y que `comparaciones_de_parejas.analizado_hash`). La ponen las dos entradas del pipeline, también al
    *  duplicado exacto. Ausente = anterior. LECTOR desde el 21/12/2026 (3c): con la cola, la memoria de una subida sin
    *  documento (`leerMemoriaPorHuella`). CONTRATO: se mueve si y sólo si cambia el texto analizado; se calcula con
-   *  `huellaDelTexto` y con ninguna otra, o la memoria dejaría de encontrar sus pasadas. */
+   *  `huellaDelTexto` y con ninguna otra, o la memoria dejaría de encontrar sus pasadas. SEGUNDO LECTOR desde el
+   *  23/12/2026 (4c-1): «Seguir comparando» la devuelve y la ruta la comprueba antes de cobrar (`seguir-comparando.ts`). */
   huellaDelAnalizado?: string;
 }

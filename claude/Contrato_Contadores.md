@@ -359,7 +359,7 @@ abierto después del contrato:
   | `cola.comparadas_antes` | Documentos de la cola ya comparados con este mismo texto y este mismo juez (modelo y plantilla), en el régimen de la pareja entera, en su versión de hoy |
   | `cola.leidas_en_parte` | De las comparadas (antes y ahora), las de estado `cortada`: cuentan como comparadas |
   | `cola.pendientes` | Con indicios y sin comparar al cerrar la pasada (M − N) |
-  | `cola.sin_candidato` | Con indicios, sin comparar y sin candidato de la recuperación: no se pueden comparar. ESPERADO CERO |
+  | `cola.sin_candidato` | Con indicios, sin comparar y sin candidato de la recuperación: no se pueden comparar. ESPERADO CERO (la cola sale de los mismos matches que los candidatos); si no lo es, además la línea `COLA_SIN_CANDIDATO` del registro, con X y M |
   | `cola.fallo_al_leer` | Por ANÁLISIS, 1 si falló la lectura de lo comparado o de las versiones: nada contó como comparado y se comparó la primera tanda otra vez |
   | `cola.sin_requisitos` | Por ANÁLISIS, 1 si la cola estaba encendida sin la criba calculada o sin la pareja entera: corrió el rerank |
 
@@ -385,6 +385,13 @@ abierto después del contrato:
   |---|---|
   | `cola.no_activa_por_pendientes` | Versión en espera (bandeja, `document_staged`) sin problemas de corpus que el portero no activa porque quedan pendientes |
   | `cola.no_anade_por_pendientes` | Análisis sin documento (la subida del chat) sin ningún problema que sale con `limpio: false` porque quedan pendientes. Cuenta lo que decide el servidor, no lo que hace la pantalla: también una pasada nueva desde la ventana de mejora, que no añade sola |
+
+  **«Seguir comparando» con otro texto — 23/12/2026 (commit 4c-1; `seguir-comparando.ts`).** Se rechaza antes de cobrar,
+  así que no hay análisis que lleve contadores: NO está en el catálogo ni en `pipeline_counters`. Es una fila de
+  `usage_logs` con `success = false` (no gasta cuota), 0 créditos y sin nombre de fichero. Se cuentan las filas.
+  | `usage_logs.error_message` | Qué cuenta |
+  |---|---|
+  | `cola.seguir_texto_cambiado` | Peticiones de «Seguir comparando» con un texto en la petición cuya huella no es la del último análisis, o sin huella: 409, sin cobro |
 
 - **La búsqueda honda — 22/12/2026 (arquitecto, 12:05 y 13:00, punto 2; `busqueda-honda.ts`).** Sólo el rápido, y sólo
   con `ANALYSIS_BUSQUEDA_HONDA` a «50» o «100» (cualquier otro valor, o ninguno, la deja apagada). **No añade contador:**

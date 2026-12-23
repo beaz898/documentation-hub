@@ -23,6 +23,8 @@ import { agruparSinTumbar } from '@/lib/analysis/grupos-de-hallazgos';
 import { conLoRecordado, lineaDeLoRecordado } from '@/lib/analysis/resumen-con-lo-recordado';
 import { mergeCounters } from '@/lib/analysis/counters';
 import { caminoDelAnalisis, problemasDelAnalisis, puertaDeLaCola } from '@/lib/analysis/puerta-de-la-cola';
+import { FRASE_DEL_TEXTO_CAMBIADO } from '@/lib/analysis/frase-de-la-cola';
+import { elTextoHaCambiado, esSeguirComparando, filaDeTextoCambiado, mensajeDeLaSubida } from '@/lib/analysis/seguir-comparando';
 import { usageContext } from '@/lib/observability/usage-context';
 import { persistLLMUsage } from '@/lib/observability/record-usage';
 import { generateContentHash } from '@/lib/analysis/hash-check';
@@ -57,7 +59,7 @@ export const maxDuration = 120;
 
 /**
  * Analyze v2 — pipeline de 4 etapas con LLM-as-judge.
- * Body: { storagePath?, fileName, text?, exhaustive?, excludeFingerprints? }
+ * Body: { storagePath?, fileName, text?, exhaustive?, excludeFingerprints?, seguirComparando?, huellaDelAnalizado? }
  *
  * Modo rápido: ejecuta el pipeline síncrono y devuelve el resultado.
  * Modo exhaustivo: crea un job en analysis_jobs y devuelve el jobId.
@@ -109,6 +111,8 @@ export async function POST(req: NextRequest) {
     
     const body = await req.json();
     const { ref, storagePath: rutaDelCuerpo, fileName: fileNameDelCuerpo, text: directText, exhaustive, excludeFingerprints: rawExcludeFps, batchDocumentIds: rawBatchDocumentIds } = body;
+    // 4c-1 (23/12/2026): «Seguir comparando», la tanda siguiente de la cola (`seguir-comparando.ts`).
+    const sigue = esSeguirComparando(body);
 
     // ⚠️ B.204 — el fichero es OPCIONAL aquí (existe la rama de `text` directo),
     // así que la guarda solo corre cuando viene ALGUNA de las dos formas de
@@ -130,7 +134,8 @@ export async function POST(req: NextRequest) {
         'analyze-v2', secretoDeFirma,
       );
       if (!origen.ok) {
-        return NextResponse.json({ error: origen.mensaje, errorType: `ref_${origen.motivo}` }, { status: 403 });
+        const mensaje = mensajeDeLaSubida({ sigue, motivo: origen.motivo, mensaje: origen.mensaje });
+        return NextResponse.json({ error: mensaje, errorType: `ref_${origen.motivo}` }, { status: 403 });
       }
       storagePath = origen.ruta;
       // Por la ref el nombre lo puso el servidor. Por el camino viejo sigue
@@ -228,6 +233,12 @@ export async function POST(req: NextRequest) {
 
     if (!fileName) {
       return NextResponse.json({ error: 'fileName requerido' }, { status: 400 });
+    }
+
+    // 4c-1: seguir es con el MISMO texto. Si no lo es, se dice aquí, antes del límite diario y del cobro.
+    if (elTextoHaCambiado({ sigue, texto: directText, huella: body.huellaDelAnalizado })) {
+      await logUsage(supabase, filaDeTextoCambiado({ userId, orgId, latencyMs: Date.now() - startedAt }));
+      return NextResponse.json({ error: FRASE_DEL_TEXTO_CAMBIADO, errorType: 'texto_cambiado' }, { status: 409 });
     }
 
     // Rate limiting (límite separado para rápido y exhaustivo)
@@ -924,6 +935,9 @@ export async function POST(req: NextRequest) {
         // 4a (22/12/2026): el N de M de la cola, que pinta 4b («Comparado a fondo con N de M documentos con indicios»).
         // Sólo el rápido la lleva: el exhaustivo (`worker/src/index.ts`) no tiene cola.
         cola: analysis.cola,
+        // 4c-1 (23/12/2026): la huella del texto analizado, opaca; «Seguir comparando» la devuelve y se comprueba antes de
+        // cobrar. Sólo con la cola: sin ella no hay con qué seguir.
+        huellaDelAnalizado: analysis.cola ? analysis.huellaDelAnalizado : undefined,
         // F-82: `pipelineCounters` NO entra en esta lista, y la omisión es
         // DELIBERADA — no el olvido que documenta el comentario de arriba. Son
         // contadores de incidencia (claude/Contrato_Contadores.md): telemetría

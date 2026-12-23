@@ -262,5 +262,10 @@ export async function prepararLaCola(a: {
     lecturaFallida = true;
     console.error(`[cola] codigo=COLA_FALLO_AL_LEER; nada cuenta como comparado | org=${a.orgId} | ${errorParaElRegistro(e)}`);
   }
-  return decidirLaTanda({ orden, disponibles, comparadas, tamano: TAMANO_DE_LA_TANDA, lecturaFallida });
+  const decision = decidirLaTanda({ orden, disponibles, comparadas, tamano: TAMANO_DE_LA_TANDA, lecturaFallida });
+  // X, ESPERADO CERO: la cola sale de los mismos matches que los candidatos (`la-cola-sale-de-los-candidatos.test.ts`).
+  if (decision.sinCandidato > 0) {
+    console.warn(`[cola] codigo=COLA_SIN_CANDIDATO | org=${a.orgId} | x=${decision.sinCandidato} | m=${decision.conIndicios}`);
+  }
+  return decision;
 }

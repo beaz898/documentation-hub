@@ -178,6 +178,24 @@ describe('prepararLaCola: lee lo comparado de este texto con este juez', () => {
     });
 });
 
+describe('COLA_SIN_CANDIDATO: la línea del registro, sólo cifras', () => {
+  const cola = ['a', 'b', 'c'].map(documentId => ({ documentId }));
+  const versiones = ['a', 'b', 'c'].map(id => ({ id, content_hash: H(id), active_generation: 1 }));
+  const con = (candidatos: string[]) => prepararLaCola({
+    supabase: supabase({ filas: [], versiones }).cliente, orgId: 'org', textoDelAnalizado: 'texto', cola, candidatos: candidatos.map(cand), modelo: 'm', plantilla: 'p',
+  });
+  it('con uno sin candidato, sale una vez con X y M', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect((await con(['a', 'c'])).sinCandidato).toBe(1);
+    expect(warn.mock.calls).toEqual([['[cola] codigo=COLA_SIN_CANDIDATO | org=org | x=1 | m=3']]);
+  });
+  it('con X = 0, no sale', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect((await con(['a', 'b', 'c'])).sinCandidato).toBe(0);
+    expect(warn).not.toHaveBeenCalled();
+  });
+});
+
 describe('laColaDeLaPasada: sólo el rápido, con su interruptor, la criba calculada y la pareja entera', () => {
   const calculada = { estado: 'calculada' as const, criba: { cola: [{ documentId: 'a' }] } } as unknown as Parameters<typeof laColaDeLaPasada>[0]['criba'];
   const base = (o: Partial<Parameters<typeof laColaDeLaPasada>[0]> = {}) => ({
