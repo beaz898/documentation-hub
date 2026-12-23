@@ -154,7 +154,7 @@ describe('la ruta sólo llama (app/api/analyze-v2/route.ts)', () => {
     expect(decide).toBeLessThan(ruta.indexOf('const saveResult = await saveAnalysisResult('));
   });
   it('sus contadores se guardan con el análisis', () => {
-    expect(ruta).toContain('pipelineCounters: mergeCounters(analysis.pipelineCounters, marcado.contadores, puerta.contadores) },');
+    expect(ruta).toContain('pipelineCounters: mergeCounters(analysis.pipelineCounters, contadoresDeLosTrozos, marcado.contadores, puerta.contadores) },');
   });
   it('el portero pregunta a la puerta, y sólo ella decide; el swap queda en el else', () => {
     expect(ruta).toContain("} else if (!puerta.portero.activa) {");

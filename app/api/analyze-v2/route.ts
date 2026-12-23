@@ -21,7 +21,7 @@ import { interruptorDelArbitro, llamarAlModelo } from '@/lib/analysis/preguntar-
 import { descartadasParaElArbitro, leerTextosOLanzar } from '@/lib/analysis/descartes-para-el-arbitro';
 import { agruparSinTumbar } from '@/lib/analysis/grupos-de-hallazgos';
 import { conLoRecordado, lineaDeLoRecordado } from '@/lib/analysis/resumen-con-lo-recordado';
-import { mergeCounters } from '@/lib/analysis/counters';
+import { mergeCounters, type PipelineCounters } from '@/lib/analysis/counters';
 import { caminoDelAnalisis, MENSAJE_DE_OTRA_VERSION, problemasDelAnalisis, puertaDeLaCola } from '@/lib/analysis/puerta-de-la-cola';
 import { FRASE_DEL_TEXTO_CAMBIADO } from '@/lib/analysis/frase-de-la-cola';
 import { elTextoHaCambiado, esSeguirComparando, filaDeTextoCambiado, mensajeDeLaSubida } from '@/lib/analysis/seguir-comparando';
@@ -38,6 +38,7 @@ import { documentoPropietario as documentoPropietarioVerificado } from '@/lib/an
 import { resolverDocumentoDeLosDescartes, sujetosDelAnalisis, unicoExcluido } from '@/lib/analysis/sujetos';
 import { estructuraDeLaBandeja, puedeUsarLaEstructura } from '@/lib/analysis/estructura-del-modal';
 import { trozosParaElRapido } from '@/lib/analysis/trozos-del-editor';
+import { leerSegmentosEnEspera, trozosDelRevisado } from '@/lib/analysis/trozos-del-revisado';
 import { resolverOrigenDelFichero } from '@/lib/subida/referencia';
 import { secretoDeFirma } from '@/lib/analysis/secreto';
 import { pickSampledTexts } from '@/lib/analysis/muestras';
@@ -423,19 +424,22 @@ export async function POST(req: NextRequest) {
     // sigue usando el troceado de chunkText: mismo comportamiento que antes.
     let storedChunkTexts: string[] | null = null;
     let storedChunks: StoredChunk[] | null = null;
+    // 23/12/2026 (arquitecto, 19:26, punto 3): con una versión en espera, los trozos son de ESA versión, nunca de la activa
+    // (`trozos-del-revisado.ts`). Sus dos contadores se guardan abajo; sin versión en espera no hay ninguno.
+    let contadoresDeLosTrozos: PipelineCounters = {};
     if (documentoEnRevision) {
       const documentId = documentoEnRevision;
-      const activeGeneration = await getActiveGeneration(supabase, { orgId, documentId });
-      const fetchedChunks = await getDocumentChunks(supabase, {
-        orgId,
-        documentId,
-        generation: activeGeneration,
+      const delRevisado = await trozosDelRevisado({
+        conVersionEnEspera: staged !== null, texto: text, nombre: fileName, orgId,
+        leerSegmentos: () => leerSegmentosEnEspera(supabase, orgId, documentId),
+        leerDeLaActiva: async () => getDocumentChunks(supabase, {
+          orgId, documentId, generation: await getActiveGeneration(supabase, { orgId, documentId }),
+        }),
       });
-      if (fetchedChunks.length > 0) {
-        storedChunkTexts = fetchedChunks.map(c => c.text);
-        storedChunks = fetchedChunks;
-      }
-      console.log(`[analyze-v2] chunks persistidos | doc=${documentId} | gen=${activeGeneration} | encontrados=${fetchedChunks.length} | fallback=${storedChunkTexts === null}`);
+      storedChunkTexts = delRevisado.consultas;
+      storedChunks = delRevisado.trozos;
+      contadoresDeLosTrozos = delRevisado.contadores;
+      console.log(`[analyze-v2] trozos del revisado | doc=${documentId} | en_espera=${staged !== null} | n=${storedChunks?.length ?? 0} | del_texto_recibido=${contadoresDeLosTrozos['trozos.del_texto_recibido'] ?? 0}`);
     }
 
     // ⚠️ B.177 — EL RESCATE DE ESTRUCTURA PARA EL MODAL DE LA BANDEJA.
@@ -456,7 +460,8 @@ export async function POST(req: NextRequest) {
     // FALLA HACIA HOY: si la guarda dice que no, o no hay chunks, se sigue en
     // plano exactamente como antes. Un falso «no» cuesta lo que ya costaba; el
     // que no puede pasar es el falso «sí», y ése exige colisión de hash.
-    if (!storedChunks && documentoConEstructura) {
+    // Lee la generación ACTIVA: con una versión en espera no se entra.
+    if (!storedChunks && !staged && documentoConEstructura) {
       const activeGeneration = await getActiveGeneration(supabase, { orgId, documentId: documentoConEstructura });
       // 07/12/2026 (deuda del 06/12): el texto del editor se compara con el `full_text` del documento, no con los
       // trozos unidos, que no lo reconstruyen en los documentos con secciones partidas (`estructuraDeLaBandeja`).
@@ -779,7 +784,7 @@ export async function POST(req: NextRequest) {
       orgId,
       userId,
       documentName: fileName,
-      analysis: { ...analysis, pipelineCounters: mergeCounters(analysis.pipelineCounters, marcado.contadores, puerta.contadores) },
+      analysis: { ...analysis, pipelineCounters: mergeCounters(analysis.pipelineCounters, contadoresDeLosTrozos, marcado.contadores, puerta.contadores) },
       analysisType: 'quick',
       documentId: documentoPropietario,
       // F-101: el propietario PRIMARIO. En el camino del chat el documento no

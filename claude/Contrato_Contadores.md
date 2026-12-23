@@ -395,6 +395,14 @@ abierto después del contrato:
   Si llega entre guardar el análisis y activar, el contador ya está guardado a 0: no se activa igual, y queda la línea
   `VERSION_CAMBIADA_AL_ACTIVAR` del registro, con la organización y el id del documento.
 
+  **De qué versión son los trozos — 23/12/2026 (arquitecto, 19:26, punto 3; `lib/analysis/trozos-del-revisado.ts`).** Con
+  cola o sin ella. Los emite la ruta del rápido, por ANÁLISIS, siempre que hay versión en espera: uno a 1 y el otro a 0.
+  Sin ella, ninguno. Un análisis con `portero.version_cambiada` y sin éstos es ANTERIOR al arreglo: leyó el texto viejo.
+  | Contador | Qué cuenta |
+  |---|---|
+  | `trozos.de_la_version_en_espera` | La búsqueda y el juez leyeron los trozos rehechos de los segmentos de esa versión, comprobados contra el texto recibido |
+  | `trozos.del_texto_recibido` | No había segmentos, no se pudieron leer o no daban ese texto: se troceó el texto recibido, sin celdas de tablas. ESPERADO CERO |
+
   **«Seguir comparando» con otro texto — 23/12/2026 (commit 4c-1; `seguir-comparando.ts`).** Se rechaza antes de cobrar,
   así que no hay análisis que lleve contadores: NO está en el catálogo ni en `pipeline_counters`. Es una fila de
   `usage_logs` con `success = false` (no gasta cuota), 0 créditos y sin nombre de fichero. Se cuentan las filas.

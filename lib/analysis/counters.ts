@@ -53,6 +53,7 @@ type Stage =
   | 'grupos'
   | 'arbitro'
   | 'portero'
+  | 'trozos'
   | 'averia'
   | 'criba'
   | 'parejas'
@@ -367,6 +368,9 @@ export const COUNTER_CATALOGUE = [
   ...CONTADORES_DE_LA_PUERTA,
   // 23/12/2026: la versión en espera ya no es la analizada (`version-analizada.ts`). Con cola o sin ella.
   'portero.version_cambiada',
+  // 23/12/2026: con versión en espera, de dónde salieron los trozos del analizado (`trozos-del-revisado.ts`).
+  'trozos.de_la_version_en_espera',
+  'trozos.del_texto_recibido',
 ] as const satisfies readonly `${Stage}.${string}`[];
 
 export type CounterName = (typeof COUNTER_CATALOGUE)[number];
