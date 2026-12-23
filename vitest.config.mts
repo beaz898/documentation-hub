@@ -165,6 +165,10 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'arneses',
+          // El tope de un caso SIN tope propio (23/12/2026): sin esta línea heredaba los 15 s de la suite, y una base
+          // PGlite con la máquina cargada puede pasarlos. Hoy le hacía falta a `seg/supabase-seguridad-anon.test.ts`.
+          // Los que llevan el suyo (60-240 s) mandan sobre éste.
+          testTimeout: 60_000,
           include: ['claude/arneses/**/*.test.ts'],
           exclude: [...configDefaults.exclude, 'claude/arneses/pglite-fuera-del-producto.test.ts', 'claude/arneses/sql-rls-y-to.test.ts'],
         },
