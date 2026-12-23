@@ -386,6 +386,15 @@ abierto después del contrato:
   | `cola.no_activa_por_pendientes` | Versión en espera (bandeja, `document_staged`) sin problemas de corpus que el portero no activa porque quedan pendientes |
   | `cola.no_anade_por_pendientes` | Análisis sin documento (la subida del chat) sin ningún problema que sale con `limpio: false` porque quedan pendientes. Cuenta lo que decide el servidor, no lo que hace la pantalla: también una pasada nueva desde la ventana de mejora, que no añade sola |
 
+  **La versión en espera cambió durante el análisis — 23/12/2026 (arquitecto, 09:20, punto 3; `lib/documents/version-analizada.ts`).**
+  Con cola o sin ella. Lo emite la ruta del rápido, por ANÁLISIS, 0 o 1, siempre que hay versión en espera; sin ella, no va.
+  | Contador | Qué cuenta |
+  |---|---|
+  | `portero.version_cambiada` | Análisis de una versión en espera que, al cerrar, ya no es la que espera (Drive trajo otra): no se activa, y el análisis no se ata a la nueva. Entonces `cola.no_activa_por_pendientes` va a 0 |
+
+  Si llega entre guardar el análisis y activar, el contador ya está guardado a 0: no se activa igual, y queda la línea
+  `VERSION_CAMBIADA_AL_ACTIVAR` del registro, con la organización y el id del documento.
+
   **«Seguir comparando» con otro texto — 23/12/2026 (commit 4c-1; `seguir-comparando.ts`).** Se rechaza antes de cobrar,
   así que no hay análisis que lleve contadores: NO está en el catálogo ni en `pipeline_counters`. Es una fila de
   `usage_logs` con `success = false` (no gasta cuota), 0 créditos y sin nombre de fichero. Se cuentan las filas.

@@ -52,6 +52,7 @@ type Stage =
   | 'memoria'
   | 'grupos'
   | 'arbitro'
+  | 'portero'
   | 'averia'
   | 'criba'
   | 'parejas'
@@ -364,6 +365,8 @@ export const COUNTER_CATALOGUE = [
   ...CONTADORES_DE_LA_COLA,
   // la puerta de la cola — 22/12/2026 (commit 4a). En `contadores-de-la-cola.ts`; su contrato, en claude/Contrato_Contadores.md.
   ...CONTADORES_DE_LA_PUERTA,
+  // 23/12/2026: la versión en espera ya no es la analizada (`version-analizada.ts`). Con cola o sin ella.
+  'portero.version_cambiada',
 ] as const satisfies readonly `${Stage}.${string}`[];
 
 export type CounterName = (typeof COUNTER_CATALOGUE)[number];

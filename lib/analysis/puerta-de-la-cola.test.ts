@@ -4,7 +4,7 @@ import type { CampoDeLaCola } from './cola-de-parejas';
 import { CONTADORES_DE_LA_PUERTA } from './contadores-de-la-cola';
 import { mergeCounters } from './counters';
 import {
-  caminoDelAnalisis, colaPendiente, MENSAJE_POR_HALLAZGOS, puertaDeLaCola, type CaminoDelAnalisis,
+  caminoDelAnalisis, colaPendiente, MENSAJE_DE_OTRA_VERSION, MENSAJE_POR_HALLAZGOS, puertaDeLaCola, type CaminoDelAnalisis,
 } from './puerta-de-la-cola';
 
 /** LA PUERTA DE LA COLA (22/12/2026, commit 4a): con documentos con indicios sin comparar, nada se activa ni se añade solo. */
@@ -44,22 +44,24 @@ describe('caminoDelAnalisis', () => {
 });
 
 describe('puertaDeLaCola', () => {
-  const p = (c: CampoDeLaCola | undefined, hasIssues: boolean, hasCorpusIssues: boolean, camino: CaminoDelAnalisis) =>
-    puertaDeLaCola({ cola: c, hasIssues, hasCorpusIssues, camino });
+  const p = (c: CampoDeLaCola | undefined, hasIssues: boolean, hasCorpusIssues: boolean, camino: CaminoDelAnalisis, otraVersion = false) =>
+    puertaDeLaCola({ cola: c, hasIssues, hasCorpusIssues, camino, otraVersion });
+  const SIN_CAMBIO = { 'portero.version_cambiada': 0 };
 
-  it('sin cola, nada cambia: limpio = !hasIssues, el portero frena sólo por hallazgos, y ningún contador', () => {
+  it('sin cola, nada cambia: limpio = !hasIssues, el portero frena sólo por hallazgos, y ningún contador de la cola', () => {
     for (const camino of ['version_en_espera', 'sin_documento', 'otro'] as const) {
-      expect(p(undefined, false, false, camino)).toEqual({ limpio: true, portero: { activa: true }, contadores: {} });
-      expect(p(undefined, true, false, camino)).toEqual({ limpio: false, portero: { activa: true }, contadores: {} });
-      expect(p(undefined, true, true, camino)).toEqual({ limpio: false, portero: { activa: false, mensaje: MENSAJE_POR_HALLAZGOS }, contadores: {} });
+      const contadores = camino === 'version_en_espera' ? SIN_CAMBIO : {};
+      expect(p(undefined, false, false, camino)).toEqual({ limpio: true, portero: { activa: true }, contadores });
+      expect(p(undefined, true, false, camino)).toEqual({ limpio: false, portero: { activa: true }, contadores });
+      expect(p(undefined, true, true, camino)).toEqual({ limpio: false, portero: { activa: false, mensaje: MENSAJE_POR_HALLAZGOS }, contadores });
     }
   });
 
   it('con la cola completa, como sin cola, y los dos contadores a cero', () => {
     const cero = { 'cola.no_activa_por_pendientes': 0, 'cola.no_anade_por_pendientes': 0 };
-    expect(p(cola(10, 10), false, false, 'version_en_espera')).toEqual({ limpio: true, portero: { activa: true }, contadores: cero });
+    expect(p(cola(10, 10), false, false, 'version_en_espera')).toEqual({ limpio: true, portero: { activa: true }, contadores: { ...cero, ...SIN_CAMBIO } });
     expect(p(cola(10, 10), false, false, 'sin_documento')).toEqual({ limpio: true, portero: { activa: true }, contadores: cero });
-    expect(p(cola(10, 10), true, true, 'version_en_espera')).toEqual({ limpio: false, portero: { activa: false, mensaje: MENSAJE_POR_HALLAZGOS }, contadores: cero });
+    expect(p(cola(10, 10), true, true, 'version_en_espera')).toEqual({ limpio: false, portero: { activa: false, mensaje: MENSAJE_POR_HALLAZGOS }, contadores: { ...cero, ...SIN_CAMBIO } });
   });
 
   it('LA PUERTA DEL PORTERO: con pendientes y sin hallazgos, no activa, dice cuántos quedan y lo cuenta', () => {
@@ -69,7 +71,7 @@ describe('puertaDeLaCola', () => {
       mensaje: 'La nueva versión no se ha activado todavía. Comparado a fondo con 5 de 13 documentos con indicios. Quedan 8. Revísala en la bandeja.',
     });
     expect(r.limpio).toBe(false);
-    expect(r.contadores).toEqual({ 'cola.no_activa_por_pendientes': 1, 'cola.no_anade_por_pendientes': 0 });
+    expect(r.contadores).toEqual({ 'cola.no_activa_por_pendientes': 1, 'cola.no_anade_por_pendientes': 0, ...SIN_CAMBIO });
   });
 
   it('el portero, con hallazgos y pendientes: el mensaje de siempre y cuántos quedan; no lo cuenta (no lo frenó sólo la cola)', () => {
@@ -117,6 +119,24 @@ describe('puertaDeLaCola', () => {
     });
   });
 
+  it('OTRA VERSIÓN EN ESPERA (23/12): no se activa, lo dice y lo cuenta, con cola o sin ella; manda sobre los hallazgos y los pendientes', () => {
+    const portero = { activa: false, mensaje: MENSAJE_DE_OTRA_VERSION, otraVersion: true };
+    expect(MENSAJE_DE_OTRA_VERSION).toBe('Ha llegado una versión nueva mientras se analizaba. No se ha activado: analízala.');
+    expect(p(undefined, false, false, 'version_en_espera', true)).toEqual({ limpio: true, portero, contadores: { 'portero.version_cambiada': 1 } });
+    for (const [c, problemas] of [[cola(10, 10), false], [cola(5, 13), false], [cola(5, 13), true], [undefined, true]] as const) {
+      const r = p(c, problemas, problemas, 'version_en_espera', true);
+      expect(r.portero).toEqual(portero);
+      expect(r.contadores['portero.version_cambiada']).toBe(1);
+      expect(r.contadores['cola.no_activa_por_pendientes'] ?? 0).toBe(0);   // no la frenó sólo la cola
+    }
+  });
+
+  it('fuera de la versión en espera no hay nada que activar: ni frena ni se cuenta', () => {
+    for (const camino of ['sin_documento', 'otro'] as const) {
+      expect(p(undefined, false, false, camino, true)).toEqual({ limpio: true, portero: { activa: true }, contadores: {} });
+    }
+  });
+
   it('los dos contadores están en el catálogo y viajan', () => {
     const todos = Object.fromEntries(CONTADORES_DE_LA_PUERTA.map(k => [k, 1]));
     expect(mergeCounters(todos)).toEqual(todos);
@@ -128,7 +148,7 @@ describe('la ruta sólo llama (app/api/analyze-v2/route.ts)', () => {
   const ruta = readFileSync('app/api/analyze-v2/route.ts', 'utf8').replace(/\r\n/g, '\n');
   it('la puerta se decide con la cola y los sujetos, después de los dos criterios de problemas y antes de guardar', () => {
     expect(ruta.split('puertaDeLaCola(').length - 1).toBe(1);
-    expect(ruta).toContain('const puerta = puertaDeLaCola({\n      cola: analysis.cola, hasIssues, hasCorpusIssues,\n      camino: caminoDelAnalisis({ conVersionEnEspera: staged !== null, documentoEnRevision, documentoPropietario }),\n    });');
+    expect(ruta).toContain('const puerta = puertaDeLaCola({\n      cola: analysis.cola, hasIssues, hasCorpusIssues,\n      camino: caminoDelAnalisis({ conVersionEnEspera: staged !== null, documentoEnRevision, documentoPropietario }),\n      otraVersion: ');
     const decide = ruta.indexOf('const puerta = puertaDeLaCola(');
     expect(decide).toBeGreaterThan(ruta.indexOf('const { hasIssues, hasCorpusIssues } = problemasDelAnalisis(analysis);'));
     expect(decide).toBeLessThan(ruta.indexOf('const saveResult = await saveAnalysisResult('));
@@ -141,7 +161,7 @@ describe('la ruta sólo llama (app/api/analyze-v2/route.ts)', () => {
     expect(ruta).toContain('versionPromotedMessage = puerta.portero.mensaje;');
     expect(ruta).not.toContain('} else if (hasCorpusIssues) {');
     const frena = ruta.indexOf('} else if (!puerta.portero.activa) {');
-    const swap = ruta.indexOf("const swapResult = await swapDocumentVectors(supabase, orgId, documentoEnRevision, 'contenido_validado');");
+    const swap = ruta.indexOf("const swapResult = await swapDocumentVectors(supabase, orgId, documentoEnRevision, 'contenido_validado', huellaDeLoAnalizado);");
     expect(swap).toBeGreaterThan(frena);
   });
   it('la respuesta lleva `limpio` en el sobre, junto a `hasIssues`, y la cola en el análisis', () => {

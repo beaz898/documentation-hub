@@ -9,6 +9,7 @@ import { EXTRACTOR_VERSION } from '@/lib/chunking';
 import { deleteDocumentChunksBelowGeneration } from '@/lib/persist-chunks';
 import { camposDePromocion } from '@/lib/documents/promocion';
 import type { MotivoDeConmutacion } from '@/lib/documents/promocion';
+import { esLaVersionAnalizada } from '@/lib/documents/version-analizada';
 
 /**
  * Promueve la generación "staged" (ya validada) de un documento a ACTIVA, de forma
@@ -34,6 +35,7 @@ export interface SwapResult {
   ok: boolean;
   swapped: boolean;      // true si se completaron las 4 patas
   noop: boolean;         // true si no había staged (nada que promover)
+  otraVersion?: boolean; // true si el staged no es el que se analizó: no se ha tocado nada (23/12/2026)
   error?: string;
 }
 
@@ -42,6 +44,9 @@ export async function swapDocumentVectors(
   orgId: string,
   documentId: string,
   motivo: MotivoDeConmutacion,
+  /** `huellaDelTexto` de lo analizado: sólo se promueve si el staged es ESE texto. La pasa quien activa tras un análisis
+   *  (`analyze-v2`). Sin ella, como siempre: la aprobación a mano y la reparación del índice no la mandan. */
+  huellaDelAnalizado?: string,
 ): Promise<SwapResult> {
   const result: SwapResult = { ok: false, swapped: false, noop: false };
 
@@ -60,6 +65,13 @@ export async function swapDocumentVectors(
   if (!staged) {
     result.ok = true;
     result.noop = true;
+    return result;
+  }
+
+  // Antes de tocar nada: Drive puede haber dejado aquí otra versión desde que se analizó ésta.
+  if (huellaDelAnalizado !== undefined && !esLaVersionAnalizada(staged.full_text, huellaDelAnalizado)) {
+    result.ok = true;
+    result.otraVersion = true;
     return result;
   }
 

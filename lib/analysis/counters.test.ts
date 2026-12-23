@@ -171,6 +171,8 @@ describe('el catálogo', () => {
       'cola.traidos_grupos_de_tablas', 'cola.traidas_sin_analisis', 'cola.fallo_al_traer',
       // 4a (22/12/2026): la puerta de la cola (`puerta-de-la-cola.ts`).
       'cola.no_activa_por_pendientes', 'cola.no_anade_por_pendientes',
+      // 23/12/2026: otra versión en espera al cerrar el análisis (`lib/documents/version-analizada.ts`).
+      'portero.version_cambiada',
     ]);
   });
 
@@ -180,7 +182,7 @@ describe('el catálogo', () => {
     // La lista va DUPLICADA del tipo Stage a proposito, con el mismo criterio
     // que el canario del catalogo: anadir una etapa tiene que pasar por aqui.
     // Derivarla exportando Stage la haria automatica y dejaria de avisar.
-    const etapas = ['diff.tablas', 'diff.vision', 'diff.clave', 'diff.celdas', 'diff.clasificacion', 'seleccion', 'verificador', 'juez', 'ubicacion', 'descartes', 'memoria', 'grupos', 'arbitro', 'averia', 'criba', 'parejas', 'cola'];
+    const etapas = ['diff.tablas', 'diff.vision', 'diff.clave', 'diff.celdas', 'diff.clasificacion', 'seleccion', 'verificador', 'juez', 'ubicacion', 'descartes', 'memoria', 'grupos', 'arbitro', 'averia', 'criba', 'parejas', 'cola', 'portero'];
     for (const name of COUNTER_CATALOGUE) {
       expect(etapas.some(e => name.startsWith(`${e}.`)), `"${name}" sin apellido de etapa`).toBe(true);
     }

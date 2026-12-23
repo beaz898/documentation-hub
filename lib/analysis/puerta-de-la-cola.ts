@@ -67,14 +67,15 @@ export function caminoDelAnalisis(s: {
   return s.documentoPropietario === null ? 'sin_documento' : 'otro';
 }
 
-export type DecisionDelPortero = { activa: true } | { activa: false; mensaje: string };
+/** `otraVersion`: la que espera no es la analizada; el análisis no se ata a ella. */
+export type DecisionDelPortero = { activa: true } | { activa: false; mensaje: string; otraVersion?: true };
 
 export interface PuertaDeLaCola {
   /** Sin problemas y sin pendientes. Sin cola, `!hasIssues`, como antes. */
   limpio: boolean;
   /** Sólo tiene sentido en `version_en_espera`. */
   portero: DecisionDelPortero;
-  /** Con `analysis.cola`, los dos de la puerta (también a cero); sin ella, ninguno. */
+  /** Con `analysis.cola`, los dos de la puerta (también a cero); con versión en espera, `portero.version_cambiada`. */
   contadores: PipelineCounters;
 }
 
@@ -82,32 +83,43 @@ export interface PuertaDeLaCola {
 export const MENSAJE_POR_HALLAZGOS =
   'La nueva versión tiene hallazgos en el corpus y no se ha activado todavía. Revísala en la bandeja para decidir si activarla.';
 
+/** Drive trajo otra versión durante el análisis (arquitecto, 23/12/2026, 09:20, punto 3c; `version-analizada.ts`). */
+export const MENSAJE_DE_OTRA_VERSION = 'Ha llegado una versión nueva mientras se analizaba. No se ha activado: analízala.';
+
 /** El mensaje del portero con la frase de la cola detrás (`fraseDeLaCola`, 4b), si la hay. */
 const conLaFrase = (antes: string, c: CampoDeLaCola, despues = ''): string =>
   [antes, fraseDeLaCola(c), despues].filter(t => t).join(' ');
 
 /**
  * PURA. `hasIssues`: cualquier problema, también de estilo (lo que hoy decide el chat). `hasCorpusIssues`: sólo los de
- * corpus (lo que hoy decide el portero; el estilo no frena una versión).
+ * corpus (lo que hoy decide el portero; el estilo no frena una versión). `otraVersion` (`haLlegadoOtraVersion`) manda
+ * sobre los dos: lo encontrado es de una versión que ya no está. Con cola o sin ella.
  */
 export function puertaDeLaCola(e: {
   cola?: CampoDeLaCola;
   hasIssues: boolean;
   hasCorpusIssues: boolean;
   camino: CaminoDelAnalisis;
+  otraVersion: boolean;
 }): PuertaDeLaCola {
   const pendiente = colaPendiente(e);
+  const enEspera = e.camino === 'version_en_espera';
+  const cambiada = enEspera && e.otraVersion;
   let portero: DecisionDelPortero;
-  if (e.hasCorpusIssues) {
+  if (cambiada) {
+    portero = { activa: false, mensaje: MENSAJE_DE_OTRA_VERSION, otraVersion: true };
+  } else if (e.hasCorpusIssues) {
     portero = { activa: false, mensaje: pendiente && e.cola ? conLaFrase(MENSAJE_POR_HALLAZGOS, e.cola) : MENSAJE_POR_HALLAZGOS };
   } else if (pendiente && e.cola) {
     portero = { activa: false, mensaje: conLaFrase('La nueva versión no se ha activado todavía.', e.cola, 'Revísala en la bandeja.') };
   } else {
     portero = { activa: true };
   }
-  const contadores: PipelineCounters = e.cola === undefined ? {} : {
+  const deLaVersion: PipelineCounters = enEspera ? { 'portero.version_cambiada': cambiada ? 1 : 0 } : {};
+  const contadores: PipelineCounters = e.cola === undefined ? deLaVersion : {
+    ...deLaVersion,
     // SÓLO la cola: sin pendientes, el portero la habría activado.
-    'cola.no_activa_por_pendientes': e.camino === 'version_en_espera' && pendiente && !e.hasCorpusIssues ? 1 : 0,
+    'cola.no_activa_por_pendientes': enEspera && !cambiada && pendiente && !e.hasCorpusIssues ? 1 : 0,
     // SÓLO la cola: sin pendientes, el análisis habría salido limpio. Cuenta lo que decide el servidor, no lo que hace la
     // pantalla: también una nueva pasada de la ventana de mejora, que no añade sola.
     'cola.no_anade_por_pendientes': e.camino === 'sin_documento' && pendiente && !e.hasIssues ? 1 : 0,

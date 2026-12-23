@@ -59,7 +59,7 @@ async function cadena(o: {
   });
   const analysis = await agruparSinTumbar(juntarLoTraido(recordado, o.traido.aLaVista), { analizado: NOR, leerCandidatos, nuevoId: () => 'g' });
   const problemas = problemasDelAnalisis(analysis);
-  return { analysis, problemas, puerta: puertaDeLaCola({ cola: analysis.cola, ...problemas, camino: caminoDelAnalisis(o.camino) }) };
+  return { analysis, problemas, puerta: puertaDeLaCola({ cola: analysis.cola, ...problemas, camino: caminoDelAnalisis(o.camino), otraVersion: false }) };
 }
 
 const BANDEJA = { documentoEnRevision: 'nor-10', documentoPropietario: 'nor-10', conVersionEnEspera: true };

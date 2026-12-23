@@ -13,7 +13,7 @@ import { reembolsoDelAnalisis } from '@/lib/reembolso-por-etapa';
 import type { UsageAccumulator } from '@/lib/observability/usage-context';
 import { checkUploadLock } from '@/lib/upload-lock';
 import { saveAnalysisResult } from '@/lib/persist-analysis';
-import { escribirLasParejas, type ParejaPreparada } from '@/lib/analysis/comparaciones-de-parejas';
+import { escribirLasParejas, huellaDelTexto, type ParejaPreparada } from '@/lib/analysis/comparaciones-de-parejas';
 import { leerDescartesConCitas, leerTextosActuales, lineaDelReconocimiento, marcarSinTumbar } from '@/lib/analysis/marcar-descartes-del-rapido';
 import { leerCandidatosDelCorpus, leerMemoria, leerMemoriaPorHuella, recordarSinTumbar, type Contradiccion } from '@/lib/analysis/memoria-de-hallazgos';
 import { juntarLoTraido, nadaTraido, type LoTraido } from '@/lib/analysis/lo-ya-comparado';
@@ -22,7 +22,7 @@ import { descartadasParaElArbitro, leerTextosOLanzar } from '@/lib/analysis/desc
 import { agruparSinTumbar } from '@/lib/analysis/grupos-de-hallazgos';
 import { conLoRecordado, lineaDeLoRecordado } from '@/lib/analysis/resumen-con-lo-recordado';
 import { mergeCounters } from '@/lib/analysis/counters';
-import { caminoDelAnalisis, problemasDelAnalisis, puertaDeLaCola } from '@/lib/analysis/puerta-de-la-cola';
+import { caminoDelAnalisis, MENSAJE_DE_OTRA_VERSION, problemasDelAnalisis, puertaDeLaCola } from '@/lib/analysis/puerta-de-la-cola';
 import { FRASE_DEL_TEXTO_CAMBIADO } from '@/lib/analysis/frase-de-la-cola';
 import { elTextoHaCambiado, esSeguirComparando, filaDeTextoCambiado, mensajeDeLaSubida } from '@/lib/analysis/seguir-comparando';
 import { usageContext } from '@/lib/observability/usage-context';
@@ -30,6 +30,7 @@ import { persistLLMUsage } from '@/lib/observability/record-usage';
 import { generateContentHash } from '@/lib/analysis/hash-check';
 import { getStagedForDocument } from '@/lib/document-staged';
 import { swapDocumentVectors } from '@/lib/document-swap';
+import { haLlegadoOtraVersion } from '@/lib/documents/version-analizada';
 import { checkAndAcquireAnalysisLock, releaseAnalysisLock, analysisLockMessage } from '@/lib/analysis-lock';
 import { getDocumentChunks, getActiveGeneration, toStoredChunks } from '@/lib/read-chunks';
 import type { StoredChunk } from '@/lib/read-chunks';
@@ -723,10 +724,16 @@ export async function POST(req: NextRequest) {
     // lo de esta tanda, lo recordado y lo traído de las tandas anteriores (`problemasDelAnalisis`, `puerta-de-la-cola.ts`).
     const { hasIssues, hasCorpusIssues } = problemasDelAnalisis(analysis);
 
+    // 23/12/2026: Drive puede haber traído otra versión mientras se analizaba ésta. Se vuelve a leer antes de decidir y de
+    // guardar, para contarlo; la activación lo comprueba otra vez (`version-analizada.ts`).
+    const huellaDeLoAnalizado = huellaDelTexto(text);
+    const stagedAlCerrar = staged && documentoEnRevision ? await getStagedForDocument(supabase, documentoEnRevision, orgId) : null;
+
     // 4a (22/12/2026): con documentos con indicios sin comparar, nada se activa ni se añade solo (`puerta-de-la-cola.ts`).
     const puerta = puertaDeLaCola({
       cola: analysis.cola, hasIssues, hasCorpusIssues,
       camino: caminoDelAnalisis({ conVersionEnEspera: staged !== null, documentoEnRevision, documentoPropietario }),
+      otraVersion: haLlegadoOtraVersion([staged, stagedAlCerrar], huellaDeLoAnalizado),
     });
 
     const latencyMs = Date.now() - startedAt;
@@ -836,23 +843,30 @@ export async function POST(req: NextRequest) {
         // fecha"). saveResult.ok esta garantizado aqui (esta rama vive dentro del
         // bloque donde el save fue ok). Fallo del update: se loguea, no bloquea (la
         // bandeja caeria a la heuristica por fecha, degradacion suave).
-        if (saveResult.ok) {
+        // 23/12/2026: si ha llegado otra version, NO se ata: este analisis es de la anterior, y la bandeja ofreceria
+        // aprobar la nueva como si fuera suyo. Sin puntero, la fila dice «pendiente de análisis».
+        if (saveResult.ok && !puerta.portero.otraVersion) {
           const { error: ptrError } = await supabase
             .from('document_staged')
             .update({ analysis_result_id: saveResult.id })
             .eq('document_id', documentoEnRevision)
-            .eq('org_id', orgId);
+            .eq('org_id', orgId)
+            .eq('content_hash', staged.contentHash);
           if (ptrError) {
             console.error('[analyze-v2] puntero staged->analisis:', ptrError.message);
           }
         }
       } else {
-        const swapResult = await swapDocumentVectors(supabase, orgId, documentoEnRevision, 'contenido_validado');
+        const swapResult = await swapDocumentVectors(supabase, orgId, documentoEnRevision, 'contenido_validado', huellaDeLoAnalizado);
         if (swapResult.swapped) {
           versionPromoted = true;
         } else {
           versionPromoted = false;
-          if (!swapResult.ok) {
+          if (swapResult.otraVersion) {
+            // Llegó entre guardar y activar: el análisis ya está guardado y no admite contador. Queda el código.
+            console.warn(`[analyze-v2] codigo=VERSION_CAMBIADA_AL_ACTIVAR | org=${orgId} | doc=${documentoEnRevision}`);
+            versionPromotedMessage = MENSAJE_DE_OTRA_VERSION;
+          } else if (!swapResult.ok) {
             console.error('[analyze-v2] swap fallo:', swapResult.error);
             versionPromotedMessage =
               'El análisis se guardó, pero la nueva versión no se pudo activar. Sigue pendiente y se reintentará automáticamente.';

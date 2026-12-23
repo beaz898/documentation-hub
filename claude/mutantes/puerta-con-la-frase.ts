@@ -5,7 +5,7 @@ export const definicion: Definicion = {
   fichero: 'lib/analysis/puerta-de-la-cola.ts',
   arnes: 'lib/analysis/puerta-de-la-cola',
   proyecto: 'suite',
-  tests: 28,
+  tests: 30,
   mutantes: [
     { nombre: 'el portero con hallazgos no dice la frase', ancla: '? conLaFrase(MENSAJE_POR_HALLAZGOS, e.cola) :', cambio: '? MENSAJE_POR_HALLAZGOS :' },
     { nombre: 'el portero con pendientes no dice «Revísala»', ancla: ", e.cola, 'Revísala en la bandeja.') };", cambio: ', e.cola) };' },
