@@ -14,6 +14,8 @@ import type { Problem, ProblemType, RawAnalysis } from './improvement/problems';
 import { mensajeDelReanalisisDeEstilo } from './improvement/resultado-reanalisis-estilo';
 import { problemasDelModal, resumenDelSaludo, textoDelReanalisis, textoDelSaludo } from './improvement/grupos-de-problemas';
 import type { ModoDelReanalisis } from './improvement/modo-del-reanalisis';
+import { fraseDeLaCola } from '@/lib/analysis/frase-de-la-cola';
+import { seguirEnLaMejora } from '@/lib/analysis/oferta-de-seguir';
 
 /** Returns the full paragraph (bounded by \n\n) that contains `fragment`. */
 function findParagraphContaining(text: string, fragment: string): string | null {
@@ -233,6 +235,8 @@ function ImprovementModalDesktop({
     selectionLimits,
     coberturaDeCandidatos,
     colaDelAnalisis,
+    textoAnalizado,
+    huellaDelAnalizado,
     dismissProblem,
     coordenadasDescartadas,
   } = useCrossDocAnalysis(analysis, initialText, storagePath, refDeSubida, reviewedDocumentId);
@@ -431,12 +435,14 @@ function ImprovementModalDesktop({
 
   const handleReanalyzeAll = useCallback(async (modo: ModoDelReanalisis) => {
     const result = await reanalyzeAll(textRef.current, fileName, existingDocWithSameName?.id, modo);
-    if (!result) {
-      addAssistantMessage(t('reanalyzeFailed'));
+    if ('fallo' in result) {
+      // 4c-2: al seguir comparando se dice lo que contestó el servidor (el fichero caducado, el texto cambiado).
+      addAssistantMessage((modo === 'seguir' && result.mensaje) || t('reanalyzeFailed'));
       return;
     }
 
-    addAssistantMessage(textoDelReanalisis(result.problems, ALL_TYPES, styleProblems.length, t, tipo => ta(SECCION[tipo])));
+    addAssistantMessage(textoDelReanalisis(result.problems, ALL_TYPES, styleProblems.length, t, tipo => ta(SECCION[tipo]),
+      modo === 'seguir' ? `He seguido comparando. ${(result.cola && fraseDeLaCola(result.cola)) ?? ''}`.trim() : undefined));
   }, [reanalyzeAll, fileName, existingDocWithSameName?.id, styleProblems.length, addAssistantMessage, t, ta]);
 
   const {
@@ -610,6 +616,10 @@ function ImprovementModalDesktop({
             selectionLimits={selectionLimits}
             coberturaDeCandidatos={coberturaDeCandidatos}
             colaDelAnalisis={colaDelAnalisis}
+            seguir={seguirEnLaMejora({
+              cola: colaDelAnalisis, huella: huellaDelAnalizado, desdeLaBandeja: !!reviewedDocumentId,
+              textoActual: text, textoAnalizado,
+            })}
             tableDiffs={analysis.tableDiffs}
             documentName={fileName}
             messages={chatMessages}

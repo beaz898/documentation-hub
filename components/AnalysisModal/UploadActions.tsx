@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { sufijoDeCoste } from '@/lib/coste-visible';
+import BotonDeSeguir from '../BotonDeSeguir';
 
 interface UploadActionsProps {
   isExhaustive: boolean;
@@ -9,6 +10,10 @@ interface UploadActionsProps {
   onImprove: () => void;
   onConfirm: () => void;
   onExhaustive?: () => void;
+  /** 4c-2: sólo llega si la tanda siguiente no estaría vacía. */
+  onSeguir?: () => void;
+  /** 4c-2: cuántos quedan sin comparar, junto a «Añadir al corpus», que sigue disponible. */
+  textoPendiente?: string | null;
 }
 
 export default function UploadActions({
@@ -17,11 +22,15 @@ export default function UploadActions({
   onImprove,
   onConfirm,
   onExhaustive,
+  onSeguir,
+  textoPendiente,
 }: UploadActionsProps) {
   const t = useTranslations('analysis');
 
   return (
     <>
+      {onSeguir && <BotonDeSeguir onClick={onSeguir} />}
+
       {/* Exhaustive analysis button */}
       {!isExhaustive && onExhaustive && (
         <button
@@ -47,7 +56,10 @@ export default function UploadActions({
       )}
 
       {/* Action buttons */}
-      <div style={{ display: 'flex', gap: 8, marginTop: 20 }}>
+      {textoPendiente && (
+        <p style={{ fontSize: 11, color: 'var(--text-secondary)', textAlign: 'right', margin: '14px 0 0' }}>{textoPendiente}</p>
+      )}
+      <div style={{ display: 'flex', gap: 8, marginTop: textoPendiente ? 6 : 20 }}>
         <button
           onClick={onCancel}
           style={{

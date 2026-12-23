@@ -18,6 +18,16 @@ describe('cuerpoDelModo', () => {
     expect(cuerpoDelModo('rapido', DOC)).toEqual({ exhaustive: false, documentoDeLosDescartes: DOC });
   });
 
+  it('seguir comparando (4c-2): un rápido con la marca y la huella del último análisis, y nada más', () => {
+    expect(cuerpoDelModo('seguir', undefined, 'h1')).toEqual({ exhaustive: false, seguirComparando: true, huellaDelAnalizado: 'h1' });
+    expect(cuerpoDelModo('seguir', undefined, null)).toEqual({ exhaustive: false, seguirComparando: true });
+  });
+
+  it('los otros dos modos no llevan la marca ni la huella, aunque la haya', () => {
+    expect(cuerpoDelModo('rapido', undefined, 'h1')).toEqual({ exhaustive: false });
+    expect(cuerpoDelModo('exhaustivo', DOC, 'h1')).toEqual({ exhaustive: true });
+  });
+
   it('el rápido desde el chat (sin documento): sin el campo', () => {
     expect(cuerpoDelModo('rapido', undefined)).toEqual({ exhaustive: false });
   });
@@ -28,7 +38,7 @@ describe('el cableado', () => {
   const botones = readFileSync('components/improvement/ReanalyzeButtons.tsx', 'utf8');
 
   it('el hook manda el cuerpo del modo, ya no un exhaustive fijo, sobre el texto del editor', () => {
-    expect(hook).toContain('const cuerpo = cuerpoDelModo(modo, reviewedDocumentId);');
+    expect(hook).toContain('const cuerpo = cuerpoDelModo(modo, reviewedDocumentId, huellaDelAnalizado);');
     expect(hook).toContain('...cuerpo,');
     expect(hook).not.toMatch(/exhaustive: true/);
     expect(hook).toContain('text: currentText,');

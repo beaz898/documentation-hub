@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import SelectionLimitNotice, { type SelectionLimitItem } from './SelectionLimitNotice';
 import type { CoberturaDeCandidatos } from '@/lib/analysis/cobertura-de-candidatos';
 import type { CifrasDeLaCola } from '@/lib/analysis/frase-de-la-cola';
@@ -31,12 +32,18 @@ export default function AvisoDeCobertura({
   cobertura,
   limits,
   cola,
+  coletilla,
+  accion,
 }: {
   cobertura?: CoberturaDeCandidatos;
   limits?: SelectionLimitItem[];
   /** 4b (22/12/2026): las cifras de la cola del análisis (`cifrasDeLaCola`). Con la cola, su frase SUSTITUYE a la del
    *  rerank, que con ella no corre; sin cola, o con M = 0, sale la de siempre. */
   cola?: CifrasDeLaCola | null;
+  /** 4c-2 (23/12/2026): sustituye a la frase de «conviene reanalizar» (el texto ya ha cambiado). */
+  coletilla?: string;
+  /** 4c-2: el botón de seguir comparando, bajo la frase que dice cuántos quedan. */
+  accion?: ReactNode;
 }) {
   const frase = textoDelAvisoDeCobertura(cobertura, cola);
 
@@ -96,12 +103,12 @@ export default function AvisoDeCobertura({
                   ranking es de PARECIDO, no de salud. Lo que cambia al corregir
                   es el contenido, y por eso cambia el mapa de afinidades. El
                   texto dice eso y no promete que «ya estarán bien». */}
-              Tras aplicar correcciones conviene reanalizar: al cambiar el contenido cambia
-              también qué documentos son más afines, y la comparación puede incorporar otros.
+              {coletilla ?? 'Tras aplicar correcciones conviene reanalizar: al cambiar el contenido cambia también qué documentos son más afines, y la comparación puede incorporar otros.'}
             </span>
           </p>
         </div>
       )}
+      {pintarCobertura && accion}
       <SelectionLimitNotice limits={limits} />
     </div>
   );

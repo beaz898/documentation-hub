@@ -11,6 +11,7 @@ import { avisosDelAnalisis } from '@/lib/analysis/avisos';
 import { esDuplicadoExacto } from '@/lib/analysis/duplicado-exacto';
 import AvisoDeCobertura from './AvisoDeCobertura';
 import { cifrasDeLaCola } from '@/lib/analysis/frase-de-la-cola';
+import { loPendiente, seOfreceSeguir } from '@/lib/analysis/oferta-de-seguir';
 import type { CoberturaDeCandidatos } from '@/lib/analysis/cobertura-de-candidatos';
 // F-88 ficha A: extraida a componente propio — la ficha del diff necesita el
 // mismo plegado, y copiarlo habria dejado dos que se separan a la primera.
@@ -80,6 +81,8 @@ interface AnalysisModalProps {
   onCancel: () => void;
   onImprove: () => void;
   onExhaustive?: () => void;
+  /** 4c-2 (23/12/2026): la tanda siguiente de la cola. Ausente en la bandeja. */
+  onSeguir?: () => void;
   onMinimize?: () => void;
   mode?: 'upload' | 'review';
   onMarkAnalyzed?: () => void | Promise<void>;
@@ -127,7 +130,7 @@ function AnalysisModeBadge({ mode }: { mode: 'quick' | 'exhaustive' }) {
 // ============================================================
 // Main modal
 // ============================================================
-export default function AnalysisModal({ fileName, analysis, guardado, onConfirm, onCancel, onImprove, onExhaustive, onMinimize, mode = 'upload', onMarkAnalyzed, onRemove, stagedDecision = false, onApproveStaged, onDiscardStaged }: AnalysisModalProps) {
+export default function AnalysisModal({ fileName, analysis, guardado, onConfirm, onCancel, onImprove, onExhaustive, onSeguir, onMinimize, mode = 'upload', onMarkAnalyzed, onRemove, stagedDecision = false, onApproveStaged, onDiscardStaged }: AnalysisModalProps) {
   const t = useTranslations('analysis');
 
   // Los dos avisos se deciden en un solo sitio y con batería (lib/analysis/
@@ -135,11 +138,19 @@ export default function AnalysisModal({ fileName, analysis, guardado, onConfirm,
   // dispararía el reembolso automático sobre un análisis que no lo merece.
   const avisos = avisosDelAnalisis({ guardado, stageFailures: analysis.stageFailures });
 
+  // 4c-2: con documentos con indicios sin comparar, INDEXAR no se enseña como tal (arquitecto, 22/12/2026, 22:30).
+  const cola = cifrasDeLaCola(analysis);
+  const pendiente = loPendiente(cola);
+  const textoPendiente = pendiente ? t(pendiente.clave, { count: pendiente.count }) : null;
+  const sinTerminar = textoPendiente !== null && analysis.recommendation === 'INDEXAR';
+
   const recColor = analysis.recommendation === 'NO_INDEXAR'
     ? { bg: 'var(--danger-light)', text: 'var(--danger-text)', border: 'var(--danger)' }
     : analysis.recommendation === 'REVISAR'
       ? { bg: 'var(--warning-light)', text: 'var(--warning-text)', border: 'var(--warning)' }
-      : { bg: 'var(--success-light)', text: 'var(--success-text)', border: 'var(--success)' };
+      : sinTerminar
+        ? { bg: 'var(--info-light)', text: 'var(--info-text)', border: 'var(--info)' }
+        : { bg: 'var(--success-light)', text: 'var(--success-text)', border: 'var(--success)' };
 
   const hasProblems =
     analysis.isDuplicate ||
@@ -201,7 +212,7 @@ export default function AnalysisModal({ fileName, analysis, guardado, onConfirm,
         <AvisoDeCobertura
           cobertura={analysis.coberturaDeCandidatos}
           limits={analysis.selectionLimits}
-          cola={cifrasDeLaCola(analysis)}
+          cola={cola}
         />
 
         {/* General summary */}
@@ -443,15 +454,19 @@ export default function AnalysisModal({ fileName, analysis, guardado, onConfirm,
                   padding: '12px 16px', borderRadius: 10,
                   background: recColor.bg, borderLeft: `3px solid ${recColor.border}`,
                 }}>
-                  <p style={{ fontSize: 13, fontWeight: 600, color: recColor.text }}>
-                    {analysis.recommendation}
-                  </p>
+                  {!sinTerminar && (
+                    <p style={{ fontSize: 13, fontWeight: 600, color: recColor.text }}>
+                      {analysis.recommendation}
+                    </p>
+                  )}
                   <p style={{ fontSize: 12, color: recColor.text, marginTop: 4, lineHeight: 1.5 }}>
                     {analysis.recommendation === 'NO_INDEXAR'
                       ? t('recommendationNoIndexar')
                       : analysis.recommendation === 'REVISAR'
                         ? t('recommendationRevisar')
-                        : t('recommendationIndexar')}
+                        : sinTerminar
+                          ? (hasProblems ? textoPendiente : `${t('recommendationPending')} ${textoPendiente}`)
+                          : t('recommendationIndexar')}
                   </p>
                 </div>
               </CollapsibleSection>
@@ -476,6 +491,8 @@ export default function AnalysisModal({ fileName, analysis, guardado, onConfirm,
             onImprove={onImprove}
             onConfirm={onConfirm}
             onExhaustive={onExhaustive}
+            onSeguir={seOfreceSeguir(cola) ? onSeguir : undefined}
+            textoPendiente={textoPendiente}
           />
         )}
       </div>

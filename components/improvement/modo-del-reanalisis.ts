@@ -8,12 +8,15 @@
  *     rápido no aplicaría ningún descarte guardado (`resolverDocumentoDeLosDescartes`, `lib/analysis/sujetos.ts`). El
  *     exhaustivo no lo lee, y no se le manda para que su cuerpo siga siendo el de siempre.
  */
-export type ModoDelReanalisis = 'rapido' | 'exhaustivo';
+/** 'seguir' (4c-2, 23/12/2026): un rápido con la marca y la huella del último análisis; el servidor las comprueba antes de cobrar. */
+export type ModoDelReanalisis = 'rapido' | 'exhaustivo' | 'seguir';
 
 export function cuerpoDelModo(
   modo: ModoDelReanalisis,
   reviewedDocumentId: string | undefined,
-): { exhaustive: boolean; documentoDeLosDescartes?: string } {
+  huellaDelAnalizado: string | null = null,
+): { exhaustive: boolean; documentoDeLosDescartes?: string; seguirComparando?: true; huellaDelAnalizado?: string } {
   if (modo === 'exhaustivo') return { exhaustive: true };
+  if (modo === 'seguir') return { exhaustive: false, seguirComparando: true, ...(huellaDelAnalizado ? { huellaDelAnalizado } : {}) };
   return reviewedDocumentId ? { exhaustive: false, documentoDeLosDescartes: reviewedDocumentId } : { exhaustive: false };
 }

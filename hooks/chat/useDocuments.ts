@@ -6,6 +6,7 @@ import { homonimoParaReemplazar } from '@/lib/documents/nombre-corregido';
 import { createClient } from '@/lib/supabase';
 import { useJobPolling } from './useJobPolling';
 import { anadirSolo } from './limpio-de-la-respuesta';
+import { seguirEnElChat } from './seguir-en-el-chat';
 import type { SessionInfo, Document, Message, PendingAnalysis, ImprovementTarget } from './types';
 import type { CambioEnElCorpus } from '@/lib/chat/aviso-de-corpus-cambiado';
 
@@ -40,6 +41,7 @@ export function useDocuments(
     finally { setDocsLoading(false); }
   }, [session]);
 
+  /** `true` sólo si el documento ha entrado en el corpus. */
   async function indexDocument(
     storagePath: string,
     fileName: string,
@@ -47,8 +49,8 @@ export function useDocuments(
     force = false,
     analysisStatus: 'analizado' | 'pendiente' = 'pendiente',
     ref?: string,
-  ) {
-    if (!session) return;
+  ): Promise<boolean> {
+    if (!session) return false;
     const res = await fetch('/api/ingest', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -72,7 +74,7 @@ export function useDocuments(
           await supabase.storage.from('documents').remove([storagePath]);
           addMessage({ id: crypto.randomUUID(), role: 'assistant', content: `**${fileName}** descartado. No se ha añadido al corpus.` });
           await releaseLock();
-          return;
+          return false;
         }
       }
     }
@@ -82,7 +84,7 @@ export function useDocuments(
       await supabase.storage.from('documents').remove([storagePath]);
       addMessage({ id: crypto.randomUUID(), role: 'error', content: data.error || 'Error procesando' });
       await releaseLock();
-      return;
+      return false;
     }
     const data = await res.json();
     addMessage({
@@ -96,6 +98,7 @@ export function useDocuments(
       : { forma: 'anadido', nombre: data.document.name });
     await loadDocuments();
     await releaseLock();
+    return true;
   }
 
   async function handleUpload(file: File) {
@@ -439,6 +442,29 @@ export function useDocuments(
     }
   }
 
+  /** 4c-2 (23/12/2026): la tanda siguiente de la cola, desde la ventana de resultados (`seguir-en-el-chat.ts`). */
+  async function handleSeguirComparando() {
+    if (!pendingAnalysis || !session) return;
+    const antes = pendingAnalysis;
+    setPendingAnalysis(null);
+    // Mientras compara, la barra avanza sola hasta 92, como en la subida.
+    const avance = setInterval(() => setAnalysisProgress(p => (p > 0 && p < 92 ? p + 1 : p)), 700);
+    try {
+      await seguirEnElChat(antes, {
+        pedir: cuerpo => fetch('/api/analyze-v2', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(cuerpo),
+        }),
+        anadir: p => indexDocument(p.storagePath, p.fileName, p.fileSize, false, 'analizado', p.ref),
+        mostrarVentana: setPendingAnalysis,
+        decir: (role, content) => addMessage({ id: crypto.randomUUID(), role, content }),
+        progreso: (porcentaje, fase) => { setAnalysisProgress(porcentaje); setAnalysisPhase(fase); },
+        recargarCreditos: () => { void loadCredits(); },
+      });
+    } finally {
+      clearInterval(avance);
+    }
+  }
+
   async function handleImprovementClose() {
     if (!improvementTarget) return;
     const path = improvementTarget.storagePath;
@@ -488,7 +514,7 @@ export function useDocuments(
     pendingAnalysis, improvementTarget, improvementLoading,
     analysisProgress, analysisPhase,
     handleUpload, handleDelete,
-    handleAnalysisConfirm, handleAnalysisCancel, handleAnalysisImprove, handleExhaustiveAnalysis,
+    handleAnalysisConfirm, handleAnalysisCancel, handleAnalysisImprove, handleExhaustiveAnalysis, handleSeguirComparando,
     handleImprovementClose, handleImprovementIndexed,
   };
 }

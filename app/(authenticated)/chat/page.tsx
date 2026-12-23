@@ -46,7 +46,7 @@ export default function ChatPage() {
     pendingAnalysis, improvementTarget, improvementLoading,
     analysisProgress, analysisPhase,
     handleUpload, handleDelete,
-    handleAnalysisConfirm, handleAnalysisCancel, handleAnalysisImprove, handleExhaustiveAnalysis,
+    handleAnalysisConfirm, handleAnalysisCancel, handleAnalysisImprove, handleExhaustiveAnalysis, handleSeguirComparando,
     handleImprovementClose, handleImprovementIndexed,
   } = useDocuments(session, addMessage, refresh, releaseLock, avisarDelCorpus);
 
@@ -229,6 +229,7 @@ export default function ChatPage() {
             onCancel={handleAnalysisCancel}
             onImprove={handleAnalysisImprove}
             onExhaustive={handleExhaustiveAnalysis}
+            onSeguir={handleSeguirComparando}
             onMinimize={() => setAnalysisMinimized(true)}
           />
         </div>

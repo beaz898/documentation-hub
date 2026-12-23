@@ -15,7 +15,9 @@ import UnsavedAnalysisNotice from '@/components/UnsavedAnalysisNotice';
 import LengthLimitNotice from '@/components/LengthLimitNotice';
 import AvisoDeCobertura from '@/components/AvisoDeCobertura';
 import type { CoberturaDeCandidatos } from '@/lib/analysis/cobertura-de-candidatos';
-import type { CifrasDeLaCola } from '@/lib/analysis/frase-de-la-cola';
+import { FRASE_DEL_TEXTO_CAMBIADO, type CifrasDeLaCola } from '@/lib/analysis/frase-de-la-cola';
+import type { SeguirEnLaMejora } from '@/lib/analysis/oferta-de-seguir';
+import BotonDeSeguir from '@/components/BotonDeSeguir';
 import type { SelectionLimitItem } from '@/components/SelectionLimitNotice';
 import TableCoverageBlock from './TableCoverageBlock';
 import WritingVariantsBlock from './WritingVariantsBlock';
@@ -78,6 +80,8 @@ interface ChatPanelProps {
   coberturaDeCandidatos?: CoberturaDeCandidatos;
   /** 4b (22/12/2026): N, M y X de la cola (`cifrasDeLaCola`). */
   colaDelAnalisis?: CifrasDeLaCola | null;
+  /** 4c-2 (23/12/2026): si se ofrece «Seguir comparando», o si el texto ya no es el analizado (`seguirEnLaMejora`). */
+  seguir?: SeguirEnLaMejora;
 }
 
 export default function ChatPanel({
@@ -93,6 +97,7 @@ export default function ChatPanel({
   selectionLimits,
   coberturaDeCandidatos,
   colaDelAnalisis,
+  seguir = null,
 }: ChatPanelProps) {
   const t = useTranslations('analysis');
 
@@ -113,7 +118,8 @@ export default function ChatPanel({
   const hayCobertura = hayRanuraDeCobertura(tableDiffs);
   const hayVariantes = hayRanuraDeVariantes(tableDiffs);
   const hayIdenticas = hayRanuraDeIdenticas(tableDiffs);
-  const hayAlcance = Boolean(selectionLimits && selectionLimits.length > 0);
+  // 4c-2: también con la cola. Sin ningún problema la caja no se pintaba, y no se veía cuántos quedan ni el botón.
+  const hayAlcance = Boolean(selectionLimits && selectionLimits.length > 0) || Boolean(colaDelAnalisis && colaDelAnalisis.conIndicios > 0);
 
   // Translated labels for group headers (plural) and type badges
   const groupLabels: Record<ProblemType, string> = {
@@ -308,7 +314,19 @@ export default function ChatPanel({
               leerla después de los hallazgos invitaría a creer que la lista
               está completa. Dentro de la caja, como todo lo que produce el
               análisis. */}
-          <AvisoDeCobertura cobertura={coberturaDeCandidatos} limits={selectionLimits} cola={colaDelAnalisis} />
+          <AvisoDeCobertura
+            cobertura={coberturaDeCandidatos}
+            limits={selectionLimits}
+            cola={colaDelAnalisis}
+            coletilla={seguir === 'texto_cambiado' ? FRASE_DEL_TEXTO_CAMBIADO : undefined}
+            accion={seguir === 'ofrecer' ? (
+              <BotonDeSeguir
+                onClick={() => onReanalyzeAll('seguir')}
+                disabled={styleLoading || reanalyzingAll}
+                enCurso={modoEnCurso === 'seguir'}
+              />
+            ) : undefined}
+          />
           {/* F-88, 30/08 — EL ORDEN DE LOS GRUPOS, decidido fuera del pintado.
               «Sin correspondencia» va SEGUNDA, justo tras las contradicciones;
               si no hay contradicciones, primera. La regla y su porqué están en

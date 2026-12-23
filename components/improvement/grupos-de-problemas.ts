@@ -150,9 +150,10 @@ export function totalDelFiltro(problems: readonly Problem[]): number {
 export function textoDelReanalisis(
   problems: readonly Problem[], tipos: readonly ProblemType[], estiloPendiente: number,
   t: Traductor, etiqueta: (tipo: ProblemType) => string,
+  cabecera = 'He reanalizado contradicciones y duplicados contra el corpus.',
 ): string {
   const partes = [
-    'He reanalizado contradicciones y duplicados contra el corpus.',
+    cabecera,
     `📋 ${partesDelResumen(resumenDelSaludo(problems, tipos), t, etiqueta).join('\n\n')}`,
   ];
   const descartados = descartadosDeLasSecciones(problems);

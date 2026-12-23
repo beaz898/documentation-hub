@@ -3,7 +3,7 @@
 import { useState, useCallback, useRef } from 'react';
 import { guardadoDeJob } from '@/lib/analysis/avisos';
 import { avisoDeLimite } from '@/lib/analysis/aviso-de-limite';
-import { cifrasDeLaCola } from '@/lib/analysis/frase-de-la-cola';
+import { cifrasDeLaCola, type CifrasDeLaCola } from '@/lib/analysis/frase-de-la-cola';
 import { problemsFromAnalysis, type Problem, type RawAnalysis } from './problems';
 import { describeJobPhase } from '@/hooks/chat/useJobPolling';
 import { pollJobUntilDone } from './sondeoDelTrabajo';
@@ -14,6 +14,14 @@ import { makeDiscrepancyFingerprint, marcarDescartes } from './descartes-de-la-s
 export interface ReanalyzeResult {
   /** Los problemas del reanálisis, ya marcados: el mensaje del chat los cuenta como el modal (`textoDelReanalisis`). */
   problems: Problem[];
+  /** 4c-2: las cifras de la cola de este análisis, para decir por dónde va la comparación. */
+  cola: CifrasDeLaCola | null;
+}
+
+/** 4c-2 (23/12/2026): el reanálisis no salió. `mensaje`, lo que contestó el servidor; `null` si no contestó. */
+export interface ReanalisisFallido {
+  fallo: true;
+  mensaje: string | null;
 }
 
 /**
@@ -70,6 +78,9 @@ export function useCrossDocAnalysis(
   );
   // 4b (22/12/2026): las cifras de la cola, hermanas de la cobertura y por el mismo camino.
   const [colaDelAnalisis, setColaDelAnalisis] = useState(() => cifrasDeLaCola(initialAnalysis));
+  // 4c-2 (23/12/2026): el texto y la huella del ÚLTIMO análisis. «Seguir comparando» sólo vale con ese texto.
+  const [textoAnalizado, setTextoAnalizado] = useState(textoInicial);
+  const [huellaDelAnalizado, setHuellaDelAnalizado] = useState<string | null>(() => initialAnalysis.huellaDelAnalizado ?? null);
   // 07/12/2026: QUÉ reanálisis está en curso, para que el botón pulsado diga «Reanalizando…». `reanalyzingAll` se deriva.
   const [modoEnCurso, setModoEnCurso] = useState<ModoDelReanalisis | null>(null);
   const reanalyzingAll = modoEnCurso !== null;
@@ -96,13 +107,14 @@ export function useCrossDocAnalysis(
   const reanalyzeAll = useCallback(
     async (
       currentText: string, fileName: string, documentId: string | null | undefined, modo: ModoDelReanalisis,
-    ): Promise<ReanalyzeResult | null> => {
+    ): Promise<ReanalyzeResult | ReanalisisFallido> => {
       setModoEnCurso(modo);
       setLastError(null);
       setReanalyzePhase('Enviando reanálisis...');
+      let mensajeDelServidor: string | null = null;
 
       try {
-        const cuerpo = cuerpoDelModo(modo, reviewedDocumentId);
+        const cuerpo = cuerpoDelModo(modo, reviewedDocumentId, huellaDelAnalizado);
         const crossRes = await fetch('/api/analyze-v2', {
           method: 'POST',
           headers: {
@@ -145,6 +157,7 @@ export function useCrossDocAnalysis(
 
         if (!crossRes.ok) {
           const errData = await crossRes.json().catch(() => ({ error: 'Error desconocido' }));
+          mensajeDelServidor = typeof errData.error === 'string' ? errData.error : null;
           throw new Error(errData.error || `HTTP ${crossRes.status}`);
         }
 
@@ -201,21 +214,24 @@ export function useCrossDocAnalysis(
         setLimiteDeLongitud(avisoDeLimite(analysis));
         setSelectionLimits(analysis.selectionLimits);
         setCobertura(analysis.coberturaDeCandidatos);
-        setColaDelAnalisis(cifrasDeLaCola(analysis));
+        const cola = cifrasDeLaCola(analysis);
+        setColaDelAnalisis(cola);
+        setTextoAnalizado(currentText);
+        setHuellaDelAnalizado(analysis.huellaDelAnalizado ?? null);
         setCrossDocProblems(withDismissed);
 
-        return { problems: withDismissed };
+        return { problems: withDismissed, cola };
       } catch (err) {
         console.warn('[useCrossDocAnalysis] reanalyzeAll failed', err);
         const message = err instanceof Error ? err.message : 'Error desconocido';
         setLastError(`No se pudo reanalizar: ${message}`);
         setReanalyzePhase(null);
-        return null;
+        return { fallo: true, mensaje: mensajeDelServidor };
       } finally {
         setModoEnCurso(null);
       }
     },
-    [reviewedDocumentId]
+    [reviewedDocumentId, huellaDelAnalizado]
   );
 
   /**
@@ -316,5 +332,5 @@ export function useCrossDocAnalysis(
     [reviewedDocumentId],
   );
 
-  return { crossDocProblems, setCrossDocProblems, reanalyzeAll, reanalyzingAll, modoEnCurso, reanalyzePhase, lastError, dismissProblem, coordenadasDescartadas, stageFailureCount, limiteDeLongitud, noGuardado, selectionLimits, coberturaDeCandidatos, colaDelAnalisis };
+  return { crossDocProblems, setCrossDocProblems, reanalyzeAll, reanalyzingAll, modoEnCurso, reanalyzePhase, lastError, dismissProblem, coordenadasDescartadas, stageFailureCount, limiteDeLongitud, noGuardado, selectionLimits, coberturaDeCandidatos, colaDelAnalisis, textoAnalizado, huellaDelAnalizado };
 }

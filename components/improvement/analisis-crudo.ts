@@ -94,4 +94,6 @@ export interface RawAnalysis {
    *  lo habría dejado fuera del tipo sin que `tsc` dijera nada — la prop es
    *  opcional y los datos llegan igual por el JSON. */
   coberturaDeCandidatos?: CoberturaDeCandidatos;
+  /** 4c-1: la huella opaca del texto analizado, sólo con la cola. «Seguir comparando» la devuelve. */
+  huellaDelAnalizado?: string;
 }
