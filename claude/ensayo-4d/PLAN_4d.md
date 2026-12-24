@@ -71,10 +71,20 @@ Google Drive» no se pulsa.
 0. Cerrar todas las ventanas de Doclity con la sesión de la casa. Entrar con el usuario del ensayo y, en «Equipo» (menú de
    la izquierda), comprobar que el correo es el del ensayo. Si no lo es, «Cerrar sesión» y volver a entrar.
 1. Mirar que quedan al menos 120 créditos.
-2. Tener una cuenta de Google con «Mi Drive» vacío, también sin el PDF de bienvenida. Si la aplicación de Google está en
-   modo de pruebas, la cuenta tiene que estar en su lista de usuarios de prueba.
-3. En la barra lateral del chat, «Conectar Google Drive», con esa cuenta. Al volver sincroniza sola y tiene que decir
-   **0 nuevos**. *Si dice otra cosa, o Google bloquea el acceso: parar aquí, con captura. No hay nada encendido.*
+2. La cuenta de Google, una que ya existe, con «Mi Drive» vacío. Por este orden:
+   - **Que NO esté conectada a la Doclity de la casa:** se mira allí el correo de la conexión de Drive. *Si es la misma: parar
+     y no vaciarla.* La siguiente sincronización de la casa borraría los documentos que vinieron de ese Drive.
+   - **Copia, fuera de la papelera, de lo que se vaya a quitar:** Google borra la papelera a los 30 días. *Si algo está
+     compartido con otras personas: parar y decirlo.*
+   - **«Mi Drive» sin nada:** tampoco carpetas, accesos directos ni el PDF de bienvenida. La papelera no hace falta vaciarla, y
+     «Compartido conmigo» no se toca.
+   - **Que nada lo llene durante el ensayo:** ni Google Drive para ordenador, ni otra aplicación que guarde ahí.
+   - Al conectar, Google da a Doclity permiso de lectura de TODO el Drive de esa cuenta.
+   - Si la aplicación de Google está en modo de pruebas, la cuenta tiene que estar en su lista de usuarios de prueba.
+3. En la barra lateral del chat, «Conectar Google Drive», con esa cuenta. Al volver sincroniza sola, y el mensaje tiene que ser
+   exactamente éste, **sin nada detrás**: «Sincronización completada: 0 nuevos, 0 actualizados, 0 eliminados, 0 sin cambios».
+   «0 nuevos» no basta: un fichero que falla o sin texto legible también lo deja en 0, y sale al final («fallido», «sin texto
+   legible»). *Si dice otra cosa, o Google bloquea el acceso: parar aquí, con captura. No hay nada encendido.*
 4. Ejecutar `SQL_COLA_03` en Supabase, copiada de GitHub TAL CUAL, y pegar la salida a Code. **Esperar el conforme de Code**
    sobre lo que NOR-10 ya tiene comparado (bloque 5). Sin él no se sigue.
 5. En Vercel, Production: comprobar que EXISTEN `ANALYSIS_CRIBA_SOMBRA`, `ANALYSIS_PAREJA_ENTERA` y `ANALYSIS_JUDGE_MODEL`.
@@ -142,6 +152,9 @@ Google Drive» no se pulsa.
 31. Ejecutar otra vez `SQL_COLA_03`, igual que la primera, y pegar la salida a Code.
 32. En Vercel, borrar `ANALYSIS_COLA` y `ANALYSIS_BUSQUEDA_HONDA`; Redeploy. Las novelas, los geranios y la conexión se quedan.
 33. Mandar las capturas, numeradas, al arquitecto.
+34. **Mientras esa cuenta siga conectada a la organización del ensayo, no se vuelve a meter nada en ese Drive ni se pulsa
+    «Sincronizar» allí.** Restaurar de la papelera también es meter: por eso la copia del paso 2. Desconectarla se decide
+    aparte, después de la lectura de Code (arquitecto, 24/12, 08:26).
 
 ## 4. La predicción (corregida el 23/12, antes de pulsar; supone arreglado el fallo de arriba)
 
