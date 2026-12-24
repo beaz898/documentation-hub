@@ -184,6 +184,10 @@ rerank, seis como mucho por análisis, y buscó con 100 y con 50: pudo leer FIN-
 TIC-01 y no encontró nada, la cola lo da por comparado, no lo vuelve a leer y **la tarjeta del paso 8 no saldrá**. Lo dice el
 bloque 5; en las pantallas del 22/12 no hay ninguna tarjeta de TIC-01.
 
+**K = 13, FIJADO ANTES DE ENCENDER** (salida del paso 4 pegada por el director; Code, 24/12/2026, 09:13). Faltan FIN-01 y TIC-01, los dos
+que no constan comparados con lo de hoy. El paso 7 queda en **N 15 de M 15: 13 de antes y 2 en esta tanda,
+FIN-01 y TIC-01**, sin «Seguir comparando». La tarjeta del paso 8 puede salir. El resto del paso 4 salió como se predijo.
+
 **Qué la suspende:** que se añada o se active algo con N < M; que una comparación ya hecha se repita con el mismo texto; que
 el paso 25 cobre, active o descarte; que un rápido de una versión en espera no diga «trozos: de la versión en espera»; o que `portero.version_cambiada` no sea 0 en el paso 21.
 
