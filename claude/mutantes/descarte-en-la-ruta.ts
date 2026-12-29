@@ -5,7 +5,7 @@ export const definicion: Definicion = {
   fichero: 'app/api/documents/[id]/discard-staged/route.ts',
   arnes: 'lib/documents/aprobacion-a-mano',
   proyecto: 'suite',
-  tests: 23,
+  tests: 26,
   mutantes: [
     { nombre: 'decide y no frena', ancla: '  if (!decision.sigue) return noEsLaRevisada(decision.mensaje, id, orgId);\n', cambio: '' },
     { nombre: 'se borra sin condición', ancla: "    .eq('analysis_result_id', staged.analysis_result_id)\n", cambio: '' },

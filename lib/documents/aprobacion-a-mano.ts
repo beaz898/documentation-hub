@@ -22,6 +22,10 @@ export const mensajeSeAnalizoOtraVez = (g: GestoSobreLaVersion): string =>
 export const mensajeSinAnalisis = (g: GestoSobreLaVersion): string =>
   `${NO_SE_HA[g]}: recarga la página y vuelve a abrir el documento.`;
 
+/** Se pide activar y ya no hay ninguna en espera: se descartó en otra pestaña, o Drive volvió atrás y la sincronización la
+ *  retiró (arquitecto, 29/12/2026, 17:02). */
+export const MENSAJE_YA_NO_ESPERA = 'Esta versión ya no está en espera. No se ha activado.';
+
 /** El `errorType` del 409, el mismo en las dos rutas: la bandeja lo reconoce para cerrar la ventana y recargar. */
 export const VERSION_NO_REVISADA = 'version_no_revisada';
 

@@ -6,7 +6,7 @@ import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
 import { updateVectorMetadata, buildVectorId } from '@/lib/pinecone/vectors';
 import { swapDocumentVectors } from '@/lib/document-swap';
 import { huellaDelTexto } from '@/lib/analysis/comparaciones-de-parejas';
-import { decisionAMano, mensajeLlegoOtra, VERSION_NO_REVISADA } from '@/lib/documents/aprobacion-a-mano';
+import { decisionAMano, mensajeLlegoOtra, MENSAJE_YA_NO_ESPERA, VERSION_NO_REVISADA } from '@/lib/documents/aprobacion-a-mano';
 
 /** 23/12/2026: la versión en espera ya no es la que el usuario ha revisado. No se toca nada. */
 function noEsLaRevisada(mensaje: string, documentId: string, orgId: string): NextResponse {
@@ -109,6 +109,8 @@ export async function POST(
     // Aprobacion humana (F-11): activar la version nueva (swap) y marcarla revisada.
     const swapResult = await swapDocumentVectors(supabase, orgId, id, 'contenido_validado', huellaDelTexto(stagedRow.full_text));
     if (swapResult.otraVersion) return noEsLaRevisada(mensajeLlegoOtra('activar'), id, orgId);
+    // Se ha ido entre la lectura de arriba y la activacion: no se ha activado nada, y no se marca como revisado.
+    if (swapResult.noop) return noEsLaRevisada(MENSAJE_YA_NO_ESPERA, id, orgId);
     if (!swapResult.swapped && !swapResult.ok) {
       console.error('[mark-analyzed] swap fallo al aprobar:', swapResult.error);
       return NextResponse.json(
@@ -137,6 +139,10 @@ export async function POST(
     }
     return NextResponse.json({ success: true, approved: true, versionPromoted: swapResult.swapped });
   }
+
+  // 29/12/2026: se pide ACTIVAR y no hay nada en espera. Sin esto se marcaba como revisada la version activa y se
+  // contestaba que habia ido bien.
+  if (body?.approveStaged === true) return noEsLaRevisada(MENSAJE_YA_NO_ESPERA, id, orgId);
 
   // Sin staged: comportamiento normal (documento sin versión pendiente).
 

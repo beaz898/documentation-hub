@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  decisionAMano, mensajeLlegoOtra, mensajeSeAnalizoOtraVez, mensajeSinAnalisis, VERSION_NO_REVISADA,
+  decisionAMano, MENSAJE_YA_NO_ESPERA, mensajeLlegoOtra, mensajeSeAnalizoOtraVez, mensajeSinAnalisis, VERSION_NO_REVISADA,
 } from './aprobacion-a-mano';
 
 /** Arquitecto, 23/12/2026, 09:45, punto 2, y 09:58, punto 3: se activa o se descarta lo que el usuario ha revisado, y nada más. */
@@ -55,6 +55,23 @@ describe('el cableado de mark-analyzed (se lee el código)', () => {
     const otra = una("if (swapResult.otraVersion) return noEsLaRevisada(mensajeLlegoOtra('activar'), id, orgId);");
     expect(otra).toBeGreaterThan(ruta.indexOf('swapDocumentVectors(supabase'));
     expect(otra).toBeLessThan(ruta.indexOf('reviewed_at: new Date()'));
+  });
+  it('se pide activar y no hay nada en espera: 409, antes de tocar un vector o marcar nada', () => {
+    expect(MENSAJE_YA_NO_ESPERA).toBe('Esta versión ya no está en espera. No se ha activado.');
+    const nada = una('\n  if (body?.approveStaged === true) return noEsLaRevisada(MENSAJE_YA_NO_ESPERA, id, orgId);\n');
+    expect(nada).toBeGreaterThan(una('\n  if (stagedRow) {\n'));
+    expect(nada).toBeLessThan(una('await updateVectorMetadata('));
+    expect(nada).toBeLessThan(ruta.lastIndexOf('reviewed_at: new Date()'));
+  });
+  it('se va entre la lectura y la activación: tampoco se marca como revisado', () => {
+    const noop = una('    if (swapResult.noop) return noEsLaRevisada(MENSAJE_YA_NO_ESPERA, id, orgId);\n');
+    expect(noop).toBeGreaterThan(una('const swapResult = await swapDocumentVectors('));
+    expect(noop).toBeLessThan(ruta.indexOf('reviewed_at: new Date()'));
+  });
+  it('«Marcar como analizado» no pide activar: sigue su camino de siempre', () => {
+    const pagina = leer('app/(authenticated)/settings/review/page.tsx');
+    expect(pagina.split('approveStaged: true').length - 1).toBe(1);
+    expect(leer('hooks/review/useIndexarSeleccion.ts')).not.toContain('approveStaged');
   });
   it('el rechazo es un 409 con su tipo, y su línea del registro sólo lleva ids', () => {
     una('{ error: mensaje, errorType: VERSION_NO_REVISADA }, { status: 409 }');
