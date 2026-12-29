@@ -5,7 +5,7 @@ export const definicion: Definicion = {
   fichero: 'app/api/drive/sync/route.ts',
   arnes: 'lib/drive/version-nueva',
   proyecto: 'suite',
-  tests: 37,
+  tests: 39,
   mutantes: [
     { nombre: "no se lee lo descartado", ancla: "content_hash, discarded_content_hash')", cambio: "content_hash')" },
     { nombre: "la huella, sin quitar las marcas", ancla: "const contentHash = generateContentHash(stripSegmentationMarkers(text));", cambio: "const contentHash = generateContentHash(text);" },

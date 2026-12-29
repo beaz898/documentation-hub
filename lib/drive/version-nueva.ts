@@ -17,8 +17,9 @@ export type DecisionDeVersion =
   | { especie: 'nueva' }
   /** El mismo texto que ya espera: se queda como está, con su análisis (F-16 Q2). */
   | { especie: 'la_que_espera' }
-  /** El texto que ya se sirve, o el último que el usuario descartó. */
-  | { especie: 'sin_cambios'; igualA: 'activa' | 'descartada' };
+  /** El texto que ya se sirve, o el último que el usuario descartó. Con `retira`, la versión que esperaba ya no existe en
+   *  Drive y se quita (`retirar-version-en-espera.ts`). */
+  | { especie: 'sin_cambios'; igualA: 'activa' | 'descartada'; retira: boolean };
 
 export interface HuellasDelDocumento {
   activa: string | null | undefined;
@@ -27,8 +28,11 @@ export interface HuellasDelDocumento {
 }
 
 export function decidirVersion(deDrive: string, h: HuellasDelDocumento): DecisionDeVersion {
-  if (h.enEspera) return deDrive === h.enEspera ? { especie: 'la_que_espera' } : { especie: 'nueva' };
-  if (deDrive === h.activa) return { especie: 'sin_cambios', igualA: 'activa' };
-  if (deDrive === h.descartada) return { especie: 'sin_cambios', igualA: 'descartada' };
+  if (h.enEspera && deDrive === h.enEspera) return { especie: 'la_que_espera' };
+  // Una fila en espera con el MISMO texto que la activa no es otra versión: es un reindexado a medias (`reparar.ts`).
+  // Quitarla podría dejar el documento sin vectores.
+  const retira = Boolean(h.enEspera) && h.enEspera !== h.activa;
+  if (deDrive === h.activa) return { especie: 'sin_cambios', igualA: 'activa', retira };
+  if (deDrive === h.descartada) return { especie: 'sin_cambios', igualA: 'descartada', retira };
   return { especie: 'nueva' };
 }

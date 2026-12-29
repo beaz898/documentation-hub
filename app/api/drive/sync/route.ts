@@ -4,6 +4,7 @@ import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { upsertVectors, deleteVectorsByIds, listVectorIdsByPrefix, buildVectorId, parseVectorId } from '@/lib/pinecone/vectors';
 import { decidirSincronizacion } from '@/lib/drive/sync-guard';
 import { decidirVersion } from '@/lib/drive/version-nueva';
+import { retirarVersionEnEspera } from '@/lib/drive/retirar-version-en-espera';
 import { registrarIncidenciaDeSync } from '@/lib/usage-logger';
 import { deleteDocument, getTombstonedIdentities, tombstoneKey } from '@/lib/delete-document';
 import { checkUploadLock } from '@/lib/upload-lock';
@@ -298,6 +299,15 @@ export async function POST(req: NextRequest) {
         // El texto que ya se sirve, o el ultimo que el usuario descarto: no hay nada que revisar. Se guarda la fecha, para no
         // volver a descargarlo, y se cuenta como sin cambios. Si no se puede guardar, el siguiente sync lo repite.
         if (version?.especie === 'sin_cambios') {
+          // Habia otra version en espera y Drive ha vuelto atras: ya no existe alli, se retira. ANTES de guardar la fecha: si
+          // no se retira (fallo, o alguien la activo mientras tanto), sin la fecha el siguiente sync lo vuelve a mirar.
+          if (version.retira && stagedRow) {
+            const retirada = await retirarVersionEnEspera(supabase, { orgId, documentId, huella: stagedRow.content_hash });
+            if (retirada !== 'retirada') {
+              failedCount++;
+              continue;
+            }
+          }
           const { error: selloError } = await supabase
             .from('documents')
             .update({ source_modified_at: file.modifiedTime })

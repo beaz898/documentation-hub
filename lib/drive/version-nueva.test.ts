@@ -8,8 +8,10 @@ import { decidirVersion, type HuellasDelDocumento } from './version-nueva';
 /** Arquitecto, 29/12/2026, 16:14: «versión nueva» la decide el texto. */
 const NUEVA = { especie: 'nueva' };
 const ESPERA = { especie: 'la_que_espera' };
-const ACTIVA = { especie: 'sin_cambios', igualA: 'activa' };
-const DESCARTADA = { especie: 'sin_cambios', igualA: 'descartada' };
+const ACTIVA = { especie: 'sin_cambios', igualA: 'activa', retira: false };
+const DESCARTADA = { especie: 'sin_cambios', igualA: 'descartada', retira: false };
+const ACTIVA_Y_RETIRA = { ...ACTIVA, retira: true };
+const DESCARTADA_Y_RETIRA = { ...DESCARTADA, retira: true };
 
 describe('decidirVersion: todas las combinaciones (Drive trae «d»)', () => {
   it.each<[string | null, string | null, string | null, object]>([
@@ -20,9 +22,11 @@ describe('decidirVersion: todas las combinaciones (Drive trae «d»)', () => {
     ['a', null, 'd', ESPERA], ['a', 'x', 'd', ESPERA], ['a', 'd', 'd', ESPERA],
     ['d', null, 'd', ESPERA], ['d', 'x', 'd', ESPERA], ['d', 'd', 'd', ESPERA],
     [null, null, 'd', ESPERA], [null, 'x', 'd', ESPERA], [null, 'd', 'd', ESPERA],
-    ['a', null, 'e', NUEVA], ['a', 'x', 'e', NUEVA], ['a', 'd', 'e', NUEVA],
-    ['d', null, 'e', NUEVA], ['d', 'x', 'e', NUEVA], ['d', 'd', 'e', NUEVA],
-    [null, null, 'e', NUEVA], [null, 'x', 'e', NUEVA], [null, 'd', 'e', NUEVA],
+    ['a', null, 'e', NUEVA], ['a', 'x', 'e', NUEVA], ['a', 'd', 'e', DESCARTADA_Y_RETIRA],
+    ['d', null, 'e', ACTIVA_Y_RETIRA], ['d', 'x', 'e', ACTIVA_Y_RETIRA], ['d', 'd', 'e', ACTIVA_Y_RETIRA],
+    [null, null, 'e', NUEVA], [null, 'x', 'e', NUEVA], [null, 'd', 'e', DESCARTADA_Y_RETIRA],
+    // Un reindexado a medias: en espera, el mismo texto que la activa. No se retira.
+    ['a', null, 'a', NUEVA], ['a', 'd', 'a', DESCARTADA],
   ])('activa %s · descartada %s · en espera %s', (activa, descartada, enEspera, esperado) => {
     expect(decidirVersion('d', { activa, descartada, enEspera })).toEqual(esperado);
   });
@@ -76,7 +80,7 @@ describe('un solo carácter que la huella distingue es una versión nueva', () =
     const t = textos.get(f)!;
     for (const papel of ['activa', 'descartada'] as const) {
       const h: HuellasDelDocumento = { activa: 'otra', descartada: 'otra', enEspera: null, [papel]: huella(t) };
-      const igual = { especie: 'sin_cambios', igualA: papel };
+      const igual = { especie: 'sin_cambios', igualA: papel, retira: false };
       expect(decidirVersion(huella(t), h)).toEqual(igual);
       const cambian = [
         cambiaUno(t, /\d/, otraCifra), cambiaUno(t, /\d/, otraCifra, true),
