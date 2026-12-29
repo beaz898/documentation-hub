@@ -1,6 +1,7 @@
 -- ============================================================================
 -- SQL_COLA_05 · ¿SE ESCRIBIÓ EL SELLO AL DESCARTAR «SEIS LITROS»? — SÓLO LECTURA
--- ESTADO: PENDIENTE DE EJECUTAR (escrita el 29/12/2026).
+-- ESTADO: EJECUTADA por el director el 29/12/2026, entre las 14:47 y las 14:50 (escrita el mismo día). Dio B: el sello SE
+-- ESCRIBIÓ al descartar (12:04:07), con una fecha de Google atrasada (11:54:13).
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Saca fechas; ningún texto ni nombre. Se ejecuta TAL CUAL.
 -- ⚠️ ANTES de volver a tocar los geranios del ensayo (sincronizar, analizar, activar o descartar): cualquier cambio en la fila
 -- del documento mueve la hora que se lee aquí.

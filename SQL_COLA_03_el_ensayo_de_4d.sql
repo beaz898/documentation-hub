@@ -1,6 +1,6 @@
 -- ============================================================================
 -- SQL_COLA_03 · EL ENSAYO DE 4d: LA COLA EN EL CHAT Y EN LA BANDEJA — SÓLO LECTURA
--- ESTADO: PENDIENTE DE EJECUTAR (escrita el 23/12/2026).
+-- ESTADO: EJECUTADA por el director el 24/12/2026 (antes de encender) y el 29/12/2026 (al acabar). Escrita el 23/12/2026.
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Saca nombres de documento, números y horas; ningún texto.
 -- Se ejecuta DOS veces: ANTES de encender nada y AL ACABAR. El plan y la predicción: claude/ensayo-4d/PLAN_4d.md.
 --
