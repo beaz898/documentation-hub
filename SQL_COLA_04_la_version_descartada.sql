@@ -1,6 +1,8 @@
 -- ============================================================================
 -- SQL_COLA_04 · POR QUÉ RENACIÓ LA VERSIÓN DESCARTADA DE LOS GERANIOS — SÓLO LECTURA
--- ESTADO: PENDIENTE DE EJECUTAR (escrita el 29/12/2026).
+-- ESTADO: EJECUTADA por el director el 29/12/2026, entre las 13:38 y las 13:42 (escrita el mismo día). Dio CASO 3.
+-- ⚠️ EL CASO 3 NO DEMUESTRA LO QUE DICE: da por hecho que la fecha de Google de una versión nunca es anterior a su edición. Si
+-- la lista de Google llega atrasada, el descarte sella una fecha vieja y sale lo mismo. Lo separa `SQL_COLA_05`.
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Saca fechas, cifras, huellas cortadas y nombres de documento; ningún
 -- texto de documento. Se ejecuta TAL CUAL: no hay que editar nada.
 -- ⚠️ ANTES de volver a sincronizar o analizar nada en el ensayo: la versión en espera es la prueba.
