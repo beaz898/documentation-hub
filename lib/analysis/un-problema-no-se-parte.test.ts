@@ -177,7 +177,8 @@ describe('la propiedad: fundir nunca deja más grupos que agrupar antes de fundi
       expect(agruparCon(r.discrepancies, r.puentes).grupos, `vez ${vez}`).toBeLessThanOrEqual(antes);
     }
     expect(fundieronAlgo).toBeGreaterThan(30); // la propiedad se ha puesto a prueba: casi siempre se funde algo
-  });
+  // Tope propio (29/12/2026): 6 s a solas, y dos rojos por tiempo (15,7 y 15,8 s) con la suite entera, contra los 15 de todos.
+  }, 60_000);
 });
 
 describe('las envolturas de la ruta pasan los puentes', () => {
