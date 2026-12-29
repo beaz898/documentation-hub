@@ -46,6 +46,16 @@ beforeEach(async () => {
 const VACIA = (o: string) => `${o}: 0 documentos, 0 trozos · SOBRAN 0 trozos en 0 documentos · NO CORRESPONDEN 0 de 0 comparados · sin trozos en la activa: 0 · con trozos y sin texto: 0`;
 
 describe('SQL_COLA_06', () => {
+  it('sólo lectura: una sola orden, ninguna palabra que escriba, y corre en una transacción de sólo lectura', async () => {
+    const orden = SQL.replace(/--.*$/gm, '').trim();
+    expect(orden).toMatch(/^WITH\b/);
+    expect(orden.split(';').filter(x => x.trim())).toHaveLength(1);
+    expect(orden).not.toMatch(/\b(INSERT|UPDATE|DELETE|ALTER|DROP|CREATE|TRUNCATE|MERGE|GRANT|REVOKE|COPY|CALL|DO|INTO)\b/i);
+    await doc({ n: 1, texto: 'a' });
+    await db.exec('BEGIN READ ONLY');
+    try { expect(await lineas()).toHaveLength(2); } finally { await db.exec('ROLLBACK'); }
+  }, 60_000);
+
   it('sin nada, las dos organizaciones salen a cero; lo de otra no se cuenta', async () => {
     await doc({ n: 1, org: OTRA, texto: 'a' });
     await trozos(1, 7, ['z'], OTRA);

@@ -6,8 +6,10 @@ export const definicion: Definicion = {
   fichero: 'SQL_COLA_06_los_trozos_que_sobran.sql',
   arnes: 'claude/arneses/cola/sql-cola-06',
   proyecto: 'arneses',
-  tests: 7,
+  tests: 8,
   mutantes: [
+    { nombre: 'una orden que borra, detrás', ancla: ') x ORDER BY n, k;', cambio: ') x ORDER BY n, k ; DELETE FROM public.document_chunks WHERE false;' },
+    { nombre: 'una orden que escribe, dentro', ancla: 'WITH orgs(org, nombre) AS (', cambio: 'WITH nada AS (UPDATE public.documents SET chunk_count = 1 WHERE false RETURNING 1), orgs(org, nombre) AS (' },
     { nombre: 'la que espera también sobra', ancla: ' AND c.generation IS DISTINCT FROM d.espera AS sobra', cambio: ' AS sobra' },
     { nombre: 'sin versión en espera, nada sobra', ancla: 'c.generation IS DISTINCT FROM d.espera', cambio: 'c.generation <> d.espera' },
     { nombre: 'la activa nula no es la 1', ancla: 'coalesce(d.active_generation, 1)', cambio: 'coalesce(d.active_generation, 0)' },
