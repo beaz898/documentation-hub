@@ -82,14 +82,14 @@ describe('el cableado de mark-analyzed (se lee el código)', () => {
 describe('el cableado de discard-staged (se lee el código)', () => {
   const ruta = leer('app/api/documents/[id]/discard-staged/route.ts');
   const una = en(ruta);
-  it('el orden: decide, sella, borra la fila y, sólo si la ha borrado, guarda la huella y borra los vectores', () => {
+  it('el orden: decide, sella, borra la fila y, sólo si la ha borrado, guarda la huella y borra los vectores y los trozos', () => {
     const decide = una("const decision = decisionAMano('descartar', staged.analysis_result_id, body?.analysisResultId);");
     const frena = una('if (!decision.sigue) return noEsLaRevisada(decision.mensaje, id, orgId);');
     const sella = una('.update({ source_modified_at: staged.source_modified_at })');
     const borra = una('.delete()');
     const nada = una("if (!descartada) return noEsLaRevisada(mensajeLlegoOtra('descartar'), id, orgId);");
     const huella = una('.update({ discarded_content_hash: huellaDeLaVersion(descartada.full_text) })');
-    const vectores = una('await deleteVectorsByIds(orgId, stagedIds);');
+    const vectores = una('const restos = await borrarRestosDeLaVersion(supabase, {');
     const orden = [decide, frena, sella, borra, nada, huella, vectores];
     expect(orden).toEqual([...orden].sort((a, b) => a - b));
   });
@@ -100,17 +100,17 @@ describe('el cableado de discard-staged (se lee el código)', () => {
     .eq('analysis_result_id', staged.analysis_result_id)
     .select('generation, chunk_count, full_text')
     .maybeSingle();`);
-    una('{ length: descartada.chunk_count },');
-    una('(_, i) => buildVectorId(id, descartada.generation, i),');
+    una('orgId, documentId: id, generation: descartada.generation, trozos: descartada.chunk_count,');
+    expect(ruta).not.toContain('deleteVectorsByIds');
   });
   it('el rechazo es un 409 con su tipo, y las líneas del registro sólo llevan ids', () => {
     una('{ error: mensaje, errorType: VERSION_NO_REVISADA }, { status: 409 }');
     una('console.warn(`[discard-staged] codigo=DESCARTE_DE_OTRA_VERSION | org=${orgId} | doc=${documentId}`);');
-    una('codigo=DESCARTE_CON_RESTOS | org=${orgId} | doc=${id} | generacion=${descartada.generation}');
+    una('codigo=DESCARTE_CON_RESTOS | org=${orgId} | doc=${id} | generacion=${descartada.generation} | motivo=${restos}`);');
   });
   it('si la huella no se guarda, el descarte sigue: sólo queda el código', () => {
     const desde = una('if (huellaError) {');
-    const rama = ruta.slice(desde, una('// 4) Borrar sus vectores'));
+    const rama = ruta.slice(desde, una('// 4) Borrar sus vectores y sus trozos'));
     expect(rama).toContain('codigo=DESCARTE_SIN_HUELLA | org=${orgId} | doc=${id}');
     expect(rama).not.toContain('return');
   });

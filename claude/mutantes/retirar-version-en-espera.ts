@@ -11,11 +11,6 @@ export const definicion: Definicion = {
     { nombre: "se borra en cualquier organización", ancla: "    .eq('org_id', orgId)\n    .eq('content_hash', huella)", cambio: "    .eq('content_hash', huella)" },
     { nombre: "el fallo cuenta como retirada", ancla: "    return 'fallo';", cambio: "    return 'retirada';" },
     { nombre: "la que ya no estaba cuenta como retirada", ancla: "    return 'ya_no_estaba';", cambio: "    return 'retirada';" },
-    { nombre: "la que se estaba activando pierde sus vectores", ancla: ">= generation) {", cambio: "> generation) {" },
-    { nombre: "sin leer la activa, borra", ancla: "if (docError || !doc) {", cambio: "if (false) {" },
-    { nombre: "sin generación apuntada, no borra", ancla: "?? 1) >= generation", cambio: "?? 99) >= generation" },
-    { nombre: "los trozos se quedan", ancla: "      await deleteDocumentChunksForGeneration(supabase, { orgId, documentId, generation });\n", cambio: "" },
-    { nombre: "un vector de menos", ancla: "{ length: trozos }", cambio: "{ length: trozos - 1 }" },
-    { nombre: "los vectores fallan en silencio", ancla: "      restos('vectores');\n", cambio: "" },
+    { nombre: "los restos, en silencio", ancla: "if (restos !== 'borrados') {", cambio: "if (false) {" },
   ],
 };

@@ -10,7 +10,7 @@ export const definicion: Definicion = {
     { nombre: 'decide y no frena', ancla: '  if (!decision.sigue) return noEsLaRevisada(decision.mensaje, id, orgId);\n', cambio: '' },
     { nombre: 'se borra sin condición', ancla: "    .eq('analysis_result_id', staged.analysis_result_id)\n", cambio: '' },
     { nombre: 'sin fila borrada se borran los vectores', ancla: "  if (!descartada) return noEsLaRevisada(mensajeLlegoOtra('descartar'), id, orgId);\n", cambio: '' },
-    { nombre: 'los vectores son los de la primera lectura', ancla: 'buildVectorId(id, descartada.generation, i)', cambio: 'buildVectorId(id, staged.generation, i)' },
+    { nombre: 'los vectores son los de la primera lectura', ancla: 'generation: descartada.generation,', cambio: 'generation: staged.generation,' },
     // 29/12/2026: la huella de lo descartado.
     { nombre: 'la huella es la de la primera lectura', ancla: 'huellaDeLaVersion(descartada.full_text)', cambio: 'huellaDeLaVersion(staged.full_text)' },
     { nombre: 'la fila borrada no devuelve la huella', ancla: "'generation, chunk_count, full_text'", cambio: "'generation, chunk_count'" },
