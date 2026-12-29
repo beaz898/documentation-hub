@@ -20,7 +20,7 @@ import { juntarLoTraido, nadaTraido, type LoTraido } from '@/lib/analysis/lo-ya-
 import { interruptorDelArbitro, llamarAlModelo } from '@/lib/analysis/preguntar-al-arbitro';
 import { descartadasParaElArbitro, leerTextosOLanzar } from '@/lib/analysis/descartes-para-el-arbitro';
 import { agruparSinTumbar } from '@/lib/analysis/grupos-de-hallazgos';
-import { conLoRecordado, lineaDeLoRecordado } from '@/lib/analysis/resumen-con-lo-recordado';
+import { conLosHallazgos, lineaDelResumen } from '@/lib/analysis/resumen-de-los-hallazgos';
 import { mergeCounters, type PipelineCounters } from '@/lib/analysis/counters';
 import { caminoDelAnalisis, MENSAJE_DE_OTRA_VERSION, problemasDelAnalisis, puertaDeLaCola } from '@/lib/analysis/puerta-de-la-cola';
 import { FRASE_DEL_TEXTO_CAMBIADO } from '@/lib/analysis/frase-de-la-cola';
@@ -888,14 +888,13 @@ export async function POST(req: NextRequest) {
     // descarte y los dos porcentajes, sin texto del cliente.
     const analisisGuardado = saveResult.ok ? saveResult.id : 'sin_guardar';
     for (const r of marcado.reconocidos) console.log(lineaDelReconocimiento(analisisGuardado, r));
-    // Fase 3 (10/12/2026): el resumen y la recomendación con lo recordado, sobre las listas YA MARCADAS y sólo en la
-    // respuesta; lo guardado se queda como lo escribió la síntesis (`resumen-con-lo-recordado.ts`).
-    const resumen = conLoRecordado({
-      summary: analysis.summary, recommendation: analysis.recommendation, discrepancies: marcado.discrepancies,
-      // Con la cola, la recomendación se decide con todo lo que se enseña (arquitecto, 21/12, 12:55, punto 2).
-      cola: analysis.cola,
+    // El resumen y la recomendación según lo que se enseña, sobre las listas YA MARCADAS y sólo en la respuesta; lo
+    // guardado se queda como lo escribió la síntesis (`resumen-de-los-hallazgos.ts`).
+    const resumen = conLosHallazgos({
+      ...analysis,
+      discrepancies: marcado.discrepancies,
     });
-    console.log(lineaDeLoRecordado('analyze-v2', analisisGuardado, resumen));
+    console.log(lineaDelResumen('analyze-v2', analisisGuardado, resumen));
 
     return NextResponse.json({
       success: true,
@@ -930,7 +929,7 @@ export async function POST(req: NextRequest) {
         // hecho con stageFailures — aquel se añadió a FinalAnalysis y al jsonb
         // pero no aquí, y el aviso solo aparecía por la bandeja.
         tableDiffs: analysis.tableDiffs,
-        newInformation: analysis.newInformation,
+        newInformation: resumen.analysis.newInformation,
         recommendation: resumen.analysis.recommendation,
         summary: resumen.analysis.summary,
         analysisMode: analysis.analysisMode,

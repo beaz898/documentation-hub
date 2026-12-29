@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
 import {
   conLoRecordado, fraseDeLoRecordado, lineaDeLoRecordado, problemasQueElJuezNoHaVueltoAVer, type PuntoRecordado,
 } from './resumen-con-lo-recordado';
@@ -150,12 +149,6 @@ describe('conLoRecordado', () => {
         const a = { recommendation: 'INDEXAR', summary: 'Bien.', discrepancies: [visto()], ...extra };
         expect(conLoRecordado(a).analysis).toBe(a);
       }
-    });
-
-    it('la ruta del rápido le pasa la cola', () => {
-      const ruta = readFileSync('app/api/analyze-v2/route.ts', 'utf8');
-      const llamada = ruta.slice(ruta.indexOf('const resumen = conLoRecordado({'), ruta.indexOf('console.log(lineaDeLoRecordado('));
-      expect(llamada).toContain('cola: analysis.cola,');
     });
   });
 

@@ -4,7 +4,7 @@ import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { resolverOrg } from '@/lib/org';
 import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
 import { marcarAnalisisGuardado } from '@/lib/analysis/marcar-analisis-guardado';
-import { conLoRecordado, lineaDeLoRecordado } from '@/lib/analysis/resumen-con-lo-recordado';
+import { conLosHallazgos, lineaDelResumen } from '@/lib/analysis/resumen-de-los-hallazgos';
 
 interface AnalysisRow {
   id: string;
@@ -132,9 +132,9 @@ export async function GET(
   // del documento en revisión (`doc.id`), que es la mitad de la identidad que
   // `huellaDeProsa` exige. Por eso «marcar, recargar y seguir marcado» se
   // demuestra por la bandeja.
-  // Fase 3 (10/12/2026): el resumen y la recomendación con lo recordado, sobre el análisis YA MARCADO; no se guarda.
-  const resumen = conLoRecordado(await marcarAnalisisGuardado(supabase, org.orgId, doc.id, result, 'documents/analysis'));
-  console.log(lineaDeLoRecordado('documents/analysis', result.id, resumen));
+  // El resumen y la recomendación según lo que se enseña, sobre el análisis YA MARCADO; no se guarda.
+  const resumen = conLosHallazgos(await marcarAnalisisGuardado(supabase, org.orgId, doc.id, result, 'documents/analysis'));
+  console.log(lineaDelResumen('documents/analysis', result.id, resumen));
   const analysisMarcado = resumen.analysis;
 
   return NextResponse.json({

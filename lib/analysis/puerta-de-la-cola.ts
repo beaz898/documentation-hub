@@ -29,7 +29,7 @@ import type { FinalAnalysis } from './tipos-del-analisis-publicado';
  * tanda, lo que trae la memoria y lo traído de las parejas ya comparadas (`recordarSinTumbar` con `traidas`,
  * `juntarLoTraido`). Con la tanda vacía o limpia, una contradicción de una tanda anterior sigue siendo un problema. Y es
  * ANTES del marcado de descartes: una contradicción descartada también cuenta (más estricto que la recomendación de la
- * pantalla, `resumen-con-lo-recordado.ts`, que cuenta sólo las no descartadas). Falla hacia no activar.
+ * pantalla, `resumen-de-los-hallazgos.ts`, que cuenta sólo las no descartadas). Falla hacia no activar.
  */
 export function problemasDelAnalisis(a: Pick<FinalAnalysis, 'isDuplicate' | 'overlaps' | 'discrepancies' | 'recommendation' | 'styleProblems'>): {
   hasIssues: boolean;

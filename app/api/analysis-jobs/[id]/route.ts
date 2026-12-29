@@ -4,6 +4,7 @@ import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { resolverOrg } from '@/lib/org';
 import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
 import { guardadoDeJob } from '@/lib/analysis/avisos';
+import { resultadoDelJob } from '@/lib/analysis/resumen-de-los-hallazgos';
 
 /**
  * GET /api/analysis-jobs/[id]
@@ -61,7 +62,9 @@ export async function GET(
       // hizo y es utilizable, solo que incompleto. Tratarlo como 'failed' aquí
       // tiraría un resultado parcial que el cliente ya tiene pagado (y
       // reembolsado). El aviso viaja dentro, en result.stageFailures.
-      result: job.status === 'completed' || job.status === 'completed_with_errors' ? job.result : null,
+      // El resumen y la recomendación, según lo que se enseña, como al volver a abrirlo. No tumba la respuesta.
+      result: job.status === 'completed' || job.status === 'completed_with_errors'
+        ? resultadoDelJob(job.id, job.result) : null,
       // B.143: en el SOBRE, junto a `status` y `result`, y no dentro de
       // `result` — que el cliente lee COMO el analisis. Es estado del guardado,
       // no del analisis. Traducido por `guardadoDeJob` y no aqui: ausente

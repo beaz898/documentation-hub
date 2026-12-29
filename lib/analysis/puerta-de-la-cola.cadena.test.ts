@@ -6,7 +6,7 @@ import { agruparSinTumbar } from './grupos-de-hallazgos';
 import { juntarLoTraido, nadaTraido, separarLoTraido, type AnalisisGuardado, type LoTraido } from './lo-ya-comparado';
 import { recordarSinTumbar, type Contradiccion, type PasadaRecordada } from './memoria-de-hallazgos';
 import { caminoDelAnalisis, problemasDelAnalisis, puertaDeLaCola } from './puerta-de-la-cola';
-import { conLoRecordado } from './resumen-con-lo-recordado';
+import { conLosHallazgos } from './resumen-de-los-hallazgos';
 import type { FinalAnalysis } from './tipos-del-analisis-publicado';
 
 /**
@@ -111,7 +111,7 @@ describe('tanda vacía, N = M, la síntesis dice INDEXAR, y una contradicción t
     }
   });
 
-  it('4b: lo traído sale en el resumen como «Sigue 1 problema encontrado en análisis anteriores.» (no hay «Incluye…»)', async () => {
+  it('lo traído de otra tanda cuenta en el resumen, y la pantalla no dice INDEXAR', async () => {
     // Lo traído, por la pieza de la ruta (`separarLoTraido`): ella pone la marca de «no lo vio el juez en esta pasada» a
     // lo que va a la vista; lo que va a la memoria lo marca la memoria. Una recordable (la cita) y una fila de tabla.
     const guardado = (d: Contradiccion): AnalisisGuardado =>
@@ -125,12 +125,13 @@ describe('tanda vacía, N = M, la síntesis dice INDEXAR, y una contradicción t
     for (const camino of [BANDEJA, CHAT]) {
       for (const traido of traidos) {
         const { analysis } = await cadena({ camino, traido });
-        const r = conLoRecordado(analysis);
-        expect(r.sinVer).toBe(1);
-        expect(r.analysis.summary).toBe('Resumen de la tanda. Sigue 1 problema encontrado en análisis anteriores.');
+        const r = conLosHallazgos(analysis);
+        expect(r.contradicciones).toBe(1);
+        expect(r.analysis.recommendation).toBe('REVISAR');
+        expect(r.analysis.summary).toBe('Hay 1 contradicción con tus documentos. Revísala antes de decidir.');
       }
       // CONTROL: sin nada traído, el resumen queda como lo escribió la síntesis.
-      expect(conLoRecordado((await cadena({ camino, traido: nadaTraido() })).analysis).analysis.summary).toBe('Resumen de la tanda.');
+      expect(conLosHallazgos((await cadena({ camino, traido: nadaTraido() })).analysis).analysis.summary).toBe('Resumen de la tanda.');
     }
   });
 
