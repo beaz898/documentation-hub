@@ -31,3 +31,23 @@ Escrita el 29/12/2026, antes de subir el código y de empezar (arquitecto, 17:24
 - En cualquiera sale `DESCARTE_SIN_HUELLA`.
 
 **Si en el paso 1 la versión se activa sola**, no hay nada descartado: se para y se avisa.
+
+---
+
+# Resultado (29/12/2026, 17:36-17:54)
+
+Del registro de Vercel que pegó el director; lectura del arquitecto (17:58), comprobada por Code línea a línea.
+
+| Paso | Qué salió | ¿Como la predicción? |
+|---|---|---|
+| 1 | 17:37:07, análisis de la versión en espera (`en_espera=true`): 1 contradicción con TIC-01, ya recordada. No se activó sola. Descartada, sin `DESCARTE_SIN_HUELLA` | Sí |
+| 2 | 17:38:58, 1 sin cambios, sin código | Sí: la fecha |
+| 3 | 17:39:53, `TEXTO_SIN_CAMBIOS`, `igual_a=descartada` | Sí. **Es el que prueba la regla** |
+| 4 | Cinco sincronizaciones sin código (17:40:04 a 17:42:39) y, a las 17:45:12, `TEXTO_SIN_CAMBIOS`, `igual_a=activa` | Sí |
+| 5 | 17:46:44, «Versionado (staged g5)», 1 con nueva versión | Sí. **El control** |
+| 6 | 17:51:15, `VERSION_RETIRADA`, `generacion=5`, y `TEXTO_SIN_CAMBIOS`, `igual_a=activa` | Sí |
+| 7 | 17:53:26, «Versionado (staged g5)». Alrededor del análisis (17:54:16 a 17:54:34), tres sincronizaciones «sin cambios», sin código | **NO SE HA PROBADO.** No llegó ninguna versión durante el análisis |
+
+**El arreglo del descarte queda comprobado con Drive** (pasos 1 a 6).
+
+**El paso 7:** Google dio la fecha tarde. Lo que entró a las 17:53 ya era «ocho litros», por deducción: el texto analizado mide 1552 caracteres, lo mismo que con «seis» (una letra menos que con «siete»), y si hubiera sido «seis» habría salido `TEXTO_SIN_CAMBIOS`, `igual_a=descartada`. «Siete» no llegó a entrar en ese paso.
