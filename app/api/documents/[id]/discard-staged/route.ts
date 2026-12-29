@@ -19,17 +19,21 @@ function noEsLaRevisada(mensaje: string, documentId: string, orgId: string): Nex
  * y sigue sirviendo el chat. (C.4d-2b, F-11: salida "descartar" de "requiere decision".)
  *
  * Tras descartar se sella el cerrojo (documents.source_modified_at = el del staged
- * descartado, F-16 Q5): la version rechazada NO renace en el siguiente sync. Si el
- * usuario edita de nuevo el archivo en Drive, su modifiedTime avanza por encima del
- * sello y el sync crea un staged nuevo con normalidad.
+ * descartado, F-16 Q5), para no volver a descargarla, y se guarda la HUELLA de su texto
+ * (discarded_content_hash, 29/12/2026): es la huella la que impide que renazca, porque la
+ * fecha de Google puede avanzar sin que cambie el texto (`lib/drive/version-nueva.ts`). Si
+ * el usuario cambia el texto en Drive, el sync crea un staged nuevo con normalidad.
  *
- * Orden (cambiado el 23/12/2026; antes, vectores, sello y fila): sello del cerrojo, FILA y vectores.
+ * Orden (cambiado el 23/12/2026; antes, vectores, sello y fila): sello del cerrojo, FILA, huella y vectores.
  * · La fila se borra con la condicion DENTRO de la consulta: solo si sigue apuntando al analisis que el usuario ha visto.
  *   Si Drive ha traido otra version, no se borra nada.
  * · Los vectores van DESPUES porque la version que llega reutiliza la generacion de la que habia, y por tanto sus ids:
  *   borrarlos antes de saber que fila hay podia dejar sin vectores una version que sigue en espera.
  * · El sello, antes de la fila, como estaba: si falla, no se ha borrado nada y se reintenta. Al reves, el sync la
  *   resucitaria. Si despues la fila no se borra, el sello no estorba: con version en espera, el sync mira la fecha de ella.
+ * · La huella, DESPUES de la fila, y es la de la fila borrada: antes, podria marcar como descartada una version que al
+ *   final no se descarta. Si no se puede guardar, el descarte vale igual: queda el codigo DESCARTE_SIN_HUELLA y, como
+ *   mucho, la version vuelve a salir.
  * · Si falla el borrado de los vectores, la version YA esta descartada: queda el codigo DESCARTE_CON_RESTOS. Esos vectores
  *   son 'pendiente' (el chat y los analisis buscan 'analizado'), salvo si una activacion anterior se quedo a medias; y la
  *   version siguiente, que usa la misma generacion, los pisa.
@@ -105,7 +109,7 @@ export async function POST(
     .eq('document_id', id)
     .eq('org_id', orgId)
     .eq('analysis_result_id', staged.analysis_result_id)
-    .select('generation, chunk_count')
+    .select('generation, chunk_count, content_hash')
     .maybeSingle();
 
   if (delError) {
@@ -114,7 +118,17 @@ export async function POST(
   }
   if (!descartada) return noEsLaRevisada(mensajeLlegoOtra('descartar'), id, orgId);
 
-  // 3) Borrar sus vectores en Pinecone, por lista: EXACTAMENTE los ids de la generacion de la fila borrada (el formato con
+  // 3) La huella de lo descartado: la de la fila que se ha borrado, no la leida antes.
+  const { error: huellaError } = await supabase
+    .from('documents')
+    .update({ discarded_content_hash: descartada.content_hash })
+    .eq('id', id)
+    .eq('org_id', orgId);
+  if (huellaError) {
+    console.error(`[discard-staged] codigo=DESCARTE_SIN_HUELLA | org=${orgId} | doc=${id}`, huellaError.message);
+  }
+
+  // 4) Borrar sus vectores en Pinecone, por lista: EXACTAMENTE los ids de la generacion de la fila borrada (el formato con
   // el que el sync los subio), nunca los de la version activa, que llevan otra.
   try {
     const stagedIds = Array.from(

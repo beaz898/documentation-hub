@@ -65,14 +65,15 @@ describe('el cableado de mark-analyzed (se lee el código)', () => {
 describe('el cableado de discard-staged (se lee el código)', () => {
   const ruta = leer('app/api/documents/[id]/discard-staged/route.ts');
   const una = en(ruta);
-  it('el orden: decide, sella, borra la fila y, sólo si la ha borrado, los vectores', () => {
+  it('el orden: decide, sella, borra la fila y, sólo si la ha borrado, guarda la huella y borra los vectores', () => {
     const decide = una("const decision = decisionAMano('descartar', staged.analysis_result_id, body?.analysisResultId);");
     const frena = una('if (!decision.sigue) return noEsLaRevisada(decision.mensaje, id, orgId);');
     const sella = una('.update({ source_modified_at: staged.source_modified_at })');
     const borra = una('.delete()');
     const nada = una("if (!descartada) return noEsLaRevisada(mensajeLlegoOtra('descartar'), id, orgId);");
+    const huella = una('.update({ discarded_content_hash: descartada.content_hash })');
     const vectores = una('await deleteVectorsByIds(orgId, stagedIds);');
-    const orden = [decide, frena, sella, borra, nada, vectores];
+    const orden = [decide, frena, sella, borra, nada, huella, vectores];
     expect(orden).toEqual([...orden].sort((a, b) => a - b));
   });
   it('la condición va dentro de la consulta que borra, y los vectores son los de la fila borrada', () => {
@@ -80,7 +81,7 @@ describe('el cableado de discard-staged (se lee el código)', () => {
     .eq('document_id', id)
     .eq('org_id', orgId)
     .eq('analysis_result_id', staged.analysis_result_id)
-    .select('generation, chunk_count')
+    .select('generation, chunk_count, content_hash')
     .maybeSingle();`);
     una('{ length: descartada.chunk_count },');
     una('(_, i) => buildVectorId(id, descartada.generation, i),');
@@ -89,6 +90,12 @@ describe('el cableado de discard-staged (se lee el código)', () => {
     una('{ error: mensaje, errorType: VERSION_NO_REVISADA }, { status: 409 }');
     una('console.warn(`[discard-staged] codigo=DESCARTE_DE_OTRA_VERSION | org=${orgId} | doc=${documentId}`);');
     una('codigo=DESCARTE_CON_RESTOS | org=${orgId} | doc=${id} | generacion=${descartada.generation}');
+  });
+  it('si la huella no se guarda, el descarte sigue: sólo queda el código', () => {
+    const desde = una('if (huellaError) {');
+    const rama = ruta.slice(desde, una('// 4) Borrar sus vectores'));
+    expect(rama).toContain('codigo=DESCARTE_SIN_HUELLA | org=${orgId} | doc=${id}');
+    expect(rama).not.toContain('return');
   });
   it('la bandeja reconoce el tipo del 409', () => {
     expect(leer('app/(authenticated)/settings/review/page.tsx')).toContain(`data.errorType === '${VERSION_NO_REVISADA}'`);

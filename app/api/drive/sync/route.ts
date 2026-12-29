@@ -3,6 +3,7 @@ import { createServiceClient } from '@/lib/supabase';
 import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { upsertVectors, deleteVectorsByIds, listVectorIdsByPrefix, buildVectorId, parseVectorId } from '@/lib/pinecone/vectors';
 import { decidirSincronizacion } from '@/lib/drive/sync-guard';
+import { decidirVersion } from '@/lib/drive/version-nueva';
 import { registrarIncidenciaDeSync } from '@/lib/usage-logger';
 import { deleteDocument, getTombstonedIdentities, tombstoneKey } from '@/lib/delete-document';
 import { checkUploadLock } from '@/lib/upload-lock';
@@ -124,7 +125,7 @@ export async function POST(req: NextRequest) {
     const listado = await provider.listFiles(accessToken, targetFolderId);
 
     const { data: existingDocs, error: existingError } = await supabase.from('documents')
-      .select('id, name, provider_file_id, source_modified_at, chunk_count, analysis_status, active_generation')
+      .select('id, name, provider_file_id, source_modified_at, chunk_count, analysis_status, active_generation, content_hash, discarded_content_hash')
       .eq('org_id', orgId)
       .eq('source', provider.name);
     if (existingError) {
@@ -266,12 +267,19 @@ export async function POST(req: NextRequest) {
         // parecería "tocado" en cada sync.
         const contentHash = generateContentHash(stripSegmentationMarkers(text));
 
+        // 29/12/2026: si es una version nueva lo decide el TEXTO, no la fecha (`version-nueva.ts`).
+        const version = isVersioning && existing
+          ? decidirVersion(contentHash, {
+              activa: existing.content_hash, descartada: existing.discarded_content_hash, enEspera: stagedRow?.content_hash,
+            })
+          : null;
+
         // Toque-sin-cambio (F-16 Q2): el archivo se re-guardo en Drive (modifiedTime
         // avanzo) pero el texto es IDENTICO al del staged en vuelo. Reemplazar el
         // staged aqui destruiria la decision humana pendiente (analysis_result_id) sin
         // motivo alguno. Se avanza SOLO el cerrojo del staged (aprende la fecha nueva)
         // y se cuenta como sin-cambios. Vectores y puntero, intactos.
-        if (isVersioning && stagedRow && contentHash === stagedRow.content_hash) {
+        if (stagedRow && version?.especie === 'la_que_espera') {
           const { error: touchError } = await supabase
             .from('document_staged')
             .update({ source_modified_at: file.modifiedTime })
@@ -284,6 +292,24 @@ export async function POST(req: NextRequest) {
           }
           skippedCount++;
           console.log(`[DRIVE SYNC] Toque sin cambio (staged g${stagedRow.generation} intacto): ${file.name}`);
+          continue;
+        }
+
+        // El texto que ya se sirve, o el ultimo que el usuario descarto: no hay nada que revisar. Se guarda la fecha, para no
+        // volver a descargarlo, y se cuenta como sin cambios. Si no se puede guardar, el siguiente sync lo repite.
+        if (version?.especie === 'sin_cambios') {
+          const { error: selloError } = await supabase
+            .from('documents')
+            .update({ source_modified_at: file.modifiedTime })
+            .eq('id', documentId)
+            .eq('org_id', orgId);
+          if (selloError) {
+            console.error(`[DRIVE SYNC] sello-sin-cambios fallo | org=${orgId} | doc=${documentId} | code=${selloError.code ?? '?'}`);
+            failedCount++;
+            continue;
+          }
+          skippedCount++;
+          console.log(`[DRIVE SYNC] codigo=TEXTO_SIN_CAMBIOS | org=${orgId} | doc=${documentId} | igual_a=${version.igualA}`);
           continue;
         }
 

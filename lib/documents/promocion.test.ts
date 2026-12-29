@@ -43,6 +43,7 @@ describe('camposDePromocion — contenido validado', () => {
     expect(c.analyzed_content_hash).toBe('hash-nuevo');
     expect(c.reviewed_at).toBeNull();
     expect(c.reviewed_by).toBeNull();
+    expect(c.discarded_content_hash).toBeNull();
   });
 });
 
@@ -63,7 +64,11 @@ describe('camposDePromocion — mismo contenido, otro troceado', () => {
     expect('analyzed_content_hash' in c).toBe(false);
   });
 
-  it('las cuatro afirmaciones sobre el contenido se omiten JUNTAS', () => {
+  it('NO olvida lo descartado: reindexar no activa otra version', () => {
+    expect('discarded_content_hash' in camposDePromocion(STAGED, 4, 3, 'mismo_contenido_retroceado')).toBe(false);
+  });
+
+  it('las cinco afirmaciones sobre el contenido se omiten JUNTAS', () => {
     // Van juntas a propósito: dejar una sola dentro bastaría para mentir sobre
     // el contenido, y separarlas invitaría a «solo esta, que es inofensiva».
     const c = camposDePromocion(STAGED, 4, 3, 'mismo_contenido_retroceado');

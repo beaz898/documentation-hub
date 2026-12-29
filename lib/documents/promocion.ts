@@ -61,6 +61,7 @@ export interface CamposDePromocion {
   analyzed_content_hash?: string;
   reviewed_at?: null;
   reviewed_by?: null;
+  discarded_content_hash?: null;
 }
 
 export function camposDePromocion(
@@ -89,7 +90,7 @@ export function camposDePromocion(
 
   if (motivo === 'mismo_contenido_retroceado') return comunes;
 
-  // ⚠️ SOLO CUANDO EL CONTENIDO ES NUEVO. Los cuatro campos de abajo son
+  // ⚠️ SOLO CUANDO EL CONTENIDO ES NUEVO. Los cinco campos de abajo son
   // afirmaciones sobre el CONTENIDO —«esto está analizado», «este es el texto
   // que se analizó», «nadie ha revisado esta versión»— y un retroceado no tiene
   // derecho a hacer ninguna: no ha mirado el contenido, solo lo ha cortado.
@@ -99,5 +100,7 @@ export function camposDePromocion(
     analyzed_content_hash: staged.content_hash,
     reviewed_at: null,
     reviewed_by: null,
+    // 29/12/2026: al activar otra version se olvida la descartada. Si Drive vuelve a aquel texto, el usuario lo ve.
+    discarded_content_hash: null,
   };
 }
