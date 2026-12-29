@@ -3,9 +3,9 @@
  * decide si hace falta mirar el fichero: Google puede dar primero una atrasada y después la buena, y así una versión
  * descartada volvía a salir como nueva (`SQL_COLA_05`, caso B).
  *
- * Las huellas son la misma: `generateContentHash(stripSegmentationMarkers(texto))` sobre el texto entero, en la
- * sincronización, en la fila activa y en la que espera. LÍMITE CONOCIDO: esa huella no mira mayúsculas ni espacios de más,
- * así que un cambio sólo de forma en Drive no actualiza el texto del corpus.
+ * Las huellas son la misma, `huellaDeLaVersion` (`huellas-de-las-versiones.ts`), sobre el texto entero: en lo que trae
+ * Drive, en la fila activa, en la que espera y en lo descartado. Distingue las mayúsculas. LÍMITE CONOCIDO: no mira los
+ * espacios ni los saltos de más, así que un cambio sólo de eso en Drive no actualiza el texto del corpus.
  *
  * LA DIRECCIÓN PELIGROSA es decir «sin cambios» de un texto que sí ha cambiado: el corpus se quedaría viejo sin avisar. Por
  * eso una huella que falta no se parece a ninguna.

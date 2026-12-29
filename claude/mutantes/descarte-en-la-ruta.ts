@@ -12,8 +12,8 @@ export const definicion: Definicion = {
     { nombre: 'sin fila borrada se borran los vectores', ancla: "  if (!descartada) return noEsLaRevisada(mensajeLlegoOtra('descartar'), id, orgId);\n", cambio: '' },
     { nombre: 'los vectores son los de la primera lectura', ancla: 'buildVectorId(id, descartada.generation, i)', cambio: 'buildVectorId(id, staged.generation, i)' },
     // 29/12/2026: la huella de lo descartado.
-    { nombre: 'la huella es la de la primera lectura', ancla: 'discarded_content_hash: descartada.content_hash', cambio: 'discarded_content_hash: staged.content_hash' },
-    { nombre: 'la fila borrada no devuelve la huella', ancla: "'generation, chunk_count, content_hash'", cambio: "'generation, chunk_count'" },
+    { nombre: 'la huella es la de la primera lectura', ancla: 'huellaDeLaVersion(descartada.full_text)', cambio: 'huellaDeLaVersion(staged.full_text)' },
+    { nombre: 'la fila borrada no devuelve la huella', ancla: "'generation, chunk_count, full_text'", cambio: "'generation, chunk_count'" },
     { nombre: 'sin huella, el descarte falla', ancla: 'if (huellaError) {\n', cambio: "if (huellaError !== null) {\n    return NextResponse.json({ error: '' }, { status: 500 });\n" },
   ],
 };

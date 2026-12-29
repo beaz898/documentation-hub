@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { generateContentHash } from '@/lib/analysis/hash-check';
 import { extractSegments, joinSegments, stripSegmentationMarkers } from '@/lib/chunking';
 import { textoDelDocumento } from '@/lib/documents/lectura-dual';
+import { huellaDeLaVersion as huella } from './huellas-de-las-versiones';
 import { decidirVersion, type HuellasDelDocumento } from './version-nueva';
 
 /** Arquitecto, 29/12/2026, 16:14: «versión nueva» la decide el texto. */
@@ -34,8 +34,6 @@ describe('decidirVersion: todas las combinaciones (Drive trae «d»)', () => {
     for (const v of [null, undefined]) expect(decidirVersion('d', { activa: v, descartada: v, enEspera: v })).toEqual(NUEVA);
   });
 });
-
-const huella = (texto: string) => generateContentHash(stripSegmentationMarkers(texto));
 
 describe('los geranios del 29/12: la historia entera', () => {
   const NEGRA = 'La bolsa de los geranios es negra. '.repeat(3);
@@ -85,22 +83,22 @@ describe('un solo carácter que la huella distingue es una versión nueva', () =
       const cambian = [
         cambiaUno(t, /\d/, otraCifra), cambiaUno(t, /\d/, otraCifra, true),
         cambiaUno(t, /[,.]/, c => (c === ',' ? '.' : ',')), cambiaUno(t, /[áéíóú]/, c => c.normalize('NFD')[0]),
-        cambiaUno(t, /a/, () => 'o'), cambiaUno(t, /(?<=\S) (?=\S)/, () => ''), `${t}.`, t.trimEnd().slice(0, -1),
+        cambiaUno(t, /a/, () => 'o'), cambiaUno(t, /a/, () => 'A'), cambiaUno(t, /(?<=\S) (?=\S)/, () => ''), `${t}.`, t.trimEnd().slice(0, -1),
       ];
       for (const otro of cambian) expect(decidirVersion(huella(otro), h)).toEqual(NUEVA);
       // EL LÍMITE CONOCIDO: esto no cuenta como cambio.
-      for (const forma of [t.toUpperCase().toLowerCase(), cambiaUno(t, /a/, () => 'A'), cambiaUno(t, / /, () => '   '), `${t}\n\n`]) {
+      for (const forma of [cambiaUno(t, / /, () => '   '), `${t}\n\n`]) {
         expect(decidirVersion(huella(forma), h)).toEqual(igual);
       }
     }
   });
 
   it.each(FICHEROS)('reindexado y sin fecha sellada, Drive trae el mismo texto y no es nueva: %s', f => {
-    // `reparar.ts` calcula la huella de `textoDelDocumento`, con segmentos guardados o, en los antiguos, sólo con el texto.
+    // `reparar.ts` guarda el texto de `textoDelDocumento`, con segmentos guardados o, en los antiguos, sólo con el texto.
     const deDrive = huella(textos.get(f)!);
     const full_text = stripSegmentationMarkers(textos.get(f)!);
     for (const segments of [segmentos.get(f)!, null]) {
-      const activa = generateContentHash(stripSegmentationMarkers(textoDelDocumento({ full_text, segments })));
+      const activa = huella(stripSegmentationMarkers(textoDelDocumento({ full_text, segments })));
       expect(decidirVersion(deDrive, { activa, descartada: null, enEspera: null })).toEqual(ACTIVA);
     }
   });
@@ -114,15 +112,15 @@ describe('el cableado de la sincronización (se lee el código)', () => {
   const ruta = leer('app/api/drive/sync/route.ts');
   const una = en(ruta);
   it('lee las huellas y decide antes de trocear y de pagar nada', () => {
-    una("chunk_count, analysis_status, active_generation, content_hash, discarded_content_hash')");
-    const huellaDeDrive = una('const contentHash = generateContentHash(stripSegmentationMarkers(text));');
-    const decide = una(`const version = isVersioning && existing
-          ? decidirVersion(contentHash, {
-              activa: existing.content_hash, descartada: existing.discarded_content_hash, enEspera: stagedRow?.content_hash,
-            })
-          : null;`);
+    const lee = una(`const huellas = isVersioning ? await leerHuellas(supabase, { orgId, documentId }) : null;
+        if (isVersioning && !huellas) {
+          failedCount++;
+          continue;
+        }
+`);
+    const decide = una('const version = huellas ? decidirVersion(huellaDeLaVersion(text), huellas) : null;');
     const sin = una("if (version?.especie === 'sin_cambios') {");
-    expect(decide).toBeGreaterThan(huellaDeDrive);
+    expect(decide).toBeGreaterThan(lee);
     expect(sin).toBeGreaterThan(decide);
     expect(sin).toBeLessThan(una('const chunks = chunkSegments('));
     una("if (stagedRow && version?.especie === 'la_que_espera') {");
@@ -139,6 +137,6 @@ describe('el cableado de la sincronización (se lee el código)', () => {
   it('OneDrive pasa por la misma regla: un solo bucle, con el proveedor que toque', () => {
     una('const provider = getProvider(connection.provider || \'google_drive\');\n\n    // Refresh token if needed');
     una('for (const file of allFiles) {');
-    una('decidirVersion(contentHash');
+    una('decidirVersion(huellaDeLaVersion(text)');
   });
 });

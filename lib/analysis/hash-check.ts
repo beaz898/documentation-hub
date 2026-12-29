@@ -30,6 +30,11 @@ export interface HashCheckResult {
  * pero formato ligeramente distinto deben dar el mismo hash.
  */
 export function normalizeTextForHash(text: string): string {
+  return normalizarEspacios(text).toLowerCase();
+}
+
+/** Lo mismo sin pasar a minúsculas: la huella de las versiones (`lib/drive/huellas-de-las-versiones.ts`) las distingue. */
+export function normalizarEspacios(text: string): string {
   return text
     .replace(/\uFEFF/g, '')           // Eliminar BOM
     .replace(/\r\n/g, '\n')           // CRLF → LF
@@ -39,8 +44,7 @@ export function normalizeTextForHash(text: string): string {
     .replace(/\n{3,}/g, '\n\n')       // 3+ saltos → 2
     .replace(/ +\n/g, '\n')           // Espacios antes de salto
     .replace(/\n +/g, '\n')           // Espacios después de salto
-    .trim()
-    .toLowerCase();
+    .trim();
 }
 
 /** Genera el hash SHA-256 del texto normalizado. */

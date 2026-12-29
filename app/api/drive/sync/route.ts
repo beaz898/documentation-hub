@@ -4,6 +4,7 @@ import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { upsertVectors, deleteVectorsByIds, listVectorIdsByPrefix, buildVectorId, parseVectorId } from '@/lib/pinecone/vectors';
 import { decidirSincronizacion } from '@/lib/drive/sync-guard';
 import { decidirVersion } from '@/lib/drive/version-nueva';
+import { huellaDeLaVersion, leerHuellas } from '@/lib/drive/huellas-de-las-versiones';
 import { retirarVersionEnEspera } from '@/lib/drive/retirar-version-en-espera';
 import { registrarIncidenciaDeSync } from '@/lib/usage-logger';
 import { deleteDocument, getTombstonedIdentities, tombstoneKey } from '@/lib/delete-document';
@@ -126,7 +127,7 @@ export async function POST(req: NextRequest) {
     const listado = await provider.listFiles(accessToken, targetFolderId);
 
     const { data: existingDocs, error: existingError } = await supabase.from('documents')
-      .select('id, name, provider_file_id, source_modified_at, chunk_count, analysis_status, active_generation, content_hash, discarded_content_hash')
+      .select('id, name, provider_file_id, source_modified_at, chunk_count, analysis_status, active_generation')
       .eq('org_id', orgId)
       .eq('source', provider.name);
     if (existingError) {
@@ -269,11 +270,14 @@ export async function POST(req: NextRequest) {
         const contentHash = generateContentHash(stripSegmentationMarkers(text));
 
         // 29/12/2026: si es una version nueva lo decide el TEXTO, no la fecha (`version-nueva.ts`).
-        const version = isVersioning && existing
-          ? decidirVersion(contentHash, {
-              activa: existing.content_hash, descartada: existing.discarded_content_hash, enEspera: stagedRow?.content_hash,
-            })
-          : null;
+        // Con su propia huella, que distingue las mayusculas (`contentHash` no). Si no se pueden leer las de las otras, no se
+        // decide nada: sin guardar la fecha, el siguiente sync lo repite.
+        const huellas = isVersioning ? await leerHuellas(supabase, { orgId, documentId }) : null;
+        if (isVersioning && !huellas) {
+          failedCount++;
+          continue;
+        }
+        const version = huellas ? decidirVersion(huellaDeLaVersion(text), huellas) : null;
 
         // Toque-sin-cambio (F-16 Q2): el archivo se re-guardo en Drive (modifiedTime
         // avanzo) pero el texto es IDENTICO al del staged en vuelo. Reemplazar el

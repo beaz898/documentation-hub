@@ -4,6 +4,7 @@ import { getAuthenticatedUserHybrid } from '@/lib/supabase-server';
 import { resolverOrg } from '@/lib/org';
 import { respuestaDeOrgNoResuelta } from '@/lib/org-respuesta';
 import { buildVectorId, deleteVectorsByIds } from '@/lib/pinecone/vectors';
+import { huellaDeLaVersion } from '@/lib/drive/huellas-de-las-versiones';
 import { decisionAMano, mensajeLlegoOtra, VERSION_NO_REVISADA } from '@/lib/documents/aprobacion-a-mano';
 
 /** 23/12/2026: la versión en espera ya no es la que el usuario ha revisado. No se descarta. */
@@ -109,7 +110,7 @@ export async function POST(
     .eq('document_id', id)
     .eq('org_id', orgId)
     .eq('analysis_result_id', staged.analysis_result_id)
-    .select('generation, chunk_count, content_hash')
+    .select('generation, chunk_count, full_text')
     .maybeSingle();
 
   if (delError) {
@@ -118,10 +119,11 @@ export async function POST(
   }
   if (!descartada) return noEsLaRevisada(mensajeLlegoOtra('descartar'), id, orgId);
 
-  // 3) La huella de lo descartado: la de la fila que se ha borrado, no la leida antes.
+  // 3) La huella de lo descartado, del texto de la fila que se ha borrado, no de lo leido antes. Es la que compara la
+  // sincronizacion, que distingue las mayusculas; no es la de `content_hash`.
   const { error: huellaError } = await supabase
     .from('documents')
-    .update({ discarded_content_hash: descartada.content_hash })
+    .update({ discarded_content_hash: huellaDeLaVersion(descartada.full_text) })
     .eq('id', id)
     .eq('org_id', orgId);
   if (huellaError) {

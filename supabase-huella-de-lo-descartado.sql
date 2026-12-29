@@ -9,8 +9,8 @@
 -- el descarte guarda la FECHA de la versión, y Google puede dar primero una fecha atrasada y después la buena
 -- (`SQL_COLA_05`, caso B). Con la huella, la sincronización compara el TEXTO: igual al descartado, no es una versión nueva.
 --
--- QUÉ AÑADE: `documents.discarded_content_hash`, de texto, que admite nulo y sin valor por defecto. La misma huella que
--- `content_hash`. Nulo quiere decir «no se ha descartado ninguna versión, o no consta»: los documentos de hoy se quedan
+-- QUÉ AÑADE: `documents.discarded_content_hash`, de texto, que admite nulo y sin valor por defecto. ⚠️ NO es la
+-- de `content_hash`: distingue las mayúsculas (`huellaDeLaVersion`, lib/drive/huellas-de-las-versiones.ts). Nulo quiere decir «no se ha descartado ninguna versión, o no consta»: los documentos de hoy se quedan
 -- así. Ningún texto del documento: sólo la huella.
 -- No cambia ninguna fila (tampoco su `updated_at`) ni la seguridad de la tabla.
 --

@@ -88,7 +88,7 @@ describe('el cableado de discard-staged (se lee el código)', () => {
     const sella = una('.update({ source_modified_at: staged.source_modified_at })');
     const borra = una('.delete()');
     const nada = una("if (!descartada) return noEsLaRevisada(mensajeLlegoOtra('descartar'), id, orgId);");
-    const huella = una('.update({ discarded_content_hash: descartada.content_hash })');
+    const huella = una('.update({ discarded_content_hash: huellaDeLaVersion(descartada.full_text) })');
     const vectores = una('await deleteVectorsByIds(orgId, stagedIds);');
     const orden = [decide, frena, sella, borra, nada, huella, vectores];
     expect(orden).toEqual([...orden].sort((a, b) => a - b));
@@ -98,7 +98,7 @@ describe('el cableado de discard-staged (se lee el código)', () => {
     .eq('document_id', id)
     .eq('org_id', orgId)
     .eq('analysis_result_id', staged.analysis_result_id)
-    .select('generation, chunk_count, content_hash')
+    .select('generation, chunk_count, full_text')
     .maybeSingle();`);
     una('{ length: descartada.chunk_count },');
     una('(_, i) => buildVectorId(id, descartada.generation, i),');

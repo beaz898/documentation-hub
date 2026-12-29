@@ -10,8 +10,9 @@ import { huellaDelTexto } from '@/lib/analysis/comparaciones-de-parejas';
  * `text`, y la ruta analiza ese `text` sin tocarlo. Aquí se vuelve a calcular del `full_text` guardado, en vez de leer
  * `content_hash`, para no depender de cómo lo calculó quien escribió la fila.
  *
- * «Es la misma» en el sentido de `generateContentHash`: no mira mayúsculas ni espacios de más, igual que la
- * sincronización cuando decide que un fichero no ha cambiado (`contentHash === stagedRow.content_hash`).
+ * «Es la misma» en el sentido de `generateContentHash`: no mira mayúsculas ni espacios de más. ⚠️ La sincronización, desde
+ * el 29/12/2026, SÍ distingue las mayúsculas (`lib/drive/huellas-de-las-versiones.ts`): si mientras se analiza llega una
+ * versión que sólo cambia en eso, aquí pasa por la misma.
  * Sin texto guardado no se puede afirmar que sea ella: no lo es (falla hacia no activar).
  */
 export function esLaVersionAnalizada(fullText: string | null | undefined, huellaDelAnalizado: string): boolean {
