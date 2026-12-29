@@ -2,7 +2,7 @@
 -- supabase-huella-de-lo-descartado.sql — una columna nueva en `documents`: la huella del texto de la última versión que el
 -- usuario descartó (arquitecto, 29/12/2026, 16:14)
 -- ----------------------------------------------------------------------------
--- ESTADO: PENDIENTE DE EJECUTAR (escrito el 29/12/2026). Va ANTES del código que lee y escribe la columna.
+-- ESTADO: ✅ EJECUTADO por el director el 29/12/2026, después de las 16:58 y antes de subir el código que usa la columna. Salida: la esperada, «BIEN», con 0 huellas.
 -- Se ejecuta TAL CUAL, entero. SE PUEDE EJECUTAR DOS VECES.
 --
 -- POR QUÉ. Una versión descartada volvió a salir como nueva en la siguiente sincronización (geranios del ensayo, 29/12):
