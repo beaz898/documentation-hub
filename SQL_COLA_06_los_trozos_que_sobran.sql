@@ -1,6 +1,8 @@
 -- ============================================================================
 -- SQL_COLA_06 · ¿HAY TROZOS GUARDADOS QUE SOBRAN, O QUE NO SON DE SU TEXTO? — SÓLO LECTURA
--- ESTADO: PENDIENTE DE EJECUTAR (escrita el 29/12/2026).
+-- ESTADO: EJECUTADA el 30/12/2026 por el director (escrita el 29/12/2026). Es la LÍNEA BASE; su salida, literal:
+--   ensayo: 18 documentos, 198 trozos · SOBRAN 0 trozos en 0 documentos · NO CORRESPONDEN 0 de 18 comparados · sin trozos en la activa: 0 · con trozos y sin texto: 0
+--   piloto: 45 documentos, 727 trozos · SOBRAN 0 trozos en 0 documentos · NO CORRESPONDEN 0 de 45 comparados · sin trozos en la activa: 0 · con trozos y sin texto: 0
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Saca cuentas e ids; ningún texto ni nombre. Se ejecuta TAL CUAL.
 --
 -- POR QUÉ. Descartar una versión no borra sus trozos (`document_chunks`), y reindexar usa la misma generación sin limpiarla:
