@@ -234,6 +234,7 @@
     "addToCorpus": "Añadir al corpus",
     "recommendationNoIndexar": "Este documento es prácticamente idéntico a uno existente. Añadirlo al corpus crearía un duplicado.",
     "recommendationRevisar": "Se detectaron diferencias que podrían causar respuestas contradictorias. Verifica qué versión es correcta.",
+    "recommendationRevisarSolapamientos": "Parte del contenido ya está en tus documentos. Revísalo antes de decidir.",
     "recommendationIndexar": "El documento aporta valor y puede añadirse al corpus con confianza.",
     "recommendationPending": "Sin problemas en lo comparado hasta ahora.",
     "pendingDocs": "{count, plural, one {Queda 1 documento sin comparar.} other {Quedan # documentos sin comparar.}}",

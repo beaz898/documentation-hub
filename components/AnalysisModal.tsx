@@ -2,6 +2,7 @@
 
 import { useState, ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { claveDeRevisar } from './AnalysisModal/texto-de-revisar';
 import UploadActions from './AnalysisModal/UploadActions';
 import ReviewActions from './AnalysisModal/ReviewActions';
 import ContradiccionesDeLaVentana, { type ContradiccionDeLaVentana } from './AnalysisModal/ContradiccionesDeLaVentana';
@@ -465,7 +466,7 @@ export default function AnalysisModal({ fileName, analysis, guardado, onConfirm,
                     {analysis.recommendation === 'NO_INDEXAR'
                       ? t('recommendationNoIndexar')
                       : analysis.recommendation === 'REVISAR'
-                        ? t('recommendationRevisar')
+                        ? t(claveDeRevisar(analysis))
                         : sinTerminar
                           ? (hasProblems ? textoPendiente : `${t('recommendationPending')} ${textoPendiente}`)
                           : t('recommendationIndexar')}
