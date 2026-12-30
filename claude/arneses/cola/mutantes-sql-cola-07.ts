@@ -1,0 +1,40 @@
+import type { Definicion } from '../../herramientas/mutar';
+
+// Los mutantes de SQL_COLA_07_antes_de_encender_la_cola.sql (31/12/2026).
+// Se lanzan con: node claude/herramientas/mutar-cli.mts claude/arneses/cola/mutantes-sql-cola-07.ts
+export const definicion: Definicion = {
+  fichero: 'SQL_COLA_07_antes_de_encender_la_cola.sql',
+  arnes: 'claude/arneses/cola/sql-cola-07',
+  proyecto: 'arneses',
+  tests: 16,
+  mutantes: [
+    { nombre: 'una orden que borra, detrás', ancla: ') x ORDER BY n, k, k2;', cambio: ') x ORDER BY n, k, k2 ; DELETE FROM public.documents WHERE false;' },
+    { nombre: 'la marca del texto recibido no se mira', ancla: " OR c ? 'trozos.del_texto_recibido'", cambio: '' },
+    { nombre: 'los malos no se reconocen', ancla: "WHEN c ? 'portero.version_cambiada' THEN 'malo'", cambio: "WHEN false THEN 'malo'" },
+    { nombre: 'la fecha manda sobre la marca', ancla: "      WHEN c ? 'portero.version_cambiada' THEN 'malo'\n      WHEN ar.created_at >= p.arreglado THEN 'no'", cambio: "      WHEN ar.created_at >= p.arreglado THEN 'no'\n      WHEN c ? 'portero.version_cambiada' THEN 'malo'" },
+    { nombre: 'lo posterior al arreglo, dudoso', ancla: "WHEN ar.created_at >= p.arreglado THEN 'no'", cambio: "WHEN false THEN 'no'" },
+    { nombre: 'lo subido a mano, dudoso', ancla: 'WHEN d.doc IS NOT NULL AND NOT d.de_la_nube', cambio: 'WHEN false' },
+    { nombre: 'con el identificador vacío, de la nube', ancla: 'coalesce(length(d.provider_file_id), 0) > 0', cambio: 'd.provider_file_id IS NOT NULL' },
+    { nombre: 'la generación no se mira', ancla: 'WHEN d.gen = 1 AND d.hash = t.hash', cambio: 'WHEN d.hash = t.hash' },
+    { nombre: 'la huella no se mira', ancla: 'WHEN d.gen = 1 AND d.hash = t.hash', cambio: 'WHEN d.gen = 1' },
+    { nombre: 'la generación nula no es la 1', ancla: 'coalesce(d.active_generation, 1) AS gen', cambio: 'coalesce(d.active_generation, 0) AS gen' },
+    { nombre: 'los del chat también', ancla: ' AND ar.document_id IS NOT NULL AND ar.created_at', cambio: ' AND ar.created_at' },
+    { nombre: 'los exhaustivos también', ancla: "WHERE ar.analysis_type = 'quick' AND ar.document_id", cambio: 'WHERE ar.document_id' },
+    { nombre: 'lo anterior al fallo también', ancla: ' AND ar.created_at >= p.nace', cambio: '' },
+    { nombre: 'cualquier plantilla', ancla: 'cp.huella_de_la_plantilla = p.plantilla AND ', cambio: '' },
+    { nombre: 'cualquier juez', ancla: 'cp.modelo_del_juez = p.juez AND ', cambio: '' },
+    { nombre: 'las fallidas cuentan', ancla: "cp.estado IN ('leida', 'cortada')", cambio: 'true' },
+    { nombre: 'las cortadas no cuentan', ancla: "cp.estado IN ('leida', 'cortada')", cambio: "cp.estado = 'leida'" },
+    { nombre: 'la versión del candidato no se mira', ancla: '(cp.candidato_hash = d.hash\n', cambio: '(true\n' },
+    { nombre: 'sin huella no se mira la generación', ancla: ' AND cp.candidato_generacion = d.gen_leida', cambio: '' },
+    { nombre: 'la fila sin huella vale con cualquier candidato', ancla: 'd.hash IS NULL AND cp.candidato_hash IS NULL', cambio: 'cp.candidato_hash IS NULL' },
+    { nombre: 'el texto activo no está en uso', ancla: 'WHERE x.org = cp.org_id::text AND x.hash', cambio: 'WHERE false AND x.hash' },
+    { nombre: 'el texto en espera no está en uso', ancla: 'WHERE e.org = cp.org_id::text AND e.hash', cambio: 'WHERE false AND e.hash' },
+    { nombre: 'el activo de otra organización vale', ancla: 'WHERE x.org = cp.org_id::text AND x.hash', cambio: 'WHERE x.hash' },
+    { nombre: 'el que espera en otra organización vale', ancla: 'WHERE e.org = cp.org_id::text AND e.hash', cambio: 'WHERE e.hash' },
+    { nombre: 'los dudosos no salen', ancla: "WHERE r.clase IN ('malo', 'dudoso')", cambio: "WHERE r.clase = 'malo'" },
+    { nombre: 'los buenos también salen', ancla: "WHERE r.clase IN ('malo', 'dudoso')", cambio: "WHERE r.clase IN ('malo', 'dudoso', 'posterior')" },
+    { nombre: 'los indicios de los exhaustivos', ancla: "WHERE ar.analysis_type = 'quick' AND jsonb_typeof", cambio: 'WHERE jsonb_typeof' },
+    { nombre: 'falta la del ensayo', ancla: "('1e29fc25-21fb-42d7-82a4-605374fa4003', 'ensayo')", cambio: "('1e29fc25-21fb-42d7-82a4-605374fa4000', 'ensayo')" },
+  ],
+};
