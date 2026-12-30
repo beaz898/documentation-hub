@@ -26,6 +26,8 @@ export interface Document {
    *  desactualizado: le faltaba `en_revision`. Tres copias y ninguna
    *  autoritativa era el problema, no la falta de una cuarta. */
   analysis_status?: string;
+  /** Tiene una versión nueva en espera. Falta si el servidor no pudo leerlo. */
+  version_en_espera?: boolean;
 }
 
 export interface DriveStatus {

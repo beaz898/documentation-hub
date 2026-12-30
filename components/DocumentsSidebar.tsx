@@ -4,6 +4,7 @@ import { useState, useRef, useMemo } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import CreditsIndicator from '@/components/shared/CreditsIndicator';
 import { ORIGENES_SINCRONIZADOS } from '@/lib/documents/origen';
+import { textoDelAccesoALaBandeja } from './texto-del-acceso-a-la-bandeja';
 
 interface Document {
   id: string;
@@ -19,6 +20,8 @@ interface Document {
    *  desactualizado: le faltaba `en_revision`. Tres copias y ninguna
    *  autoritativa era el problema, no la falta de una cuarta. */
   analysis_status?: string;
+  /** Tiene una versión nueva en espera. Falta si el servidor no pudo leerlo. */
+  version_en_espera?: boolean;
 }
 
 interface DriveFolder {
@@ -188,12 +191,8 @@ export default function DocumentsSidebar({
 
   const driveTree = useMemo(() => buildFolderTree(driveDocs), [driveDocs]);
 
-  // Paso 4 (B.5): documentos que aun no ha revisado nadie. Se cuenta aqui
-  // porque el sidebar ya recibe todos los documentos con su analysis_status:
-  // cero llamadas extra.
-  const pendingReviewCount = documents.filter(
-    (d) => d.analysis_status && d.analysis_status !== 'analizado',
-  ).length;
+  // Lo que espera en la bandeja: sin analizar (B.5) y versiones nuevas. Sale de los documentos que ya llegan aquí.
+  const avisoDeLaBandeja = textoDelAccesoALaBandeja(documents);
 
   function toggleFolder(fullPath: string) {
     setExpandedFolders(prev => {
@@ -421,8 +420,7 @@ export default function DocumentsSidebar({
         )}
       </div>
 
-      {/* SIEMPRE VISIBLE (arquitecto, 29/12/2026, 12:07, punto 1): una versión nueva en espera no entra en
-          `pendingReviewCount`, y sin esto no había por dónde llegar a ella. */}
+      {/* SIEMPRE VISIBLE (arquitecto, 29/12/2026, 12:07, punto 1), aunque no haya nada pendiente. */}
       <a
         href="/settings/review"
         style={{
@@ -433,15 +431,15 @@ export default function DocumentsSidebar({
           margin: '0 12px 8px',
           padding: '8px 10px',
           borderRadius: 8,
-          background: pendingReviewCount > 0 ? '#fef3c7' : 'var(--bg-tertiary)',
-          color: pendingReviewCount > 0 ? '#92400e' : 'var(--text-secondary)',
+          background: avisoDeLaBandeja ? '#fef3c7' : 'var(--bg-tertiary)',
+          color: avisoDeLaBandeja ? '#92400e' : 'var(--text-secondary)',
           border: '0.5px solid var(--border)',
           fontSize: 12,
           fontWeight: 600,
           textDecoration: 'none',
         }}
       >
-        <span>{pendingReviewCount > 0 ? `${pendingReviewCount} sin analizar` : t('reviewTray')}</span>
+        <span>{avisoDeLaBandeja ?? t('reviewTray')}</span>
         <span aria-hidden="true">&rarr;</span>
       </a>
 
