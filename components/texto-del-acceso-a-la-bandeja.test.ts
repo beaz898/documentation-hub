@@ -15,7 +15,7 @@ describe('el texto del acceso a la bandeja', () => {
     ['sólo sin analizar', [pendiente, { ...pendiente }], '2 sin analizar'],
     ['las dos cosas', [pendiente, { ...pendiente }, { ...pendiente }, nueva], '3 sin analizar · 1 versión nueva'],
     ['las dos cosas, en plural', [pendiente, nueva, { ...nueva }], '1 sin analizar · 2 versiones nuevas'],
-    ['un documento con las dos cosas cuenta una vez', [{ analysis_status: 'pendiente', version_en_espera: true }], '1 sin analizar'],
+    ['un documento con las dos cosas cuenta una vez', [{ analysis_status: 'pendiente', version_en_espera: true }], '1 versión nueva por revisar'],
     ['el servidor no pudo leer las versiones', [{ analysis_status: 'analizado' }], null],
     ['un documento sin estado no cuenta', [{}], null],
   ])('%s', (_n, documentos, texto) => {

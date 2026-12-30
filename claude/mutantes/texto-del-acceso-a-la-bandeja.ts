@@ -7,7 +7,7 @@ export const definicion: Definicion = {
   proyecto: 'suite',
   tests: 11,
   mutantes: [
-    { nombre: 'un documento cuenta dos veces', ancla: ' && !sinAnalizar.includes(d)', cambio: '' },
+    { nombre: 'un documento cuenta dos veces', ancla: 'd.version_en_espera !== true && ', cambio: '' },
     { nombre: 'las versiones nuevas no cuentan', ancla: 'd.version_en_espera === true', cambio: 'false' },
     { nombre: 'sin plural', ancla: "v === 1 ? '1 versión nueva' : `${v} versiones nuevas`", cambio: '`${v} versión nueva`' },
     { nombre: 'los analizados cuentan como sin analizar', ancla: " && d.analysis_status !== 'analizado'", cambio: '' },
