@@ -32,3 +32,19 @@ La versión se queda en espera, sin analizar.
 - El número de la barra no es el de filas con «Versión nueva».
 - La lista de documentos de la barra lateral sale vacía o con un error.
 - Sale «TEXTO_SIN_CAMBIOS», o «1 sin cambios»: no se ha creado la versión.
+
+## Resultado (30/12/2026, 23:57, a 31/12, 00:03): como la predicción
+
+Código: `4dd5e71`, subido el 30/12 a las 23:29. Fuentes: el registro de Vercel, el texto de las dos pantallas copiado por el director y lo que contó. No hay capturas.
+
+| Paso | Qué salió | Fuente |
+|---|---|---|
+| 1 | «Bandeja de revisión», en gris | El director |
+| 2 y 3 | Sincronización a las 23:59:05. El mensaje del chat, «el que debía»; no copió el texto | El director |
+| 4 | «1 versión nueva por revisar», en amarillo, sin recargar la página | El director; el texto, copiado de la pantalla |
+| 5 | «1 documento pendiente»: los geranios, con «Nueva versión pendiente de análisis» y «Versión nueva». Ninguna otra fila | Copiado de la pantalla |
+
+- **Registro:** «Versionado (staged g5)», 3 trozos; `1 versioned`, `0 staged-replaced`, `0 failed`, `0 unchanged`. En lo pegado no hay «Staged REEMPLAZADO», ni `TEXTO_SIN_CAMBIOS`, ni `VERSIONES_EN_ESPERA_SIN_LEER`.
+- **La barra y la bandeja:** 1 y 1. La lista enseña los 18 documentos, y sus fragmentos suman 195, como antes.
+- **Sin ver:** «N sin analizar» y «N sin analizar · 1 versión nueva». No había documentos sin analizar; sólo lo cubren las pruebas.
+- **Cómo queda:** geranios con la generación 5 en espera («diez litros»), sin analizar. Sirve para lo que falta por ver, ya sin Google.
