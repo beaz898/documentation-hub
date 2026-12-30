@@ -205,7 +205,7 @@ export default function ReviewDocumentRow({ document: doc, selected, disabled, o
               marginTop: 2,
               opacity: hasDetail ? 1 : 0.7,
             }}
-            title={hasDetail ? undefined : 'Analisis anterior: no se guardo el detalle de las incidencias.'}
+            title={hasDetail ? undefined : 'Análisis anterior: no se guardó el detalle de las incidencias.'}
           >
             {countsSummary}
             {!hasDetail && ' (sin detalle)'}

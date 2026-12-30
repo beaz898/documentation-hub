@@ -101,6 +101,7 @@
     "reanalyzing": "Reanalizando...",
     "chatActive": "Chat de mejora activo",
     "analysisRunning": "Analizando...",
+    "reviewTray": "Bandeja de revisión",
     "noDocumentsHint": "Sube documentos para empezar",
     "deleteConfirm": "¿Eliminar \"{name}\"?",
     "deleteConfirmDetail": "Esta acción no se puede deshacer.",

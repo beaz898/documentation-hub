@@ -97,7 +97,7 @@ async function analyzeOneDocument(
   if (!exhaustive) return { jobId: null, mensaje: mensajeDelPortero(data) };
 
   if (!data?.jobId) {
-    throw new Error('El analisis exhaustivo se encolo pero no devolvio un identificador de trabajo.');
+    throw new Error('El análisis exhaustivo se encoló pero no devolvió un identificador de trabajo.');
   }
   return { jobId: data.jobId as string, mensaje: null };
 }
@@ -142,7 +142,7 @@ export function useReviewAnalysis() {
               });
             });
             if (job.status === 'failed') {
-              throw new Error(job.errorMessage || 'El analisis exhaustivo fallo.');
+              throw new Error(job.errorMessage || 'El análisis exhaustivo falló.');
             }
             // 'completed_with_errors' cuenta como analizado Y como incompleto:
             // el resultado existe y esta guardado, solo que no se pudo

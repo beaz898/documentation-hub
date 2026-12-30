@@ -421,31 +421,29 @@ export default function DocumentsSidebar({
         )}
       </div>
 
-      {pendingReviewCount > 0 && (
-        <a
-          href="/settings/review"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 8,
-            margin: '0 12px 8px',
-            padding: '8px 10px',
-            borderRadius: 8,
-            background: '#fef3c7',
-            color: '#92400e',
-            border: '0.5px solid var(--border)',
-            fontSize: 12,
-            fontWeight: 600,
-            textDecoration: 'none',
-          }}
-        >
-          <span>
-            {pendingReviewCount} sin analizar
-          </span>
-          <span aria-hidden="true">&rarr;</span>
-        </a>
-      )}
+      {/* SIEMPRE VISIBLE (arquitecto, 29/12/2026, 12:07, punto 1): una versión nueva en espera no entra en
+          `pendingReviewCount`, y sin esto no había por dónde llegar a ella. */}
+      <a
+        href="/settings/review"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
+          margin: '0 12px 8px',
+          padding: '8px 10px',
+          borderRadius: 8,
+          background: pendingReviewCount > 0 ? '#fef3c7' : 'var(--bg-tertiary)',
+          color: pendingReviewCount > 0 ? '#92400e' : 'var(--text-secondary)',
+          border: '0.5px solid var(--border)',
+          fontSize: 12,
+          fontWeight: 600,
+          textDecoration: 'none',
+        }}
+      >
+        <span>{pendingReviewCount > 0 ? `${pendingReviewCount} sin analizar` : t('reviewTray')}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
 
       {/* 2. Scrollable content */}
       <div style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden' }}>

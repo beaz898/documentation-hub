@@ -82,7 +82,7 @@ export default function ReviewActions({
     return (
       <div style={{ marginTop: 20 }}>
         <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginBottom: 8 }}>
-          Esto eliminara el documento del corpus de forma permanente. No se puede deshacer.
+          Esto eliminará el documento del corpus de forma permanente. No se puede deshacer.
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button

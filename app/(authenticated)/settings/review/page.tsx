@@ -8,6 +8,7 @@ import type { ReviewDocument } from '@/hooks/review/useReviewList';
 import { useReviewAnalysis } from '@/hooks/review/useReviewAnalysis';
 import { useIndexarSeleccion } from '@/hooks/review/useIndexarSeleccion';
 import { comoReabrir, seguirEnLaBandeja } from '@/hooks/review/seguir-en-la-bandeja';
+import { mensajeDeActivadaAMano, mensajeDeDescartada } from '@/hooks/review/avisos-de-la-decision';
 import { FASE_DE_SEGUIR } from '@/hooks/chat/seguir-en-el-chat';
 import { seleccionIndexable } from '@/lib/documents/seleccion-indexable';
 import AnalysisModal from '@/components/AnalysisModal';
@@ -76,6 +77,15 @@ export default function ReviewPage() {
     tieneOriginalEnLaNube: boolean;
   } | null>(null);
 
+  // Los avisos de lo último que se hizo. Se borran al empezar CUALQUIER otra cosa: el resumen de una tanda se quedaba debajo
+  // del aviso nuevo y lo contradecía (arquitecto, 29/12/2026, 12:07, punto 2).
+  const limpiarAvisos = () => {
+    setActionError(null);
+    setActivada(null);
+    clearSummary();
+    limpiarResumenIndexado();
+  };
+
   const handleOpenDocument = async (doc: { id: string; name: string; tiene_original_en_la_nube?: boolean }) => {
     setActionError(null);
     setActivada(null);
@@ -92,7 +102,7 @@ export default function ReviewPage() {
       const data = await res.json();
       if (!data.analysis) {
         setActionError(
-          'Este analisis es anterior y no guardo el detalle de las incidencias. Puedes reanalizar el documento para verlas.',
+          'Este análisis es anterior y no guardó el detalle de las incidencias. Puedes reanalizar el documento para verlas.',
         );
         setReviewDoc(null);
         return;
@@ -100,7 +110,7 @@ export default function ReviewPage() {
       setReviewAnalysis(data.analysis);
     } catch (err) {
       console.error('[review] cargar analisis:', err);
-      setActionError('No se pudo cargar el analisis de este documento.');
+      setActionError('No se pudo cargar el análisis de este documento.');
       setReviewDoc(null);
     } finally {
       setLoadingAnalysis(false);
@@ -110,7 +120,7 @@ export default function ReviewPage() {
   const handleDecideDocument = async (doc: ReviewDocument) => {
     const resultId = doc.stagedAnalysisResultId;
     if (!resultId) {
-      setActionError('No se encontro el analisis de la version nueva de este documento.');
+      setActionError('No se encontró el análisis de la versión nueva de este documento.');
       return;
     }
     setActionError(null);
@@ -127,7 +137,7 @@ export default function ReviewPage() {
       if (!res.ok) throw new Error(`Error ${res.status}`);
       const data = await res.json();
       if (!data.analysis) {
-        setActionError('El analisis de la version nueva no guardo el detalle de las incidencias.');
+        setActionError('El análisis de la versión nueva no guardó el detalle de las incidencias.');
         setReviewDoc(null);
         setReviewStagedDecision(false);
         return;
@@ -136,7 +146,7 @@ export default function ReviewPage() {
       setReviewAnalysisId(data.analysisResultId ?? null);
     } catch (err) {
       console.error('[review] cargar analisis del staged:', err);
-      setActionError('No se pudo cargar el analisis de la version nueva.');
+      setActionError('No se pudo cargar el análisis de la versión nueva.');
       setReviewDoc(null);
       setReviewStagedDecision(false);
     } finally {
@@ -157,7 +167,7 @@ export default function ReviewPage() {
   const handleSeguir = async () => {
     if (!reviewDoc || !huellaDelAnalisis || siguiendo) return;
     const { id, name } = reviewDoc;
-    setActionError(null);
+    limpiarAvisos();
     setSiguiendo(true);
     await seguirEnLaBandeja({ id, name, huella: huellaDelAnalisis }, {
       leerTexto: () => fetch(`/api/documents/${id}/text`, { credentials: 'include' }),
@@ -185,7 +195,7 @@ export default function ReviewPage() {
 
   const handleMarkAnalyzed = async () => {
     if (!reviewDoc) return;
-    setActionError(null);
+    limpiarAvisos();
     try {
       const res = await fetch(`/api/documents/${reviewDoc.id}/mark-analyzed`, {
         method: 'POST',
@@ -204,7 +214,7 @@ export default function ReviewPage() {
 
   const handleRemoveDocument = async () => {
     if (!reviewDoc) return;
-    setActionError(null);
+    limpiarAvisos();
     try {
       const res = await fetch(`/api/documents?id=${reviewDoc.id}`, {
         method: 'DELETE',
@@ -240,7 +250,7 @@ export default function ReviewPage() {
   // documento sale de la bandeja en vez de reaparecer.
   const handleApproveStaged = async () => {
     if (!reviewDoc) return;
-    setActionError(null);
+    limpiarAvisos();
     try {
       const res = await fetch(`/api/documents/${reviewDoc.id}/mark-analyzed`, {
         method: 'POST',
@@ -252,6 +262,7 @@ export default function ReviewPage() {
         throw await errorDeLaDecision(res);
       }
       closeReviewModal();
+      setActivada(mensajeDeActivadaAMano(reviewDoc.name));
       await refetch();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'No se pudo activar la nueva versión.');
@@ -264,7 +275,7 @@ export default function ReviewPage() {
   // usuario edita el archivo en Drive, el ciclo empieza de nuevo con normalidad.
   const handleDiscardStaged = async () => {
     if (!reviewDoc) return;
-    setActionError(null);
+    limpiarAvisos();
     try {
       const res = await fetch(`/api/documents/${reviewDoc.id}/discard-staged`, {
         method: 'POST',
@@ -276,6 +287,7 @@ export default function ReviewPage() {
         throw await errorDeLaDecision(res);
       }
       closeReviewModal();
+      setActivada(mensajeDeDescartada(reviewDoc.name));
       await refetch();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'No se pudo descartar la versión nueva.');
@@ -317,8 +329,7 @@ export default function ReviewPage() {
   const runAnalysis = async (exhaustive: boolean) => {
     // La lista de seleccionados la da useReviewList: aqui no se vuelve a derivar.
     if (selectedDocs.length === 0) return;
-    clearSummary();
-    setActivada(null);
+    limpiarAvisos();
     await analyze(selectedDocs, { exhaustive });
     await refetch();
   };
@@ -328,7 +339,7 @@ export default function ReviewPage() {
 
   const handleIndexar = async () => {
     if (selectedDocs.length === 0) return;
-    limpiarResumenIndexado();
+    limpiarAvisos();
     await indexar(selectedDocs);
     await refetch();
   };
@@ -346,10 +357,10 @@ export default function ReviewPage() {
       >
         <div>
           <h1 style={{ fontSize: 18, fontWeight: 700, color: 'var(--text-primary)', margin: 0 }}>
-            Bandeja de revision
+            Bandeja de revisión
           </h1>
           <p style={{ fontSize: 13, color: '#6b7280', margin: '2px 0 0' }}>
-            Documentos pendientes de analizar. Selecciona los que quieras revisar y analizalos.
+            Documentos pendientes de analizar. Selecciona los que quieras revisar y analízalos.
           </p>
         </div>
         <FeedbackButton />
@@ -394,7 +405,7 @@ export default function ReviewPage() {
               No hay documentos por revisar
             </p>
             <p style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 6 }}>
-              Todos tus documentos estan analizados.
+              Todos tus documentos están analizados.
             </p>
           </div>
         )}
@@ -482,7 +493,7 @@ export default function ReviewPage() {
             zIndex: 50,
           }}
         >
-          {siguiendo ? FASE_DE_SEGUIR : 'Cargando analisis...'}
+          {siguiendo ? FASE_DE_SEGUIR : 'Cargando análisis...'}
         </div>
       )}
 
@@ -517,6 +528,7 @@ export default function ReviewPage() {
           onClose={() => { setImproveTarget(null); void recargarEnSilencio(); }}
           onIndexed={async () => {
             setImproveTarget(null);
+            limpiarAvisos();
             await refetch();
           }}
         />

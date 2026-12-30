@@ -27,7 +27,7 @@ function Lista({ de }: { de: ReadonlyArray<{ documentId: string; documentName: s
 /** Los avisos de la bandeja (4c-3, 23/12/2026). Salen también con la lista vacía: activar la última versión la vacía. */
 export default function AvisosDeLaBandeja({ error, activada, analisis, indexado }: {
   error: string | null;
-  /** La versión nueva se ha activado al seguir comparando. */
+  /** Algo ha salido bien con una versión nueva: se ha activado (sola o a mano) o se ha descartado. */
   activada: string | null;
   analisis: ReviewAnalysisSummary | null;
   indexado: ResumenDeIndexado | null;
@@ -59,7 +59,7 @@ export default function AvisosDeLaBandeja({ error, activada, analisis, indexado 
           no debe obligar a leerlas de dos maneras distintas. */}
       {indexado && (
         <Caja tono={indexado.fallidos > 0 ? 'aviso' : 'bueno'}>
-          {indexado.indexados} anadido{indexado.indexados === 1 ? '' : 's'} al corpus
+          {indexado.indexados} añadido{indexado.indexados === 1 ? '' : 's'} al corpus
           {/* Los que fallaron siguen en la bandeja: no hay nada que recuperar, sólo que volver a pulsar. */}
           {indexado.fallidos > 0 && `, ${indexado.fallidos} con error (siguen en la bandeja)`}
           <Lista de={indexado.errores} />

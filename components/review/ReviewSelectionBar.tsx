@@ -112,12 +112,12 @@ export default function ReviewSelectionBar({
 
   // El plan va PRIMERO: si no puedes comprarlo, el coste y el tope sobran.
   const exhaustiveHint = planBlocked
-    ? 'El analisis exhaustivo requiere un plan superior (desde Starter)'
+    ? 'El análisis exhaustivo requiere un plan superior (desde Starter)'
     : overExhaustiveLimit
-    ? `El exhaustivo admite ${MAX_EXHAUSTIVE_SELECTION} documentos como maximo (tarda minutos por documento)`
+    ? `El exhaustivo admite ${MAX_EXHAUSTIVE_SELECTION} documentos como máximo (tarda minutos por documento)`
     : exhaustiveInsufficient
-      ? `Exhaustivo: ${exhaustiveCost} creditos · no te alcanzan`
-      : `Exhaustivo: ${exhaustiveCost} creditos · tarda minutos por documento y hay que dejar la pestana abierta`;
+      ? `Exhaustivo: ${exhaustiveCost} créditos · no te alcanzan`
+      : `Exhaustivo: ${exhaustiveCost} créditos · tarda minutos por documento y hay que dejar la pestaña abierta`;
 
   /**
    * ⚠️ LAS DOS FRASES, NO LA PRIMERA. Si la selección falla por las dos razones
@@ -165,7 +165,7 @@ export default function ReviewSelectionBar({
           {selectedCount} seleccionado{selectedCount === 1 ? '' : 's'}
           {selectedCount >= maxSelection && (
             <span style={{ fontSize: 11, fontWeight: 400, color: 'var(--text-muted)' }}>
-              {' '}(maximo por tanda)
+              {' '}(máximo por tanda)
             </span>
           )}
         </span>
@@ -176,16 +176,16 @@ export default function ReviewSelectionBar({
           </span>
         ) : indexando && progresoIndexado ? (
           <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-            Anadiendo al corpus {progresoIndexado.current} de {progresoIndexado.total}:{' '}
+            Añadiendo al corpus {progresoIndexado.current} de {progresoIndexado.total}:{' '}
             {progresoIndexado.currentName}
           </span>
         ) : (
           <>
             <span style={{ fontSize: 11, color: insufficient ? '#991b1b' : 'var(--text-muted)' }}>
-              Coste estimado: {estimatedCost} credito{estimatedCost === 1 ? '' : 's'}
+              Coste estimado: {estimatedCost} crédito{estimatedCost === 1 ? '' : 's'}
               {' · '}
               Disponibles: {creditsRemaining === null ? '—' : creditsRemaining}
-              {insufficient && ' · creditos insuficientes'}
+              {insufficient && ' · créditos insuficientes'}
             </span>
             <span style={{
               fontSize: 11,
@@ -195,7 +195,7 @@ export default function ReviewSelectionBar({
             </span>
             {motivosIndexado.map((motivo) => (
               <span key={motivo} style={{ fontSize: 11, color: '#991b1b' }}>
-                Anadir al corpus: {motivo}
+                Añadir al corpus: {motivo}
               </span>
             ))}
           </>
@@ -289,7 +289,7 @@ export default function ReviewSelectionBar({
               y esta línea es donde hay que enterarse. */}
           {exhaustiveArmed
             ? `Confirmar · ${sufijoDeTotal(exhaustiveCost)}`
-            : 'Analisis exhaustivo'}
+            : 'Análisis exhaustivo'}
         </button>
 
         {/* ⚠️ SE VE APAGADO, NO SE ESCONDE. Un botón que aparece y desaparece
@@ -312,9 +312,9 @@ export default function ReviewSelectionBar({
         >
           {indexando
             ? progresoIndexado
-              ? `Anadiendo ${progresoIndexado.current}/${progresoIndexado.total}...`
-              : 'Anadiendo...'
-            : `Anadir al corpus (${selectedCount})`}
+              ? `Añadiendo ${progresoIndexado.current}/${progresoIndexado.total}...`
+              : 'Añadiendo...'
+            : `Añadir al corpus (${selectedCount})`}
         </button>
       </div>
     </div>

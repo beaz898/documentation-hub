@@ -101,6 +101,7 @@
     "reanalyzing": "Re-analyzing...",
     "chatActive": "Improvement chat active",
     "analysisRunning": "Analyzing...",
+    "reviewTray": "Review tray",
     "noDocumentsHint": "Upload documents to get started",
     "deleteConfirm": "Delete \"{name}\"?",
     "deleteConfirmDetail": "This action cannot be undone.",
