@@ -1,5 +1,7 @@
 # La comprobación de la síntesis y de la limpieza: predicción
 
+**La sustituye `PREDICCION_sintesis_limpieza_y_pantalla.md`** (arquitecto, 30/12/2026, 11:56): la pantalla sube a la vez y cambia los textos. No se llegó a usar.
+
 Escrita el 30/12/2026, antes de subir el código y de empezar (arquitecto, 10:21, punto 4). No se cambia después: el resultado se añade debajo.
 
 **De dónde se parte.** Organización del ensayo, interruptores apagados, y la comprobación de `PREDICCION_mayusculas_con_Drive.md` terminada. Geranios: activa la generación 4; en espera la 5, sin analizar («Ocho litros», o «nueve litros» si se hizo el paso C). No necesita Google: no se sincroniza en ningún paso.
