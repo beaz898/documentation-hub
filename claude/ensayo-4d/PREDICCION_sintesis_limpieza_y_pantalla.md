@@ -57,3 +57,21 @@ Después, pegar a Code las capturas, las dos salidas y el registro de Vercel.
 - El texto de REVISAR con sólo solapamientos («Parte del contenido ya está en tus documentos. Revísalo antes de decidir.»): aquí hay una contradicción.
 - El aviso de activar a mano («La versión nueva de «…» se ha activado. El chat ya responde con ella.»): aquí se descarta.
 - Los mensajes de error del servidor con sus tildes: sólo salen si algo falla.
+
+---
+
+# Resultado (30/12/2026, 15:07-15:11)
+
+De las dos salidas de SQL_COLA_06 y del registro de Vercel, pegados por el director. La pantalla, de lo que el director le confirmó al arquitecto (18:04). **Dada por buena en la base y en el registro (arquitecto, 18:04).**
+
+| Qué | Qué salió | ¿Como la predicción? |
+|---|---|---|
+| La limpieza | Ensayo: de 198 a **195** trozos; SOBRAN 0 y 0; NO CORRESPONDEN 0 de 18. Piloto: 727 y 727 | Sí |
+| El registro del análisis | `contradicciones=1`, `solapamientos=1`, `de_indexar_a_revisar=1` | Con un solapamiento de más, también con TIC-01. La predicción lo admitía |
+| La contradicción | «Plazo de cambio de contraseñas», con TIC-01 | Sí |
+| El descarte | Ninguna línea con `DESCARTE_CON_RESTOS` ni `DESCARTE_SIN_HUELLA` | Sí |
+| El acceso a la bandeja, REVISAR, la frase con las dos cuentas y un solo aviso tras descartar | Confirmados por el director | Sí |
+| «Información nueva» (paso 6) | El director no lo sabe | **Cerrado por el código:** la ventana no pinta el apartado si llega vacío (`components/AnalysisModal.tsx:399`), y con hallazgos se sirve vacío junto con la frase (`lib/analysis/resumen-de-los-hallazgos.ts:73`) |
+| El aviso «1 analizado» antes de descartar (paso 8) | El director no lo sabe | **Sin verificar.** Era el control del paso 9: se vio un solo aviso al final, pero no consta que el viejo siguiera ahí. El registro sólo dice que la bandeja no se recargó |
+
+**Queda sin ver en pantalla:** que el aviso viejo desaparece, la barra de abajo de la bandeja con sus tildes, «Información nueva», el aviso de activar a mano y REVISAR con sólo solapamientos.
