@@ -85,7 +85,7 @@ export async function POST(
   if (stagedCheckError) {
     console.error('[mark-analyzed] Error comprobando staged:', stagedCheckError.message);
     return NextResponse.json(
-      { error: 'No se pudo comprobar el estado del documento. Reintentalo.' },
+      { error: 'No se pudo comprobar el estado del documento. Reinténtalo.' },
       { status: 500 },
     );
   }
@@ -157,7 +157,7 @@ export async function POST(
     return NextResponse.json(
       {
         error:
-          'No se pudo actualizar el indice de busqueda. El documento sigue pendiente; reintentalo.',
+          'No se pudo actualizar el índice de búsqueda. El documento sigue pendiente; reinténtalo.',
         errorType: 'pinecone_update_failed',
       },
       { status: 502 },
@@ -178,7 +178,7 @@ export async function POST(
   if (updateError) {
     console.error('[mark-analyzed] Supabase:', updateError.message);
     return NextResponse.json(
-      { error: 'El indice se actualizo pero fallo al guardar el estado. Reintentalo.' },
+      { error: 'El índice se actualizó pero falló al guardar el estado. Reinténtalo.' },
       { status: 500 },
     );
   }

@@ -85,7 +85,7 @@ export async function GET(
 
   if (byIdError) {
     console.error('[documents/analysis] match por id:', byIdError.message);
-    return NextResponse.json({ error: 'Error al leer el analisis' }, { status: 500 });
+    return NextResponse.json({ error: 'Error al leer el análisis' }, { status: 500 });
   }
 
   let result = byId;
@@ -103,7 +103,7 @@ export async function GET(
 
     if (byNameError) {
       console.error('[documents/analysis] match por nombre:', byNameError.message);
-      return NextResponse.json({ error: 'Error al leer el analisis' }, { status: 500 });
+      return NextResponse.json({ error: 'Error al leer el análisis' }, { status: 500 });
     }
 
     result = byName;

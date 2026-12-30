@@ -65,11 +65,11 @@ export async function GET(
 
   if (error) {
     console.error('[analysis-results/id] lectura:', error.message);
-    return NextResponse.json({ error: 'Error al leer el analisis' }, { status: 500 });
+    return NextResponse.json({ error: 'Error al leer el análisis' }, { status: 500 });
   }
 
   if (!result) {
-    return NextResponse.json({ error: 'Analisis no encontrado' }, { status: 404 });
+    return NextResponse.json({ error: 'Análisis no encontrado' }, { status: 404 });
   }
 
   // Fase 3b (10/12/2026): «Requiere decisión» marca los descartes con el mismo marcado que la bandeja

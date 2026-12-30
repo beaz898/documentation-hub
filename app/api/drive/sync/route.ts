@@ -64,7 +64,7 @@ export async function POST(req: NextRequest) {
       .single();
     if (connectionError) {
       console.error(`[DRIVE SYNC] select-connection fallo | org=${orgId} | code=${connectionError.code ?? '?'} | ${connectionError.message}`);
-      return NextResponse.json({ error: 'Error al leer la conexion de Drive' }, { status: 500 });
+      return NextResponse.json({ error: 'Error al leer la conexión de Drive' }, { status: 500 });
     }
 
     // ⚠️ B.187 — LA COMPARACIÓN VA ANTES DE ESCRIBIR, y ese orden ES el arreglo:

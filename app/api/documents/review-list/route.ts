@@ -128,7 +128,7 @@ export async function GET(req: NextRequest) {
       .in('id', stagedPtrIds);
     if (ptrError) {
       console.error('[review-list] analisis apuntados:', ptrError.message);
-      return NextResponse.json({ error: 'Error al leer los analisis' }, { status: 500 });
+      return NextResponse.json({ error: 'Error al leer los análisis' }, { status: 500 });
     }
     for (const row of ((ptrAnalyses ?? []) as unknown as (AnalysisSummaryRow & { id: string })[])) {
       stagedAnalysisById.set(row.id, row);
@@ -163,7 +163,7 @@ export async function GET(req: NextRequest) {
 
   if (analysesError) {
     console.error('[review-list] analisis:', analysesError.message);
-    return NextResponse.json({ error: 'Error al leer los analisis' }, { status: 500 });
+    return NextResponse.json({ error: 'Error al leer los análisis' }, { status: 500 });
   }
 
   const analisisPorDocumento = analisisMasRecientePorDocumento(
