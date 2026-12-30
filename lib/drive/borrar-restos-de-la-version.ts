@@ -10,12 +10,15 @@ import { deleteDocumentChunksForGeneration } from '@/lib/persist-chunks';
  * leerlo. Ante la duda, restos: los vectores quedan en 'pendiente' y los pisa la versión siguiente, que usa la misma
  * generación.
  *
+ * LOS TROZOS SE BORRAN AUNQUE FALLEN LOS VECTORES (arquitecto, 30/12/2026, 10:21): son los que chocan al reindexar.
+ *
  * EL HUECO QUE QUEDA: entre el borrado de la fila y éste, una sincronización puede volver a versionar con el mismo número de
  * generación, y aquí se borraría lo suyo. Está en la deuda, con el hueco de segundos.
  *
  * No escribe en el registro de quien llama: devuelve el motivo, y cada uno lo apunta con su código.
  */
-export type RestosDeLaVersion = 'borrados' | 'sin_leer_la_activa' | 'se_estaba_activando' | 'vectores';
+export type RestosDeLaVersion =
+  | 'borrados' | 'sin_leer_la_activa' | 'se_estaba_activando' | 'vectores' | 'trozos' | 'vectores_y_trozos';
 
 export async function borrarRestosDeLaVersion(
   supabase: SupabaseClient,
@@ -29,11 +32,13 @@ export async function borrarRestosDeLaVersion(
     .maybeSingle();
   if (error || !doc) return 'sin_leer_la_activa';
   if (((doc.active_generation as number | null) ?? 1) >= generation) return 'se_estaba_activando';
+  let vectoresBorrados = true;
   try {
     await deleteVectorsByIds(orgId, Array.from({ length: trozos }, (_, i) => buildVectorId(documentId, generation, i)));
   } catch {
-    return 'vectores';
+    vectoresBorrados = false;
   }
-  await deleteDocumentChunksForGeneration(supabase, { orgId, documentId, generation });
-  return 'borrados';
+  const trozosBorrados = await deleteDocumentChunksForGeneration(supabase, { orgId, documentId, generation });
+  if (vectoresBorrados) return trozosBorrados ? 'borrados' : 'trozos';
+  return trozosBorrados ? 'vectores' : 'vectores_y_trozos';
 }

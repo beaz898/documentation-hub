@@ -52,11 +52,12 @@ export async function saveDocumentChunks(
  * borrado quedarían chunks "zombis" con chunk_index que ya no corresponde a
  * nada, el mismo problema que ya se resuelve para los vectores de Pinecone.
  * No lanza: mismo patrón fire-and-forget-con-log que saveDocumentChunks.
+ * Devuelve si la base los ha borrado (30/12/2026): lo mira `borrar-restos-de-la-version.ts`; la sincronización, no (deuda).
  */
 export async function deleteDocumentChunksForGeneration(
   supabase: SupabaseClient,
   params: { orgId: string; documentId: string; generation: number },
-): Promise<void> {
+): Promise<boolean> {
   const { orgId, documentId, generation } = params;
   const { error } = await supabase
     .from('document_chunks')
@@ -67,6 +68,7 @@ export async function deleteDocumentChunksForGeneration(
   if (error) {
     console.error(`[persist-chunks] deleteDocumentChunksForGeneration falló | doc=${documentId} | gen=${generation} | ${error.message}`);
   }
+  return !error;
 }
 
 /**
