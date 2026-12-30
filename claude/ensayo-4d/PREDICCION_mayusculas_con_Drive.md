@@ -26,3 +26,18 @@ Escrita el 29/12/2026, antes de subir `0de453b` y de empezar (arquitecto, 23:36,
 - En A sale «Toque sin cambio». Si sale «1 sin cambios» sin ninguna línea, lo ha saltado la fecha: no ha fallado, y se sincroniza otra vez pasados cinco minutos.
 - En B sale «Versionado». Es el fallo grave: todo cambio de fecha crearía una versión nueva.
 - En cualquiera sale `HUELLAS_SIN_LEER` o «1 fallido».
+
+---
+
+# Resultado (30/12/2026, 12:17-12:20)
+
+Del registro de Vercel que pegó el director. El paso C no se hizo (arquitecto, 30/12, 12:13).
+
+| Paso | Qué salió | ¿Como la predicción? |
+|---|---|---|
+| A | 12:17:56, «Staged REEMPLAZADO» y «Versionado (staged g5)», 3 trozos; `0 unchanged`, `1 versioned`, `0 failed` | Sí. **Es el que prueba el cambio:** un cambio sólo de mayúscula ya crea una versión nueva |
+| B | 12:20:34, «Toque sin cambio (staged g5 intacto)»; `1 unchanged`, `0 versioned`, `0 failed` | Sí. Vale: salió la línea, no lo saltó la fecha |
+
+No salió `HUELLAS_SIN_LEER` ni ningún fallido. Los mensajes del chat los contó el director, sin copiarlos: en A, una versión nueva por revisar; en B, sin cambios. Los dos concuerdan con el registro.
+
+**Las mayúsculas quedan comprobadas con Drive.** En espera queda la 5, «Ocho litros», sin analizar.
