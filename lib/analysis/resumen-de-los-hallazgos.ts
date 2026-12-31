@@ -1,6 +1,8 @@
 import { contarProblemas, type PuntoQueCuenta } from './cuenta-de-problemas';
 import { esDuplicadoExacto } from './duplicado-exacto';
+import { cifrasDeLaCola, quedanPorComparar } from './frase-de-la-cola';
 import { AVISO_DEL_LIMITE } from './limite-de-longitud';
+import { colaPendiente } from './puerta-de-la-cola';
 
 /**
  * EL RESUMEN Y LA RECOMENDACIÓN, SEGÚN LO QUE SE ENSEÑA (arquitecto, 29/12/2026, 13:27). Sustituye a
@@ -9,12 +11,14 @@ import { AVISO_DEL_LIMITE } from './limite-de-longitud';
  *   · el resumen es una frase fija con las cuentas (`fraseDeLosHallazgos`);
  *   · INDEXAR pasa a REVISAR;
  *   · «Información nueva» no se enseña: la escribe el modelo, y podría negarlos.
+ * Y sin hallazgos, pero con documentos con indicios por comparar (`colaPendiente`; arquitecto, 31/12/2026, 00:33, punto 3b): el
+ * resumen es otra frase fija (`fraseSinTerminar`) y «Información nueva» tampoco sale; la recomendación no se toca.
  *
  * LA REGLA: lo que la pantalla recomienda no puede ser más optimista que lo que hace la puerta (`problemasDelAnalisis`,
- * `puerta-de-la-cola.ts`). FUERA DE ELLA, apuntado y sin arreglar (`claude/Estado_Y_Pendientes_14-10-2026.md`): el estilo, las
- * contradicciones descartadas, y el resumen con documentos por comparar y sin hallazgos.
+ * `puerta-de-la-cola.ts`). FUERA DE ELLA, apuntado y sin arreglar (`claude/Estado_Y_Pendientes_14-10-2026.md`): el estilo y las
+ * contradicciones descartadas.
  *
- * LO QUE NO CAMBIA: sin hallazgos, nada. El duplicado exacto, nada. El aviso de análisis incompleto se queda como resumen, y
+ * LO QUE NO CAMBIA: sin hallazgos y sin pendientes, nada. El duplicado exacto, nada. El aviso de análisis incompleto se queda como resumen, y
  * el del límite de longitud va delante de la frase.
  *
  * LAS CUENTAS SON LAS DE LA VENTANA: contradicciones por problema y sin lo descartado (`contarProblemas`); solapamientos, los
@@ -30,6 +34,21 @@ export function fraseDeLosHallazgos(c: number, s: number): string | null {
   if (c > 0) return `Hay ${contradicciones(c)} con tus documentos. ${c === 1 ? 'Revísala' : 'Revísalas'} antes de decidir.`;
   if (s > 0) return `Hay ${solapamientos(s)} con tus documentos. ${s === 1 ? 'Revísalo' : 'Revísalos'} antes de decidir.`;
   return null;
+}
+
+/**
+ * Sin hallazgos y con documentos por comparar; `null` sin pendientes o sin cola. Dice lo mismo que la ventana
+ * (`recommendationPending`, `pendingDocs` y `uncomparableDocs`, `messages/es.json`), y si no queda ninguno por comparar, los
+ * que no se han podido. Con otra recomendación que INDEXAR no dice «sin problemas»: la síntesis ha visto alguno.
+ */
+export function fraseSinTerminar(cola: unknown, recomendacion: unknown): string | null {
+  const c = cifrasDeLaCola({ cola });
+  if (!c || !colaPendiente({ cola: c })) return null;
+  const y = quedanPorComparar(c), x = c.sinCandidato;
+  const falta = y > 0
+    ? (y === 1 ? 'Queda 1 documento sin comparar.' : `Quedan ${y} documentos sin comparar.`)
+    : (x === 1 ? '1 documento no se ha podido comparar.' : `${x} documentos no se han podido comparar.`);
+  return `${recomendacion === 'INDEXAR' ? 'Sin problemas en lo comparado hasta ahora.' : 'La comparación no ha terminado.'} ${falta}`;
 }
 
 export interface ConLosHallazgos<T> {
@@ -63,9 +82,10 @@ export function conLosHallazgos<T>(analysis: T): ConLosHallazgos<T> {
   const cuentas = { contradicciones: c, solapamientos: s };
   if (esDuplicadoExacto(a)) return { ...nada, ...cuentas };
 
-  const frase = fraseDeLosHallazgos(c, s);
+  const deLosHallazgos = fraseDeLosHallazgos(c, s);
   // Un duplicado que no es exacto frena la puerta aunque no traiga solapamientos.
-  const deIndexarARevisar = a.recommendation === 'INDEXAR' && (frase !== null || a.isDuplicate === true);
+  const deIndexarARevisar = a.recommendation === 'INDEXAR' && (deLosHallazgos !== null || a.isDuplicate === true);
+  const frase = deLosHallazgos ?? fraseSinTerminar(a.cola, deIndexarARevisar ? 'REVISAR' : a.recommendation);
   if (frase === null && !deIndexarARevisar) return { ...nada, ...cuentas };
   return {
     analysis: {

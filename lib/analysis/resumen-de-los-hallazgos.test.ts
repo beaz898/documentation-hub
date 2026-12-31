@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AVISO_DEL_LIMITE, marcarLimiteDeLongitud } from './limite-de-longitud';
 import { problemasDelAnalisis } from './puerta-de-la-cola';
-import { conLosHallazgos, fraseDeLosHallazgos, lineaDelResumen, resultadoDelJob } from './resumen-de-los-hallazgos';
+import { conLosHallazgos, fraseDeLosHallazgos, fraseSinTerminar, lineaDelResumen, resultadoDelJob } from './resumen-de-los-hallazgos';
 import { markIncompleteAnalysis, synthesizeFinalAnalysis } from './synthesize';
 import type { FinalAnalysis } from './tipos-del-analisis-publicado';
 
@@ -106,7 +106,8 @@ describe('sin hallazgos sin descartar, sale lo que escribió la síntesis, campo
     ['REVISAR de la síntesis', analisis({ recommendation: 'REVISAR', summary: 'Mírelo.', newInformation: '' })],
     ['con el aviso del límite', marcarLimiteDeLongitud(analisis(), [{ stage: 'judge' }] as never)],
     ['incompleto', markIncompleteAnalysis(analisis(), [{ stage: 'judge' }] as never)],
-    ['con la cola pendiente', { ...analisis(), cola: { comparadas: 5, total: 9 } } as unknown as FinalAnalysis],
+    ['con la cola rota', { ...analisis(), cola: { comparadas: 5, total: 9 } } as unknown as FinalAnalysis],
+    ['con la cola terminada', { ...analisis(), cola: { comparadas: 9, conIndicios: 9, sinCandidato: 0 } } as unknown as FinalAnalysis],
   ];
   it.each(escritos)('%s', (_n, a) => {
     const { summary, recommendation, newInformation } = structuredClone(a);
@@ -117,6 +118,63 @@ describe('sin hallazgos sin descartar, sale lo que escribió la síntesis, campo
     const vacia = await synthesizeFinalAnalysis({ newDocumentName: 'geranios', judgments: [] });
     const antes = structuredClone(vacia);
     expect(servido(vacia)).toEqual(antes);
+  });
+});
+
+describe('sin hallazgos y con documentos por comparar', () => {
+  const cola = (comparadas: number, conIndicios: number, sinCandidato = 0) => ({ comparadas, conIndicios, sinCandidato });
+  const con = (n: number, m: number, x = 0, o: Parameters<typeof analisis>[0] = {}) => ({ ...analisis(o), cola: cola(n, m, x) }) as unknown as FinalAnalysis;
+
+  it.each([
+    [cola(5, 16), 'INDEXAR', 'Sin problemas en lo comparado hasta ahora. Quedan 11 documentos sin comparar.'],
+    [cola(15, 16), 'INDEXAR', 'Sin problemas en lo comparado hasta ahora. Queda 1 documento sin comparar.'],
+    [cola(5, 16), 'REVISAR', 'La comparación no ha terminado. Quedan 11 documentos sin comparar.'],
+    [cola(15, 16), 'REVISAR', 'La comparación no ha terminado. Queda 1 documento sin comparar.'],
+    [cola(5, 16), 'NO_INDEXAR', 'La comparación no ha terminado. Quedan 11 documentos sin comparar.'],
+    [cola(10, 16, 2), 'INDEXAR', 'Sin problemas en lo comparado hasta ahora. Quedan 4 documentos sin comparar.'],
+    [cola(15, 16, 1), 'INDEXAR', 'Sin problemas en lo comparado hasta ahora. 1 documento no se ha podido comparar.'],
+    [cola(13, 16, 3), 'REVISAR', 'La comparación no ha terminado. 3 documentos no se han podido comparar.'],
+    [cola(16, 16), 'INDEXAR', null], [cola(0, 0), 'INDEXAR', null], [undefined, 'INDEXAR', null], [null, 'REVISAR', null], ['x', 'INDEXAR', null],
+  ])('%j con %s', (c, r, frase) => { expect(fraseSinTerminar(c, r)).toBe(frase); });
+
+  it('los textos son los de la ventana', () => {
+    const { analysis: t } = JSON.parse(readFileSync('messages/es.json', 'utf8')) as { analysis: Record<string, string> };
+    expect(fraseSinTerminar(cola(15, 16), 'INDEXAR')).toBe(`${t.recommendationPending} Queda 1 documento sin comparar.`);
+    for (const trozo of ['{Queda 1 documento sin comparar.}', '{Quedan # documentos sin comparar.}']) expect(t.pendingDocs).toContain(trozo);
+    for (const trozo of ['{1 documento no se ha podido comparar.}', '{# documentos no se han podido comparar.}']) expect(t.uncomparableDocs).toContain(trozo);
+  });
+
+  it('servido: la frase y sin «Información nueva»; la recomendación y lo demás, igual; lo recibido no se toca', () => {
+    for (const recommendation of ['INDEXAR', 'REVISAR'] as const) {
+      const a = con(5, 16, 0, { recommendation, d: [{ dismissed: true }] });
+      const antes = structuredClone(a);
+      const r = conLosHallazgos(a);
+      expect(r).toMatchObject({ contradicciones: 0, solapamientos: 0, deIndexarARevisar: false });
+      expect(r.analysis).toEqual({ ...antes, newInformation: '', summary: fraseSinTerminar(cola(5, 16), recommendation) });
+      expect(a).toEqual(antes);
+    }
+  });
+
+  it('con hallazgos manda su frase; el duplicado que no es exacto pasa a REVISAR y no dice «sin problemas»', () => {
+    expect(servido(con(5, 16, 0, { d: [{}] })).summary).toBe('Hay 1 contradicción con tus documentos. Revísala antes de decidir.');
+    expect(servido(con(5, 16, 0, { isDuplicate: true, duplicateConfidence: 90 }))).toMatchObject({
+      recommendation: 'REVISAR', summary: 'La comparación no ha terminado. Quedan 11 documentos sin comparar.',
+    });
+    const exacto = con(5, 16, 0, { isDuplicate: true, duplicateConfidence: 100, recommendation: 'NO_INDEXAR' });
+    expect(servido(exacto)).toBe(exacto);
+  });
+
+  it('el incompleto conserva su aviso, y el del límite va delante', () => {
+    const incompleto = markIncompleteAnalysis(con(5, 16), [{ stage: 'judge' }] as never);
+    expect(servido(incompleto)).toMatchObject({ summary: incompleto.summary, newInformation: '' });
+    const cortado = marcarLimiteDeLongitud(con(5, 16), [{ stage: 'judge' }] as never);
+    expect(servido(cortado).summary).toBe(`${AVISO_DEL_LIMITE} ${fraseSinTerminar(cola(5, 16), cortado.recommendation)}`);
+  });
+
+  it('la tanda vacía de verdad, con pendientes, ya no dice «puede indexarse sin conflicto»', async () => {
+    const vacia = await synthesizeFinalAnalysis({ newDocumentName: 'geranios', judgments: [] });
+    expect(servido({ ...vacia, cola: cola(15, 16, 1) } as unknown as FinalAnalysis).summary)
+      .toBe('Sin problemas en lo comparado hasta ahora. 1 documento no se ha podido comparar.');
   });
 });
 

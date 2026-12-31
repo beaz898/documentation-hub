@@ -5,7 +5,7 @@ export const definicion: Definicion = {
   fichero: 'app/api/analyze-v2/route.ts',
   arnes: 'lib/analysis/resumen-de-los-hallazgos',
   proyecto: 'suite',
-  tests: 35,
+  tests: 54,
   mutantes: [
     { nombre: '«Información nueva», la de la síntesis', ancla: 'newInformation: resumen.analysis.newInformation,', cambio: 'newInformation: analysis.newInformation,' },
     { nombre: 'la recomendación, la de la síntesis', ancla: 'recommendation: resumen.analysis.recommendation,', cambio: 'recommendation: analysis.recommendation,' },
