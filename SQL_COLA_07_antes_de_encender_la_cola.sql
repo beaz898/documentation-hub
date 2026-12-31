@@ -1,6 +1,6 @@
 -- ============================================================================
 -- SQL_COLA_07 · ANTES DE DEJAR LA COLA ENCENDIDA — SÓLO LECTURA
--- ESTADO: PENDIENTE DE EJECUTAR. Escrita el 31/12/2026 (arquitecto, 00:13, punto 3a).
+-- ESTADO: ✅ EJECUTADA por el director el 31/12/2026, de madrugada. El resultado, debajo de la predicción. Escrita el 31/12/2026 (arquitecto, 00:13, punto 3a).
 -- Sólo SELECT: no escribe, no borra, no cambia nada. Saca cuentas, ids y horas; ningún texto ni nombre. Se ejecuta TAL CUAL.
 --
 -- POR QUÉ. Hasta el arreglo del 23/12/2026 (`lib/analysis/trozos-del-revisado.ts`), el rápido de una versión en espera leía el
@@ -40,6 +40,16 @@
 --   · las tandas de 5 del ensayo: mediana de 2 a 4 céntimos y de 15 a 25 segundos; máximo de 5 a 9 céntimos y de 50 a 80 segundos,
 --     en NOR-10 (el 22/12, con rerank y no con la cola, costó 7,6 y tardó 74);
 --   · con 10: cabe de sobra en los textos cortos, y en NOR-10 se queda entre 90 y 120 segundos, sin margen.
+--
+-- RESULTADO (31/12/2026):
+--   · ensayo: malos 0, dudosos 0, posteriores 12, 1 versión en espera. Piloto: malos 0, dudosos 201 de 202, SIN NINGUNA pareja;
+--   · DE UN TEXTO EN USO: 0 en las dos. Como la predicción: por aquí no hay nada que impida encender la cola;
+--   · FALLA la M del piloto: no hay rápidos con topK 100, y los 3 con la cifra son con 25: 8 de los 8 documentos que tenía el corpus
+--     (los que están analizados; la organización tiene 45 en total). En el ensayo, con 100, de 13 a 16;
+--   · FALLA el coste de las tandas de 5: 0,81 / 1,21 / 1,34 céntimos y no de 2 a 9. En esos días no hay ninguna de NOR-10: son todas de
+--     textos cortos. Los segundos: mediana 15,6, como la predicción; máximo 17,3 y no de 50 a 80, por lo mismo;
+--   · POR ESO LA LÍNEA 8 SÓLO VALE PARA TEXTOS CORTOS. Las tandas de 5 de los largos son las del 21/12 (SQL_COLA_02): NOR-10, 7,05
+--     céntimos y 73,1 s la primera, y 3,50 y 32,3 s la segunda; NOR-11, 3,79 y 38,5 s, y 2,67 y 26,3 s.
 --
 -- LÍMITE: no dice qué versiones se activaron con un análisis malo; eso no quedó guardado.
 -- Probada en PGlite (claude/arneses/cola/sql-cola-07-antes-de-encender.test.ts), con mutantes.
