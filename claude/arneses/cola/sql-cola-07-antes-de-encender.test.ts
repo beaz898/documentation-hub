@@ -4,6 +4,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { REGIMENES_DE_HOY } from '@/lib/analysis/cola-de-parejas';
 import { huellaDeLaPlantilla } from '@/lib/analysis/judge';
 import { HAIKU_55_MODEL } from '@/lib/llm/modelos';
+import { computeCostUsd } from '@/lib/observability/llm-pricing';
 
 /** EL ARNÉS DE SQL_COLA_07 (31/12/2026), en PGlite: los rápidos de versiones en espera anteriores al arreglo y sus parejas. */
 const SQL = readFileSync('SQL_COLA_07_antes_de_encender_la_cola.sql', 'utf8');
@@ -24,9 +25,9 @@ const documento = (n: number, o: { org?: string; hash?: string | null; gen?: num
     [doc(n), o.org ?? PILOTO, o.hash === undefined ? `h${n}` : o.hash, o.gen === undefined ? 1 : o.gen, o.nube === undefined ? 'f' : o.nube]);
 const espera = (n: number, hash: string, analisis: number | null = null, org = PILOTO) =>
   db.query('INSERT INTO public.document_staged VALUES ($1, $2, $3, $4)', [doc(n), org, hash, analisis === null ? null : an(analisis)]);
-const analisis = (n: number, o: { de?: number | null; org?: string; hora?: string; tipo?: string; c?: Record<string, number> | null; a?: object } = {}) =>
-  db.query('INSERT INTO public.analysis_results VALUES ($1, $2, $3, $4, $5, $6, $7)', [an(n), o.org ?? PILOTO, o.hora ?? ANTES,
-    o.de === null ? null : doc(o.de ?? 1), o.tipo ?? 'quick', o.c ? JSON.stringify(o.c) : null, JSON.stringify(o.a ?? {})]);
+const analisis = (n: number, o: { de?: number | null; org?: string; hora?: string; tipo?: string; c?: Record<string, number> | null; a?: object; nombre?: string } = {}) =>
+  db.query('INSERT INTO public.analysis_results VALUES ($1, $2, $3, $4, $5, $6, $7, $8)', [an(n), o.org ?? PILOTO, o.hora ?? ANTES,
+    o.de === null ? null : doc(o.de ?? 1), o.tipo ?? 'quick', o.c ? JSON.stringify(o.c) : null, JSON.stringify(o.a ?? {}), o.nombre ?? 'x']);
 type Pareja = { org?: string; texto?: string; hash?: string | null; gen?: number | null; lectura?: string; estado?: string; juez?: string; plantilla?: string | null };
 /** Por defecto, una que la cola contaría: contra el documento 9, del texto en espera `nuevo`. */
 const pareja = (analisisN: number, o: Pareja = {}) =>
@@ -42,7 +43,8 @@ beforeEach(async () => {
     CREATE TABLE public.documents (id uuid PRIMARY KEY, org_id text, content_hash text, active_generation integer, provider_file_id text);
     CREATE TABLE public.document_staged (document_id uuid PRIMARY KEY, org_id text, content_hash text, analysis_result_id uuid);
     CREATE TABLE public.analysis_results (id uuid PRIMARY KEY, org_id text, created_at timestamptz, document_id uuid, analysis_type text,
-      pipeline_counters jsonb, analysis jsonb);
+      pipeline_counters jsonb, analysis jsonb, document_name text);
+    CREATE TABLE public.usage_logs (created_at timestamptz, org_id text, endpoint text, latency_ms integer, user_query text);
     CREATE TABLE public.comparaciones_de_parejas (analysis_result_id uuid, org_id uuid, analizado_hash text, candidato_document_id uuid,
       candidato_hash text, candidato_generacion integer, lectura text, estado text, modelo_del_juez text, huella_de_la_plantilla text);
   `);
@@ -52,6 +54,10 @@ const UNO = (o: string, t = 0, m = 0, d = 0, n = 0, p = 0) =>
   `1 · ${o} · rápidos de la bandeja desde el 21/08: ${t} · MALOS: ${m} · DUDOSOS (techo): ${d} · no lo son: ${n} · posteriores al arreglo (control): ${p}`;
 const DOS = (o: string, m = 0, d = 0, c = 0, um = 0, ud = 0) =>
   `2 · ${o} · parejas de los malos: ${m}, de los dudosos: ${d} · la cola las daría por comparadas: ${c} · DE UN TEXTO EN USO: ${um + ud} (malos ${um}, dudosos ${ud})`;
+const SIETE = (cabeza = '0 · de 5: 0 (con segundos: 0) · vacías: 0', c = '— / — / —', s = '— / — / —') =>
+  `7 · tandas del 28 y el 29/12: ${cabeza} · LAS DE 5, mínimo / mediana / máximo: ${c} céntimos de dólar · ${s} s`;
+const OCHO = (resto = 'mediana — céntimos de dólar y — s · máximo — céntimos y — s · peor caso — s · pasarían de 120 s: 0 de 0') =>
+  `8 · con tandas de 10 (ESTIMADO) · ${resto}`;
 const TRES = (o: string, n = 0, k = 0) => `3 · ${o} · versiones en espera ahora: ${n} · atadas a un análisis malo o dudoso: ${k}`;
 
 describe('SQL_COLA_07', () => {
@@ -61,7 +67,7 @@ describe('SQL_COLA_07', () => {
     expect(orden.split(';').filter(x => x.trim())).toHaveLength(1);
     expect(orden).not.toMatch(/\b(INSERT|UPDATE|DELETE|ALTER|DROP|CREATE|TRUNCATE|MERGE|GRANT|REVOKE|COPY|CALL|DO|INTO)\b/i);
     await db.exec('BEGIN READ ONLY');
-    try { expect(await lineas()).toHaveLength(6); } finally { await db.exec('ROLLBACK'); }
+    try { expect(await lineas()).toHaveLength(8); } finally { await db.exec('ROLLBACK'); }
   }, 60_000);
 
   it('el juez, la plantilla y los regímenes son los del código de hoy', () => {
@@ -78,7 +84,7 @@ describe('SQL_COLA_07', () => {
     await analisis(2, { de: null });
     await analisis(3, { tipo: 'exhaustive', c: MARCA, a: { criba: { topK: 25, documentosConIndicios: 3 } } });
     await analisis(4, { hora: '2026-08-20 23:59:00+02' });
-    expect(await lineas()).toEqual([UNO('ensayo'), UNO('piloto'), DOS('ensayo'), DOS('piloto'), TRES('ensayo'), TRES('piloto')]);
+    expect(await lineas()).toEqual([UNO('ensayo'), UNO('piloto'), DOS('ensayo'), DOS('piloto'), TRES('ensayo'), TRES('piloto'), SIETE(), OCHO()]);
   }, 60_000);
 
   it('los cuatro montones: las marcas mandan sobre la fecha, y sin ellas, cada motivo', async () => {
@@ -162,5 +168,78 @@ describe('SQL_COLA_07', () => {
       '5 · piloto · topK 25: 2 rápidos · documentos con indicios, de 10 a 13, media 11.5 · corpus, de 44 a 45',
       '5 · piloto · topK 100: 1 rápidos · documentos con indicios, de 30 a 30, media 30.0 · corpus, de — a —',
     ]);
+  }, 60_000);
+
+  // ── LAS TANDAS (31/12, 00:33, punto 3d)
+  type P = { etapa?: string; modelo?: string; t?: [number, number, number, number]; en?: [number, number, number] };
+  const peticion = ({ etapa = 'juez', modelo = HAIKU_55_MODEL, t = [0, 0, 0, 0], en = [0, 0, 0] }: P) => ({
+    etapa, modelo, tokens: { entrada: t[0], salida: t[1], escrituraCache: t[2], lecturaCache: t[3] },
+    comienzoMs: en[0], esperaMs: en[1], latenciaMs: en[2],
+  });
+  /** Una tanda del ensayo, a las 14:00 más `n` minutos del 28/12, con su fila de uso 5 s antes. */
+  const tanda = async (n: number, o: { en?: number; ps?: P[]; ms?: number | null; org?: string; tipo?: string; hora?: string; cola?: boolean; fuera?: number; arbitro?: number; hace?: string; uso?: string } = {}) => {
+    const hora = o.hora ?? `2026-12-28 14:${String(n).padStart(2, '0')}:00+01`;
+    await analisis(n, { de: null, org: o.org ?? ENSAYO, tipo: o.tipo, hora, nombre: 'geranios', c: { 'arbitro.llamadas': o.arbitro ?? 0 }, a: {
+      ...(o.cola === false ? {} : { cola: { enLaTanda: o.en ?? 5, comparadas: 10, conIndicios: 16 } }),
+      llamadasAlModelo: { peticiones: (o.ps ?? []).map(peticion), fueraDelDetalle: o.fuera ? { peticiones: o.fuera } : null },
+    } });
+    if (o.ms !== null) await db.query("INSERT INTO public.usage_logs VALUES ($1::timestamptz - $2::interval, $3, $4, $5, $6)",
+      [hora, o.hace ?? '5 seconds', o.org ?? ENSAYO, '/api/analyze-v2', o.ms ?? 20000, o.uso ?? 'geranios (rápido)']);
+  };
+  /** `c` céntimos con el juez de hoy, sólo de salida: 0,50 $ por millón. */
+  const centimos = (c: number): [number, number, number, number] => [0, c * 20000, 0, 0];
+
+  it('una tanda: el coste con los precios del código, los segundos de su fila y el juez de punta a punta', async () => {
+    const ps: P[] = [
+      { t: [30000, 40000, 10000, 22000], en: [1000, 500, 6000] }, { t: [0, 0, 0, 0], en: [1200, 300, 8700] },
+      { etapa: 'verificador', modelo: 'claude-haiku-4-5-20251001', t: [3000, 400, 200, 100], en: [10300, 0, 2000] },
+      { etapa: 'sintesis', modelo: 'claude-sonnet-4-6', t: [1000, 200, 100, 50], en: [12400, 0, 2000] },
+    ];
+    await tanda(1, { ps, ms: 21340, arbitro: 2 });
+    const usd = (p: P) => computeCostUsd(p.modelo ?? HAIKU_55_MODEL, { inputTokens: p.t![0], outputTokens: p.t![1], cacheCreationTokens: p.t![2], cacheReadTokens: p.t![3] });
+    const todo = (ps.reduce((s, p) => s + usd(p), 0) * 100).toFixed(2), juez = (usd(ps[0]) * 100).toFixed(2);
+    expect([todo, juez]).toEqual(['3.61', '2.45']);
+    expect((await lineas()).filter(l => l.startsWith('6 · '))).toEqual([
+      '6 · tanda del 28/12 14:01 · 5 documentos · va por 10 de 16 · 3.61 céntimos de dólar (juez 2.45) · 21.3 s (juez 9.2 s) · árbitro, 2 llamadas',
+    ]);
+  }, 60_000);
+
+  it('mínimo, mediana y máximo de las de 5; las otras se cuentan y no entran; con 10, otra ronda del juez', async () => {
+    const con = (c: number, juezMs: number): P[] => [{ t: centimos(c), en: [0, 0, juezMs] }, { etapa: 'sintesis', t: centimos(1), en: [juezMs, 0, 1000] }];
+    await tanda(1, { ps: con(1, 5000), ms: 10000 });
+    await tanda(2, { ps: con(2, 50000), ms: 60000 });
+    await tanda(3, { ps: con(7, 30000), ms: 95000 });
+    await tanda(4, { ps: con(3, 6000), ms: 12000 });
+    await tanda(5, { ps: con(50, 99000), ms: 119000, en: 1 });
+    await tanda(6, { ps: [], ms: 100000, en: 0 });
+    const l = await lineas();
+    expect(l.filter(x => /^[78] · /.test(x))).toEqual([
+      SIETE('6 · de 5: 4 (con segundos: 4) · vacías: 1', '2.00 / 3.50 / 8.00', '10.0 / 36.0 / 95.0'),
+      // coste con 10: 3, 5, 15 y 7; segundos: 15, 110, 125 y 18
+      OCHO('mediana 6.00 céntimos de dólar y 64.0 s · máximo 15.00 céntimos y 125.0 s · peor caso 145.0 s · pasarían de 120 s: 1 de 4'),
+    ]);
+    expect(l.find(x => x.includes('14:06'))).toBe('6 · tanda del 28/12 14:06 · 0 documentos · va por 10 de 16 · — céntimos de dólar (juez —) · 100.0 s (juez — s) · árbitro, 0 llamadas');
+  }, 60_000);
+
+  it('lo que no es una tanda del ensayo de esos días no sale', async () => {
+    await tanda(1, { org: PILOTO }); await tanda(2, { tipo: 'exhaustive' }); await tanda(3, { cola: false });
+    await tanda(4, { hora: '2026-12-27 23:59:00+01' }); await tanda(5, { hora: '2026-12-30 00:00:00+01' });
+    expect((await lineas()).filter(l => /^[67] · /.test(l))).toEqual([SIETE()]);
+    await tanda(6, { hora: '2026-12-28 00:00:00+01' }); await tanda(7, { hora: '2026-12-29 23:59:00+01' });
+    expect((await lineas()).filter(l => l.startsWith('6 · '))).toHaveLength(2);
+  }, 60_000);
+
+  it('los segundos, sólo de su fila: la última de los 60 s anteriores y con su nombre; sin ella, una raya', async () => {
+    const seg = async () => (await lineas()).filter(l => l.startsWith('6 · ')).map(l => l.match(/\) · (\S+) s \(/)?.[1]);
+    await tanda(1, { ms: null }); await tanda(10, { hace: '61 seconds' }); await tanda(20, { uso: 'otro (rápido)' });
+    await tanda(30, { hace: '-1 seconds' }); await tanda(40, { ms: 7000, hace: '50 seconds' });
+    await db.query("INSERT INTO public.usage_logs VALUES ('2026-12-28 13:39:30+01'::timestamptz + interval '1 hour', $1, '/api/analyze-v2', 8000, 'geranios (rápido)'), ('2026-12-28 14:39:50+01', $1, '/api/ask', 9000, 'geranios (rápido)'), ('2026-12-28 14:39:55+01', $2, '/api/analyze-v2', 9500, 'geranios (rápido)')", [ENSAYO, PILOTO]);
+    expect(await seg()).toEqual(['—', '—', '—', '—', '8.0']);
+    expect((await lineas()).find(l => l.startsWith('7 · '))).toContain('de 5: 5 (con segundos: 1)');
+  }, 60_000);
+
+  it('una petición sin precio o fuera del detalle se dice', async () => {
+    await tanda(1, { ps: [{ modelo: 'otro', t: centimos(1) }, { t: centimos(1) }], fuera: 3 });
+    expect((await lineas()).find(l => l.startsWith('6 · '))).toMatch(/· 1\.00 céntimos .* · ⚠️ 4 peticiones sin precio: el coste se queda corto$/);
   }, 60_000);
 });

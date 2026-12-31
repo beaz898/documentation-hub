@@ -20,6 +20,16 @@
 --   4 · CADA ANÁLISIS con parejas que la cola daría por comparadas: ids, hora y cuántas.
 --   5 · CUÁNTOS DOCUMENTOS CON INDICIOS (la M de la cola) salieron en los rápidos ya hechos, por `topK` (25, 50 o 100). Lo añade
 --       Code: es lo que dirá cuántas tandas cuesta un documento en la organización de la casa.
+--   6 · LAS TANDAS DEL ENSAYO del 28 y el 29/12 (arquitecto, 31/12, 00:33, punto 3d), una por línea: cuántos documentos comparó, lo que
+--       costó el modelo y lo que tardó la ruta, y de eso, lo que tardó el juez (del comienzo de su primera petición al final de
+--       la última).
+--   7 · EL MÍNIMO, LA MEDIANA Y EL MÁXIMO de las tandas de 5 enteras; las demás no entran, y se dice cuántas son.
+--   8 · CON TANDAS DE 10, UNA ESTIMACIÓN, no una medida. El juez compara de 5 en 5 (`JUDGE_CONCURRENCY`): 10 son dos rondas. Se
+--       suma a cada tanda de 5 otra ronda igual, en tiempo y en coste. «Peor caso»: la más lenta más la ronda más lenta.
+--
+-- EL COSTE va en céntimos de DÓLAR, con la tabla de precios de lib/observability/llm-pricing.ts (lo comprueba el arnés). Es sólo el
+-- modelo: ni Pinecone, ni Vercel, ni el ÁRBITRO, que se llama fuera del registro; por eso cada línea dice cuántas veces se llamó.
+-- LOS SEGUNDOS son los de `usage_logs`, escritos antes de guardar el análisis: faltan el guardado y la respuesta.
 --
 -- PREDICCIÓN (Code, 31/12/2026, antes de ejecutarla):
 --   · ensayo: malos 0, dudosos 0, posteriores al arreglo 11 o más; 1 versión en espera, o 0 si ya se activó «diez litros»;
@@ -27,6 +37,9 @@
 --   · DE UN TEXTO EN USO: 0 en las dos. La cola sólo cuenta filas con la huella de la plantilla, que se escribe desde el 21/12,
 --     y no consta ningún rápido de la bandeja de la casa entre ese día y el arreglo;
 --   · la M del piloto con topK 100, si hay alguno: entre 25 y 44 de 45. En el ensayo, hasta 16 de 17.
+--   · las tandas de 5 del ensayo: mediana de 2 a 4 céntimos y de 15 a 25 segundos; máximo de 5 a 9 céntimos y de 50 a 80 segundos,
+--     en NOR-10 (el 22/12, con rerank y no con la cola, costó 7,6 y tardó 74);
+--   · con 10: cabe de sobra en los textos cortos, y en NOR-10 se queda entre 90 y 120 segundos, sin margen.
 --
 -- LÍMITE: no dice qué versiones se activaron con un análisis malo; eso no quedó guardado.
 -- Probada en PGlite (claude/arneses/cola/sql-cola-07-antes-de-encender.test.ts), con mutantes.
@@ -90,6 +103,58 @@ indicios AS (
          (ar.analysis->'criba'->>'documentosEnElCorpus')::int AS corpus
   FROM orgs o JOIN public.analysis_results ar ON ar.org_id::text = o.org
   WHERE ar.analysis_type = 'quick' AND jsonb_typeof(ar.analysis->'criba') = 'object'
+),
+-- LA TABLA DE PRECIOS, USD por millón de tokens
+precios(modelo, entrada, salida, escritura, lectura) AS (
+  VALUES ('claude-haiku-4-5-20251001', 1.00, 5.00, 1.25, 0.10),
+         ('claude-haiku-5-5',          0.10, 0.50, 0.125, 0.01),
+         ('claude-sonnet-4-6',         3.00, 15.00, 3.75, 0.30)
+),
+tandas AS (
+  SELECT ar.id::text AS analisis, ar.created_at, (ar.analysis->'cola'->>'enLaTanda')::int AS en_la_tanda,
+         (ar.analysis->'cola'->>'comparadas')::int AS n, (ar.analysis->'cola'->>'conIndicios')::int AS m,
+         ar.analysis->'llamadasAlModelo' AS llamadas, coalesce((ar.pipeline_counters->>'arbitro.llamadas')::int, 0) AS arbitro,
+         (SELECT ul.latency_ms FROM public.usage_logs ul
+          WHERE ul.org_id::text = o.org AND ul.endpoint = '/api/analyze-v2' AND ul.user_query = ar.document_name || ' (rápido)'
+            AND ul.created_at <= ar.created_at AND ul.created_at > ar.created_at - interval '60 seconds'
+          ORDER BY ul.created_at DESC LIMIT 1) / 1000.0 AS segundos
+  FROM orgs o JOIN public.analysis_results ar ON ar.org_id::text = o.org
+  WHERE o.nombre = 'ensayo' AND ar.analysis_type = 'quick' AND jsonb_typeof(ar.analysis->'cola') = 'object'
+    AND ar.created_at >= '2026-12-28 00:00:00 Europe/Madrid'::timestamptz AND ar.created_at < '2026-12-30 00:00:00 Europe/Madrid'::timestamptz
+),
+peticiones AS (
+  SELECT t.analisis, x.p->>'etapa' AS etapa, pr.modelo IS NULL AS sin_precio,
+         (coalesce((x.p->'tokens'->>'entrada')::numeric, 0) * pr.entrada + coalesce((x.p->'tokens'->>'salida')::numeric, 0) * pr.salida
+          + coalesce((x.p->'tokens'->>'escrituraCache')::numeric, 0) * pr.escritura
+          + coalesce((x.p->'tokens'->>'lecturaCache')::numeric, 0) * pr.lectura) / 1e4 AS centimos,
+         (x.p->>'comienzoMs')::numeric AS empieza,
+         (x.p->>'comienzoMs')::numeric + (x.p->>'esperaMs')::numeric + (x.p->>'latenciaMs')::numeric AS acaba
+  FROM tandas t
+  CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(t.llamadas->'peticiones') = 'array' THEN t.llamadas->'peticiones' ELSE '[]'::jsonb END) x(p)
+  LEFT JOIN precios pr ON pr.modelo = x.p->>'modelo'
+),
+medidas AS (
+  SELECT t.analisis, t.created_at, t.en_la_tanda, t.n, t.m, t.arbitro, t.segundos, sum(q.centimos) AS centimos,
+         sum(q.centimos) FILTER (WHERE q.etapa = 'juez') AS centimos_juez,
+         (max(q.acaba) FILTER (WHERE q.etapa = 'juez') - min(q.empieza) FILTER (WHERE q.etapa = 'juez')) / 1000.0 AS juez,
+         count(*) FILTER (WHERE q.sin_precio) + coalesce((t.llamadas->'fueraDelDetalle'->>'peticiones')::int, 0) AS sin_contar
+  FROM tandas t LEFT JOIN peticiones q ON q.analisis = t.analisis
+  GROUP BY t.analisis, t.created_at, t.en_la_tanda, t.n, t.m, t.arbitro, t.segundos, t.llamadas
+),
+resumen AS (
+  SELECT count(*) AS todas, count(*) FILTER (WHERE en_la_tanda = 5) AS de_5, count(*) FILTER (WHERE en_la_tanda = 0) AS vacias,
+         count(segundos) FILTER (WHERE en_la_tanda = 5) AS con_segundos,
+         min(centimos) FILTER (WHERE en_la_tanda = 5) AS c_min, max(centimos) FILTER (WHERE en_la_tanda = 5) AS c_max,
+         percentile_cont(0.5) WITHIN GROUP (ORDER BY centimos) FILTER (WHERE en_la_tanda = 5) AS c_med,
+         min(segundos) FILTER (WHERE en_la_tanda = 5) AS s_min, max(segundos) FILTER (WHERE en_la_tanda = 5) AS s_max,
+         percentile_cont(0.5) WITHIN GROUP (ORDER BY segundos) FILTER (WHERE en_la_tanda = 5) AS s_med,
+         percentile_cont(0.5) WITHIN GROUP (ORDER BY centimos + centimos_juez) FILTER (WHERE en_la_tanda = 5) AS c10_med,
+         max(centimos + centimos_juez) FILTER (WHERE en_la_tanda = 5) AS c10_max,
+         percentile_cont(0.5) WITHIN GROUP (ORDER BY segundos + juez) FILTER (WHERE en_la_tanda = 5) AS s10_med,
+         max(segundos + juez) FILTER (WHERE en_la_tanda = 5) AS s10_max,
+         max(segundos) FILTER (WHERE en_la_tanda = 5) + max(juez) FILTER (WHERE en_la_tanda = 5) AS s10_peor,
+         count(*) FILTER (WHERE en_la_tanda = 5 AND segundos + juez > 120) AS no_caben
+  FROM medidas
 )
 SELECT linea FROM (
   SELECT 1 AS n, o.nombre AS k, '' AS k2, format(
@@ -118,4 +183,24 @@ SELECT linea FROM (
       '5 · %s · topK %s: %s rápidos · documentos con indicios, de %s a %s, media %s · corpus, de %s a %s',
       nombre, k, count(*), min(m), max(m), round(avg(m), 1), coalesce(min(corpus)::text, '—'), coalesce(max(corpus)::text, '—'))
   FROM indicios GROUP BY nombre, k
+  UNION ALL
+  SELECT 6, 'ensayo', to_char(created_at AT TIME ZONE 'UTC', 'YYYYMMDDHH24MISS') || analisis, format(
+      '6 · tanda del %s · %s documentos · va por %s de %s · %s céntimos de dólar (juez %s) · %s s (juez %s s) · árbitro, %s llamadas%s',
+      to_char(created_at AT TIME ZONE 'Europe/Madrid', 'DD/MM HH24:MI'), en_la_tanda, n, m, coalesce(round(centimos, 2)::text, '—'),
+      coalesce(round(centimos_juez, 2)::text, '—'), coalesce(round(segundos, 1)::text, '—'), coalesce(round(juez, 1)::text, '—'), arbitro,
+      CASE WHEN sin_contar > 0 THEN format(' · ⚠️ %s peticiones sin precio: el coste se queda corto', sin_contar) ELSE '' END)
+  FROM medidas
+  UNION ALL
+  SELECT 7, 'ensayo', '', format(
+      '7 · tandas del 28 y el 29/12: %s · de 5: %s (con segundos: %s) · vacías: %s · LAS DE 5, mínimo / mediana / máximo: %s / %s / %s céntimos de dólar · %s / %s / %s s',
+      todas, de_5, con_segundos, vacias, coalesce(round(c_min, 2)::text, '—'), coalesce(round(c_med::numeric, 2)::text, '—'),
+      coalesce(round(c_max, 2)::text, '—'), coalesce(round(s_min, 1)::text, '—'), coalesce(round(s_med::numeric, 1)::text, '—'),
+      coalesce(round(s_max, 1)::text, '—'))
+  FROM resumen
+  UNION ALL
+  SELECT 8, 'ensayo', '', format(
+      '8 · con tandas de 10 (ESTIMADO) · mediana %s céntimos de dólar y %s s · máximo %s céntimos y %s s · peor caso %s s · pasarían de 120 s: %s de %s',
+      coalesce(round(c10_med::numeric, 2)::text, '—'), coalesce(round(s10_med::numeric, 1)::text, '—'), coalesce(round(c10_max, 2)::text, '—'),
+      coalesce(round(s10_max, 1)::text, '—'), coalesce(round(s10_peor, 1)::text, '—'), no_caben, con_segundos)
+  FROM resumen
 ) x ORDER BY n, k, k2;
